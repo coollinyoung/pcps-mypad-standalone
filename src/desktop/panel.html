@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'"
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>板橋國小 MyPad · 教學空間</title>
+    <link rel="stylesheet" href="panel.css" />
+  </head>
+  <body>
+    <aside>
+      <div class="brand">PCPS MyPad<span>板橋國小專用版</span></div>
+      <nav>
+        <button data-panel="classroom" class="selected">教學空間</button
+        ><button data-panel="https">HTTPS 連線</button
+        ><button data-panel="migration">舊帳號轉換</button
+        ><button data-panel="storage">資料與備份</button
+        ><button data-panel="updates">軟體更新</button>
+      </nav>
+      <div class="aside-bottom">
+        <button id="help" class="subtle">安裝與使用說明</button>
+        <p id="version"></p>
+      </div>
+    </aside>
+    <main>
+      <section id="classroom" class="panel">
+        <header>
+          <p class="eyebrow">READY FOR YOUR CLASS</p>
+          <h1>登入，開始教學。</h1>
+          <p class="lead">使用新北市教育帳號。課程與附件保存在這台電腦。</p>
+        </header>
+        <article class="card hero">
+          <p id="teacherLabel"></p>
+          <button id="openBoard" class="primary">
+            使用新北帳號建立教學空間 ↗
+          </button>
+          <p id="setupHint" class="hint"></p>
+          <button id="copyLoginDiagnostics" class="secondary">複製登入診斷</button>
+          <p class="hint">登入未完成時可複製檢查結果；不含密碼、登入代碼或課程內容。</p>
+          <p>已保存 <strong id="boardCount">0</strong> 個看板</p>
+        </article>
+        <div class="grid">
+          <article class="card">
+            <div class="step-title">
+              <span>1</span>
+              <h2>教師登入</h2>
+            </div>
+            <p>
+              點上方按鈕，在新北官方頁面完成本人驗證與資料授權，即可建立教學空間。
+            </p>
+            <p class="hint">
+              首次教師身分只可由這台電腦的管理程式指定。已綁定新北的舊帳號可直接登入。
+            </p>
+          </article>
+          <article class="card">
+            <div class="step-title">
+              <span>2</span>
+              <h2>邀請學生</h2>
+            </div>
+            <p>
+              選擇課程，在主功能表開啟「班級 QR
+              碼」，把網址與班級代碼交給學生。學生使用同一網路的瀏覽器登入新北帳號。
+            </p>
+          </article>
+        </div>
+        <article class="card">
+          <h2>學生連線網址</h2>
+          <div class="url-row">
+            <code id="shareUrl"></code
+            ><button id="copyShare" class="secondary">複製</button>
+          </div>
+          <label for="network">使用中的校園網路</label
+          ><select id="network"></select>
+          <p id="networkHint" class="hint"></p>
+          <button id="refreshNetwork" class="secondary">
+            重新偵測網路與看板數量
+          </button>
+        </article>
+      </section>
+      <section id="https" class="panel" hidden>
+        <header><p class="eyebrow">SECURE CLASSROOM</p><h1>安心連線，一次信任。</h1>
+          <p class="lead">每台 MyPad 使用獨立憑證，師生以 HTTPS 存取看板。</p></header>
+        <article class="card">
+          <h2>1 · 教師電腦</h2><p id="httpsStatus"></p>
+          <button id="trustHttps" class="primary">信任此電腦的 HTTPS 憑證</button>
+          <p class="hint">只加入目前 Windows 使用者的信任清單；請核對 Windows 確認視窗。其他 Windows 使用者需各自信任。</p>
+        </article>
+        <article class="card">
+          <h2>2 · 學生電腦與手機</h2>
+          <p>匯出公開憑證，交給資訊組派送，或以 USB／校方管道傳給學生。先核對下方 SHA-256 指紋，再安裝至裝置的受信任根憑證清單。</p>
+          <button id="exportHttps" class="secondary">匯出公開憑證 .cer</button>
+          <p class="hint">Windows：安裝至「目前使用者 → 受信任的根憑證授權單位」。iPhone／iPad：安裝描述檔後，至「設定 → 一般 → 關於本機 → 憑證信任設定」啟用完整信任。Android：由裝置的安全性／憑證設定安裝 CA；路徑依機型與校方管理政策而異。</p>
+          <p class="hint">無法安裝憑證的裝置請洽資訊組；不要略過瀏覽器警告。裝置信任完成後，使用上方教學空間的 HTTPS 網址／QR 碼。</p>
+          <code id="httpsFingerprint" style="overflow-wrap:anywhere"></code>
+          <p class="hint">一般重新啟動與 ZIP 還原保留本機憑證。明確重設會清除並重建憑證，學生裝置需重新信任；舊憑證請由資訊組或裝置本人移除。</p>
+        </article>
+      </section>
+      <section id="migration" class="panel" hidden>
+        <header>
+          <p class="eyebrow">KEEP YOUR COURSES</p>
+          <h1>把舊課程帶過來</h1>
+          <p class="lead">
+            已完成新北綁定的帳號不需轉換。其餘舊帳號，由原教師在這台電腦核對身分後轉換。
+          </p>
+        </header>
+        <article class="card">
+          <h2>1 · 選擇原帳號</h2>
+          <select id="migrationAccount" aria-label="原帳號"></select>
+          <div class="row">
+            <button id="openMigration" class="primary">
+              本人在這台電腦驗證 ↗</button
+            ><button id="copyMigration" class="secondary">
+              複製本人驗證連結
+            </button>
+          </div>
+          <p class="hint">
+            連結只限同一校園網路使用，10
+            分鐘有效、限用一次；僅交給該帳號本人。這是本機管理員確認的身分轉換，不會重新驗證舊
+            Google 帳號。
+          </p>
+        </article>
+        <article class="card">
+          <h2>2 · 核對後確認</h2>
+          <p>
+            本人完成新北官方驗證後，請核對下方資料。只有確認是同一人，才授予原帳號的課程與權限。確認前自動建立完整
+            ZIP 備份。
+          </p>
+          <div id="migrationPending"></div>
+          <button id="refreshMigration" class="secondary">
+            重新載入待確認身分
+          </button>
+        </article>
+      </section>
+      <section id="storage" class="panel" hidden>
+        <header>
+          <p class="eyebrow">LOCAL & INDEPENDENT</p>
+          <h1>資料留在您的電腦</h1>
+          <p class="lead">SQLite 保存課程，附件與背景保存為本機檔案。</p>
+        </header>
+        <article class="card">
+          <h2>資料位置</h2>
+          <code id="dataDirectory"></code>
+          <p>v1.0.18 起，一般安裝、同版重裝及更新保留課程、附件、登入設定與 HTTPS 憑證；更新前自動備份。只有明確選擇「重設」或解除安裝才清除本機資料及內部備份。外部 ZIP 與 Drive 備份不刪除。 詳細操作請開啟「軟體更新」。</p>
+          <button id="openData" class="secondary">開啟資料資料夾</button>
+        </article>
+        <div class="grid">
+          <article class="card">
+            <h2>完整備份</h2>
+            <p>
+              包含所有看板、貼文、留言、表情、名單、附件與背景及新北身分對應；不包含登入狀態或舊服務密鑰。
+            </p>
+            <button id="backup" class="primary">匯出完整備份 ZIP</button>
+          </article>
+          <article class="card">
+            <h2>換電腦繼續教學</h2>
+            <p>
+              選擇
+              ZIP，核對後還原全部看板。原資料會另外保留，取消不改動資料。還原後以新北帳號登入。
+            </p>
+            <button id="restore" class="secondary">匯入備份 ZIP</button>
+            <details>
+              <summary>舊版資料夾備份</summary>
+              <button id="restoreFolder" class="secondary">
+                匯入舊版備份資料夾
+              </button>
+            </details>
+          </article>
+        </div>
+      </section>
+      <section id="updates" class="panel" hidden>
+        <header><p class="eyebrow">READY WHEN YOU ARE</p><h1>更新，照您的步調。</h1>
+          <p class="lead">課程、附件、登入設定與 HTTPS 憑證繼續保留。</p></header>
+        <article class="card"><h2>取得最新正式版</h2>
+          <p id="updateStatus" role="status">由老師決定何時檢查、下載與更新。</p>
+          <div class="row"><button id="checkUpdate" class="primary">檢查更新</button>
+            <button id="downloadUpdate" class="secondary" hidden>下載新版</button>
+            <button id="installUpdate" class="primary" hidden>結束授課並更新</button></div>
+          <p class="hint">檢查與下載不會關閉看板。下載完成後可繼續上課；只有按下更新並確認，才會停止學生連線。更新完成會重新開啟管理視窗。</p>
+        </article>
+        <article class="card"><h2>先備份，再更新</h2>
+          <p>安裝器在替換程式前建立並校驗本機復原點。備份未完成就停止，原程式與資料保留。</p>
+          <button id="updateBackups" class="secondary">開啟更新前備份</button>
+          <p class="hint">復原點供同一台電腦檢修，包含私人授權資料，請勿分享。換電腦仍請使用完整 ZIP。只有安裝時明確選擇重設或解除安裝才清除資料及內部備份。</p>
+        </article>
+      </section>
+      <p id="message" class="message" role="status" aria-live="polite"></p>
+    </main>
+    <script src="panel.js"></script>
+  </body>
+</html>

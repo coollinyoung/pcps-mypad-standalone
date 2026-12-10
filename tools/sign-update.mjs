@@ -1,0 +1,16 @@
+/** 發布者簽署正式更新清單。私鑰只在被 Git 忽略的 resources，不進安裝包。 */
+import fs from 'node:fs';
+import crypto from 'node:crypto';
+import path from 'node:path';
+const version = JSON.parse(fs.readFileSync('package.json')).version;
+if (!/^\d+\.\d+\.\d+$/.test(version)) throw Error('Online channel only accepts stable releases');
+const file = path.resolve('release', `MyPad-PCPS-Setup-${version}-x64.exe`);
+const key = fs.readFileSync('resources/update-signing-private.pem');
+const publicKey = fs.readFileSync('src/desktop/update-public.pem');
+const payload = JSON.stringify({ schema: 1, product: 'pcps-mypad-standalone', arch: 'x64', version,
+  url: `https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v${version}/${path.basename(file)}`,
+  bytes: fs.statSync(file).size, sha256: crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex') });
+const signature = crypto.sign(null, Buffer.from(payload), key);
+if (!crypto.verify(null, Buffer.from(payload), publicKey, signature)) throw Error('Update signing key does not match packaged public key');
+fs.writeFileSync('release/MyPad-Update.json', JSON.stringify({ payload, signature: signature.toString('base64') }, null, 2));
+console.log('Signed update manifest for ' + version);

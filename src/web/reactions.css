@@ -1,0 +1,39 @@
+/* Compact static reactions on cards; motion is reserved for the open drawer. */
+.reaction-control{display:inline-flex;align-items:center;gap:7px;flex-wrap:wrap;max-width:100%}
+.card .reaction-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:74px;min-height:42px;padding:5px 10px;background:transparent;color:inherit;border:1px solid #9caeb27a;border-radius:24px;touch-action:pan-y;user-select:none;-webkit-touch-callout:none}
+.card .reaction-button.liked{background:#e8f3ff;color:#17518e;border-color:#7cb5e9;box-shadow:0 0 0 1px #b9dbff44}
+.card .reaction-button:not(:disabled):hover{border-color:#66a5e5;background:#e5f2ff;color:#174578}
+.card .reaction-button:disabled{opacity:.5;cursor:not-allowed}
+.reaction-art{display:inline-flex;flex-shrink:0;width:28px;height:28px;vertical-align:middle;filter:drop-shadow(0 1px 1px #12284b12)}
+.reaction-art svg{display:block;width:100%;height:100%;overflow:visible}
+.reaction-total{font-size:.85rem;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
+.reaction-chevron{font-size:12px;opacity:.6;margin-left:1px;transform:translateY(2px)}
+.reaction-breakdown{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}
+.reaction-tally{display:inline-flex;align-items:center;gap:3px;font-size:11px;line-height:1}
+.reaction-tally .reaction-art{width:17px;height:17px;filter:none}
+.card .comment-actions .reaction-button{min-height:36px;min-width:67px;padding:4px 8px}
+.comment-actions .reaction-button .reaction-art{width:24px;height:24px}
+.response-bar{flex-wrap:wrap;gap:8px}
+.reaction-picker{position:fixed;inset:auto;box-sizing:border-box;width:min(284px,calc(100vw - 16px));max-width:calc(100vw - 16px);margin:0;padding:11px 10px 9px;border:1px solid #d9e4ef;border-radius:22px;background:#fffffff5;color:#253b54;box-shadow:0 16px 48px #132e4d30,0 3px 10px #132e4d16;backdrop-filter:blur(14px);z-index:10000;overflow:visible;animation:reaction-drawer-in .22s cubic-bezier(.2,.8,.2,1);font:14px/1.4 system-ui,"Microsoft JhengHei",sans-serif;user-select:none}
+.reaction-picker::before{content:"";position:absolute;inset:-9px;z-index:-1}
+.reaction-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+.card .reaction-option,.reaction-option{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:78px;padding:7px 2px 5px;border:0;border-radius:15px;background:transparent;color:#53657a;font:inherit;font-size:12px;font-weight:650;cursor:pointer;transition:background .15s,color .15s;touch-action:manipulation}
+.reaction-option .reaction-art{width:43px;height:43px;transition:transform .18s cubic-bezier(.2,.8,.2,1);transform-origin:50% 85%}
+.card .reaction-option:hover,.card .reaction-option:focus-visible,.reaction-option:hover,.reaction-option:focus-visible{background:#eef5fd;color:#153b67;outline:2px solid #b6d6f6;outline-offset:-2px}
+.reaction-option:hover .reaction-art,.reaction-option:focus-visible .reaction-art{transform:translateY(-5px) scale(1.14)}
+.reaction-option[aria-checked="true"]{background:#e6f1ff;color:#195aa1;box-shadow:inset 0 0 0 1px #b9d6f5}
+.reaction-instruction{text-align:center;margin-top:6px;padding-top:7px;border-top:1px solid #e5ebf2;font-size:10px;letter-spacing:.04em;color:#76879a}
+.reaction-picker .reaction-motion,.reaction-picker .reaction-spark{transform-box:fill-box;transform-origin:center}
+.reaction-picker .reaction-like .reaction-motion{animation:reaction-thumb 1.8s ease-in-out infinite}
+.reaction-picker .reaction-heart .reaction-motion{animation:reaction-heartbeat 1.8s ease-in-out infinite}
+.reaction-picker .reaction-cheer .reaction-motion{animation:reaction-cheer 1.5s ease-in-out infinite}
+.reaction-picker .reaction-spark{animation:reaction-sparkle 1.5s ease-in-out infinite}
+.reaction-picker .reaction-laugh .reaction-motion{animation:reaction-laugh 1.3s ease-in-out infinite}
+@keyframes reaction-drawer-in{from{opacity:0;transform:translateY(12px) scale(.94);clip-path:inset(50% 0 0 round 22px)}to{opacity:1;transform:none;clip-path:inset(0 round 22px)}}
+@keyframes reaction-thumb{0%,60%,100%{transform:rotate(0)}20%,40%{transform:rotate(-12deg) translateY(-2px)}}
+@keyframes reaction-heartbeat{0%,45%,100%{transform:scale(1)}15%,30%{transform:scale(1.09)}}
+@keyframes reaction-cheer{0%,55%,100%{transform:translateY(1px)}25%{transform:translateY(-5px)}}
+@keyframes reaction-sparkle{0%,100%{opacity:.6;transform:scale(.86)}30%,65%{opacity:1;transform:scale(1.06)}}
+@keyframes reaction-laugh{0%,65%,100%{transform:rotate(0)}20%,40%{transform:rotate(-6deg) translateY(1px)}30%,50%{transform:rotate(6deg)}}
+@media(prefers-reduced-motion:reduce){.reaction-picker,.reaction-picker *{animation:none!important;transition:none!important}}
+@media(forced-colors:active){.reaction-button,.reaction-picker,.reaction-option[aria-checked="true"]{border:1px solid ButtonText}}

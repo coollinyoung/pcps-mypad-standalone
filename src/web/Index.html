@@ -1,0 +1,2651 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <!-- 繁體中文註解版：這是畫面骨架，元素 id 由對應 client.js 綁定事件。
+     MYPAD_* 佔位符在建置時替換；請修改來源，不要直接維護 dist 產物。 --><head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <base target="_top" />
+    <title>板橋國小 MyPad 共學牆</title>
+    <style>
+      /*MYPAD_STYLES*/
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">MyPad <span>板橋國小 · 讓每一個想法，都有位置。</span></div>
+      <div class="account">
+        <div class="account-identity">
+          <span id="accountName">正在確認登入…</span
+          ><span id="accountEmail" class="account-email" hidden></span>
+        </div>
+        <button
+          id="demoSwitch"
+          class="role-switch"
+          type="button"
+          title="切換預覽身分"
+          hidden
+        >
+          切換為學生</button
+        ><button
+          id="teacherHomeButton"
+          class="role-switch"
+          type="button"
+          hidden
+        >
+          ▦ 我的看板</button
+        ><button
+          id="studentViewButton"
+          class="role-switch"
+          type="button"
+          aria-pressed="false"
+          title="預覽學生可見的內容（唯讀）"
+          hidden
+        >
+          學生檢視</button
+        ><button id="newBoardButton" class="role-switch" type="button" hidden>
+          ＋ 空白看板</button
+        ><button
+          id="copyBoardButton"
+          class="role-switch board-copy-launch"
+          type="button"
+          title="將欄位、貼文與附件複製成獨立看板"
+          hidden
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="8" y="8" width="12" height="12" rx="2" />
+            <path d="M16 8V4H4v12h4" /></svg
+          ><span>複製看板</span>
+        </button>
+        <button id="presentationButton" class="role-switch" type="button" hidden>匯出課程簡報</button>
+        <div class="header-view-controls">
+          <button
+            id="fullscreenButton"
+            class="role-switch fullscreen-launch"
+            type="button"
+            aria-label="全螢幕"
+            aria-pressed="false"
+            title="全螢幕顯示看板"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                class="fullscreen-enter"
+                d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"
+              />
+              <path
+                class="fullscreen-exit"
+                d="M3 8h5V3m8 0v5h5M8 21v-5H3m18 0h-5v5"
+              /></svg
+            ><span id="fullscreenLabel">全螢幕</span></button
+          ><button
+            id="menuButton"
+            class="menu-launch"
+            type="button"
+            aria-label="開啟功能選單"
+            title="功能與設定"
+            aria-controls="functionDrawer"
+            aria-expanded="false"
+            aria-haspopup="dialog"
+            hidden
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M18.84,9.17 L21.39,10.00 L21.39,14.00 L18.84,14.83 L18.84,14.83 L20.05,17.23 L17.23,20.05 L14.83,18.84 L14.83,18.84 L14.00,21.39 L10.00,21.39 L9.17,18.84 L9.17,18.84 L6.77,20.05 L3.95,17.23 L5.16,14.83 L5.16,14.83 L2.61,14.00 L2.61,10.00 L5.16,9.17 L5.16,9.17 L3.95,6.77 L6.77,3.95 L9.17,5.16 L9.17,5.16 L10.00,2.61 L14.00,2.61 L14.83,5.16 L14.83,5.16 L17.23,3.95 L20.05,6.77 L18.84,9.17 Z"
+              />
+              <circle cx="12" cy="12" r="3.2" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+    <section
+      id="teacherHome"
+      class="teacher-home-page"
+      aria-label="我的看板首頁"
+      hidden
+    >
+      <aside class="home-sidebar">
+        <p class="home-eyebrow">MY WORKSPACE</p>
+        <h2 id="homeGreeting">我的共學空間</h2>
+        <p id="homeEmail" class="home-email"></p>
+        <nav class="home-navigation" aria-label="我的看板分類">
+          <button data-home-filter="all" type="button" aria-pressed="true">
+            ▦ 全部看板 <span>0</span></button
+          ><button data-home-filter="owned" type="button" aria-pressed="false">
+            ▤ 我擁有的 <span>0</span></button
+          ><button data-home-filter="shared" type="button" aria-pressed="false">
+            ♧ 協同教學 <span>0</span></button
+          ><button data-home-filter="joined" type="button" aria-pressed="false">
+            ▧ 我參加的 <span>0</span></button
+          ><button data-home-filter="trash" type="button" aria-pressed="false">
+            ♲ 已刪除看板 <span>0</span>
+          </button>
+        </nav>
+        <div class="home-sidebar-note">
+          <strong>一個課程，一面共學牆。</strong>
+          <p>教材、作品與背景，保存在老師的 Windows 電腦。</p>
+        </div>
+        <div class="home-account-actions" aria-label="帳號與教材">
+        <button id="homeTeacherDrive" class="secondary" type="button" hidden>Google Drive 教材與備份</button>
+        <button id="homeAccountLinks" class="secondary" type="button">
+          登入帳號資訊</button
+        ><button id="homeLogout" class="secondary" type="button">
+          登出帳號
+        </button>
+        </div>
+      </aside>
+      <div class="home-content">
+        <header class="home-heading">
+          <div>
+            <p class="home-eyebrow">每一堂課，都有自己的空間</p>
+            <h1 id="homeHeading">我的看板</h1>
+            <p class="home-subtitle">
+              共 <strong id="homeTotal">—</strong> 個使用中的看板
+            </p>
+          </div>
+          <div class="home-heading-actions">
+            <button id="homeJoin" class="secondary" type="button">
+              ＋ 加入看板</button
+            ><button id="homeCreate" class="home-create" type="button" hidden>
+              ＋ 建立空白看板
+            </button>
+            <button id="homeImportTeacherCourse" class="secondary" type="button" hidden>匯入教師課程 ZIP</button>
+          </div>
+        </header>
+        <section id="homeDriveSetup" class="home-drive-setup" aria-labelledby="homeDriveSetupTitle" hidden>
+          <div><h2 id="homeDriveSetupTitle">啟用您的 Google 教材與備份</h2><p id="homeDriveSetupHint">先在親師生平台登入並開通 Google 服務，再按一次授權。老師不需 Google Cloud 設定；之後沿用有效授權，匯出自動存入您的 Drive／MyPad。</p></div>
+          <button id="homeDriveAuthorize" type="button">授權我的 Google Drive</button>
+        </section>
+        <div class="home-toolbar">
+          <label class="home-search"
+            ><span aria-hidden="true">⌕</span
+            ><input
+              id="homeSearch"
+              type="search"
+              placeholder="搜尋課程或看板名稱"
+              aria-label="搜尋課程看板" /></label
+          ><label class="home-sort"
+            >排序<select id="homeSort" aria-label="看板排序">
+              <option value="newest">最新建立</option>
+              <option value="title">看板名稱</option>
+            </select></label
+          ><button id="homeRefresh" class="secondary" type="button">
+            重新整理
+          </button>
+        </div>
+        <div class="home-feedback">
+          <p id="homeStatus" role="status" aria-live="polite"></p>
+          <span id="homeResults"></span
+          ><button id="homeRetry" class="secondary" type="button" hidden>
+            重新讀取
+          </button>
+        </div>
+        <div id="homeGrid" class="home-grid"></div>
+        <p id="homeEmpty" class="home-empty" hidden></p>
+      </div>
+    </section>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">一起學習，一起累積</p>
+        <h1 id="boardTitle">我的班級共學牆</h1>
+        <p id="description">分享觀察、提出問題，一起留下學習紀錄。</p>
+      </div>
+    </section>
+    <div id="message" role="status" aria-live="polite" hidden></div>
+    <section id="deletedBoardPanel" class="panel" hidden>
+      <h2>這個看板已刪除</h2>
+      <p id="deletedBoardMessage"></p>
+      <button id="deletedMyBoards" type="button" hidden>開啟我的看板</button>
+      <button id="deletedLogout" type="button" class="secondary">登出</button>
+    </section>
+    <section id="embedViewer" hidden>
+      <p class="embedded-note">
+        唯讀展示 ·
+        <a id="openFullBoard" target="_blank" rel="noopener noreferrer"
+          >開啟完整看板</a
+        >
+      </p>
+      <div id="embedContent"></div>
+      <div id="slideControls" hidden>
+        <button id="slidePrevious" aria-label="上一張投影片">←</button
+        ><span id="slidePosition"></span
+        ><button id="slideNext" aria-label="下一張投影片">→</button
+        ><button id="slidePlay" aria-pressed="false">自動播放</button>
+      </div>
+    </section>
+    <dialog id="homeJoinDialog" aria-labelledby="homeJoinHeading">
+      <form id="homeJoinForm">
+        <h2 id="homeJoinHeading">加入看板</h2>
+        <p>輸入老師提供的班級代碼，加入後就會保存在「我的看板」。</p>
+        <label class="field"
+          >班級代碼<input
+            id="homeJoinCode"
+            type="text"
+            inputmode="numeric"
+            pattern="[0-9]{6}"
+            minlength="6"
+            maxlength="32"
+            required
+            autocomplete="off"
+            placeholder="6 位數字班級代碼"
+        /></label>
+        <p id="homeJoinStatus" role="status" aria-live="polite"></p>
+        <div class="dialog-actions">
+          <button id="homeJoinCancel" type="button" class="secondary">
+            取消</button
+          ><button id="homeJoinSubmit" type="submit">加入看板</button>
+        </div>
+      </form>
+    </dialog>
+    <section id="loginLoading" class="panel" role="status" aria-live="polite">
+      正在確認登入狀態…
+    </section>
+    <section id="loginPanel" class="panel" hidden>
+      <h2>歡迎來到班級共學牆</h2>
+      <p>
+        使用自己的新北市教育帳號，進入「我的看板」。第一次加入課程時，再輸入老師提供的班級代碼。
+      </p>
+      <div class="login-options">
+        <button id="ntpcLoginButton" hidden>使用新北市教育帳號登入</button>
+      </div>
+      <p class="hint">
+        作品保存在老師的 Windows
+        電腦。若需沿用未綁定的舊帳號，請由原教師在本機管理程式核對並轉換。
+      </p>
+      <details id="loginFallback">
+        <summary>已完成登入，回到這裡接續</summary>
+        <label class="field"
+          >一次性登入驗證碼<input
+            id="handoffCode"
+            autocomplete="off"
+            maxlength="64" /></label
+        ><button id="finishButton" class="secondary">完成登入</button>
+      </details>
+    </section>
+    <section id="joinPanel" class="panel" hidden>
+      <h2 id="joinHeading">加入老師的班級</h2>
+      <p id="joinHint">請輸入老師提供的 6 位數字班級代碼。</p>
+      <form id="joinForm">
+        <label class="field"
+          >班級代碼<input
+            id="joinCode"
+            type="text"
+            inputmode="numeric"
+            pattern="[0-9]{6}"
+            minlength="6"
+            maxlength="32"
+            required
+            autocomplete="off"
+            placeholder="老師提供的 6 位數字"
+            title="請輸入 6 位數字班級代碼" /></label
+        ><button type="submit">加入班級</button>
+      </form>
+    </section>
+    <main
+      id="board"
+      class="board"
+      hidden
+      aria-label="班級分享看板"
+      tabindex="0"
+    ></main>
+    <div
+      id="boardScrollDock"
+      class="board-scroll-dock"
+      role="group"
+      aria-label="看板橫向移動與縮放"
+      hidden
+    >
+      <button
+        id="boardScrollLeft"
+        type="button"
+        aria-label="向左移動欄位"
+        title="向左移動欄位"
+      >
+        ←
+      </button>
+      <div
+        id="boardScrollTrack"
+        class="board-scroll-track"
+        role="region"
+        aria-label="水平捲動條，可拖曳或使用左右方向鍵"
+        tabindex="0"
+      >
+        <div id="boardScrollSpacer" aria-hidden="true"></div>
+      </div>
+      <button
+        id="boardScrollRight"
+        type="button"
+        aria-label="向右移動欄位"
+        title="向右移動欄位"
+      >
+        →
+      </button>
+      <div class="board-zoom" role="group" aria-label="看板縮放">
+        <button id="boardZoomOut" type="button" aria-label="縮小看板 5%">
+          −</button
+        ><input
+          id="boardZoomSlider"
+          type="range"
+          min="50"
+          max="150"
+          step="5"
+          value="100"
+          aria-label="看板顯示比例"
+        /><button id="boardZoomIn" type="button" aria-label="放大看板 5%">
+          ＋</button
+        ><button
+          id="boardZoomReset"
+          type="button"
+          title="恢復 100%"
+          aria-label="恢復看板原始比例"
+        >
+          <output id="boardZoomValue" for="boardZoomSlider">100%</output>
+        </button>
+      </div>
+    </div>
+    <footer class="footer">
+      MyPad · 老師的資料，保存在老師的 Windows 電腦。
+    </footer>
+    <button
+      id="newPostButton"
+      class="floating-add"
+      aria-label="新增貼文"
+      hidden
+    >
+      <span aria-hidden="true">＋</span>貼文
+    </button>
+    <dialog
+      id="functionDrawer"
+      class="function-drawer"
+      aria-labelledby="drawerTitle"
+    >
+      <header class="drawer-header">
+        <div>
+          <p>MyPad 共學牆</p>
+          <h2 id="drawerTitle">功能與設定</h2>
+        </div>
+        <button
+          id="closeDrawer"
+          class="icon-button"
+          type="button"
+          aria-label="關閉功能選單"
+        >
+          ×
+        </button>
+      </header>
+      <div class="settings-shell">
+        <nav class="settings-nav" aria-label="設定分類">
+          <button id="classAccessButton" type="button" hidden>
+            <span aria-hidden="true">▦</span
+            ><span id="classAccessLabel">班級 QR 碼</span>
+          </button>
+          <button id="presentationMenuButton" type="button" hidden><span aria-hidden="true">▤</span>課程簡報與下載 QR 碼</button>
+          <button type="button" data-settings-page="features">
+            <span aria-hidden="true">☷</span>功能開關
+          </button>
+          <button type="button" data-settings-page="schedule" data-teacher-page>
+            <span aria-hidden="true">◷</span>活動時間
+          </button>
+          <button type="button" data-settings-page="tools">
+            <span aria-hidden="true">▦</span>看板工具
+          </button>
+          <button
+            type="button"
+            data-settings-page="appearance"
+            data-teacher-page
+          >
+            <span aria-hidden="true">◐</span>看板外觀
+          </button>
+          <button
+            type="button"
+            data-settings-page="classroom"
+            data-teacher-page
+          >
+            <span aria-hidden="true">♙</span>班級與資料
+          </button>
+          <button type="button" data-settings-page="account">
+            <span aria-hidden="true">◎</span>我的帳號
+          </button>
+          <button id="teacherDriveButton" type="button" hidden><span aria-hidden="true">△</span>Google Drive</button>
+          <p class="settings-nav-note">設定會自動保存<br />並同步到這個看板</p>
+        </nav>
+        <div class="drawer-body" tabindex="0" aria-label="可捲動的功能面板">
+          <div id="boardTools" class="drawer-status" hidden>
+            <span
+              id="moderationStatus"
+              class="review-status"
+              role="status"
+            ></span
+            ><span id="interactionStatus" class="status"></span>
+          </div>
+          <div data-settings-panel="tools">
+            <section id="drawerBoardActions" hidden>
+              <h3>看板工具</h3>
+              <div class="drawer-action-grid">
+                <button id="shareButton" type="button" hidden>
+                  <span aria-hidden="true">↗</span>分享與匯出</button
+                ><button id="menuNewBoard" type="button" hidden>
+                  <span aria-hidden="true">＋</span>新增空白看板</button
+                ><button id="menuNewPost" type="button">
+                  <span aria-hidden="true">＋</span>新增貼文</button
+                ><button id="peerReviewButton" type="button" hidden>
+                  指定同儕互評</button
+                ><button id="wordCloudButton" type="button">
+                  <span aria-hidden="true">☁</span>文字雲活動</button
+                ><button id="lotteryButton" type="button" hidden>
+                  <span aria-hidden="true">✦</span>老師抽籤</button
+                ><button id="menuAddSection" type="button" hidden>
+                  <span aria-hidden="true">▥</span>增加欄位
+                </button>
+              </div>
+              <label class="field drawer-jump"
+                >前往欄位<select
+                  id="sectionJump"
+                  aria-label="前往分類"
+                ></select></label
+              ><button id="refreshButton" class="drawer-action" type="button">
+                ↻ 重新整理看板
+              </button>
+              <h3>整理與回收</h3>
+              <div class="drawer-action-list">
+                <button id="trashButton" type="button">我的回收區</button
+                ><button id="myBoardsButton" type="button" hidden>
+                  我的看板</button
+                ><button id="sectionArchiveButton" type="button" hidden>
+                  已刪欄位</button
+                ><button id="retryCopyButton" type="button" hidden>
+                  確認上次複製
+                </button>
+              </div>
+            </section>
+          </div>
+          <div data-settings-panel="appearance">
+            <section id="appearanceSection" hidden>
+              <h3>看板外觀設定</h3>
+              <form id="appearanceForm">
+                <label class="field"
+                  >看板名稱<input
+                    id="appearanceName"
+                    required
+                    maxlength="120"
+                    placeholder="例如：五年甲班共學牆" /></label
+                ><label class="field"
+                  >看板說明<textarea
+                    id="appearanceDescription"
+                    maxlength="1000"
+                    rows="3"
+                    placeholder="說明這個看板的用途或活動規則"
+                  ></textarea>
+                </label>
+                <fieldset class="background-settings">
+                  <legend>背景設定</legend>
+                  <div
+                    id="backgroundTabs"
+                    class="background-tabs"
+                    role="tablist"
+                    aria-label="背景分類"
+                  ></div>
+                  <div id="background-panel-solid" class="background-panel">
+                    <div
+                      id="background-options-solid"
+                      class="background-options"
+                    ></div>
+                    <label class="background-color-label"
+                      >自訂顏色<input
+                        id="backgroundColor"
+                        type="color"
+                        value="#f8dc99"
+                      /><output id="backgroundColorValue"
+                        >#F8DC99</output
+                      ></label
+                    >
+                  </div>
+                  <div
+                    id="background-panel-texture"
+                    class="background-panel"
+                    hidden
+                  >
+                    <div
+                      id="background-options-texture"
+                      class="background-options"
+                    ></div>
+                  </div>
+                  <div
+                    id="background-panel-gradient"
+                    class="background-panel"
+                    hidden
+                  >
+                    <div
+                      id="background-options-gradient"
+                      class="background-options"
+                    ></div>
+                  </div>
+                  <div
+                    id="background-panel-photo"
+                    class="background-panel"
+                    hidden
+                  >
+                    <div
+                      id="background-options-photo"
+                      class="background-options background-photo-options"
+                    ></div>
+                  </div>
+                  <div
+                    id="background-panel-upload"
+                    class="background-panel"
+                    hidden
+                  >
+                    <button
+                      id="chooseBackground"
+                      class="secondary"
+                      type="button"
+                    >
+                      ＋ 選擇背景圖片</button
+                    ><input
+                      id="backgroundInput"
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      hidden
+                    />
+                    <p class="hint">
+                      JPG、PNG、WebP，原圖最多 10 MB；自動縮小至最長邊 1,600
+                      像素。圖片填滿畫面時，邊緣可能裁切。
+                    </p>
+                  </div>
+                  <p class="appearance-label">背景預覽</p>
+                  <div id="backgroundPreviewSurface" class="background-preview">
+                    <img id="backgroundPreview" alt="背景圖片預覽" hidden />
+                    <div id="backgroundDefault">
+                      MyPad<br /><small>讓每個想法，都有位置</small>
+                    </div>
+                  </div>
+                  <p id="backgroundName" class="hint"></p>
+                  <p id="backgroundCredit" class="hint" hidden>
+                    照片：<a
+                      id="backgroundCreditLink"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    ></a>
+                  </p>
+                  <button
+                    id="removeBackground"
+                    class="quiet small"
+                    type="button"
+                  >
+                    恢復預設背景
+                  </button>
+                </fieldset>
+                <p id="backgroundLoadStatus" class="hint" role="status"></p>
+                <p
+                  id="appearanceStatus"
+                  class="drawer-setting-status"
+                  role="status"
+                  aria-live="polite"
+                ></p>
+                <button id="saveAppearance" type="submit">儲存看板外觀</button
+                ><button
+                  id="reloadAppearance"
+                  class="quiet small"
+                  type="button"
+                >
+                  捨棄草稿並載入最新設定
+                </button>
+              </form>
+            </section>
+          </div>
+          <div data-settings-panel="features">
+            <section id="menuSettings" hidden>
+              <h3 class="settings-page-title">功能開關</h3>
+              <p class="drawer-hint">
+                點選開關即可保存。除「學生投稿」外，關閉後老師與學生都暫停使用該功能；原有作品與紀錄保留。
+              </p>
+              <div id="featureSettingsList"></div>
+              <p
+                id="settingStatus"
+                class="drawer-setting-status"
+                role="status"
+                aria-live="polite"
+              ></p>
+              <button id="settingRetry" type="button" hidden>
+                確認／重試設定
+              </button>
+            </section>
+            <p id="studentFeatureStatus" class="drawer-hint" hidden></p>
+          </div>
+          <div data-settings-panel="schedule" hidden>
+            <section id="schedulePanel" hidden>
+              <h3 class="settings-page-title">活動時間</h3>
+              <p class="drawer-hint">
+                指定開始與截止時間，自動開放或改為唯讀。留空表示不限時間。所有時間皆為臺北時間（UTC+08:00）。
+              </p>
+              <div class="schedule-toolbar">
+                <button
+                  id="scheduleReload"
+                  type="button"
+                  class="secondary small"
+                >
+                  重新載入活動</button
+                ><button id="scheduleRetry" type="button" hidden>
+                  確認／重試儲存
+                </button>
+              </div>
+              <form id="scheduleForm">
+                <label class="field"
+                  >選擇活動<select
+                    id="scheduleTarget"
+                    required
+                    aria-label="選擇要設定時間的活動"
+                  ></select
+                ></label>
+                <p id="scheduleEffective" class="schedule-effective"></p>
+                <div class="schedule-time-fields">
+                  <label class="field"
+                    >開始時間<input
+                      id="scheduleStart"
+                      type="datetime-local"
+                      step="1"
+                      min="2000-01-01T00:00:00"
+                      max="2099-12-31T23:59:59" /></label
+                  ><label class="field"
+                    >截止時間<input
+                      id="scheduleEnd"
+                      type="datetime-local"
+                      step="1"
+                      min="2000-01-01T00:00:00"
+                      max="2099-12-31T23:59:59"
+                  /></label>
+                </div>
+                <div class="schedule-presets">
+                  <span>從現在開始</span
+                  ><button
+                    type="button"
+                    class="secondary small"
+                    data-duration="5"
+                  >
+                    5 分鐘</button
+                  ><button
+                    type="button"
+                    class="secondary small"
+                    data-duration="10"
+                  >
+                    10 分鐘</button
+                  ><button
+                    type="button"
+                    class="secondary small"
+                    data-duration="20"
+                  >
+                    20 分鐘</button
+                  ><button
+                    type="button"
+                    class="secondary small"
+                    data-duration="40"
+                  >
+                    40 分鐘
+                  </button>
+                </div>
+                <fieldset id="scheduleDiscussion">
+                  <legend>投稿截止後</legend>
+                  <label class="share-check"
+                    ><input
+                      id="scheduleKeepComments"
+                      type="checkbox"
+                      checked
+                    />仍開放留言與回覆</label
+                  ><label class="share-check"
+                    ><input
+                      id="scheduleKeepLikes"
+                      type="checkbox"
+                      checked
+                    />仍開放按讚與表情</label
+                  >
+                  <p class="hint">
+                    取消勾選會在投稿截止時停止該項互動。留言與表情本身的功能開關及時間限制仍會生效。
+                  </p>
+                </fieldset>
+                <p class="hint">
+                  個別活動須同時符合全班及個別時間；手動關閉的活動不會因排程而重新開啟。截止後保留作品與答案；老師仍可備課及調整時間。
+                </p>
+                <p id="scheduleConflict" class="hint" hidden>
+                  看板資料已更新；目前時間草稿保留。若其他老師改過本項時間，儲存時會提醒重新載入。
+                </p>
+                <div class="schedule-toolbar">
+                  <button type="submit" id="scheduleSave">儲存時間</button
+                  ><button type="button" id="scheduleClear" class="secondary">
+                    清除時間
+                  </button>
+                </div>
+              </form>
+              <p id="scheduleStatus" role="status" aria-live="polite"></p>
+              <h4>已設定的時段</h4>
+              <div id="scheduleOverview"></div>
+            </section>
+          </div>
+          <div data-settings-panel="classroom">
+            <section id="ownerBar" class="drawer-owner" hidden>
+              <h3>班級與資料</h3>
+              <button
+                id="groupsButton"
+                class="drawer-action"
+                type="button"
+                hidden
+              >
+                學生分組與欄位投稿權限</button
+              ><button
+                id="coTeachersButton"
+                class="drawer-action"
+                type="button"
+                hidden
+              >
+                協同教師
+              </button>
+              <div class="drawer-join">
+                <span>班級代碼 <code id="teacherJoinCode"></code></span
+                ><button
+                  id="copyCodeButton"
+                  class="secondary small"
+                  type="button"
+                >
+                  複製代碼
+                </button>
+              </div>
+              <button
+                id="regenerateCodeButton"
+                class="secondary small"
+                type="button"
+                aria-describedby="joinCodeHint"
+                hidden
+              >
+                重新產生班級代碼
+              </button>
+              <p id="joinCodeHint" class="drawer-hint">
+                更換後舊代碼立即失效；已加入的學生不受影響。
+              </p>
+              <p
+                id="joinCodeStatus"
+                class="drawer-setting-status"
+                role="status"
+                aria-live="polite"
+              ></p>
+              <div class="drawer-action-list">
+                <button id="teacherCourseExport" type="button" hidden>匯出我的完整課程 ZIP</button>
+                <button id="teacherCourseImport" type="button" hidden>匯入教師課程 ZIP</button>
+                <button id="exportButton" type="button">
+                  匯出完整文字與索引（JSON）
+                </button>
+              </div>
+            </section>
+          </div>
+          <div data-settings-panel="account">
+            <section class="drawer-account">
+              <h3>目前帳號</h3>
+              <div>
+                <div class="account-identity">
+                  <span id="drawerAccountName"></span
+                  ><span
+                    id="drawerAccountEmail"
+                    class="account-email"
+                    hidden
+                  ></span>
+                </div>
+                <button
+                  id="logoutButton"
+                  class="secondary small"
+                  type="button"
+                  hidden
+                >
+                  登出
+                </button>
+              </div>
+              <button id="accountLinksButton" type="button" class="secondary">
+                登入帳號資訊
+              </button>
+              <p class="hint">
+                使用新北市教育帳號登入，課程與作品保存在老師電腦。
+              </p>
+            </section>
+          </div>
+        </div>
+      </div>
+    </dialog>
+    <div id="editorOverlay" class="overlay" hidden>
+      <section
+        id="composer"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="editorHeading"
+        class="composer"
+      >
+        <form id="postForm">
+          <div class="composer-head">
+            <div class="window-actions">
+              <button
+                id="closeEditor"
+                type="button"
+                class="icon-button"
+                aria-label="關閉貼文框"
+              >
+                ×</button
+              ><button
+                id="expandEditor"
+                type="button"
+                class="icon-button"
+                aria-label="放大貼文框"
+              >
+                ↗</button
+              ><button
+                id="minimizeEditor"
+                type="button"
+                class="icon-button"
+                aria-label="縮小並保留草稿"
+              >
+                −
+              </button>
+            </div>
+            <h2 id="editorHeading" class="sr-only">新增貼文</h2>
+            <button id="submitButton" type="submit" disabled>發布</button>
+          </div>
+          <label class="sr-only" for="postTitle">主題</label
+          ><input
+            id="postTitle"
+            class="subject"
+            required
+            maxlength="120"
+            placeholder="主題"
+            autocomplete="off"
+          />
+          <p id="editNotice" class="edit-notice" hidden></p>
+          <div
+            id="attachmentTools"
+            class="attachment-tools"
+            aria-label="貼文工具"
+          >
+            <button id="driveMaterialTool" type="button" data-icon="drive" hidden>Drive 教材</button>
+            <button id="uploadTool" type="button" data-icon="upload">
+              上傳檔案</button
+            ><button
+              id="albumTool"
+              type="button"
+              data-icon="album"
+              aria-pressed="false"
+            >
+              相片集</button
+            ><button id="cameraTool" type="button" data-icon="camera">
+              相機</button
+            ><button id="linkTool" type="button" data-icon="link">連結</button
+            ><button
+              id="pollTool"
+              type="button"
+              data-icon="poll"
+              aria-pressed="false"
+            >
+              投票</button
+            ><button
+              id="stickyTool"
+              type="button"
+              data-icon="sticky"
+              aria-pressed="false"
+            >
+              便利貼白板
+            </button>
+          </div>
+          <div id="stickyComposerHint" hidden>
+            <button
+              id="stickyDraftPreview"
+              type="button"
+              class="sticky-card-preview"
+              aria-label="開啟便利貼白板草稿"
+            ></button>
+            <p class="help">點縮圖繼續編輯；發布貼文時一起保存白板。</p>
+          </div>
+          <input id="fileInput" type="file" multiple hidden /><input
+            id="albumInput"
+            type="file"
+            multiple
+            accept="image/jpeg,image/png,image/webp"
+            hidden
+          /><input
+            id="cameraInput"
+            type="file"
+            accept="image/*"
+            capture="environment"
+            hidden
+          />
+          <div id="albumOptions" class="album-options" hidden>
+            <label class="share-check"
+              ><input
+                id="albumLayout"
+                type="checkbox"
+              />以相片集方式顯示照片</label
+            >
+            <p id="albumSummary"></p>
+            <p class="hint">
+              最多 20 張，含其他附件與連結合計最多 20 項、1
+              GB。相片集選入的照片原圖最多 100 MB，較大的照片會縮小為最長邊
+              2,048 像素。
+            </p>
+          </div>
+          <div
+            id="attachmentList"
+            class="attachment-list"
+            aria-live="polite"
+          ></div>
+          <div id="linkPanel" class="tool-panel" hidden>
+            <label for="linkInput">貼上網址</label>
+            <div class="row">
+              <input
+                id="linkInput"
+                type="url"
+                placeholder="https://"
+                maxlength="2048"
+              /><button id="addLink" type="button">加入連結</button>
+            </div>
+            <p class="hint">
+              YouTube 網址會顯示縮圖，點開可放大觀看；其他網址開啟原網站。
+            </p>
+          </div>
+          <div id="cameraPanel" class="tool-panel" hidden>
+            <p class="tool-heading">拍下你的發現</p>
+            <video id="cameraVideo" autoplay muted playsinline hidden></video>
+            <div class="row">
+              <button id="startCamera" type="button" class="secondary">
+                開啟相機預覽</button
+              ><button id="capturePhoto" type="button" hidden>拍照</button
+              ><button id="cameraFallback" type="button" class="quiet">
+                手機相機／選取照片
+              </button>
+            </div>
+            <p id="cameraHint" class="hint">
+              開啟相機後，可先預覽再拍照；照片會在發布時上傳。
+            </p>
+          </div>
+
+          <section
+            id="pollEditor"
+            class="tool-panel poll-editor"
+            aria-label="設定投票"
+            hidden
+          >
+            <div class="dialog-heading">
+              <strong>單選投票</strong
+              ><button id="removePoll" type="button" class="quiet small">
+                移除投票
+              </button>
+            </div>
+            <p id="pollEditHint" class="hint"></p>
+            <div id="pollOptions"></div>
+            <button id="addPollOption" type="button" class="secondary small">
+              ＋ 增加選項
+            </button>
+          </section>
+          <label class="sr-only" for="postBody">貼文內容</label
+          ><textarea
+            id="postBody"
+            class="post-body"
+            maxlength="10000"
+            placeholder="寫點天馬行空的內容…"
+          ></textarea>
+          <p id="saveStatus" class="hint save-status" role="status">
+            每篇最多 20 個附件或連結；單檔 100 MB、合計 1 GB。
+          </p>
+          <button id="reloadEdit" type="button" class="quiet small" hidden>
+            載入最新內容
+          </button>
+          <div class="composer-foot">
+            <label class="compact-field"
+              ><span id="colorDot" class="color-dot"></span
+              ><span class="sr-only">貼文顏色</span
+              ><select id="postColor" aria-label="貼文顏色">
+                <option value="ink">黑色</option>
+                <option value="white">白色</option>
+                <option value="rose">玫瑰</option>
+                <option value="amber">暖黃</option>
+                <option value="mint">薄荷</option>
+                <option value="blue">天空</option>
+                <option value="violet">淡紫</option>
+              </select></label
+            ><label class="compact-field"
+              ><span aria-hidden="true">§</span
+              ><select id="postSection" aria-label="分享至" required></select
+            ></label>
+          </div>
+        </form>
+      </section>
+    </div>
+    <dialog
+      id="joinCodeConfirmDialog"
+      class="small-dialog"
+      aria-labelledby="joinCodeConfirmTitle"
+      aria-describedby="joinCodeConfirmDescription"
+    >
+      <h2 id="joinCodeConfirmTitle">重新產生班級代碼？</h2>
+      <p id="joinCodeConfirmDescription">
+        更換後，<strong>舊代碼將立即失效</strong>，尚未加入的學生須使用新的 6
+        位數字代碼。已加入的學生不受影響。
+      </p>
+      <div class="dialog-actions">
+        <button
+          id="cancelJoinCodeChange"
+          type="button"
+          class="secondary"
+          autofocus
+        >
+          取消</button
+        ><button id="confirmJoinCodeChange" type="button">確認更換</button>
+      </div>
+    </dialog>
+    <dialog
+      id="blankBoardDialog"
+      class="small-dialog"
+      aria-labelledby="blankBoardTitle"
+    >
+      <form id="blankBoardForm">
+        <h2 id="blankBoardTitle">新增空白看板</h2>
+        <label class="field"
+          >看板名稱<input
+            id="blankBoardName"
+            required
+            maxlength="120"
+            placeholder="例如：六年甲班自然探究"
+        /></label>
+        <p class="hint">
+          建立一個空欄位，沒有貼文、學生名單或活動答案。看板資料保存在本機
+          SQLite，附件及背景以獨立檔案保存；新看板有自己的網址及班級代碼。
+        </p>
+        <p id="blankBoardStatus" role="status" aria-live="polite"></p>
+        <div class="dialog-actions">
+          <button id="blankBoardClose" class="secondary" type="button">
+            關閉</button
+          ><button id="blankBoardCreate" type="submit">建立空白看板</button
+          ><a id="blankBoardOpen" class="button" target="_top" hidden
+            >開啟新看板 →</a
+          >
+        </div>
+      </form>
+    </dialog>
+    <dialog
+      id="peerReviewDialog"
+      class="peer-review-dialog"
+      aria-labelledby="peerReviewHeading"
+    >
+      <header class="peer-review-header">
+        <div>
+          <span class="peer-review-eyebrow">一起看見作品的可能</span>
+          <h2 id="peerReviewHeading">同儕互評</h2>
+        </div>
+        <button
+          id="peerReviewClose"
+          type="button"
+          class="secondary"
+          aria-label="關閉同儕互評"
+        >
+          ✕ 關閉
+        </button>
+      </header>
+      <div class="peer-review-scroll">
+        <div class="peer-review-status">
+          <p id="peerReviewStatus" role="status" aria-live="polite"></p>
+          <button id="peerReviewReload" type="button" class="secondary small">
+            重新載入</button
+          ><button id="peerReviewRetry" type="button" hidden>確認／重試</button>
+        </div>
+        <details id="peerReviewCreate" hidden>
+          <summary>＋ 建立互評活動</summary>
+          <form id="peerReviewCreateForm">
+            <div class="peer-review-columns">
+              <label class="field"
+                >活動名稱<input
+                  id="peerReviewTitle"
+                  required
+                  maxlength="100"
+                  placeholder="例如：校園觀察作品互評" /></label
+              ><label class="field"
+                >互評方式<select id="peerReviewMode">
+                  <option value="individual">個人互評 · 每人一份回饋</option>
+                  <option value="group">小組互評 · 組員共同填一份</option>
+                </select></label
+              >
+            </div>
+            <label class="field"
+              >給學生的引導<textarea
+                id="peerReviewDirections"
+                maxlength="1000"
+                rows="2"
+                placeholder="請先仔細閱讀作品，再給出具體的優點與建議。"
+              ></textarea>
+            </label>
+            <div class="peer-review-columns">
+              <section>
+                <h3>1. 選擇互評者</h3>
+                <div class="peer-review-toolbar">
+                  <input
+                    id="peerReviewSearch"
+                    type="search"
+                    aria-label="搜尋學生或組別"
+                    placeholder="搜尋姓名、Email 或組別"
+                  /><button
+                    id="peerReviewSelectAll"
+                    type="button"
+                    class="secondary small"
+                  >
+                    全選／取消目前名單
+                  </button>
+                </div>
+                <div id="peerReviewPeople" class="peer-review-choices"></div>
+              </section>
+              <section>
+                <h3>2. 指定已發布作品</h3>
+                <div id="peerReviewPosts" class="peer-review-choices"></div>
+              </section>
+            </div>
+            <p id="peerReviewSelection" class="hint"></p>
+            <p class="hint">
+              小組活動以建立時的組員為準，之後調整分組不會改動本次任務。每看板最多
+              20 個活動、合計 1,000 份任務。
+            </p>
+            <label class="peer-review-check"
+              ><input
+                id="peerReviewShareAuthor"
+                type="checkbox"
+                checked
+              />作品作者也能查看收到的回饋（教師及互評者一定可看）</label
+            >
+            <button id="peerReviewCreateSubmit" type="submit">
+              建立互評任務
+            </button>
+          </form>
+        </details>
+        <div class="peer-review-toolbar">
+          <label class="field"
+            >互評活動<select
+              id="peerReviewActivity"
+              aria-label="選擇互評活動"
+            ></select></label
+          ><select id="peerReviewView" aria-label="我的任務或收到的回饋">
+            <option value="tasks">我的互評任務</option>
+            <option value="received">我收到的回饋</option></select
+          ><select id="peerReviewFilter" aria-label="完成狀態篩選">
+            <option value="all">全部任務</option>
+            <option value="todo">待完成</option>
+            <option value="done">已完成</option>
+          </select>
+        </div>
+        <div class="peer-review-toolbar">
+          <strong id="peerReviewProgress"></strong>
+          <div id="peerReviewTeacherActions" hidden>
+            <button
+              id="peerReviewActivityToggle"
+              class="secondary small"
+              type="button"
+            >
+              結束本次互評</button
+            ><button
+              id="peerReviewExport"
+              class="secondary small"
+              type="button"
+            >
+              下載完成情況 CSV
+            </button>
+          </div>
+        </div>
+        <p id="peerReviewInstructions" class="peer-review-instructions"></p>
+        <div class="peer-review-workspace">
+          <nav id="peerReviewTasks" aria-label="作品互評任務"></nav>
+          <section class="peer-review-reading">
+            <p id="peerReviewEmpty" class="hint"></p>
+            <div id="peerReviewDetail" hidden>
+              <h3 id="peerReviewWorkTitle"></h3>
+              <p id="peerReviewReviewer"></p>
+              <button
+                id="peerReviewOpenPost"
+                class="secondary small"
+                type="button"
+              >
+                查看作品 ↗
+              </button>
+              <p id="peerReviewTime" class="hint"></p>
+              <form id="peerReviewFeedbackForm">
+                <label class="field"
+                  >優點 · 必填<textarea
+                    id="peerReviewStrengths"
+                    required
+                    maxlength="1000"
+                    rows="3"
+                    placeholder="指出作品的亮點，並舉一個具體例子。"
+                  ></textarea></label
+                ><label class="field"
+                  >問題 · 選填<textarea
+                    id="peerReviewQuestions"
+                    maxlength="1000"
+                    rows="2"
+                    placeholder="有哪個部分讓你想進一步了解？"
+                  ></textarea></label
+                ><label class="field"
+                  >建議 · 必填<textarea
+                    id="peerReviewSuggestions"
+                    required
+                    maxlength="1000"
+                    rows="3"
+                    placeholder="提供一項可以嘗試的改善方式。"
+                  ></textarea>
+                </label>
+                <p id="peerReviewDraftHint" role="status" class="hint"></p>
+                <div class="peer-review-toolbar">
+                  <button id="peerReviewSubmit" type="submit">送出互評</button
+                  ><button
+                    id="peerReviewFresh"
+                    type="button"
+                    class="secondary"
+                    hidden
+                  >
+                    載入最新回饋（捨棄草稿）
+                  </button>
+                </div>
+              </form>
+            </div>
+          </section>
+        </div>
+      </div>
+    </dialog>
+    <dialog
+      id="groupsDialog"
+      class="small-dialog groups-dialog"
+      aria-labelledby="groupsTitle"
+    >
+      <div class="dialog-heading">
+        <div>
+          <p class="classroom-eyebrow">CLASS GROUPS</p>
+          <h2 id="groupsTitle">學生分組與欄位投稿權限</h2>
+        </div>
+        <button id="groupsClose" type="button" class="secondary">關閉</button>
+      </div>
+      <p class="hint">
+        勾選學生並指定組別，再為欄位設定投稿組別。其他組可查看、留言及按讚；仍依看板的互動功能開關。老師可在所有欄位投稿。
+      </p>
+      <section class="classroom-step">
+        <h3><span>1</span>建立組別</h3>
+        <div class="group-input-row">
+          <label class="field"
+            >新組別名稱<input
+              id="groupNewName"
+              maxlength="60"
+              placeholder="例如：第一組" /></label
+          ><button id="groupCreate" type="button">新增組別</button>
+        </div>
+        <details>
+          <summary>修改或刪除組別</summary>
+          <label class="field">組別<select id="groupEdit"></select></label>
+          <div class="group-input-row">
+            <label class="field"
+              >組別名稱<input id="groupName" maxlength="60" /></label
+            ><button id="groupRename" type="button" class="secondary">
+              修改名稱</button
+            ><button id="groupDelete" type="button" class="quiet danger-text">
+              刪除組別
+            </button>
+          </div>
+        </details>
+      </section>
+      <section class="classroom-step">
+        <h3><span>2</span>勾選學生並分組</h3>
+        <div class="group-input-row">
+          <input
+            id="groupSearch"
+            type="search"
+            placeholder="搜尋姓名或 Email"
+            aria-label="搜尋學生"
+          /><select id="groupFilter" aria-label="篩選組別">
+            <option value="all">全部學生</option>
+          </select>
+        </div>
+        <div class="group-selection-row">
+          <label
+            ><input
+              id="groupAll"
+              type="checkbox"
+            />選取目前篩選的全部學生</label
+          ><span id="groupSelection"></span>
+        </div>
+        <div id="groupStudents" class="group-students"></div>
+        <div class="group-input-row">
+          <label class="field"
+            >指定組別<select id="groupAssignTarget"></select></label
+          ><button id="groupAssign" type="button">套用至已選學生</button>
+        </div>
+      </section>
+      <section class="classroom-step">
+        <h3><span>3</span>設定欄位投稿權限</h3>
+        <p class="hint">
+          預設全班可投稿。指定組別後，未分組與其他組無法新增、編輯、複製、還原或移入此欄的貼文；既有內容保留。
+        </p>
+        <div id="groupSections"></div>
+      </section>
+      <p id="groupsStatus" role="status" aria-live="polite"></p>
+      <div class="row">
+        <button id="groupsReload" type="button" class="secondary">
+          重新載入名單與設定</button
+        ><button id="groupsRetry" type="button" hidden>確認／重試</button>
+      </div>
+    </dialog>
+    <dialog
+      id="groupDeleteDialog"
+      class="small-dialog"
+      aria-labelledby="groupDeleteTitle"
+    >
+      <h2 id="groupDeleteTitle">刪除組別</h2>
+      <p id="groupDeleteMessage"></p>
+      <div class="dialog-actions">
+        <button id="groupDeleteCancel" class="secondary" type="button">
+          取消</button
+        ><button id="groupDeleteConfirm" type="button">確認刪除組別</button>
+      </div>
+    </dialog>
+
+    <dialog
+      id="coTeachersDialog"
+      class="small-dialog"
+      aria-labelledby="coTeachersTitle"
+    >
+      <div class="dialog-heading">
+        <h2 id="coTeachersTitle">協同教師</h2>
+        <button id="coTeachersClose" type="button" class="secondary">
+          關閉
+        </button>
+      </div>
+      <p class="hint">
+        共同管理這個看板：外觀、班級代碼、功能開關、欄位、審核、抽籤、文字雲、複製、刪除及還原。協同教師也可管理教師名單；原授課教師不可移除。作品仍保存在原授課教師的
+        Windows 電腦。
+      </p>
+      <h3 class="co-teachers-list-title">本看板教師名單</h3>
+      <div id="coTeachersList" class="boards-list" aria-live="polite"></div>
+      <p class="hint">
+        請協同教師先以新北帳號登入並使用班級代碼加入，再從下方名單授予管理權限。只有經新北驗證的教師會列入。
+      </p>
+      <form id="coTeacherForm">
+        <label class="field"
+          >已加入的新北教師<select id="coTeacherEmail" required>
+            <option value="">請先邀請教師加入課程</option>
+          </select></label
+        ><button id="coTeacherAdd" type="submit">新增協同教師</button>
+      </form>
+      <label class="field"
+        >協同教師登入連結<input id="coTeacherLink" readonly /></label
+      ><button id="coTeacherCopyLink" type="button" class="secondary">
+        複製看板連結
+      </button>
+      <p id="coTeacherStatus" role="status" aria-live="polite"></p>
+      <button id="coTeacherRetry" type="button" hidden>確認／重試設定</button>
+    </dialog>
+    <dialog
+      id="coTeacherConfirm"
+      class="small-dialog"
+      aria-labelledby="coTeacherConfirmTitle"
+    >
+      <h2 id="coTeacherConfirmTitle">確認協同教師設定</h2>
+      <p id="coTeacherConfirmText"></p>
+      <div class="dialog-actions">
+        <button id="coTeacherConfirmNo" type="button" class="secondary">
+          取消</button
+        ><button id="coTeacherConfirmYes" type="button">確認</button>
+      </div>
+    </dialog>
+    <dialog
+      id="boardCopyDialog"
+      class="small-dialog"
+      aria-labelledby="boardCopyTitle"
+    >
+      <form id="boardCopyForm">
+        <h2 id="boardCopyTitle">複製整個看板</h2>
+        <label class="field"
+          >新看板名稱<input id="boardCopyTitleInput" maxlength="120" required
+        /></label>
+        <p class="hint">
+          複製欄位與順序、貼文、附件、相片集、投票題目、文字雲題目、背景與功能設定。附件及背景圖片會建立獨立副本，使用額外本機磁碟空間。原看板保留不變。
+        </p>
+        <p class="hint">
+          新看板使用獨立網址與班級代碼。學生名單、留言、按讚、投票票數、文字雲答案、抽籤名單與歷史、回收區不會帶入；待審貼文仍保留待審。
+        </p>
+        <p id="boardCopyStatus" role="status" aria-live="polite"></p>
+        <div class="dialog-actions">
+          <button id="boardCopyClose" type="button" class="secondary">
+            關閉</button
+          ><button id="boardCopyCreate" type="submit">建立副本</button
+          ><a id="boardCopyOpen" class="button" target="_top" hidden
+            >開啟新看板 →</a
+          >
+        </div>
+      </form>
+    </dialog>
+    <dialog
+      id="courseDialog"
+      class="small-dialog course-dialog"
+      aria-labelledby="courseTitle"
+    >
+      <div class="dialog-heading">
+        <h2 id="courseTitle">分享課程</h2>
+        <button id="courseClose" type="button" class="secondary">關閉</button>
+      </div>
+      <div id="courseExportOptions">
+        <p>
+          將未刪除的貼文、欄位順序、相片集、附件、便利貼白板與背景打包成
+          <strong>.mypad.zip</strong>，交給其他教師匯入。
+        </p>
+        <p class="hint">
+          保留貼文審核狀態與活動題目。不含留言、回覆、按讚、投票紀錄、文字雲答案、抽籤名單、協同教師及班級代碼。
+        </p>
+        <button id="courseExportStart" type="button">產生課程分享包</button>
+      </div>
+      <div id="courseImportOptions" hidden>
+        <label class="field"
+          >1. 選擇其他老師提供的分享包<input
+            id="courseFile"
+            type="file"
+            accept=".zip,.mypad.zip,application/zip"
+        /></label>
+        <p id="courseSummary" class="hint"></p>
+        <label class="field"
+          >2. 新看板名稱<input
+            id="courseName"
+            maxlength="120"
+            placeholder="匯入後的課程名稱"
+        /></label>
+        <p>
+          建立新的獨立看板及資料庫紀錄，附件與背景會保存為新的檔案。原本看板不會被覆寫。
+        </p>
+        <button id="courseImportStart" type="button" disabled>
+          3. 匯入為新看板
+        </button>
+      </div>
+      <p class="hint">
+        每個檔案最多 100 MB，分享包內附件與背景合計最多 1
+        GB。大型課程建議使用電腦操作，請保持此視窗開啟。中斷後重新選擇同一個分享包與名稱，即可接續匯入。
+      </p>
+      <p id="courseStatus" role="status" aria-live="polite"></p>
+      <a id="courseDownload" class="share-download" hidden>下載課程分享包</a
+      ><a id="courseOpen" class="share-download" target="_top" hidden
+        >開啟新看板</a
+      >
+    </dialog>
+    <dialog id="presentationDialog" class="small-dialog presentation-dialog" aria-labelledby="presentationTitle">
+      <div class="dialog-heading"><h2 id="presentationTitle">課程簡報 · 帶著走</h2><button id="presentationClose" class="secondary" type="button">關閉</button></div>
+      <p>把上課內容整理成可編輯 PowerPoint 與 PDF，讓學員掃碼下載。</p>
+      <fieldset><legend>選擇要匯出的欄位</legend><div id="presentationSections" class="presentation-sections"></div></fieldset>
+      <div class="presentation-options">
+        <label><input id="presentationParticipants" type="checkbox" /> 包含學員已發布的作品</label>
+        <label><input id="presentationNames" type="checkbox" /> 包含作者姓名</label>
+        <label><input id="presentationComments" type="checkbox" /> 包含未刪除的留言</label>
+        <label><input id="presentationLinkImages" type="checkbox" checked /> 包含可取得的連結封面（最多 12 個）</label>
+        <label>簡報配色 <select id="presentationTheme"><option value="green">墨綠 · 米金</option><option value="blue">霧藍 · 光白</option></select></label>
+      </div>
+      <p class="hint">預設只匯出教師已發布教材。影片與網站保留連結；附件提供原檔下載。PDF 的文字以影像保存。</p>
+      <label class="presentation-consent"><input id="presentationConsent" type="checkbox" /> 我確認所選內容可供持有下載連結的人取得。</label>
+      <button id="presentationGenerate" type="button">產生簡報與下載 QR 碼</button>
+      <p id="presentationStatus" role="status" aria-live="polite"></p>
+      <img id="presentationPreview" alt="簡報封面預覽" hidden />
+      <section id="presentationResult" hidden>
+        <h3 id="presentationDownloadKind">現場下載</h3><img id="presentationQR" alt="課程簡報下載 QR 碼" />
+        <label class="field">下載網址<input id="presentationURL" readonly /></label>
+        <div class="presentation-actions"><button id="presentationCopy" type="button" class="secondary">複製網址</button><a id="presentationOpen" class="share-download" target="_blank" rel="noopener noreferrer">開啟下載頁</a><button id="presentationUseLocal" type="button" class="secondary">顯示現場 QR 碼</button><button id="presentationUseDrive" type="button" class="secondary" hidden>顯示課後 QR 碼</button></div>
+        <p class="hint">現場下載：同一網路、老師 MyPad 保持開啟，七天有效。HTTPS 裝置須先完成憑證信任。修改看板後請重新產生。</p>
+        <details><summary>讓學員課後也能下載 · Google Drive</summary>
+          <p>需先在「Google Drive 教材與備份」連接您的帳號。將 PPTX、PDF 與教材附件上傳為獨立 ZIP；只有這份 ZIP 開放連結下載。學校如限制公開分享，仍可使用現場下載。</p>
+          <label class="presentation-consent"><input id="presentationDriveConsent" type="checkbox" /> 同意上傳至我的 Drive 並開放這份 ZIP 的連結下載。</label>
+          <button id="presentationPublishDrive" type="button">上傳並產生課後 QR 碼</button><button id="presentationStopDrive" type="button" class="secondary" hidden>停止 Drive 連結分享</button>
+          <p class="hint">Drive 分享不隨七天到期；需由您停止分享。已下載的檔案無法收回。</p>
+        </details>
+        <button id="presentationStop" type="button" class="secondary">停止這份本機下載</button>
+      </section>
+      <h3>已產生的簡報</h3><div id="presentationHistory" class="presentation-options"></div>
+    </dialog>
+    <dialog id="teacherCourseDialog" class="small-dialog" aria-labelledby="teacherCourseTitle">
+      <div class="dialog-heading"><h2 id="teacherCourseTitle">教師課程轉移</h2><button id="teacherCourseClose" type="button" class="secondary">關閉</button></div>
+      <div id="teacherCourseExportOptions">
+        <p>將這個看板的貼文、留言、按讚、學生名單、活動紀錄、附件及背景保存為課程 ZIP，供換機或課程交接。</p>
+        <p class="hint">僅匯出您擁有的這個看板。ZIP 含學生作品與互動資料，請交給接手授課的教師妥善保管；不包含登入授權與其他老師的課程。</p>
+        <button id="teacherCourseExportStart" type="button">產生完整課程 ZIP</button>
+      </div>
+      <div id="teacherCourseImportOptions" hidden>
+        <label class="field">1. 選擇教師課程 ZIP<input id="teacherCourseFile" type="file" accept=".zip,application/zip" /></label>
+        <p id="teacherCourseSummary" class="hint"></p>
+        <label class="field">2. 新看板名稱<input id="teacherCourseName" maxlength="120" /></label>
+        <p>匯入為您擁有的新看板，使用新網址與班級代碼。學生名單及歷程保留；協同教師管理權須重新授予。目的電腦的其他課程不會被覆寫。</p>
+        <button id="teacherCourseImportStart" type="button" disabled>3. 確認匯入為我的看板</button>
+        <button id="teacherCourseCancelPending" type="button" class="secondary" hidden>取消未完成匯入</button>
+      </div>
+      <p class="hint">單檔最多 100 MB，附件合計最多 1 GB。請使用電腦並保持視窗開啟；中斷後選回同一個 ZIP 與名稱可接續。</p>
+      <p id="teacherCourseStatus" role="status" aria-live="polite"></p>
+      <a id="teacherCourseDownload" class="share-download" hidden>下載完整課程 ZIP</a>
+      <a id="teacherCourseOpen" class="share-download" target="_top" hidden>開啟匯入的課程</a>
+    </dialog>
+    <dialog
+      id="boardsDialog"
+      class="small-dialog"
+      aria-labelledby="boardsTitle"
+    >
+      <div class="dialog-heading">
+        <h2 id="boardsTitle">我的看板</h2>
+        <button id="boardsClose" type="button" class="secondary">關閉</button>
+      </div>
+      <button id="boardsNewBoard" type="button" hidden>＋ 新增空白看板</button
+      ><button id="boardsImportCourse" type="button" class="secondary" hidden>
+        匯入課程分享包</button
+      ><button id="migrateBoardFolders" type="button" class="secondary">
+        整理舊看板資料夾</button
+      ><button
+        id="cancelFolderMigration"
+        type="button"
+        class="secondary"
+        hidden
+      >
+        停止整理並恢復保存
+      </button>
+      <p class="hint">
+        每個看板的資料、附件及背景各自保存。整理會保留原檔作為備份；附件副本會使用額外本機磁碟空間。
+      </p>
+      <p id="boardsStatus" role="status"></p>
+      <div id="boardsList" class="boards-list"></div>
+      <details id="deletedBoardsSection" hidden>
+        <summary>已刪除看板</summary>
+        <p class="hint">可還原看板，恢復原網址、班級代碼及所有內容。</p>
+        <div id="deletedBoardsList" class="boards-list"></div>
+      </details>
+    </dialog>
+    <dialog
+      id="boardDeleteDialog"
+      class="small-dialog"
+      aria-labelledby="boardDeleteTitle"
+      aria-describedby="boardDeleteWarning"
+    >
+      <h2 id="boardDeleteTitle">確定刪除這個看板？</h2>
+      <p id="boardDeleteName" class="board-delete-name"></p>
+      <p id="boardDeleteWarning">
+        刪除後，學生將無法使用原網址或班級代碼進入此看板。看板會移到「已刪除看板」，老師仍可還原；本機看板資料與附件會保留。
+      </p>
+      <p id="boardDeleteStatus" role="status" aria-live="polite"></p>
+      <div class="dialog-actions">
+        <button id="boardDeleteCancel" type="button" class="secondary">
+          取消</button
+        ><button
+          id="boardDeleteConfirm"
+          type="button"
+          class="board-delete-confirm"
+        >
+          確認刪除
+        </button>
+      </div>
+    </dialog>
+    <dialog id="copyDialog" class="small-dialog" aria-labelledby="copyTitle">
+      <h2 id="copyTitle">複製</h2>
+      <p id="copyStatus" role="status" aria-live="polite"></p>
+      <div class="dialog-actions">
+        <button id="copyClose" class="secondary">關閉</button
+        ><button id="copyRetry" hidden>確認／重試</button>
+      </div>
+    </dialog>
+    <dialog
+      id="sectionDialog"
+      class="small-dialog"
+      aria-labelledby="sectionDialogTitle"
+    >
+      <form id="sectionForm">
+        <h2 id="sectionDialogTitle">增加欄位</h2>
+        <p class="hint">
+          新欄位會加在看板最右側，老師與學生都能在這裡分享貼文。
+        </p>
+        <label class="field" for="sectionName"
+          >欄位名稱<input
+            id="sectionName"
+            required
+            maxlength="80"
+            autocomplete="off"
+            placeholder="例如：學習成果、第一組"
+        /></label>
+        <p id="sectionError" class="dialog-error" role="alert"></p>
+        <div class="dialog-actions">
+          <button id="cancelSection" type="button" class="secondary">
+            取消</button
+          ><button id="confirmSection" type="submit">新增</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog
+      id="movePostDialog"
+      class="small-dialog"
+      aria-labelledby="movePostTitle"
+    >
+      <form id="movePostForm">
+        <h2 id="movePostTitle">移動貼文</h2>
+        <p class="hint">
+          可在同欄排序，或移至其他欄位。內容、附件、審核狀態與投票保持不變。
+        </p>
+        <label class="field"
+          >目的欄位<select
+            id="movePostTarget"
+            aria-label="目的欄位"
+            required
+          ></select></label
+        ><label class="field"
+          >放置位置<select id="movePostPosition" aria-label="放置位置"></select
+        ></label>
+        <p id="movePostError" class="dialog-error" role="alert"></p>
+        <div class="dialog-actions">
+          <button id="cancelPostMove" type="button" class="secondary">
+            取消</button
+          ><button id="reloadPostOrder" type="button" class="quiet" hidden>
+            載入最新位置</button
+          ><button id="confirmPostMove" type="submit">儲存位置</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog
+      id="manageSectionDialog"
+      class="small-dialog"
+      aria-labelledby="manageSectionTitle"
+    >
+      <form id="manageSectionForm">
+        <h2 id="manageSectionTitle">管理欄位</h2>
+        <p id="manageSectionInfo" class="hint"></p>
+        <label id="manageSectionNameField" class="field"
+          >欄位名稱<input
+            id="manageSectionName"
+            maxlength="80"
+            required
+            autocomplete="off" /></label
+        ><label id="manageSectionTargetField" class="field" hidden
+          >貼文移至<select
+            id="manageSectionTarget"
+            aria-label="貼文移至"
+          ></select
+        ></label>
+        <p id="manageSectionError" class="dialog-error" role="alert"></p>
+        <div class="dialog-actions">
+          <button id="cancelSectionChange" type="button" class="secondary">
+            取消</button
+          ><button id="reloadSections" type="button" class="quiet" hidden>
+            載入最新欄位</button
+          ><button id="saveSectionChange" type="submit">儲存</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog
+      id="sectionArchiveDialog"
+      class="small-dialog"
+      aria-labelledby="sectionArchiveTitle"
+    >
+      <div class="dialog-heading">
+        <h2 id="sectionArchiveTitle">已刪欄位</h2>
+        <button
+          id="closeSectionArchive"
+          type="button"
+          class="icon-button"
+          aria-label="關閉已刪欄位"
+        >
+          ×
+        </button>
+      </div>
+      <p class="hint">
+        還原欄位不會自動移回貼文，先前移出的作品仍留在目的欄位。
+      </p>
+      <div id="sectionArchiveList"></div>
+    </dialog>
+    <dialog
+      id="deleteDialog"
+      class="small-dialog"
+      aria-labelledby="deleteTitle"
+    >
+      <h2 id="deleteTitle">刪除貼文？</h2>
+      <p>
+        貼文將從看板移除，移到「我的回收區」。只有原作者可以還原；附件仍保存在老師的電腦。
+      </p>
+      <p id="deleteError" class="dialog-error" role="alert"></p>
+      <div class="dialog-actions">
+        <button id="cancelDelete" class="secondary">取消</button
+        ><button id="confirmDelete" class="danger">刪除貼文</button>
+      </div>
+    </dialog>
+    <dialog
+      id="trashDialog"
+      class="small-dialog"
+      aria-labelledby="trashHeading"
+    >
+      <div class="dialog-heading">
+        <h2 id="trashHeading">我的回收區</h2>
+        <button id="closeTrash" class="icon-button" aria-label="關閉回收區">
+          ×
+        </button>
+      </div>
+      <p class="hint" id="trashPolicy">
+        只有你能還原自己的貼文。附件保留在老師電腦；此處不會永久刪除檔案。
+      </p>
+      <p id="trashError" class="dialog-error" role="alert"></p>
+      <div id="trashList"></div>
+    </dialog>
+    <dialog
+      id="reloadDialog"
+      class="small-dialog"
+      aria-labelledby="reloadHeading"
+    >
+      <h2 id="reloadHeading">載入最新內容？</h2>
+      <p>目前這篇貼文的未保存修改將被取代。請先複製要保留的草稿，再繼續。</p>
+      <p id="reloadError" class="dialog-error" role="alert"></p>
+      <div class="dialog-actions">
+        <button id="cancelReload" class="secondary">保留草稿</button
+        ><button id="confirmReload">確認載入</button>
+      </div>
+    </dialog>
+    <dialog
+      id="lotteryDialog"
+      class="lottery-dialog"
+      aria-labelledby="lotteryTitle"
+    >
+      <header class="lottery-head">
+        <div>
+          <p class="lottery-eyebrow">讓每個人，都有參與的機會</p>
+          <h2 id="lotteryTitle">老師抽籤室 <span>✦</span></h2>
+        </div>
+        <div class="row">
+          <button id="lotteryExpand" class="quiet small">放大展示</button
+          ><button
+            id="closeLottery"
+            class="icon-button"
+            aria-label="關閉抽籤工具"
+          >
+            ×
+          </button>
+        </div>
+      </header>
+      <div class="lottery-layout">
+        <aside class="lottery-settings">
+          <h3>今天的名單</h3>
+          <p class="hint">
+            首次自動帶入已加入的學生；儲存名單後即可抽籤。也可手動填姓名或座號，最多
+            250 位。同名學生以名單尾碼區分。
+          </p>
+          <button
+            id="loadJoinedLotteryNames"
+            type="button"
+            class="secondary small"
+          >
+            使用已加入課程學生
+          </button>
+          <details class="lottery-joined">
+            <summary id="lotteryJoinedSummary">已加入課程學生</summary>
+            <ul id="lotteryJoinedList" class="lottery-joined-list"></ul>
+            <p id="lotteryJoinedEmpty" class="hint">
+              目前沒有已加入的學生；舊名單中尚未加入課程者不列入。
+            </p>
+          </details>
+          <label class="sr-only" for="lotteryNames">抽籤名單</label
+          ><textarea
+            id="lotteryNames"
+            maxlength="10500"
+            rows="7"
+            placeholder="01 小安&#10;02 小晴&#10;03 小宇"
+          ></textarea>
+          <div class="seat-generator">
+            <label for="seatCount">產生座號</label
+            ><input
+              id="seatCount"
+              type="number"
+              min="1"
+              max="250"
+              value="30"
+              aria-label="座號人數"
+            /><button id="generateSeats" class="secondary small">產生</button>
+          </div>
+          <label class="lottery-check"
+            ><input
+              id="lotteryExclude"
+              type="checkbox"
+              checked
+            />排除本輪已抽中的人</label
+          >
+          <p class="hint">取消勾選時，每次都從完整名單抽籤。</p>
+          <button id="saveLottery">儲存名單並開始新一輪</button
+          ><button id="loadLotteryNames" class="quiet small">
+            載入已保存名單
+          </button>
+          <p id="lotteryDraftNotice" class="lottery-draft" hidden>
+            名單尚未保存；保存會讓所有人重新參加，舊紀錄保留。
+          </p>
+          <button id="lotteryReset" class="quiet small">
+            原名單重新開始一輪
+          </button>
+          <div id="lotteryResetConfirm" class="lottery-reset-confirm" hidden>
+            <p>讓所有人重新加入下一輪？過去抽籤紀錄會保留。</p>
+            <div class="row">
+              <button id="confirmLotteryReset" class="small">
+                確認開始新一輪</button
+              ><button id="cancelLotteryReset" class="secondary small">
+                取消
+              </button>
+            </div>
+          </div>
+        </aside>
+        <section class="lottery-show" aria-label="抽籤展示區">
+          <div class="lottery-tabs" aria-label="抽籤樣式">
+            <button id="lotteryWheelTab" aria-pressed="true">◉ 圓盤轉盤</button
+            ><button id="lotteryRingTab" aria-pressed="false">
+              ▦ 方塊圈圈
+            </button>
+          </div>
+          <p id="lotteryRemaining" class="lottery-remaining"></p>
+          <div id="lotteryStage" class="lottery-stage">
+            <div id="lotteryWheel" class="lottery-wheel">
+              <div class="wheel-pointer" aria-hidden="true"></div>
+              <canvas
+                id="lotteryCanvas"
+                width="800"
+                height="800"
+                aria-label="抽籤圓盤，結果顯示在下方"
+              ></canvas>
+              <div class="wheel-hub" aria-hidden="true">
+                MyPad<br /><span>幸運時刻</span>
+              </div>
+              <p id="wheelHint" class="lottery-visual-hint"></p>
+            </div>
+            <div id="lotteryRing" class="lottery-ring" hidden>
+              <div id="ringCells" class="ring-cells" aria-hidden="true"></div>
+              <p id="ringHint" class="lottery-visual-hint"></p>
+              <div id="ringPaging" class="ring-paging" hidden>
+                <button
+                  id="ringPrevious"
+                  class="quiet small"
+                  aria-label="上一頁名單"
+                >
+                  ←</button
+                ><span id="ringPageLabel"></span
+                ><button
+                  id="ringNext"
+                  class="quiet small"
+                  aria-label="下一頁名單"
+                >
+                  →
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="lottery-result" role="status" aria-live="polite">
+            <small>本次抽中</small
+            ><strong id="lotteryWinner">下一位，會是誰？</strong
+            ><span id="lotteryResultMeta"></span>
+          </div>
+          <button id="lotteryStart" class="lottery-start">開始抽籤</button
+          ><button id="retryLottery" class="secondary" hidden>
+            重試未確認操作
+          </button>
+        </section>
+        <aside class="lottery-records">
+          <h3>抽籤紀錄</h3>
+          <p class="hint">保留最近 100 次，名單與紀錄保存於老師的電腦。</p>
+          <ol id="lotteryHistory"></ol>
+        </aside>
+      </div>
+      <p
+        id="lotteryMessage"
+        class="lottery-message"
+        role="status"
+        aria-live="polite"
+      ></p>
+    </dialog>
+    <dialog id="shareDialog" class="share-dialog" aria-labelledby="shareTitle">
+      <header class="share-head">
+        <button
+          id="shareBack"
+          class="icon-button"
+          aria-label="返回分享選單"
+          hidden
+        >
+          ←
+        </button>
+        <h2 id="shareTitle">分享此看板</h2>
+        <button id="closeShare" class="icon-button" aria-label="關閉分享">
+          ×
+        </button>
+      </header>
+      <div class="share-body">
+        <section id="shareHome">
+          <div class="share-shortcuts">
+            <button data-share-action="copy"><span>↗</span>複製連結</button
+            ><button data-share-action="qr"><span>▦</span>QR 碼</button
+            ><button data-share-action="embed"><span>〈/〉</span>嵌入</button
+            ><button data-share-action="pdf"><span>PDF</span>匯出 PDF</button>
+          </div>
+          <section
+            id="shareInvitation"
+            class="share-invitation"
+            aria-label="分享給學生"
+            hidden
+          >
+            <div class="share-invitation-head">
+              <div>
+                <span>目前班級代碼</span
+                ><strong id="shareJoinCode" aria-live="polite"></strong>
+              </div>
+              <button id="copyInvitation" type="button">複製連結與代碼</button>
+            </div>
+            <label class="field"
+              >分享文字<textarea
+                id="shareInvitationText"
+                rows="4"
+                readonly
+              ></textarea>
+            </label>
+            <p class="hint">
+              更換代碼後此處會同步更新，請重新複製再分享給學生。
+            </p>
+            <p id="shareInvitationStatus" role="status" aria-live="polite"></p>
+          </section>
+          <p class="share-section-label">目前使用者</p>
+          <div id="shareWho" class="share-person"></div>
+          <p class="share-privacy">
+            收到連結的人仍須新北登入並加入班級。連結本身不含班級代碼；附件保存在老師電腦。
+          </p>
+          <label class="field">看板連結<input id="shareURL" readonly /></label>
+          <h3>分享</h3>
+          <div class="share-list">
+            <button data-share-action="copy">↗ <span>複製看板連結</span></button
+            ><button data-share-action="qr">▦ <span>QR 碼</span><b>›</b></button
+            ><button data-share-action="embed">
+              〈/〉 <span>嵌入您的部落格或網站</span><b>›</b></button
+            ><button data-share-action="native">
+              ↑ <span>透過另一個 App 分享</span><b>›</b>
+            </button>
+          </div>
+          <section id="courseShareSection" aria-label="分享課程" hidden>
+            <h3>分享課程給其他老師</h3>
+            <div class="share-list">
+              <button id="courseExportButton" type="button" hidden>
+                ↓ <span>下載課程分享包</span><b>›</b></button
+              ><button id="courseImportButton" type="button" hidden>
+                ↑ <span>匯入課程分享包</span><b>›</b>
+              </button>
+            </div>
+            <p class="hint">
+              包含欄位、貼文、附件與背景；不包含留言、按讚及班級名單。匯入會建立獨立新看板。
+            </p>
+          </section>
+          <h3>匯出</h3>
+          <div class="share-list">
+            <button data-share-action="png">
+              ▧ <span>匯出圖片</span><b>›</b></button
+            ><button data-share-action="pdf">
+              ▤ <span>匯出 PDF</span><b>›</b></button
+            ><button data-share-action="csv">
+              ≡ <span>匯出 CSV</span><b>›</b></button
+            ><button data-share-action="xlsx">
+              ▦ <span>匯出 Excel 試算表</span><b>›</b></button
+            ><button data-share-action="files">
+              ↓ <span>下載所有附件</span><b>›</b>
+            </button>
+          </div>
+        </section>
+        <section id="shareQR" hidden>
+          <button
+            id="projectQR"
+            class="qr-project-launch"
+            type="button"
+            hidden
+            disabled
+          >
+            <span aria-hidden="true">⛶</span>全螢幕投影
+          </button>
+          <div id="qrJoinCodePanel" class="qr-code-panel" hidden>
+            <span>目前班級代碼</span
+            ><strong id="qrJoinCode" aria-live="polite"></strong>
+            <p>下載圖片會一併顯示代碼；更換代碼後，請重新下載再分享。</p>
+            <p id="qrCodeStatus" role="status" aria-live="polite"></p>
+          </div>
+          <div class="qr-frame">
+            <canvas id="qrCanvas" aria-label="掃描開啟此看板"></canvas>
+          </div>
+          <p class="hint">使用手機相機掃碼開啟看板；仍需登入與班級代碼。</p>
+          <div class="dialog-actions">
+            <button id="downloadQRPDF" class="secondary">下載 PDF 檔</button
+            ><button id="downloadQRImage">下載圖片</button>
+          </div>
+        </section>
+        <section id="shareEmbed" hidden>
+          <p class="share-privacy">
+            嵌入為唯讀展示；觀看者仍須登入與加入班級。若網站限制內嵌登入，請開啟完整看板；不支援
+            iframe 的網站可改貼看板連結。
+          </p>
+          <h3>嵌入看板</h3>
+          <div class="embed-code-box">
+            <textarea
+              id="embed-board"
+              readonly
+              aria-label="看板內嵌程式碼"
+            ></textarea
+            ><button id="copy-embed-board" class="quiet">
+              複製看板內嵌程式碼
+            </button>
+          </div>
+          <h3>內嵌預覽</h3>
+          <p class="hint">顯示前三則已發布貼文。</p>
+          <div class="embed-code-box">
+            <textarea
+              id="embed-preview"
+              readonly
+              aria-label="預覽內嵌程式碼"
+            ></textarea
+            ><button id="copy-embed-preview" class="quiet">
+              複製預覽內嵌程式碼
+            </button>
+          </div>
+          <h3>嵌入投影片</h3>
+          <div class="embed-code-box">
+            <label class="field"
+              >嵌入大小<select id="embedSize">
+                <option value="small">小 · 480 × 360</option>
+                <option value="medium" selected>中 · 720 × 480</option>
+                <option value="large">大 · 960 × 640</option>
+              </select></label
+            ><label class="share-check"
+              ><input id="embedAutoplay" type="checkbox" />自動播放（每 5
+              秒）</label
+            ><textarea
+              id="embed-slides"
+              readonly
+              aria-label="投影片內嵌程式碼"
+            ></textarea
+            ><button id="copy-embed-slides" class="quiet">
+              複製投影片內嵌程式碼
+            </button>
+          </div>
+        </section>
+        <section id="shareExport" hidden>
+          <div class="export-grid">
+            <label class="field"
+              >匯出格式<select id="exportFormat">
+                <option value="pdf">PDF</option>
+                <option value="png">圖片 PNG</option>
+                <option value="csv">CSV</option>
+                <option value="xlsx">Excel .xlsx</option>
+                <option value="files">所有附件 ZIP</option>
+              </select></label
+            ><label class="field"
+              >匯出範圍<select id="exportSection"></select
+            ></label>
+          </div>
+          <p id="exportHelp" class="hint"></p>
+          <p class="share-privacy">
+            只匯出已發布內容；不包含待審貼文、回收區及班級名單。
+          </p>
+          <div id="visualSettings" class="export-settings">
+            <label class="field"
+              >版面<select id="exportLayout">
+                <option value="handout">講義 · 連續排列</option>
+                <option value="slides">投影片 · 每篇另起一頁</option>
+              </select></label
+            >
+            <div class="export-grid">
+              <label class="field"
+                >頁面大小<select id="exportPaper">
+                  <option value="letter">Letter</option>
+                  <option value="a4" selected>A4</option>
+                  <option value="legal">Legal</option>
+                </select></label
+              ><label class="field"
+                >頁面方向<select id="exportOrientation">
+                  <option value="portrait">垂直</option>
+                  <option value="landscape">水平</option>
+                </select></label
+              >
+            </div>
+            <label class="share-check"
+              ><input
+                id="exportImages"
+                type="checkbox"
+                checked
+              />包含圖片附件預覽</label
+            ><label class="share-check"
+              ><input
+                id="exportComments"
+                type="checkbox"
+                checked
+              />包含留言與回覆</label
+            >
+          </div>
+          <div class="dialog-actions">
+            <button id="previewExport" class="secondary">預覽第一頁</button
+            ><button id="generateExport">產生並下載</button
+            ><button id="cancelExport" class="quiet" hidden>取消</button>
+          </div>
+          <div id="exportPreview" class="export-preview"></div>
+          <div id="attachmentParts" class="share-output"></div>
+        </section>
+        <p id="shareStatus" role="status" aria-live="polite"></p>
+        <div id="shareOutput" class="share-output"></div>
+      </div>
+    </dialog>
+    <dialog
+      id="albumViewer"
+      class="album-viewer"
+      aria-labelledby="albumViewerTitle"
+    >
+      <header class="album-viewer-head">
+        <h2 id="albumViewerTitle"></h2>
+        <button
+          id="closeAlbumViewer"
+          type="button"
+          aria-label="關閉相片集"
+          autofocus
+        >
+          ×
+        </button>
+      </header>
+      <div id="albumViewerStage" class="album-viewer-stage">
+        <img id="albumViewerImage" alt="" hidden />
+        <p id="albumViewerStatus" role="status"></p>
+      </div>
+      <div class="album-viewer-nav">
+        <button id="albumViewerPrevious" type="button" aria-label="上一張照片">
+          ‹</button
+        ><span id="albumViewerCount" aria-live="polite"></span
+        ><button id="albumViewerNext" type="button" aria-label="下一張照片">
+          ›
+        </button>
+      </div>
+      <footer class="album-viewer-foot">
+        <span id="albumViewerName"></span
+        ><button id="albumViewerRetry" class="quiet small" type="button">
+          重新載入</button
+        ><button id="albumViewerDownload" class="small" type="button">
+          下載這張照片
+        </button>
+      </footer>
+    </dialog>
+    <dialog
+      id="qrProjection"
+      class="qr-projection"
+      aria-label="QR 碼與班級代碼投影"
+    >
+      <div id="qrProjectionStage" class="qr-projection-stage">
+        <header class="qr-projection-head">
+          <span>MyPad · 掃碼加入共學牆</span
+          ><button id="closeQRProjection" class="secondary" type="button">
+            退出投影 <span aria-hidden="true">Esc</span>
+          </button>
+        </header>
+        <div class="qr-projection-main">
+          <canvas
+            id="qrProjectionCanvas"
+            aria-label="掃描開啟班級看板"
+          ></canvas>
+          <div class="qr-projection-info">
+            <h2 id="qrProjectionTitle"></h2>
+            <p class="qr-projection-label">班級代碼</p>
+            <strong
+              id="qrProjectionCode"
+              aria-live="polite"
+              aria-atomic="true"
+            ></strong>
+            <p class="qr-projection-steps">
+              掃描 QR 碼<br />使用新北教育帳號登入<br />輸入上方 6 位數字代碼
+            </p>
+          </div>
+        </div>
+        <p
+          id="qrProjectionStatus"
+          class="qr-projection-status"
+          role="status"
+        ></p>
+      </div>
+    </dialog>
+    <dialog
+      id="stickyDialog"
+      class="sticky-dialog"
+      aria-labelledby="stickyTitle"
+    >
+      <header class="sticky-header">
+        <div>
+          <span class="eyebrow">便利貼白板</span>
+          <h2 id="stickyTitle"></h2>
+        </div>
+        <span id="stickyCount"></span
+        ><button id="stickyClose" type="button" class="quiet">
+          ← 返回貼文
+        </button>
+      </header>
+      <div class="sticky-toolbar">
+        <div
+          id="stickyPalette"
+          class="sticky-palette"
+          role="group"
+          aria-label="選擇便利貼顏色"
+        ></div>
+        <label
+          >縮放
+          <select id="stickyZoom">
+            <option value="0.5">50%</option>
+            <option value="0.75">75%</option>
+            <option value="1" selected>100%</option>
+            <option value="1.25">125%</option>
+            <option value="1.5">150%</option>
+          </select></label
+        ><span id="stickyStatus" role="status" aria-live="polite"></span
+        ><button id="stickyRetry" class="quiet" type="button" hidden>
+          重新載入
+        </button>
+      </div>
+      <div class="sticky-workspace">
+        <div
+          id="stickyViewport"
+          class="sticky-viewport"
+          tabindex="0"
+          aria-label="白板畫布，可水平及垂直捲動"
+        >
+          <div id="stickySurface"><div id="stickyCanvas"></div></div>
+        </div>
+        <form id="stickyForm" class="sticky-form sticky-note" hidden>
+          <h3 id="stickyFormTitle">新增便利貼</h3>
+          <label for="stickyText">想法或連結</label
+          ><textarea
+            id="stickyText"
+            maxlength="1000"
+            rows="4"
+            required
+            placeholder="寫下你的想法，或貼上 https:// 網址…"
+          ></textarea
+          ><label for="stickyColor">便利貼顏色</label
+          ><select id="stickyColor">
+            <option value="yellow">奶油黃</option>
+            <option value="pink">櫻花粉</option>
+            <option value="blue">天空藍</option>
+            <option value="green">薄荷綠</option>
+            <option value="purple">薰衣草紫</option>
+            <option value="orange">暖橘</option>
+          </select>
+          <p class="help">網址另開分頁 · Esc 保存並返回</p>
+          <div class="sticky-form-actions">
+            <button id="stickyCancelEdit" type="button" class="quiet">
+              取消</button
+            ><button id="stickySave" type="submit">保存便利貼</button>
+          </div>
+        </form>
+      </div>
+      <div
+        id="stickyDeleteConfirm"
+        class="sticky-confirm"
+        role="alertdialog"
+        aria-label="確認刪除便利貼"
+        hidden
+      >
+        <p>確定刪除這張便利貼？</p>
+        <button id="stickyCancelDelete" type="button" class="quiet">取消</button
+        ><button id="stickyConfirmDelete" type="button">確認刪除</button>
+      </div>
+    </dialog>
+    <dialog
+      id="wordCloudDialog"
+      class="cloud-dialog"
+      aria-labelledby="cloudDialogTitle"
+    >
+      <header class="cloud-header">
+        <div>
+          <p class="eyebrow">每個想法，都有位置</p>
+          <h2 id="cloudDialogTitle">文字雲活動</h2>
+        </div>
+        <button
+          id="closeWordCloud"
+          type="button"
+          class="quiet"
+          aria-label="關閉文字雲"
+        >
+          ✕
+        </button>
+      </header>
+      <div class="cloud-body">
+        <div class="cloud-management">
+          <label class="field"
+            >選擇活動<select
+              id="cloudActivity"
+              aria-label="選擇文字雲活動"
+            ></select
+          ></label>
+          <form id="cloudCreateForm">
+            <label class="field"
+              >建立新活動<input
+                id="cloudTitleInput"
+                placeholder="例如：用幾個詞形容今天的收穫"
+                maxlength="120"
+                required /></label
+            ><button id="cloudCreate" type="submit">＋ 建立活動</button>
+          </form>
+        </div>
+        <p id="cloudEmpty" class="cloud-empty">老師尚未建立文字雲活動。</p>
+        <p
+          id="cloudStatus"
+          role="status"
+          aria-live="polite"
+          class="cloud-status"
+        ></p>
+        <button id="cloudRetry" type="button" class="secondary" hidden>
+          確認／重試
+        </button>
+        <p id="cloudTiming" hidden></p>
+        <section id="cloudContent" hidden>
+          <div class="cloud-question-row">
+            <div>
+              <h3 id="cloudQuestion"></h3>
+              <div class="cloud-meta">
+                <span id="cloudState"></span
+                ><span id="cloudParticipants" aria-live="polite"></span>
+              </div>
+            </div>
+            <div class="cloud-actions">
+              <button id="cloudQRButton" type="button" class="secondary">
+                QR 碼／分享</button
+              ><button id="cloudProject" type="button" class="secondary">
+                放大／還原</button
+              ><button
+                id="cloudEditTitle"
+                type="button"
+                class="secondary"
+                hidden
+              >
+                修改題目</button
+              ><button
+                id="cloudClearResults"
+                type="button"
+                class="secondary danger-text"
+                hidden
+              >
+                清空全班結果</button
+              ><button id="cloudToggle" type="button" class="secondary">
+                結束填答
+              </button>
+            </div>
+          </div>
+          <div class="cloud-stage">
+            <p id="cloudNoAnswers">
+              等待第一個想法…<small>掃描活動 QR 碼，或在下方填寫詞彙。</small>
+            </p>
+            <svg
+              id="cloudVisualization"
+              viewBox="0 0 1000 560"
+              role="img"
+              aria-label="文字雲，字體大小代表回答人數；完整數據在下方統計表"
+            ></svg>
+          </div>
+          <p id="cloudOverflow" class="hint"></p>
+          <section
+            id="cloudQRPane"
+            class="cloud-qr-pane"
+            hidden
+            aria-label="活動 QR 碼"
+          >
+            <canvas
+              id="cloudQRCanvas"
+              aria-label="掃描加入這個文字雲活動"
+            ></canvas>
+            <div>
+              <h4>掃描，分享你的想法</h4>
+              <p id="cloudQRLoading" role="status"></p>
+              <p id="cloudCode" class="cloud-code"></p>
+              <button id="cloudCopyLink" type="button" class="secondary">
+                複製活動連結</button
+              ><button id="cloudDownloadQR" type="button" class="secondary">
+                下載 QR 碼圖片
+              </button>
+            </div>
+          </section>
+          <form id="cloudAnswerForm" class="cloud-answer">
+            <h4>我的答案</h4>
+            <p id="cloudAnswerHint" class="hint"></p>
+            <div class="cloud-word-inputs">
+              <label class="field"
+                >詞彙 1<input
+                  id="cloudWord1"
+                  maxlength="40"
+                  placeholder="寫下一個想法"
+                  required
+                  autocomplete="off" /></label
+              ><label class="field"
+                >詞彙 2（選填）<input
+                  id="cloudWord2"
+                  maxlength="40"
+                  autocomplete="off" /></label
+              ><label class="field"
+                >詞彙 3（選填）<input
+                  id="cloudWord3"
+                  maxlength="40"
+                  autocomplete="off"
+              /></label>
+            </div>
+            <div class="row">
+              <button id="cloudSubmit" type="submit">送出答案</button
+              ><button id="cloudReloadAnswer" class="quiet" type="button">
+                載入我已保存的答案
+              </button>
+            </div>
+          </form>
+          <details class="cloud-statistics">
+            <summary id="cloudTermCount">完整詞彙統計</summary>
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">詞彙</th>
+                  <th scope="col">回答人數</th>
+                </tr>
+              </thead>
+              <tbody id="cloudCounts"></tbody>
+            </table>
+          </details>
+        </section>
+      </div>
+    </dialog>
+    <dialog
+      id="cloudTitleDialog"
+      class="small-dialog"
+      aria-labelledby="cloudTitleHeading"
+    >
+      <form id="cloudTitleForm">
+        <h2 id="cloudTitleHeading">修改文字雲題目</h2>
+        <p class="hint">修改題目會保留所有既有答案、詞彙統計與活動 QR 碼。</p>
+        <label class="field"
+          >活動題目<input id="cloudNewTitle" maxlength="240" required
+        /></label>
+        <div class="dialog-actions">
+          <button id="cancelCloudTitle" type="button" class="secondary">
+            取消</button
+          ><button type="submit">儲存題目</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog
+      id="cloudClearDialog"
+      class="small-dialog"
+      aria-labelledby="cloudClearHeading"
+      aria-describedby="cloudClearSummary"
+    >
+      <h2 id="cloudClearHeading">清空全班結果？</h2>
+      <p id="cloudClearSummary"></p>
+      <div class="dialog-actions">
+        <button id="cancelCloudClear" type="button" class="secondary">
+          取消</button
+        ><button id="confirmCloudClear" type="button" class="danger">
+          確認清空全班結果
+        </button>
+      </div>
+    </dialog>
+    <dialog
+      id="postViewer"
+      class="post-viewer"
+      aria-labelledby="postViewerTitle"
+    >
+      <header class="post-viewer-header">
+        <button
+          id="closePostViewer"
+          class="reader-icon"
+          type="button"
+          aria-label="關閉放大貼文"
+          title="關閉（Esc）"
+        >
+          ×
+        </button>
+        <div class="post-viewer-heading">
+          <p id="postViewerLocation"></p>
+          <h2 id="postViewerTitle"></h2>
+        </div>
+        <nav class="post-viewer-navigation" aria-label="切換貼文">
+          <span id="postViewerCount"></span
+          ><button
+            id="postViewerPrevious"
+            class="reader-icon"
+            type="button"
+            aria-label="上一篇貼文"
+          >
+            ‹</button
+          ><button
+            id="postViewerNext"
+            class="reader-icon"
+            type="button"
+            aria-label="下一篇貼文"
+          >
+            ›
+          </button>
+        </nav>
+      </header>
+      <div class="post-viewer-layout">
+        <section
+          id="postViewerMedia"
+          class="post-viewer-media"
+          aria-label="放大附件"
+        >
+          <div class="post-media-toolbar">
+            <button
+              id="postViewerMediaPrevious"
+              class="reader-icon"
+              type="button"
+              aria-label="上一個附件"
+            >
+              ‹</button
+            ><select id="postViewerMediaSelect" aria-label="選擇附件"></select
+            ><button
+              id="postViewerMediaNext"
+              class="reader-icon"
+              type="button"
+              aria-label="下一個附件"
+            >
+              ›</button
+            ><button
+              id="postViewerDownload"
+              class="secondary small"
+              type="button"
+            >
+              ↓ 下載
+            </button>
+          </div>
+          <div id="postViewerStage" class="post-viewer-stage">
+            <img id="postViewerImage" alt="" hidden />
+            <div id="postViewerVideo" class="post-viewer-video" hidden>
+              <div id="postViewerVideoFrame" class="youtube-player-frame"></div>
+              <p class="youtube-player-note">
+                點播放器的播放鍵開始觀看。若影片無法內嵌播放，可<a
+                  id="postViewerWatchYouTube"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >在 YouTube 開啟 ↗</a
+                >
+              </p>
+            </div>
+            <div id="postViewerPdf" class="post-viewer-pdf" hidden>
+              <div class="pdf-toolbar">
+                <button
+                  id="postViewerPagePrevious"
+                  class="reader-icon"
+                  type="button"
+                  aria-label="PDF 上一頁"
+                >
+                  ‹</button
+                ><label class="pdf-page-label"
+                  >第
+                  <input
+                    id="postViewerPage"
+                    type="number"
+                    min="1"
+                    value="1"
+                    aria-label="PDF 頁碼"
+                  />
+                  頁</label
+                ><span id="postViewerPageTotal"></span
+                ><button
+                  id="postViewerPageNext"
+                  class="reader-icon"
+                  type="button"
+                  aria-label="PDF 下一頁"
+                >
+                  ›</button
+                ><select id="postViewerZoom" aria-label="PDF 縮放">
+                  <option value="fit">符合寬度</option>
+                  <option value="0.5">50%</option>
+                  <option value="0.75">75%</option>
+                  <option value="1">100%</option>
+                  <option value="1.5">150%</option>
+                  <option value="2">200%</option>
+                </select>
+              </div>
+              <div id="postViewerPdfStage" class="pdf-page-stage">
+                <canvas
+                  id="postViewerCanvas"
+                  role="img"
+                  aria-label="PDF 頁面"
+                ></canvas>
+              </div>
+            </div>
+            <div
+              id="postViewerFallback"
+              class="post-viewer-fallback"
+              hidden
+            ></div>
+          </div>
+          <footer class="post-media-status">
+            <span id="postViewerStatus" role="status" aria-live="polite"></span
+            ><button
+              id="postViewerRetry"
+              class="quiet small"
+              type="button"
+              hidden
+            >
+              重新載入
+            </button>
+          </footer>
+        </section>
+        <aside
+          id="postViewerCard"
+          class="post-viewer-card"
+          aria-label="貼文內容與討論"
+        ></aside>
+      </div>
+    </dialog>
+    <dialog id="accountLinksDialog" aria-labelledby="accountLinksTitle">
+      <h2 id="accountLinksTitle">新北教育帳號</h2>
+      <p id="accountLinksIdentity"></p>
+      <p>目前使用新北市教育帳號登入。既有課程與作品保存在老師電腦。</p>
+      <p class="hint">
+        若看不到以前的課程，請由原教師在本機管理程式「舊帳號轉換」核對身分。相同姓名或
+        Email 不會自動合併帳號。
+      </p>
+      <button id="accountLinksClose" class="secondary" type="button">
+        返回
+      </button>
+    </dialog>
+
+    <dialog id="teacherDriveDialog" class="teacher-drive-dialog" aria-labelledby="teacherDriveTitle">
+      <header><div><p class="hint">教師選用功能 · 新北帳號登入保持不變</p><h2 id="teacherDriveTitle">Google Drive 教材與備份</h2></div><button id="teacherDriveClose" type="button" class="secondary">返回</button></header>
+      <section><h3>目前連接的 Google 帳號</h3><p id="teacherDriveAccount">尚未連接</p><p id="teacherDriveLocalHint" class="hint"></p>
+        <div class="teacher-drive-actions"><button id="teacherDriveConnect" type="button">連接 Google Drive</button><button id="teacherDriveDisconnect" class="secondary" type="button" hidden>移除本機連接</button></div>
+      </section>
+      <section><h3>從 Drive 匯入教材</h3><p id="teacherDriveImportHint" class="hint"></p><p class="hint">一般檔案每份最多 100 MB；Google 文件匯出 PDF 受 Google 10 MB 限制。匯入後為本機副本，學生不用授權 Google。</p>
+        <div class="teacher-drive-actions"><button id="teacherDrivePick" type="button">在 Google 選取教材</button><button id="teacherDriveRefresh" class="secondary" type="button">重新整理選取結果</button></div><div id="teacherDriveFiles"></div>
+      </section>
+      <section><h3>匯出到 Google Drive／MyPad</h3><p class="hint">僅本機教學空間擁有者可用。自動建立並重用您 Drive 裡的 MyPad 資料夾，保存全部看板、貼文、互動及附件；不包含登入憑證。每次建立新的 ZIP，不覆寫舊備份。</p>
+        <button id="teacherDriveBackup" type="button" hidden>匯出完整 ZIP 到 Google Drive／MyPad</button><p id="teacherDriveBackupStatus" role="status"></p><div class="teacher-drive-actions"><a id="teacherDriveFolderLink" target="_blank" rel="noopener noreferrer" hidden>開啟 MyPad 資料夾 ↗</a><a id="teacherDriveBackupLink" target="_blank" rel="noopener noreferrer" hidden>開啟已驗證的 ZIP 備份 ↗</a></div>
+      </section><p id="teacherDriveStatus" role="status" aria-live="polite"></p>
+    </dialog>
+    <script>
+      /*MYPAD_CLIENT*/
+    </script>
+  </body>
+</html>
