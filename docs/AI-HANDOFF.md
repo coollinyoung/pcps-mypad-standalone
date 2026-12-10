@@ -4,7 +4,9 @@
 
 GitHub：https://github.com/coollinyoung/pcps-mypad-standalone
 本機目錄：C:/Users/user/Desktop/Mypad/pcps-mypad-standalone
-目標版本 v1.0.0，目前發布準備中；尚未正式發布。先核對 main、package.json、git status、Release 與 VALIDATION，不可把目標版本當成已發布。
+目前發布版本 v1.0.0 正式版。開始工作前核對 main、package.json、git status、Release 與 VALIDATION；不可直接修改原版或拿歷史驗收代替本校驗收。
+完整離線包：https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.0/MyPad-PCPS-Guide-1.0.0.zip
+發布頁：https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.0
 
 只修改 pcps-mypad-standalone。原本機版 mypad-standalone、雲端版 mypad／github-workshop-publish、正式課程資料與原 Google 專案不要改動。ilovecoollin 雲端測試已停止，不得恢復。
 
@@ -32,7 +34,7 @@ GitHub：https://github.com/coollinyoung/pcps-mypad-standalone
 - 基於上游 v1.0.19 文件修訂 2，新的獨立版本軸從 1.0.0 開始。
 - 使用者已選擇學校專用品牌與設定，維持原新北登入資格；不要擅自加上校籍或 Email 白名單限制。
 - 學校維護帳號 mypad@pcps.ntpc.edu.tw。Google Drive 必須使用校方獨立專案，不得回退作者舊專案 magnetic-alloy-517217-k7。
-- 已核對學校專案 pcps-mypad（637761943043）、組織 pcps.ntpc.edu.tw、學校帳號 IAM 擁有者、未連結帳單。Desktop JSON 已匯入、Drive／Picker API 已啟用、drive.file 已儲存，外部 OAuth 已顯示「實際運作中」；專用品牌網址儲存與真人授權仍待完成；Standard Tier 依未連結帳單及官方規則判斷，未取得獨立層級畫面。見 [GOOGLE-PROJECT-AUDIT](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/GOOGLE-PROJECT-AUDIT.md)。
+- 已核對學校專案 pcps-mypad（637761943043）、組織 pcps.ntpc.edu.tw、學校帳號 IAM 擁有者、未連結帳單。Desktop JSON 已匯入、Drive／Picker API 已啟用、drive.file 已儲存，外部 OAuth 已顯示「實際運作中」；使用者已確認品牌儲存；Google 真實同意頁顯示學校品牌，教師授權與 Drive 存取已通過；Standard Tier 依未連結帳單及官方規則判斷，未取得獨立層級畫面。見 [GOOGLE-PROJECT-AUDIT](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/GOOGLE-PROJECT-AUDIT.md)。
 - Desktop JSON 只放 resources/drive-desktop.json；公開 resources/school-google-project.json 僅記錄 projectId／clientId。不得提交 secret、權杖、教師資料或更新私鑰。
 - 新北是 MyPad 登入方式；Google 只供教材、備份與課後分享。老師登入親師生平台不代表已授予 Drive 權限。
 - 學校用戶端變更後本人重新授權；舊版 Drive 檔案須重新選取或下載 ZIP，舊分享從原版停止，不可僅以相同 Email 重用授權。
@@ -47,9 +49,11 @@ GitHub：https://github.com/coollinyoung/pcps-mypad-standalone
 
 三、驗收與發布
 - npm ci、npm run build、npm run test:unit 已通過：154 項測試，含學校設定防誤用、原版目錄保護及更新產品隔離。瀏覽器真人驗收與自動合成測試分開。
-- 目前學校 Google 真人授權、教材匯入、Drive ZIP 備份還原與安裝包公開下載尚未完成。依 VALIDATION 更新實際結果，不抄上游通過結論。
+- 學校版教師真人新北登入、校方 Google 授權、原生文件轉 1 頁 PDF、一般 32 頁 PDF 匯入與重新整理已通過。完整 ZIP 上傳教師 Drive／MyPad，瀏覽器下載 25,084,666 bytes 並核對雲端 SHA-256，再還原至全新目錄：9 看板、8 貼文、13 檔案、權限及每份附件雜湊一致；原有 8 看板／11 檔案未變。
+- 關閉及重啟後教師登入、加密 Drive 授權、HTTPS 憑證與課程保留，教材選取清單仍可讀取。NSIS 實際新裝、同版重裝保留測試資料、自動備份與移除只清除學校測試資料通過。這是本機目前使用者模式，不代表跨版本升級、全校派送或所有使用者模式已真人驗收。
+- 發布資產由 tools/publish.mjs 在草稿階段下載核對 SHA-256，再公開並檢查匿名下載；公開檔請對照同版 SHA256SUMS.txt，不將本次打包檢查誤稱為學生實測。
 - 學生真人跨裝置登入依先前指示略過；合成學生、教師登入及手機教材下載不替代。全校派送、第二台實體 Windows、手機 HTTPS 信任與 250 人負載未驗收。
-- 真正學校 Google 設定完成後再 npm run dist、verify-package、sign-update、package-it、package-guide、verify-release-content，最後發布並驗證公開資產。
+- 後續修改後依序 npm run dist、verify-package、sign-update、package-it、package-guide、verify-release-content，發布後核對公開資產。新校方版尚無後續版本，本次未實際跨版本升級。
 - 雙配色簡報共用 docs/installation/content.js，維持 39 頁與離線資源。發布文件與離線 AI 文件保持一致。
 
 四、先前簡報刪除內容不可再加回

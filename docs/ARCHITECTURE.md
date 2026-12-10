@@ -10,7 +10,7 @@
 
 教師明確選用 Drive 課後分享時，才上傳獨立教材 ZIP；先校驗大小／雜湊，再開放單一 ZIP 的 anyone/reader 權限，不分享完整備份。Drive 分享不自動到期；不確定的權限請求仍保留可撤權狀態。上游曾驗收此路徑；學校版新用戶端仍須重新驗收，不能引用上游結果。重新授權使用 Google 官方 permissionId 與用戶端識別核對同一帳號；不以 Email 放行。詳見 [COURSE-PRESENTATIONS.md](COURSE-PRESENTATIONS.md)。
 
-提供 `src/server/teacher-drive.mjs`、`drive-client.mjs` 與 `src/web/teacher-drive-client.js`，不恢復 Google 登入。前者驗證教師及本機授權來源，透過桌面 PKCE callback 連接 Drive；教材下載後存入原 assets，ZIP 壓縮在既有 worker 執行，上傳後核對 SHA-256。`auth.mjs` 只增加顯示資料，不重寫權限身分。學校用戶端尚待真人驗收，細節見 [Drive 文件](TEACHER-GOOGLE-DRIVE.md)。
+提供 `src/server/teacher-drive.mjs`、`drive-client.mjs` 與 `src/web/teacher-drive-client.js`，不恢復 Google 登入。前者驗證教師及本機授權來源，透過桌面 PKCE callback 連接 Drive；教材下載後存入原 assets，ZIP 壓縮在既有 worker 執行，上傳後核對 SHA-256。`auth.mjs` 只增加顯示資料，不重寫權限身分。學校用戶端已完成教師真人驗收，細節見 [Drive 文件](TEACHER-GOOGLE-DRIVE.md)。
 
 ## 多教師與課程轉移
 
@@ -48,7 +48,7 @@ Electron 本機管理程式 → 每環境獨立 CA／裝置信任 → Node HTTPS
 
 ## 身分與資料邊界
 
-教師 Drive：`teacher-drive.mjs` 只用 drive.file、桌面 PKCE 及 loopback；Google 連線不取代新北登入。首頁首次授權提示，後續加密 refresh token 沿用。完整 ZIP 上傳前搜尋 ownedByMe、canAddChildren 與 appProperties 標記的 MyPad 資料夾；必要時在 root 建立，metadata parents 指定目的地，最終重讀 parents／大小／SHA-256 核對。每次查雲端，不依本機快取冒認別人的同名資料夾。發布者統一設定學校用戶端，教師不進 Cloud；學校專案已匯入設定，真人授權仍待驗收。
+教師 Drive：`teacher-drive.mjs` 只用 drive.file、桌面 PKCE 及 loopback；Google 連線不取代新北登入。首頁首次授權提示，後續加密 refresh token 沿用。完整 ZIP 上傳前搜尋 ownedByMe、canAddChildren 與 appProperties 標記的 MyPad 資料夾；必要時在 root 建立，metadata parents 指定目的地，最終重讀 parents／大小／SHA-256 核對。每次查雲端，不依本機快取冒認別人的同名資料夾。發布者統一設定學校用戶端，教師不進 Cloud；學校專案已完成真人授權、教材匯入與 ZIP 備份還原。
 
 新北 Email 只作顯示，不以同名或 Email 自動合併舊身分。教師職稱必須是官方簽署欄位，只用於首次認領與可指定協同教師資格；不自動授予所有課程權限。
 

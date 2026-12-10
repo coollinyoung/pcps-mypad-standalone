@@ -1,13 +1,12 @@
 {
   "version": "1.0.0",
   "edition": "pcps",
-  "status": "in-progress",
+  "status": "accepted-for-release",
   "date": "2026-12-10",
   "upstream": "1.0.19",
-  "schoolGoogleConfiguration": "desktop-json-imported-apis-enabled-production-drive-file-confirmed-brand-links-and-live-validation-pending",
-  "realTeacherDrive": "pending",
+  "schoolGoogleConfiguration": "school-desktop-client-production-drive-file-live-validated",
+  "realTeacherDrive": "passed",
   "realStudentCrossDevice": "skipped-by-user",
-  "published": false,
   "unitTests": {
     "passed": 154,
     "failed": 0,
@@ -26,5 +25,39 @@
     "sourceUnchanged": true
   },
   "packedProgramStarted": true,
-  "publicBrandPages": true
+  "publicBrandPages": true,
+  "publishedRelease": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.0",
+  "driveBackupRestore": {
+    "date": "2026-12-10",
+    "version": "1.0.0",
+    "schoolProject": "pcps-mypad",
+    "googleDriveUploadAndBrowserDownload": true,
+    "bytes": 25084666,
+    "sha256": "53edd45debb2a65e3197c38ed8d299f6af71d5227d84e9af17b587cc84c3e844",
+    "cloudAndDownloadedHashMatch": true,
+    "boards": 9,
+    "posts": 8,
+    "files": 13,
+    "boardDataAndPermissionsMatch": true,
+    "ownerIdentityMatch": true,
+    "allAttachmentHashesMatch": true,
+    "noCredentialsInPortableZip": true,
+    "sourceCourseDataUnchanged": true
+  },
+  "restart": {
+    "date": "2026-12-10",
+    "boardsFilesAndOwnerUnchanged": true,
+    "encryptedDriveGrantPreserved": true,
+    "httpsCertificateFilesPreserved": true
+  },
+  "installerLifecycle": {
+    "currentUserFreshInstall": true,
+    "sameVersionReinstallPreserved": true,
+    "automaticBackup": true,
+    "uninstallRemovedTestData": true,
+    "allUsers": "not-tested",
+    "crossVersion": "not-tested"
+  },
+  "httpsTrust": "not-validated",
+  "schoolCoursePublicSharing": "not-retested"
 }

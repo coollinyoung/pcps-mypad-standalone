@@ -2,7 +2,9 @@
 
 安裝在教師 Windows 11 電腦，以新北市教育帳號登入；多位教師獨立管理課程，學生透過校園網路瀏覽器參與。
 
-**目前為 v1.0.0 發布準備階段，尚未正式發布。學校 Google 專案與真人 Drive 驗收完成前，不提供正式安裝包。**
+目前版本 **v1.0.0 正式版**。學校 Google 授權、教材匯入、Drive ZIP 備份還原、重啟保存及本機安裝生命週期已驗收；完整範圍與限制見 [VALIDATION](docs/VALIDATION.md)。
+
+[下載 Windows 安裝程式](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.0/MyPad-PCPS-Setup-1.0.0-x64.exe) · [正式發布頁](https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.0)
 
 - [安裝說明](docs/INSTALL.md) · [雙配色 HTML 簡報](https://coollinyoung.github.io/pcps-mypad-standalone/installation/)
 - [版本與交付清單](docs/FINAL-DELIVERY-v1.0.0.md) · [驗收狀態](docs/VALIDATION.md)

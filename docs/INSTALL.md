@@ -2,7 +2,7 @@
 
 ## 學校版 v1.0.0
 
-目前為發布準備階段，安裝包尚未公開；以下為預定發布流程，實際完成項目見 [VALIDATION](VALIDATION.md)。
+目前版本為 v1.0.0 正式版。下載入口見 [最終交付清單](FINAL-DELIVERY-v1.0.0.md)，實際驗收範圍見 [VALIDATION](VALIDATION.md)。
 
 本版採校方專案 pcps-mypad，由 mypad@pcps.ntpc.edu.tw 管理；維持原新北登入資格，不另加校籍白名單。與原本機版分開安裝，資料目錄、更新來源與 HTTPS 埠皆獨立。
 
@@ -18,7 +18,7 @@
 
 版本與公開下載以 [Release](https://github.com/coollinyoung/pcps-mypad-standalone/releases) 與 [交付清單](FINAL-DELIVERY-v1.0.0.md) 為準。
 
-正式安裝包將內建校方統一的 Drive 桌面設定；校方維護者完成一次設定後，一般教師只需本人授權。目前學校用戶端仍在驗收，尚未達到公開派送條件。新北登入不變；Google 僅作教師選用的教材與備份。先從親師生平台進入 Google 服務 → 用新北帳號進 MyPad → 首次在首頁按「授權我的 Google Drive」並允許。詳細[教師 Drive 步驟](TEACHER-GOOGLE-DRIVE.md)與[驗收結果](VALIDATION.md)。
+正式安裝包內建校方統一的 Drive 桌面設定；校方維護者完成一次設定後，一般教師只需本人授權。本版已通過教師授權、教材匯入與 Drive ZIP 獨立還原驗收。新北登入不變；Google 僅作教師選用的教材與備份。先從親師生平台進入 Google 服務 → 用新北帳號進 MyPad → 首次在首頁按「授權我的 Google Drive」並允許。詳細[教師 Drive 步驟](TEACHER-GOOGLE-DRIVE.md)與[驗收結果](VALIDATION.md)。
 
 有效授權在原 Windows 使用者下重整及重啟保留。選取新教材仍有 Google 官方檔案確認；完整 ZIP 匯出會自動建立／重用該教師 Drive 的 **MyPad** 資料夾。學校存取政策仍須由管理員處理，不轉嫁為每位教師建立 OAuth 專案。發布者維護參閱[一次性設定](DRIVE-PUBLISHER.md)。
 

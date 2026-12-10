@@ -1,6 +1,6 @@
 # 教師 Google Drive 教材與 ZIP 備份
 
-2026-12-10；適用板橋國小版 v1.0.0。校方專案與新用戶端設定中，真人授權與教材／備份驗收尚未完成，詳見 [VALIDATION](VALIDATION.md)。
+2026-12-10；適用板橋國小版 v1.0.0。校方專案已完成教師真人授權、Google 文件轉 PDF、一般 PDF 匯入及 Drive ZIP 備份下載還原驗收，詳見 [VALIDATION](VALIDATION.md)。
 
 ## 教師免填設定的使用方式
 
