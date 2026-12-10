@@ -1,0 +1,22 @@
+{
+  "version": "1.0.0",
+  "edition": "pcps",
+  "status": "in-progress",
+  "date": "2026-12-10",
+  "upstream": "1.0.19",
+  "schoolGoogleConfiguration": "desktop-json-imported-apis-enabled-branding-and-live-validation-pending",
+  "realTeacherDrive": "pending",
+  "realStudentCrossDevice": "skipped-by-user",
+  "published": false,
+  "unitTests": {
+    "passed": 154,
+    "failed": 0,
+    "skipped": 0
+  },
+  "schoolProject": {
+    "id": "pcps-mypad",
+    "number": "637761943043",
+    "owner": "mypad@pcps.ntpc.edu.tw",
+    "billingLinked": false
+  }
+}

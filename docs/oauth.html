@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>回到 MyPad</title>
+    <style>
+      body {
+        font: 18px/1.7 system-ui;
+        background: #eef3fa;
+        color: #173356;
+        display: grid;
+        place-items: center;
+        min-height: 90vh;
+      }
+      main {
+        background: white;
+        padding: 48px;
+        border-radius: 20px;
+        max-width: 600px;
+      }
+      a {
+        color: #1855b7;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>正在回到 MyPad</h1>
+      <p id="status">正在將登入結果交回老師的電腦…</p>
+      <a id="return" hidden>回到 MyPad</a>
+    </main>
+    <script src="oauth.js"></script>
+  </body>
+</html>

@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="板橋國小 MyPad Windows 11 安裝教學。霧藍光白、墨綠米金兩套 HTML 簡報，提供公開觀看與離線下載。"
+    />
+    <title>板橋國小 MyPad｜Windows 安裝教學簡報</title>
+    <link rel="stylesheet" href="deck.css" />
+    <style>
+      body {
+        background: #f3f5f7;
+      }
+      .portal {
+        max-width: 1180px;
+        margin: auto;
+        padding: 65px 35px;
+      }
+      .portal h1 {
+        font-size: clamp(38px, 5vw, 65px);
+        letter-spacing: -2px;
+      }
+      .portal .lead {
+        max-width: 740px;
+      }
+      .themes {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 26px;
+        margin: 42px 0;
+      }
+      .theme-card {
+        border: 1px solid #dce3ed;
+        border-radius: 12px;
+        overflow: hidden;
+        background: white;
+      }
+      .preview {
+        display: block;
+        padding: 36px 30px;
+        min-height: 255px;
+        background: linear-gradient(115deg, #fafcff 70%, #e1eafc 70%);
+        text-decoration: none;
+        color: #172b4d;
+      }
+      .preview small {
+        font-size: 10px;
+        letter-spacing: 2px;
+        color: #3868b4;
+      }
+      .preview h2 {
+        font-size: 34px;
+        margin: 23px 0 13px;
+        line-height: 1.35;
+      }
+      .preview p {
+        font-size: 13px;
+      }
+      .preview.forest {
+        background: linear-gradient(115deg, #173d35 70%, #214b40 70%);
+        color: #f8f4e8;
+      }
+      .preview.forest small {
+        color: #cfba82;
+      }
+      .theme-detail {
+        padding: 25px;
+      }
+      .theme-detail h3 {
+        font-size: 20px;
+      }
+      .theme-detail p {
+        font-size: 14px;
+        line-height: 1.8;
+        color: #586d86;
+        margin: 9px 0;
+      }
+      .theme-detail .actions {
+        margin-top: 17px;
+      }
+      .portal-footer {
+        border-top: 1px solid #dce3ed;
+        padding-top: 25px;
+        display: flex;
+        gap: 25px;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .portal-footer .qr-block {
+        margin: 0;
+      }
+      .links {
+        display: grid;
+        gap: 13px;
+        font-size: 14px;
+      }
+      .version-line {
+        margin-top: 30px;
+        font-size: 12px;
+        line-height: 1.8;
+        color: #586d86;
+      }
+      .topbar {
+        max-width: 1250px;
+        margin: auto;
+        border: 0;
+      }
+      @media (max-width: 680px) {
+        .portal {
+          padding: 35px 22px;
+        }
+        .themes {
+          grid-template-columns: 1fr;
+          gap: 22px;
+          margin: 30px 0;
+        }
+        .portal-footer {
+          align-items: start;
+          flex-direction: column;
+        }
+        .preview {
+          min-height: 230px;
+        }
+        .topbar .optional {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="https://coollinyoung.github.io/pcps-mypad-standalone/"
+        ><span class="brandmark">M</span>PCPS MyPad<small
+          >WINDOWS CLASSROOM</small
+        ></a
+      ><a
+        class="tool"
+        href="https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.0"
+        >下載安裝程式 ↗</a
+      >
+    </header>
+    <main class="portal">
+      <p class="version-line">v1.0.0 校內驗收版；學校 Google 授權與公開安裝包準備中。</p>
+      <h1>一份清楚的指引，<br />開始您的共學課堂。</h1>
+      <p class="lead">
+        從 Windows 安裝、HTTPS 憑證、新北教育帳號登入與資訊組派送，到完整
+        ZIP 備份還原、多教師協同、課程轉移、簡報掃碼下載與線上更新。<br />選擇喜歡的配色，39
+        頁逐步帶做。兩套內容相同，皆可公開觀看與離線使用。
+      </p>
+      <div class="actions">
+        <a
+          class="button secondary"
+          href="https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.0.md"
+          >v1.0.0 最終交付清單（學校版初版） ↗</a
+        >
+        <span class="small">安裝、派送、簡報與 AI 接手文件，一份保存。</span>
+      </div>
+      <div class="themes">
+        <article class="theme-card">
+          <a class="preview" href="blue.html"
+            ><small>01 / BLUE & WHITE</small>
+            <h2>讓每個想法，<br />在課堂相遇。</h2>
+            <p>PCPS MyPad　／　安裝操作指南</p></a
+          >
+          <div class="theme-detail">
+            <h3>霧藍・光白</h3>
+            <p>清爽留白與沉穩藍色，適合明亮教室與逐步教學。</p>
+            <div class="actions">
+              <a class="button" href="blue.html">開啟簡報 →</a
+              ><a
+                href="https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.0/MyPad-PCPS-Install-Slides-Blue-1.0.0.zip"
+                >下載離線版 ↓</a
+              >
+            </div>
+          </div>
+        </article>
+        <article class="theme-card">
+          <a class="preview forest" href="forest.html"
+            ><small>02 / FOREST & GOLD</small>
+            <h2>讓每個想法，<br />在課堂相遇。</h2>
+            <p>PCPS MyPad　／　安裝操作指南</p></a
+          >
+          <div class="theme-detail">
+            <h3>墨綠・米金</h3>
+            <p>暖白底色、墨綠文字與米金細節，適合研習講堂。</p>
+            <div class="actions">
+              <a
+                class="button"
+                style="background: #173d35; border-color: #173d35"
+                href="forest.html"
+                >開啟簡報 →</a
+              ><a
+                href="https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.0/MyPad-PCPS-Install-Slides-Forest-1.0.0.zip"
+                >下載離線版 ↓</a
+              >
+            </div>
+          </div>
+        </article>
+      </div>
+      <div class="portal-footer">
+        <div class="qr-block">
+          <button
+            class="qr-button"
+            id="open-qr"
+            aria-label="放大安裝教學 QR 碼"
+          >
+            <img src="assets/guide-qr.svg" alt="安裝教學公開網址 QR 碼" />
+          </button>
+          <p>掃碼開啟這份教學<br />點圖放大，方便教室投影<br />不需要登入</p>
+        </div>
+        <div class="links">
+          <a
+            href="https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.0/MyPad-PCPS-Guide-1.0.0.zip"
+            >完整離線說明包（兩套簡報＋安裝文件） ↓</a
+          ><a
+            href="https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/INSTALL.md"
+            >完整安裝步驟與舊帳號轉換 ↗</a
+          ><a
+            href="https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/VALIDATION.md"
+            >實測結果與適用限制 ↗</a
+          >
+        </div>
+      </div>
+      <p class="version-line">
+        離線使用：下載 ZIP → 解壓縮 → 開啟「開始簡報.html」。方向鍵換頁、F
+        全螢幕、Esc 返回；截圖可點擊放大。<br />簡報與圖片已隨包提供。下載程式、帳號
+        登入及外部網站仍需要網路。第 6–11 頁說明 HTTPS、首次登入、轉換與派送，第 13–16
+        頁示範 QR、縮圖與縮放；第 28–29 頁介紹教師 Drive 教材與 ZIP 備份，第 37–38 頁說明線上更新與復原點。
+      </p>
+    <p><a href="https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/HTTPS.md">HTTPS 憑證與師生裝置信任說明 ↗</a></p>
+</main>
+    <dialog id="qr-dialog" aria-labelledby="qr-title">
+      <div class="dialog-head">
+        <h2 id="qr-title">掃碼開啟安裝教學</h2>
+        <button class="close" id="close-qr">關閉 ×</button>
+      </div>
+      <img src="assets/guide-qr.svg" alt="安裝教學 QR 碼" />
+      <div class="actions" style="justify-content: center">
+        <a
+          class="button"
+          href="assets/guide-qr.png"
+          download="MyPad-安裝教學-QR.png"
+          >下載 QR 碼圖片</a
+        ><button class="button secondary" id="copy-url">複製教學網址</button>
+      </div>
+      <p class="footnote">
+        https://coollinyoung.github.io/pcps-mypad-standalone/installation/
+      </p>
+    </dialog>
+    <script>
+      const q = document.querySelector("#qr-dialog");
+      document.querySelector("#open-qr").onclick = () => q.showModal();
+      document.querySelector("#close-qr").onclick = () => q.close();
+      document.querySelector("#copy-url").onclick = async function () {
+        try {
+          await navigator.clipboard.writeText(
+            "https://coollinyoung.github.io/pcps-mypad-standalone/installation/",
+          );
+          this.textContent = "已複製";
+        } catch {
+          this.textContent = "請選取下方網址複製";
+        }
+      };
+    </script>
+  </body>
+</html>
