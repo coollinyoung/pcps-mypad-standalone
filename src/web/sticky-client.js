@@ -1,0 +1,685 @@
+/**
+ * 【繁體中文註解版】滿版便利貼牆的操作控制器
+ * 開啟白板後處理六色輸入、拖曳、邊緣縮放與 Esc／返回；以畫布座標保存資料。
+ * 指標移動時先更新視覺位置，完成一次手勢後才送出保存，避免每個像素都呼叫 Apps Script。
+ * 閱讀索引：README.md、docs/ARCHITECTURE.md；沿用 MyPad 共用資料規則，Windows 持久化見 src/server。
+ */
+import { clientWindow, windowLabel, activityNow } from './activity-time.js';
+import { appendStickyText } from './sticky-links.js';
+import {
+  STICKY_COLORS,
+  STICKY_PALETTE,
+  STICKY_LABELS,
+  stickySize,
+  stickyPosition,
+  resizeSticky,
+  normalizeStickyDraft,
+  stickyPreview,
+} from './sticky-layout.js';
+/**
+ * setupStickyBoard — 開啟白板後處理六色輸入、拖曳、邊緣縮放與 Esc／返回；以畫布座標保存資料。
+ * 相依介面由主控制器注入；註冊事件後回傳同步／重置方法，讓登入切換與資料刷新能統一管理這個功能。
+ */
+export function setupStickyBoard({
+  context,
+  api,
+  id,
+  refresh,
+  handle,
+  beforeOpen,
+  document = globalThis.document,
+}) {
+  const $ = (s) => document.getElementById(s),
+    dialog = $('stickyDialog'),
+    canvas = $('stickyCanvas'),
+    viewport = $('stickyViewport'),
+    form = $('stickyForm'),
+    win = document.defaultView;
+  const el = (tag, cls, text) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined) n.textContent = text;
+    return n;
+  };
+  let selected = null,
+    data = null,
+    busy = false,
+    reading = false,
+    generation = 0,
+    focus = null,
+    editing = null,
+    operation = null,
+    drag = null,
+    scale = 1,
+    draft = null,
+    afterClose = null;
+  const previews = new Map(),
+    message = (text) => ($('stickyStatus').textContent = text);
+  const current = () => context().board?.posts.find((p) => p.id === selected);
+  const readOnly = () =>
+    !!context().board?.studentView ||
+    context().board?.settings?.whiteboard === false ||
+    !data?.canWrite ||
+    (!draft && !clientWindow(context().board, 'whiteboard', selected).open);
+  const palette = $('stickyPalette');
+  for (const color of STICKY_COLORS) {
+    const b = el('button', 'sticky-color-choice', STICKY_LABELS[color]);
+    b.type = 'button';
+    b.dataset.color = color;
+    b.title = '新增' + STICKY_LABELS[color] + '便利貼';
+    b.setAttribute('aria-label', b.title);
+    b.onclick = async () => {
+      if (await commitEdit()) selectEdit(null, color);
+    };
+    palette.append(b);
+  }
+  function controls() {
+    palette.querySelectorAll('button').forEach((b) => (b.disabled = busy || readOnly()));
+    $('stickySave').disabled = busy || readOnly();
+    $('stickyCancelEdit').disabled = busy;
+    $('stickyText').disabled = busy || readOnly();
+    $('stickyColor').disabled = busy || readOnly();
+    $('stickyClose').disabled = busy;
+    $('stickyConfirmDelete').disabled = busy;
+    $('stickyCancelDelete').disabled = busy;
+  }
+  function setScale(value) {
+    scale = Number(value);
+    canvas.style.transform = 'scale(' + scale + ')';
+    $('stickySurface').style.width = 2400 * scale + 'px';
+    $('stickySurface').style.height = 1600 * scale + 'px';
+  }
+  async function close(force = false) {
+    if (!force && (busy || (!readOnly() && !(await commitEdit())))) return;
+    if (draft && readOnly() && editing && $('stickyText').value.trim()) {
+      editing.body = $('stickyText').value;
+      editing.color = $('stickyColor').value;
+      editing.id = editing.id || id();
+      const i = data.notes.findIndex((n) => n.id === editing.id);
+      if (i < 0) data.notes.push(editing);
+      else data.notes[i] = editing;
+      draftChanged();
+    }
+    const callback = afterClose;
+    generation++;
+    selected = null;
+    data = null;
+    reading = false;
+    busy = false;
+    drag = null;
+    editing = null;
+    operation = null;
+    draft = null;
+    afterClose = null;
+    form.hidden = true;
+    $('stickyDeleteConfirm').hidden = true;
+    canvas.replaceChildren(form);
+    if (dialog.open) dialog.close();
+    document.body.classList.remove('sticky-viewing');
+    if (!force) {
+      callback?.();
+      focus?.focus({ preventScroll: true });
+    }
+    focus = null;
+  }
+  function accept(value) {
+    if (value.postId !== selected || (data && value.revision < data.revision)) return;
+    data = value;
+    if (!draft) {
+      const notes = stickyPreview(data.notes);
+      previews.set(selected, { revision: data.revision, notes });
+      const p = current();
+      if (p) {
+        p.stickyPreview = notes;
+        p.stickyCount = notes.length;
+      }
+    }
+    paint();
+  }
+  async function load() {
+    if (!selected || reading || draft) return;
+    reading = true;
+    const run = generation,
+      token = context().token,
+      postId = selected;
+    try {
+      const value = await api('getStickyBoard', token, postId);
+      if (run !== generation || token !== context().token) return;
+      accept(value);
+      message(
+        readOnly()
+          ? '唯讀檢視 · ' +
+              windowLabel(clientWindow(context().board, 'whiteboard', selected), activityNow())
+          : '選顏色開始輸入；拖曳移動，拉動邊緣調整大小。',
+      );
+      $('stickyRetry').hidden = true;
+    } catch (e) {
+      if (run !== generation) return;
+      message(e.message || '白板載入失敗，請重試。');
+      $('stickyRetry').hidden = false;
+      if (['LOGIN_REQUIRED', 'WHITEBOARD_UNAVAILABLE', 'JOIN_REQUIRED'].includes(e.code)) {
+        if (e.code === 'WHITEBOARD_UNAVAILABLE') void close(true);
+        else handle(e);
+      }
+    } finally {
+      if (run === generation) reading = false;
+    }
+  }
+  function place(node, rect) {
+    node.style.left = rect.x + 'px';
+    node.style.top = rect.y + 'px';
+    node.style.width = rect.width + 'px';
+    node.style.height = rect.height + 'px';
+  }
+  function selectEdit(note, color = 'yellow') {
+    if (busy || readOnly()) return;
+    const size = { width: 320, height: 280 };
+    let spot = stickyPosition({
+      x: viewport.scrollLeft / scale + 32,
+      y: viewport.scrollTop / scale + 32,
+      ...size,
+    });
+    const columns = Math.max(1, Math.floor((viewport.clientWidth / scale - 64) / 340));
+    for (let i = 0; i < 60; i++) {
+      const c = stickyPosition({
+        x: viewport.scrollLeft / scale + 32 + (i % columns) * 340,
+        y: viewport.scrollTop / scale + 32 + Math.floor(i / columns) * 300,
+        ...size,
+      });
+      if (
+        !data.notes.some(
+          (n) =>
+            c.x < n.x + stickySize(n).width &&
+            c.x + c.width > n.x &&
+            c.y < n.y + stickySize(n).height &&
+            c.y + c.height > n.y,
+        )
+      ) {
+        spot = c;
+        break;
+      }
+    }
+    editing = note ? { ...note, ...stickySize(note) } : { body: '', color, ...spot };
+    operation = null;
+    $('stickyText').value = editing.body;
+    $('stickyColor').value = editing.color;
+    $('stickyFormTitle').textContent = note ? '編輯便利貼' : '新增便利貼';
+    form.hidden = false;
+    paint();
+    $('stickyText').focus();
+  }
+  function draftChanged() {
+    draft.onChange(
+      data.notes.map((n) => ({
+        id: n.id,
+        body: n.body,
+        color: n.color,
+        x: n.x,
+        y: n.y,
+        ...stickySize(n),
+      })),
+    );
+  }
+  async function save(input) {
+    if (busy || readOnly()) return false;
+    busy = true;
+    controls();
+    message(draft ? '正在保存草稿…' : '正在保存便利貼…');
+    const run = generation,
+      token = context().token;
+    try {
+      if (draft) {
+        const note = data.notes.find((n) => n.id === input.noteId);
+        if (input.kind === 'delete') data.notes = data.notes.filter((n) => n !== note);
+        else {
+          const raw =
+            input.kind === 'add'
+              ? { ...input, id: input.operationId }
+              : { ...note, ...input, id: note.id };
+          const [clean] = normalizeStickyDraft([raw], (code, message) => {
+            throw Object.assign(Error(message), { code });
+          });
+          const value = {
+            ...clean,
+            authorName: context().identity?.name || '我',
+            canManage: true,
+            revision: (note?.revision || 0) + 1,
+          };
+          if (note) Object.assign(note, value);
+          else {
+            if (data.notes.length >= 500) throw Error('每個白板最多 500 張便利貼。');
+            data.notes.push(value);
+          }
+        }
+        data.revision++;
+        draftChanged();
+        paint();
+        message('已保留至貼文草稿；發布貼文後保存至老師電腦。');
+        return true;
+      }
+      const r = await api('saveStickyNote', token, { ...input, postId: selected });
+      if (run !== generation || token !== context().token) return false;
+      if (!r.saved) throw Error('尚未確認保存，請重試。');
+      accept(r.whiteboard);
+      message('便利貼已保存。');
+      void refresh();
+      return true;
+    } catch (e) {
+      if (run === generation) {
+        message((e.message || '保存失敗') + ' 內容仍保留，請重試。');
+        if (e.code === 'LOGIN_REQUIRED') handle(e);
+        else if (!draft) void load();
+      }
+      return false;
+    } finally {
+      if (run === generation) {
+        busy = false;
+        controls();
+        paint();
+      }
+    }
+  }
+  function cancelEdit() {
+    form.hidden = true;
+    editing = null;
+    operation = null;
+    paint();
+  }
+  async function commitEdit() {
+    if (!editing) return true;
+    if (busy) return false;
+    const body = $('stickyText').value,
+      color = $('stickyColor').value;
+    if (!editing.id && !body.trim()) {
+      cancelEdit();
+      return true;
+    }
+    if (editing.id && body === editing.body && color === editing.color) {
+      cancelEdit();
+      return true;
+    }
+    if (!body.trim() || body.length > 1000) {
+      message('請填寫 1～1,000 字。');
+      $('stickyText').focus();
+      return false;
+    }
+    operation = operation || id();
+    const input = {
+      operationId: operation,
+      kind: editing.id ? 'edit' : 'add',
+      body,
+      color,
+      ...(editing.id
+        ? { noteId: editing.id, baseRevision: editing.revision }
+        : { x: editing.x, y: editing.y, ...stickySize(editing) }),
+    };
+    const run = generation;
+    if (!(await save(input)) || run !== generation) return false;
+    cancelEdit();
+    return true;
+  }
+  function bindGesture(handle, card, note, edge = '') {
+    handle.onpointerdown = (e) => {
+      if (
+        busy ||
+        editing ||
+        e.button !== 0 ||
+        (!edge &&
+          handle === card &&
+          e.target.closest('a,button,input,textarea,select,.sticky-resize'))
+      )
+        return;
+      e.preventDefault();
+      e.stopPropagation();
+      handle.focus();
+      handle.setPointerCapture?.(e.pointerId);
+      drag = {
+        node: card,
+        handle,
+        note,
+        pointer: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        rect: { x: note.x, y: note.y, ...stickySize(note) },
+      };
+      card.classList.add('sticky-dragging');
+    };
+    handle.onpointermove = (e) => {
+      if (!drag || drag.handle !== handle || drag.pointer !== e.pointerId) return;
+      const dx = (e.clientX - drag.startX) / scale,
+        dy = (e.clientY - drag.startY) / scale;
+      drag.rect = edge
+        ? resizeSticky(note, edge, dx, dy)
+        : stickyPosition({ ...note, x: note.x + dx, y: note.y + dy });
+      place(card, drag.rect);
+    };
+    const end = async (e, cancel) => {
+      if (!drag || drag.handle !== handle || drag.pointer !== e.pointerId) return;
+      const d = drag;
+      drag = null;
+      try {
+        handle.releasePointerCapture?.(e.pointerId);
+      } catch {}
+      const original = { x: note.x, y: note.y, ...stickySize(note) };
+      if (!cancel && Object.keys(original).some((k) => original[k] !== d.rect[k]))
+        await save({
+          kind: edge ? 'resize' : 'move',
+          noteId: note.id,
+          baseRevision: note.revision,
+          ...d.rect,
+          operationId: id(),
+        });
+      paint();
+    };
+    handle.onpointerup = (e) => end(e, false);
+    handle.onpointercancel = (e) => end(e, true);
+    handle.onkeydown = async (e) => {
+      const dirs = {
+          ArrowLeft: [-20, 0],
+          ArrowRight: [20, 0],
+          ArrowUp: [0, -20],
+          ArrowDown: [0, 20],
+        },
+        delta = dirs[e.key];
+      if (!delta || busy || editing) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const rect = edge
+        ? resizeSticky(note, edge, ...delta)
+        : stickyPosition({ ...note, x: note.x + delta[0], y: note.y + delta[1] });
+      await save({
+        kind: edge ? 'resize' : 'move',
+        noteId: note.id,
+        baseRevision: note.revision,
+        ...rect,
+        operationId: id(),
+      });
+      canvas
+        .querySelector(
+          '[data-note-id="' +
+            note.id +
+            '"] ' +
+            (edge ? '[data-edge="' + edge + '"]' : '.sticky-drag'),
+        )
+        ?.focus();
+    };
+  }
+  function paint() {
+    if (!data || drag) return;
+    for (const child of [...canvas.children]) if (child !== form) child.remove();
+    if (form.parentElement !== canvas) canvas.append(form);
+    $('stickyTitle').textContent = draft?.title || current()?.title || data.title;
+    $('stickyCount').textContent = data.notes.length + ' 張便利貼';
+    controls();
+    if (!data.notes.length && !editing)
+      canvas.insertBefore(el('p', 'sticky-empty', '點上方顏色，把第一個想法貼上來。'), form);
+    for (const note of data.notes) {
+      if (note.id === editing?.id) continue;
+      const card = el('article', 'sticky-note');
+      card.dataset.noteId = note.id;
+      card.dataset.color = note.color;
+      place(card, { x: note.x, y: note.y, ...stickySize(note) });
+      const head = el('div', 'sticky-note-head'),
+        author = el('span', '', note.authorName),
+        body = el('div', 'sticky-note-body');
+      appendStickyText(body, note.body);
+      head.append(author);
+      if (note.canManage && !readOnly()) {
+        card.classList.add('sticky-movable');
+        bindGesture(card, card, note);
+        const move = el('button', 'sticky-drag', '⠿');
+        move.type = 'button';
+        move.title = '拖曳移動；方向鍵可移動便利貼';
+        move.setAttribute('aria-label', '移動 ' + note.authorName + '的便利貼');
+        move.disabled = busy;
+        head.prepend(move);
+        bindGesture(move, card, note);
+        const actions = el('div', 'sticky-note-actions'),
+          edit = el('button', '', '編輯'),
+          remove = el('button', '', '刪除');
+        edit.type = remove.type = 'button';
+        edit.disabled = remove.disabled = busy;
+        edit.onclick = async () => {
+          if (await commitEdit()) selectEdit(note);
+        };
+        remove.onclick = async () => {
+          if (busy || !(await commitEdit())) return;
+          const box = $('stickyDeleteConfirm');
+          box.hidden = false;
+          box.note = note;
+          $('stickyConfirmDelete').focus();
+        };
+        actions.append(edit, remove);
+        card.append(head, body, actions);
+        for (const edge of ['n', 'e', 's', 'w', 'ne', 'se', 'sw', 'nw']) {
+          const grip = el('span', 'sticky-resize sticky-resize-' + edge);
+          grip.dataset.edge = edge;
+          grip.tabIndex = busy ? -1 : 0;
+          grip.setAttribute('role', 'button');
+          grip.setAttribute(
+            'aria-label',
+            '調整便利貼大小 ' +
+              {
+                n: '上邊',
+                e: '右邊',
+                s: '下邊',
+                w: '左邊',
+                ne: '右上角',
+                se: '右下角',
+                sw: '左下角',
+                nw: '左上角',
+              }[edge],
+          );
+          bindGesture(grip, card, note, edge);
+          card.append(grip);
+        }
+      } else card.append(head, body);
+      canvas.insertBefore(card, form);
+    }
+    if (editing) {
+      form.dataset.color = $('stickyColor').value;
+      place(
+        form,
+        stickyPosition({
+          ...editing,
+          width: Math.max(320, editing.width),
+          height: Math.max(340, editing.height),
+        }),
+      );
+    }
+  }
+  function show(title) {
+    beforeOpen?.();
+    focus = document.activeElement;
+    generation++;
+    data = null;
+    reading = false;
+    busy = false;
+    editing = null;
+    operation = null;
+    drag = null;
+    form.hidden = true;
+    $('stickyDeleteConfirm').hidden = true;
+    $('stickyRetry').hidden = true;
+    canvas.replaceChildren(form);
+    canvas.append(form);
+    $('stickyTitle').textContent = title;
+    $('stickyCount').textContent = '';
+    controls();
+    if (!dialog.open) dialog.showModal();
+    document.body.classList.add('sticky-viewing');
+    setScale($('stickyZoom').value);
+    viewport.scrollLeft = 0;
+    viewport.scrollTop = 0;
+    $('stickyClose').focus();
+  }
+  async function open(post, onClose) {
+    if (!context().board?.posts.some((p) => p.id === post.id && p.whiteboardEnabled)) return;
+    draft = null;
+    selected = post.id;
+    afterClose = onClose;
+    show(post.title);
+    message('正在載入便利貼…');
+    await load();
+  }
+  function openDraft({ title, notes = [], onChange, onClose }) {
+    draft = { title: title || '便利貼白板', onChange };
+    selected = 'draft';
+    afterClose = onClose;
+    show(draft.title);
+    data = {
+      postId: 'draft',
+      title: draft.title,
+      revision: 0,
+      canWrite: true,
+      notes: notes.map((n) => ({
+        ...n,
+        ...stickySize(n),
+        canManage: true,
+        authorName: context().identity?.name || '我',
+        revision: 1,
+      })),
+    };
+    paint();
+    message('點選顏色開始輸入；返回貼文後再發布。');
+  }
+  function sync() {
+    if (!selected) return;
+    if (draft) {
+      paint();
+      return;
+    }
+    const p = current();
+    if (!p?.whiteboardEnabled) {
+      void close(true);
+      return;
+    }
+    if (
+      !busy &&
+      !drag &&
+      (!data ||
+        data.revision !== p.whiteboardRevision ||
+        data.canWrite !==
+          (context().board.settings?.whiteboard !== false &&
+            !context().board.studentView &&
+            (!context().board.locked || context().board.role === 'teacher') &&
+            clientWindow(context().board, 'whiteboard', selected).open))
+    )
+      void load();
+  }
+  function thumbnail(notes = []) {
+    const ns = 'http://www.w3.org/2000/svg',
+      svg = document.createElementNS(ns, 'svg');
+    svg.classList.add('sticky-thumbnail');
+    svg.setAttribute('aria-hidden', 'true');
+    const usable = notes.filter((n) => Number.isFinite(n.x) && Number.isFinite(n.y));
+    let x = 0,
+      y = 0,
+      w = 800,
+      h = 500;
+    if (usable.length) {
+      x = Math.min(...usable.map((n) => n.x)) - 40;
+      y = Math.min(...usable.map((n) => n.y)) - 40;
+      w = Math.max(600, Math.max(...usable.map((n) => n.x + stickySize(n).width)) - x + 40);
+      h = Math.max(360, Math.max(...usable.map((n) => n.y + stickySize(n).height)) - y + 40);
+    }
+    svg.setAttribute('viewBox', [x, y, w, h].join(' '));
+    for (const n of usable) {
+      const size = stickySize(n),
+        rect = document.createElementNS(ns, 'rect');
+      for (const [k, v] of Object.entries({
+        x: n.x,
+        y: n.y,
+        width: size.width,
+        height: size.height,
+        rx: 4,
+        fill: STICKY_PALETTE[n.color] || STICKY_PALETTE.yellow,
+        stroke: '#566b5733',
+      }))
+        rect.setAttribute(k, String(v));
+      svg.append(rect);
+      const chars = Math.max(6, Math.floor((size.width - 24) / 14)),
+        lines =
+          (n.body || '').replace(/\s+/g, ' ').match(new RegExp('.{1,' + chars + '}', 'gu')) || [];
+      lines.slice(0, Math.min(5, Math.floor((size.height - 24) / 24))).forEach((line, i) => {
+        const text = document.createElementNS(ns, 'text');
+        text.setAttribute('x', n.x + 12);
+        text.setAttribute('y', n.y + 28 + i * 24);
+        text.setAttribute('font-size', '18');
+        text.setAttribute('fill', '#263932');
+        text.textContent = line;
+        svg.append(text);
+      });
+    }
+    return svg;
+  }
+  function card(post) {
+    if (!post.whiteboardEnabled) return null;
+    const cached = previews.get(post.id),
+      notes =
+        cached && cached.revision >= (post.whiteboardRevision || 0)
+          ? cached.notes
+          : post.stickyPreview || [];
+    const button = el('button', 'sticky-card-preview');
+    button.type = 'button';
+    button.append(
+      thumbnail(notes),
+      el('strong', '', '便利貼白板'),
+      el('small', '', (post.stickyCount || 0) + ' 張便利貼 · 點擊滿版開啟'),
+    );
+    button.onclick = () => open(post);
+    return button;
+  }
+  $('stickyClose').onclick = () => close();
+  $('stickyZoom').onchange = () => setScale($('stickyZoom').value);
+  $('stickyRetry').onclick = load;
+  $('stickyCancelEdit').onclick = cancelEdit;
+  $('stickyText').oninput = () => (operation = null);
+  $('stickyColor').onchange = () => {
+    operation = null;
+    form.dataset.color = $('stickyColor').value;
+  };
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    void commitEdit();
+  };
+  $('stickyCancelDelete').onclick = () => {
+    $('stickyDeleteConfirm').hidden = true;
+  };
+  $('stickyConfirmDelete').onclick = async () => {
+    const box = $('stickyDeleteConfirm'),
+      note = box.note;
+    if (
+      note &&
+      (await save({
+        kind: 'delete',
+        noteId: note.id,
+        baseRevision: note.revision,
+        operationId: id(),
+      }))
+    )
+      box.hidden = true;
+  };
+  dialog.addEventListener('cancel', (e) => {
+    e.preventDefault();
+    if (!$('stickyDeleteConfirm').hidden && !busy) {
+      $('stickyDeleteConfirm').hidden = true;
+      return;
+    }
+    void close();
+  });
+  dialog.addEventListener('close', () => {
+    if (selected) void close(true);
+  });
+  return {
+    open,
+    openDraft,
+    sync,
+    thumbnail,
+    card,
+    reset() {
+      previews.clear();
+      void close(true);
+    },
+  };
+}

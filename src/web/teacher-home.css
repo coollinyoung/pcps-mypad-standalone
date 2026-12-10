@@ -1,0 +1,521 @@
+/* 繁體中文註解版：版面與狀態樣式。hidden／角色類別控制呈現，真正權限仍由服務端檢查。
+   調整桌面樣式後也要檢查窄螢幕、對話框與全螢幕閱讀。 */
+/* 教師入口使用獨立版面；選定課程後保留原有共學牆的配色與功能。 */
+body.teacher-home {
+  background: #f6f8f6 !important;
+  background-image: none !important;
+}
+.teacher-home .hero,
+.teacher-home #board,
+.teacher-home #boardScrollDock,
+.teacher-home #newPostButton,
+.teacher-home #deletedBoardPanel,
+.teacher-home #joinPanel,
+.teacher-home .footer,
+.teacher-home #copyBoardButton,
+.teacher-home #newBoardButton,
+.teacher-home #studentViewButton,
+.teacher-home #teacherHomeButton,
+.teacher-home #menuButton {
+  display: none !important;
+}
+.teacher-home-page {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  min-height: calc(100dvh - 88px);
+  max-width: 1800px;
+  margin: 0 auto;
+  color: #203e37;
+}
+.home-sidebar {
+  background: #fff;
+  padding: 48px 25px;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid #e2e9e3;
+}
+.home-eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #698274;
+  margin: 0 0 14px;
+}
+.home-sidebar h2 {
+  font-size: 23px;
+  line-height: 1.5;
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
+}
+.home-email {
+  font-size: 13px;
+  color: #728078;
+  overflow-wrap: anywhere;
+  margin: 0 0 40px;
+  line-height: 1.6;
+}
+.home-navigation {
+  display: grid;
+  gap: 10px;
+}
+.home-navigation button {
+  background: transparent;
+  color: #587065;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  border: 1px solid transparent;
+  padding: 15px 13px;
+  border-radius: 12px;
+  font-size: 16px;
+  line-height: 1.4;
+}
+.home-navigation button:hover {
+  background: #f2f6f3;
+}
+.home-navigation button[aria-pressed="true"] {
+  background: #e8f0e9;
+  border-color: #dbe7dd;
+  color: #225044;
+  font-weight: 700;
+}
+.home-navigation button span {
+  font-size: 13px;
+  background: #fff8;
+  padding: 2px 9px;
+  border-radius: 7px;
+  min-width: 30px;
+  text-align: center;
+}
+.home-sidebar-note {
+  margin-top: 54px;
+  padding: 20px 4px;
+  border-top: 1px solid #dfe7e1;
+  font-size: 13px;
+  line-height: 1.9;
+  color: #77857c;
+}
+.home-sidebar-note strong {
+  color: #4b6759;
+  font-weight: 600;
+}
+.home-sidebar-note p {
+  margin: 8px 0 25px;
+}
+/* 帳號操作保留各自高度與焦點外框空間；長文字、放大字級也不互相擠壓。 */
+.home-account-actions {
+  display: grid;
+  gap: 14px;
+  flex: 0 0 auto;
+  min-width: 0;
+  margin-top: 8px;
+}
+.home-account-actions > button {
+  width: 100%;
+  min-height: 48px;
+  height: auto;
+  margin: 0;
+  padding: 12px 14px;
+  line-height: 1.5;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.home-content {
+  padding: 48px clamp(24px, 4vw, 64px) 64px;
+  min-width: 0;
+}
+.home-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 30px;
+}
+.home-heading h1 {
+  font-size: clamp(30px, 3vw, 42px);
+  letter-spacing: -1px;
+  margin: 0 0 12px;
+  line-height: 1.3;
+}
+.home-heading-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+#homeJoinDialog { width: min(460px, calc(100vw - 32px)); }
+#homeJoinDialog p { line-height: 1.7; }
+.home-subtitle {
+  color: #75857b;
+  font-size: 16px;
+  margin: 0;
+}
+.home-subtitle strong {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: #2f5c4a;
+}
+.home-create {
+  background: #174c3e;
+  color: #fff;
+  border-radius: 12px;
+  padding: 16px 22px;
+  white-space: nowrap;
+  font-size: 16px;
+  box-shadow: 0 4px 12px #174c3e10;
+}
+.home-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+.home-search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 100px;
+  border: 1px solid #dde5df;
+  border-radius: 12px;
+  background: #fff;
+  padding: 0 16px;
+}
+.home-search > span {
+  font-size: 29px;
+  color: #839387;
+}
+.home-search input {
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  width: 100%;
+  padding: 14px 0;
+  font-size: 15px;
+  outline-offset: 2px;
+}
+.home-sort {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  white-space: nowrap;
+  color: #6b7e70;
+}
+.home-sort select {
+  width: auto;
+  padding: 12px 30px 12px 12px;
+  border: 1px solid #dde5df;
+  border-radius: 10px;
+  background: #fff;
+  font-size: 14px;
+}
+.home-toolbar > .secondary {
+  font-size: 14px;
+  white-space: nowrap;
+  padding: 12px;
+}
+.home-feedback {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  color: #758479;
+  font-size: 13px;
+  margin-bottom: 22px;
+  min-height: 24px;
+}
+.home-feedback p {
+  margin: 0;
+}
+.home-feedback > span {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.home-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+  gap: 26px;
+}
+.home-card {
+  border: 1px solid #e0e7e1;
+  border-radius: 17px;
+  background: #fff;
+  overflow: hidden;
+  box-shadow: 0 3px 9px #23402e04;
+  transition:
+    transform 0.18s,
+    box-shadow 0.18s;
+  min-width: 0;
+}
+.home-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px #23402e0c;
+}
+.home-card-open {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+.home-card-open:focus-visible {
+  outline: 3px solid #287968;
+  outline-offset: -4px;
+  border-radius: 15px;
+}
+.home-card-cover {
+  height: 178px;
+  background: linear-gradient(130deg, #dce8d2, #ecf2de 55%, #f5e5bf);
+  position: relative;
+  overflow: hidden;
+}
+.home-card-role {
+  position: absolute;
+  left: 16px;
+  top: 15px;
+  padding: 5px 10px;
+  background: #ffffffeb;
+  border: 1px solid #fff9;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #46604d;
+  z-index: 1;
+}
+.home-card-mini {
+  position: absolute;
+  inset: 65px 30px -25px;
+  display: flex;
+  gap: 12px;
+  transform: rotate(-5deg);
+  opacity: 0.68;
+  pointer-events: none;
+}
+.home-card-mini > div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.home-card-mini i {
+  display: block;
+  background: #fff;
+  border: 1px solid #ffffffaa;
+  border-radius: 6px;
+  height: 40px;
+  box-shadow: 0 1px 5px #244c4010;
+}
+.home-card-mini i:first-child {
+  height: 13px;
+}
+.home-card-mini > div:nth-child(2) i:nth-child(2) {
+  height: 64px;
+}
+.home-card-info {
+  padding: 19px 20px 14px;
+}
+.home-card h3 {
+  font-size: 19px;
+  line-height: 1.55;
+  margin: 0 0 9px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  min-height: 59px;
+}
+.home-card-description {
+  font-size: 13px;
+  line-height: 1.7;
+  color: #7c877e;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  min-height: 44px;
+  margin: 0 0 15px;
+}
+.home-card-counts {
+  margin: 0;
+  font-size: 12px;
+  color: #536b59;
+}
+.home-card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 18px;
+  border-top: 1px solid #eef1ed;
+  gap: 8px;
+}
+.home-card-date {
+  font-size: 11px;
+  color: #8a968d;
+}
+.home-card-actions button {
+  font-size: 12px;
+  padding: 6px 9px;
+  min-height: 30px;
+  border-radius: 6px;
+}
+.home-create-card {
+  background: transparent;
+  border: 1.5px dashed #c6d5c8;
+  border-radius: 17px;
+  min-height: 350px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px;
+  color: #4c6b56;
+  transition: background 0.2s;
+}
+.home-create-card:hover {
+  background: #eaf1e9;
+}
+.home-create-plus {
+  display: grid;
+  place-items: center;
+  border: 1px solid #cedbcc;
+  border-radius: 50%;
+  width: 58px;
+  height: 58px;
+  font-size: 34px;
+  line-height: 1;
+  background: #ffffffaa;
+  margin-bottom: 8px;
+}
+.home-create-card strong {
+  font-size: 18px;
+}
+.home-create-card small {
+  font-size: 12px;
+  font-weight: 400;
+  color: #82907f;
+  text-align: center;
+  line-height: 1.8;
+}
+.home-empty {
+  margin: 24px 0;
+  color: #7d8b80;
+  text-align: center;
+  font-size: 15px;
+  padding: 24px;
+  line-height: 1.7;
+}
+@media (max-width: 1000px) {
+  .teacher-home-page {
+    grid-template-columns: 205px minmax(0, 1fr);
+  }
+  .home-sidebar {
+    padding: 35px 16px;
+  }
+  .home-content {
+    padding: 35px 24px;
+  }
+  .home-toolbar {
+    flex-wrap: wrap;
+  }
+  .home-search {
+    flex-basis: 100%;
+  }
+  .home-sort {
+    margin-left: auto;
+  }
+  .home-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .home-grid {
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  }
+}
+@media (max-width: 700px) {
+  .teacher-home-page {
+    display: block;
+  }
+  .home-sidebar {
+    padding: 22px 20px;
+    border-right: 0;
+    border-bottom: 1px solid #e0e8e1;
+  }
+  .home-sidebar .home-eyebrow,
+  .home-sidebar-note {
+    display: none;
+  }
+  .home-sidebar h2 {
+    font-size: 20px;
+  }
+  .home-email {
+    margin: 0 0 18px;
+  }
+  .home-navigation {
+    display: flex;
+    gap: 8px;
+    overflow: auto;
+    padding-bottom: 4px;
+  }
+  .home-navigation button {
+    padding: 10px;
+    min-width: max-content;
+    font-size: 13px;
+    gap: 10px;
+  }
+  .home-account-actions {
+    margin-top: 12px;
+  }
+  .home-content {
+    padding: 26px 18px;
+  }
+  .home-heading {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+  }
+  .home-heading-actions > button {
+    font-size: 13px;
+    padding: 12px;
+  }
+  .home-heading { flex-wrap: wrap; }
+  .home-heading .home-eyebrow {
+    display: none;
+  }
+  .home-heading h1 {
+    font-size: 28px;
+  }
+  .home-subtitle {
+    font-size: 13px;
+  }
+  .home-grid {
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 18px;
+  }
+  .home-create-card {
+    min-height: 150px;
+    gap: 8px;
+  }
+  .home-create-plus {
+    width: 42px;
+    height: 42px;
+    font-size: 27px;
+    margin: 0;
+  }
+  .home-card h3 {
+    min-height: 0;
+  }
+  .home-card-description {
+    min-height: 0;
+  }
+  .home-feedback {
+    align-items: flex-start;
+  }
+  .home-card-cover {
+    height: 190px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-card,
+  .home-create-card {
+    transition: none;
+  }
+}

@@ -1,0 +1,499 @@
+/* 繁體中文註解版：版面與狀態樣式。hidden／角色類別控制呈現，真正權限仍由服務端檢查。
+   調整桌面樣式後也要檢查窄螢幕、對話框與全螢幕閱讀。 */
+body.post-viewing {
+  overflow: hidden;
+}
+.youtube-card {
+  margin: 12px 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #182522;
+}
+.youtube-preview {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16/9;
+  display: block;
+  padding: 0 !important;
+  border-radius: 0;
+  background: linear-gradient(145deg, #203e3a, #17201f) !important;
+  color: #fff !important;
+  text-align: center;
+  overflow: hidden;
+}
+.youtube-preview img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.2s;
+}
+.youtube-preview:hover img {
+  transform: scale(1.025);
+}
+.youtube-play {
+  position: absolute;
+  left: 50%;
+  top: 43%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: #e52222;
+  color: white;
+  width: 62px;
+  height: 44px;
+  font-size: 23px;
+  box-shadow: 0 2px 12px #0005;
+  padding-left: 3px;
+}
+.youtube-caption {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  padding: 20px 8px 10px;
+  background: linear-gradient(transparent, #000b);
+  font-size: 0.8rem;
+  text-shadow: 0 1px 3px #000;
+}
+.post-viewer-card .youtube-card {
+  display: none;
+}
+.post-viewer-video {
+  width: 100%;
+  height: 100%;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  overflow: auto;
+  background: #18211f;
+}
+.youtube-player-frame {
+  flex: none;
+  width: 100%;
+  aspect-ratio: 16/9;
+  min-height: 200px;
+  background: #000;
+}
+.youtube-player-frame iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.youtube-player-note {
+  margin: 0;
+  color: #d0ded7;
+  font-size: 0.85rem;
+  line-height: 1.8;
+}
+.youtube-player-note a {
+  display: inline-block;
+  margin-left: 6px;
+  color: #fff2b6;
+  font-weight: 700;
+  text-decoration: underline;
+}
+@media (max-width: 760px) {
+  .post-viewer-video {
+    padding: 12px;
+  }
+  .youtube-player-frame {
+    min-height: 200px;
+  }
+  .youtube-player-note {
+    font-size: 0.8rem;
+  }
+}
+.card {
+  position: relative;
+}
+.card > h3 {
+  cursor: pointer;
+}
+.card > .post-open {
+  position: absolute;
+  right: 49px;
+  top: 14px;
+  padding: 4px;
+  width: 30px;
+  height: 30px;
+  color: inherit;
+  background: transparent;
+  font-size: 1.3rem;
+  opacity: 0.7;
+}
+.card > .post-open:hover {
+  opacity: 1;
+  background: #8882;
+}
+.card > h3 {
+  padding-right: 38px;
+}
+.card-attachment img {
+  cursor: zoom-in;
+}
+.pdf-card-preview {
+  width: 100%;
+  min-height: 190px;
+  flex-direction: column;
+  padding: 22px !important;
+  gap: 14px !important;
+  background: #fffefa !important;
+  color: #384b49 !important;
+  overflow-wrap: anywhere;
+}
+.pdf-card-preview small {
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: #657671;
+}
+.pdf-card-icon {
+  padding: 20px 15px;
+  border: 1px solid #c8d1cc;
+  border-radius: 5px;
+  color: #bb5260;
+  font-size: 1.4rem;
+  background: linear-gradient(135deg, #f2f5f2 88%, #dce6e0 88%);
+}
+.post-view-placeholder {
+  display: grid;
+  place-items: center;
+  border: 2px dashed #fff9;
+  border-radius: 22px;
+  padding: 20px;
+  color: #57635d;
+  background: #fff5;
+  font-size: 0.9rem;
+}
+dialog.post-viewer {
+  position: fixed;
+  inset: 0;
+  width: calc(100vw - 24px);
+  max-width: none;
+  height: calc(100dvh - 24px);
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  background: #fffefa;
+  color: #233b35;
+  overflow: hidden;
+  box-shadow: 0 20px 80px #0005;
+}
+.post-viewer::backdrop {
+  background: #14211dd9;
+}
+.post-viewer[open] {
+  display: flex;
+  flex-direction: column;
+}
+.post-viewer-header {
+  flex: none;
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 12px 18px;
+  border-bottom: 1px solid #e1e6e2;
+  background: #fffefa;
+}
+.reader-icon {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  background: #eaf0ec;
+  color: #29453e;
+  border-radius: 50%;
+  font-size: 1.7rem;
+  font-weight: 400;
+}
+.reader-icon:hover {
+  background: #d6e5dd;
+}
+.post-viewer-heading {
+  flex: 1;
+  min-width: 0;
+}
+.post-viewer-heading p {
+  margin: 0;
+  color: #63766e;
+  font-size: 0.75rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.post-viewer-heading h2 {
+  margin: 4px 0 0;
+  font-size: 1.05rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.post-viewer-navigation {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.post-viewer-navigation > span {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  font-size: 0.85rem;
+  color: #65736c;
+  margin-right: 6px;
+}
+.post-viewer-layout {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(290px, 370px);
+}
+.post-viewer-media {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #e5e8e5;
+  border-right: 1px solid #dbe1dc;
+}
+.post-media-toolbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f2f5f1;
+  border-bottom: 1px solid #d9e1dc;
+}
+.post-media-toolbar select {
+  flex: 1;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid #ced8d0;
+  border-radius: 8px;
+  color: #2d4940;
+  background: #fff;
+}
+.post-viewer-stage {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+}
+.post-viewer-stage > img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  padding: 16px;
+}
+.post-viewer-pdf {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.pdf-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 14px;
+  background: #f4f5f4;
+  border-bottom: 1px solid #cdd4cf;
+  flex-wrap: wrap;
+  font-size: 0.85rem;
+}
+.pdf-toolbar input {
+  width: 58px;
+  border: 1px solid #bacbc0;
+  border-radius: 6px;
+  padding: 7px;
+  text-align: center;
+  background: white;
+}
+.pdf-page-label {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+.pdf-toolbar select {
+  margin-left: auto;
+  max-width: 150px;
+  border: 1px solid #bacbc0;
+  border-radius: 6px;
+  padding: 8px;
+  color: #29453e;
+  background: #fff;
+}
+.pdf-toolbar .reader-icon {
+  width: 32px;
+  height: 32px;
+}
+.pdf-page-stage {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 20px;
+  overscroll-behavior: contain;
+  text-align: center;
+}
+.pdf-page-stage canvas {
+  display: block;
+  margin: 0 auto;
+  background: white;
+  box-shadow: 0 3px 18px #182b1925;
+  max-width: none;
+}
+.post-media-status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+  min-height: 36px;
+  padding: 5px 15px;
+  color: #52675b;
+  font-size: 0.85rem;
+  background: #f2f5f1;
+}
+.post-media-status:has(#postViewerStatus:empty):has(#postViewerRetry[hidden]) {
+  min-height: 0;
+  padding: 0;
+}
+.post-viewer-fallback {
+  max-width: 500px;
+  padding: 48px;
+  text-align: center;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.9;
+}
+.post-viewer-card {
+  min-height: 0;
+  overflow: auto;
+  padding: 22px;
+  background: #fffefa;
+  overscroll-behavior: contain;
+}
+.post-viewer-card > .card {
+  width: 100%;
+  margin: 0;
+  box-shadow: none;
+  border-radius: 14px;
+  min-height: 100%;
+  padding: 24px;
+}
+.post-viewer-card .card > h3 {
+  padding: 0;
+  font-size: 1.4rem;
+  cursor: text;
+  user-select: text;
+}
+.post-viewer-card .card > p {
+  font-size: 1rem;
+  line-height: 1.8;
+}
+.post-viewer-card .card > .post-open,
+.post-viewer-card .post-drag-handle,
+.post-viewer-card .post-menu,
+.post-viewer-card .card-attachment,
+.post-viewer-card .photo-album {
+  display: none;
+}
+.post-viewer-card .comment-list {
+  max-height: none;
+}
+.post-viewer-text .post-viewer-layout {
+  display: block;
+  overflow: auto;
+}
+.post-viewer-text .post-viewer-card {
+  max-width: 900px;
+  margin: auto;
+  min-height: 100%;
+  height: 100%;
+}
+.post-viewer-text .post-viewer-card > .card {
+  padding: 40px;
+}
+.post-viewer-text .post-viewer-card .card > h3 {
+  font-size: clamp(1.5rem, 3vw, 2.2rem);
+}
+.post-viewer-text .post-viewer-card .card > p {
+  font-size: 1.2rem;
+}
+@media (max-width: 760px) {
+  dialog.post-viewer {
+    width: 100vw;
+    height: 100dvh;
+    border-radius: 0;
+  }
+  .post-viewer-header {
+    gap: 9px;
+    padding: 10px;
+    min-height: 66px;
+  }
+  .post-viewer-navigation {
+    gap: 4px;
+  }
+  .post-viewer-navigation > span {
+    display: none;
+  }
+  .post-viewer-header .reader-icon {
+    width: 36px;
+    height: 36px;
+  }
+  .post-viewer-layout {
+    display: flex;
+    flex-direction: column;
+    overflow: auto;
+  }
+  .post-viewer-media {
+    flex: none;
+    height: 62dvh;
+    min-height: 330px;
+    border-right: 0;
+    border-bottom: 1px solid #dbe1dc;
+  }
+  .post-viewer-card {
+    flex: none;
+    overflow: visible;
+    padding: 12px;
+  }
+  .post-viewer-card > .card {
+    padding: 20px;
+    min-height: 0;
+  }
+  .post-media-toolbar {
+    padding: 8px;
+    gap: 5px;
+  }
+  .post-media-toolbar .reader-icon {
+    width: 30px;
+    height: 30px;
+  }
+  .post-viewer-text .post-viewer-card {
+    height: auto;
+  }
+  .post-viewer-text .post-viewer-card > .card {
+    padding: 24px;
+  }
+  .pdf-toolbar {
+    padding: 7px;
+    gap: 5px;
+  }
+  .pdf-toolbar select {
+    max-width: 116px;
+  }
+  .pdf-toolbar input {
+    width: 48px;
+  }
+}

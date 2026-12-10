@@ -1,0 +1,512 @@
+/** 真實 Chromium、獨立測試瀏覽器與暫存 SQLite；不操控使用者的 Google 登入或既有 Chrome。 */
+import test from "node:test";
+import assert from "node:assert/strict";
+import path from "node:path";
+import { mkdirSync } from "node:fs";
+import { chromium } from "playwright";
+import { startServer } from "../src/server/server.mjs";
+import { hash, randomId } from "../src/server/database.mjs";
+import {
+  temporary,
+  vault,
+  teacher,
+  student,
+  operation,
+  png,
+} from "./helpers.mjs";
+import { pdfFixture } from "./pdf-fixture.mjs";
+
+async function browserFixture(t) {
+  const service = await startServer({
+    directory: temporary(),
+    dist: path.resolve("dist"),
+    port: 0,
+    host: "127.0.0.1",
+    vault,
+  });
+  t.after(() => service.close());
+
+  service.boards.initialize(teacher);
+  const call = (name, args = [], identity = teacher) =>
+    service.boards.call("", name, args, identity, service.localUrl);
+  call("joinClass", [service.store.board("").meta.joinCode], student);
+  const browser = await chromium.launch({ channel: "chrome", headless: true });
+  t.after(() => browser.close());
+  async function pageFor(identity) {
+    const token = randomId();
+    service.store.put("session", hash(token), { identity }, 600000);
+    const context = await browser.newContext({
+      viewport: { width: 1440, height: 1000 },
+    });
+    context.setDefaultTimeout(10000);
+    await context.addInitScript(
+      ({ token, identity }) => {
+        if (!sessionStorage.getItem("mypad:session"))
+          sessionStorage.setItem(
+            "mypad:session",
+            JSON.stringify({ token, identity }),
+          );
+      },
+      { token, identity },
+    );
+    return context.newPage();
+  }
+  return { service, call, browser, pageFor };
+}
+test("browser: teacher home, selected board, post composer, saved text and refresh", async (t) => {
+  const { service, call, pageFor } = await browserFixture(t),
+    page = await pageFor(teacher),
+    errors = [];
+  page.on("pageerror", (e) => {
+    errors.push(e.message);
+    t.diagnostic(e.message);
+  });
+  call("createBlankBoard", [
+    { operationId: operation(), title: "第二門教師課程" },
+  ]);
+  await page.goto(service.localUrl);
+  await page.locator("#homeGrid .home-card").first().waitFor();
+  assert.equal(await page.locator("#homeTotal").innerText(), "2");
+  assert.equal(await page.locator("#loginButton").isVisible(), false);
+  await page.goto(service.localUrl + "?view=board");
+  await page.locator("#board:not([hidden])").waitFor();
+  await page.locator("#newPostButton").click();
+  await page.locator("#postTitle").fill("Windows 瀏覽器實測");
+  await page.locator("#postBody").fill("在老師電腦保存的貼文");
+  await page.locator("#postForm").evaluate((form) => form.requestSubmit());
+  await page
+    .getByRole("heading", { name: "Windows 瀏覽器實測", exact: true })
+    .waitFor();
+  await page.reload();
+  await page
+    .getByRole("heading", { name: "Windows 瀏覽器實測", exact: true })
+    .waitFor();
+  assert.equal(
+    service.store.board("").data.posts[0].title,
+    "Windows 瀏覽器實測",
+  );
+  assert.deepEqual(errors, []);
+  mkdirSync("artifacts", { recursive: true });
+  await page.screenshot({ path: "artifacts/board-browser.png" });
+});
+
+test("browser: main entrance code opens selected course and keeps login, post and course after reload", async (t) => {
+  const { service, call, pageFor } = await browserFixture(t),
+    course = call("createBlankBoard", [
+      { operationId: operation(), title: "代碼選課測試" },
+    ]),
+    row = service.store.board(course.boardId),
+    page = await pageFor({
+      sub: "new-student",
+      email: "new@example.test",
+      name: "新同學",
+    });
+  row.meta.joinCode = "012345";
+  service.store.saveBoard(row);
+  // 新學生還沒有課程，只有第一次加入才需要代碼。
+  await page.goto(service.localUrl);
+  await page.locator("#homeEmpty:not([hidden])").waitFor();
+  assert.equal(await page.locator("#homeTotal").innerText(), "0");
+  assert.equal(await page.locator("#homeCreate").isVisible(), false);
+  await page.locator("#homeJoin").click();
+  await page.locator("#homeJoinCode").fill(" ０１２３４５ ");
+  assert.equal(await page.locator("#homeJoinCode").inputValue(), "012345");
+  await page.locator("#homeJoinSubmit").click();
+  await page.waitForURL(
+    (url) => url.searchParams.get("board") === course.boardId,
+  );
+  await page.locator("#board:not([hidden])").waitFor();
+  assert.equal(await page.locator("#loginButton").isVisible(), false);
+  await page.locator("#newPostButton").click();
+  await page.locator("#postTitle").fill("依代碼選課後投稿");
+  await page.locator("#postBody").fill("刷新後保留同一門課的內容。");
+  await page.locator("#postForm").evaluate((form) => form.requestSubmit());
+  await page
+    .getByRole("heading", { name: "依代碼選課後投稿", exact: true })
+    .waitFor();
+  await page.reload();
+  await page
+    .getByRole("heading", { name: "依代碼選課後投稿", exact: true })
+    .waitFor();
+  assert.equal(new URL(page.url()).searchParams.get("board"), course.boardId);
+  assert.equal(service.store.board("").data.posts.length, 0);
+  assert.equal(service.store.board(course.boardId).data.posts.length, 1);
+});
+test("browser: one joined board stays on the dashboard across visits, new sessions and changed code", async (t) => {
+  const { service, pageFor } = await browserFixture(t);
+  const row = service.store.board("");
+  row.meta.joinCode = "876543";
+  service.store.saveBoard(row);
+  for (let login = 0; login < 2; login++) {
+    const page = await pageFor(student);
+    for (let visit = 0; visit < 2; visit++) {
+      await page.goto(service.localUrl);
+      await page.locator("#homeGrid .home-card-open").waitFor();
+      assert.equal(new URL(page.url()).search, "");
+      assert.equal(await page.locator("#homeTotal").innerText(), "1");
+      assert.equal(await page.locator("#board").isVisible(), false);
+      assert.equal(await page.locator("#joinPanel").isVisible(), false);
+      assert.equal(await page.locator("#homeCreate").isVisible(), false);
+      assert.equal(
+        await page.locator("#homeGrid .board-delete-button").count(),
+        0,
+      );
+    }
+    await page.reload();
+    await page.locator("#homeGrid .home-card-open").waitFor();
+    await page.locator("#homeGrid .home-card-open").click();
+    await page.locator("#board:not([hidden])").waitFor();
+    await page.reload();
+    await page.locator("#board:not([hidden])").waitFor();
+    await page.locator("#teacherHomeButton").click();
+    await page.locator("#homeGrid .home-card-open").waitFor();
+    await page.locator("#homeJoin").click();
+    await page.locator("#homeJoinDialog[open]").waitFor();
+    await page.locator("#homeJoinCancel").click();
+    assert.equal(await page.locator("#homeJoinDialog").isVisible(), false);
+  }
+});
+test("browser: multiple joined boards show searchable cards and another board can still be joined", async (t) => {
+  const { service, call, pageFor } = await browserFixture(t),
+    course = call("createBlankBoard", [
+      { operationId: operation(), title: "自然課程" },
+    ]),
+    otherCourse = call("createBlankBoard", [
+      { operationId: operation(), title: "下一門課程" },
+    ]);
+  service.boards.call(
+    course.boardId,
+    "joinClass",
+    [course.joinCode],
+    student,
+    service.localUrl,
+  );
+  const page = await pageFor(student);
+  await page.goto(service.localUrl);
+  await page.locator("#homeGrid .home-card").nth(1).waitFor();
+  assert.equal(await page.locator("#homeTotal").innerText(), "2");
+  assert.equal(
+    await page
+      .getByRole("link", { name: "開啟看板：下一門課程", exact: true })
+      .count(),
+    0,
+  );
+  await page.locator("#homeSearch").fill("自然");
+  assert.equal(await page.locator("#homeGrid .home-card").count(), 1);
+  await page
+    .getByRole("link", { name: "開啟看板：自然課程", exact: true })
+    .click();
+  await page.waitForURL(
+    (url) => url.searchParams.get("board") === course.boardId,
+  );
+  await page.locator("#board:not([hidden])").waitFor();
+  await page.locator("#teacherHomeButton").click();
+  await page.locator("#homeJoin:not([disabled])").waitFor();
+  await page.locator("#homeJoin").click();
+  await page.locator("#homeJoinCode").fill(otherCourse.joinCode);
+  await page.locator("#homeJoinSubmit").click();
+  await page.waitForURL(
+    (url) => url.searchParams.get("board") === otherCourse.boardId,
+  );
+  await page.locator("#board:not([hidden])").waitFor();
+});
+test("browser: dashboard network failure offers retry without forcing another class code", async (t) => {
+  const { service, pageFor } = await browserFixture(t),
+    page = await pageFor(student);
+  await page.route("**/api/rpc", (route) =>
+    route.request().postDataJSON().name === "listMyBoards"
+      ? route.abort()
+      : route.continue(),
+  );
+  await page.goto(service.localUrl);
+  await page.locator("#homeRetry:not([hidden])").waitFor();
+  assert.equal(await page.locator("#joinPanel").isVisible(), false);
+  assert.equal(await page.locator("#homeCreate").isVisible(), false);
+  await page.unroute("**/api/rpc");
+  await page.locator("#homeRetry").click();
+  await page.locator("#homeGrid .home-card-open").waitFor();
+  assert.equal(await page.locator("#homeTotal").innerText(), "1");
+});
+test("browser: mixed teacher and student roles share one dashboard with per-board management and mobile layout", async (t) => {
+  const { service, call, pageFor } = await browserFixture(t),
+    course = call("createBlankBoard", [
+      { operationId: operation(), title: "協同教學課程" },
+    ]);
+  service.boards.call(
+    course.boardId,
+    "joinClass",
+    [course.joinCode],
+    student,
+    service.localUrl,
+  );
+  service.store.setSetting("ntpcVerified:" + hash(student.sub), {
+    ...student,
+    affiliations: [{ role: "教師" }],
+  });
+  service.boards.call(
+    course.boardId,
+    "setCoTeacher",
+    [
+      {
+        operationId: operation(),
+        action: "add",
+        sub: student.sub,
+        baseRevision: 1,
+      },
+    ],
+    teacher,
+    service.localUrl,
+  );
+  service.boards.call(
+    course.boardId,
+    "createBlankBoard",
+    [{ operationId: operation(), title: "協同建立課程" }],
+    student,
+    service.localUrl,
+  );
+  const page = await pageFor(student);
+  await page.goto(service.localUrl);
+  await page.locator("#homeGrid .home-card").nth(2).waitFor();
+  assert.equal(await page.locator("#homeTotal").innerText(), "3");
+  assert.equal(await page.locator("#homeCreate").isVisible(), true);
+  assert.equal(await page.locator("#homeGrid .board-delete-button").count(), 2);
+  await page.locator('[data-home-filter="joined"]').click();
+  assert.equal(await page.locator("#homeGrid .home-card").count(), 1);
+  assert.equal(await page.locator("#homeGrid .board-delete-button").count(), 0);
+  await page.locator('[data-home-filter="shared"]').click();
+  assert.equal(await page.locator("#homeGrid .home-card").count(), 2);
+  await page.locator('[data-home-filter="all"]').click();
+  await page.screenshot({
+    path: "artifacts/my-boards-desktop.png",
+    fullPage: true,
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  assert.equal(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth > innerWidth,
+    ),
+    false,
+  );
+  await page.screenshot({
+    path: "artifacts/my-boards-mobile.png",
+    fullPage: true,
+  });
+});
+test("browser: private PDF opens, changes pages, zooms and Escape returns to board", async (t) => {
+  const { service, call, pageFor } = await browserFixture(t),
+    page = await pageFor(student),
+    assetId = operation();
+  call("uploadAttachment", [
+    {
+      id: assetId,
+      name: "兩頁測試.pdf",
+      mime: "application/pdf",
+      base64: Buffer.from(pdfFixture()).toString("base64"),
+    },
+  ]);
+  call("submitPost", [
+    {
+      operationId: operation(),
+      title: "PDF 教材",
+      body: "翻頁縮放測試",
+      sectionId: "share",
+      attachmentIds: [assetId],
+    },
+  ]);
+  const errors = [];
+  page.on("pageerror", (e) => {
+    errors.push(e.message);
+    t.diagnostic(e.message);
+  });
+  await page.goto(service.localUrl + "?view=board");
+  await page.getByRole("heading", { name: "PDF 教材", exact: true }).click();
+  await page
+    .locator('#postViewerCanvas[aria-label="PDF 第 1 頁，共 2 頁"]')
+    .waitFor();
+  await page.locator("#postViewerPageNext").click();
+  await page
+    .locator('#postViewerCanvas[aria-label="PDF 第 2 頁，共 2 頁"]')
+    .waitFor();
+  await page.locator("#postViewerZoom").selectOption("1.5");
+  await page.waitForFunction(
+    () =>
+      parseFloat(document.getElementById("postViewerCanvas").style.width) > 800,
+  );
+  await page.screenshot({ path: "artifacts/pdf-reader-browser.png" });
+  await page.keyboard.press("Escape");
+  assert.equal(
+    await page.locator("#postViewer").evaluate((e) => e.open),
+    false,
+  );
+  assert.equal(await page.locator("#board").isVisible(), true);
+  assert.deepEqual(errors, []);
+});
+test("browser: student whiteboard opens full size, six colors, saved note and close", async (t) => {
+  const { service, call, pageFor } = await browserFixture(t),
+    page = await pageFor(student);
+  const p = call("submitPost", [
+    {
+      operationId: operation(),
+      title: "便利貼課程",
+      body: "一起討論",
+      sectionId: "share",
+      whiteboardEnabled: true,
+    },
+  ]);
+  await page.goto(service.localUrl + "?view=board");
+  await page.locator("#board .sticky-card-preview").first().click();
+  await page.locator("#stickyDialog[open]").waitFor();
+  assert.equal(await page.locator("#stickyPalette button").count(), 6);
+  const bounds = await page.locator("#stickyDialog").boundingBox();
+  assert.ok(bounds.width > 1400);
+  assert.ok(bounds.height > 950);
+  await page.locator("#stickyPalette button").first().click();
+  await page.locator("#stickyText").fill("課堂想法 https://example.com/lesson");
+  await page.locator("#stickySave").click();
+  await page
+    .locator('#stickyCanvas a[href="https://example.com/lesson"]')
+    .waitFor();
+  assert.equal(
+    await page.locator("#stickyCanvas a").first().getAttribute("target"),
+    "_blank",
+  );
+  await page.keyboard.press("Escape");
+  assert.equal(
+    await page.locator("#stickyDialog").evaluate((e) => e.open),
+    false,
+  );
+  await page.reload();
+  await page.locator("#board .sticky-card-preview").first().click();
+  await page
+    .locator('#stickyCanvas a[href="https://example.com/lesson"]')
+    .waitFor();
+  assert.equal(
+    service.store.board("").data.posts.find((x) => x.id === p.id).stickyNotes
+      .length,
+    1,
+  );
+});
+test("browser: teacher changes word cloud and student receives automatic title/clear updates", async (t) => {
+  const { service, call, pageFor } = await browserFixture(t),
+    teacherPage = await pageFor(teacher),
+    studentPage = await pageFor(student),
+    activityId = operation();
+  call("createWordCloud", [{ operationId: activityId, title: "同步原題" }]);
+  call(
+    "submitWordCloud",
+    [
+      {
+        operationId: operation(),
+        activityId,
+        baseRevision: 0,
+        words: ["合作"],
+      },
+    ],
+    student,
+  );
+  for (const page of [teacherPage, studentPage]) {
+    await page.goto(service.localUrl + "?view=board&wordcloud=" + activityId);
+    await page.locator("#wordCloudDialog[open]").waitFor();
+  }
+  await teacherPage.locator("#cloudEditTitle").click();
+  await teacherPage.locator("#cloudNewTitle").fill("同步新題");
+  const titleStarted = Date.now();
+  await teacherPage
+    .locator("#cloudTitleForm")
+    .evaluate((f) => f.requestSubmit());
+  await studentPage
+    .locator("#cloudQuestion")
+    .filter({ hasText: "同步新題" })
+    .waitFor();
+  const titleMs = Date.now() - titleStarted;
+  assert.equal(service.store.board("").data.wordClouds[0].answers.length, 1);
+  await teacherPage.locator("#cloudClearResults").click();
+  await teacherPage.locator("#cancelCloudClear").click();
+  assert.equal(service.store.board("").data.wordClouds[0].answers.length, 1);
+  await teacherPage.locator("#cloudClearResults").click();
+  const clearStarted = Date.now();
+  await teacherPage.locator("#confirmCloudClear").click();
+  await studentPage.locator("#cloudNoAnswers:not([hidden])").waitFor();
+  const clearMs = Date.now() - clearStarted;
+  assert.equal(service.store.board("").data.wordClouds[0].answers.length, 0);
+  assert.ok(titleMs < 5000);
+  assert.ok(clearMs < 5000);
+  t.diagnostic(
+    JSON.stringify({
+      localTwoBrowserTitleMs: titleMs,
+      localTwoBrowserClearMs: clearMs,
+      not250StudentLoadTest: true,
+    }),
+  );
+  assert.equal(await studentPage.locator("#cloudEditTitle").isVisible(), false);
+  await studentPage.reload();
+  await studentPage
+    .locator("#cloudQuestion")
+    .filter({ hasText: "同步新題" })
+    .waitFor();
+});
+
+test("browser: teacher and student shortcut tabs restore identity and always show the board chooser", async (t) => {
+  const { service, browser, call } = await browserFixture(t);
+  call("createBlankBoard", [
+    { operationId: operation(), title: "捷徑第二門課" },
+  ]);
+  for (const identity of [teacher, student]) {
+    const context = await browser.newContext();
+    context.setDefaultTimeout(10000);
+    const token = randomId();
+    service.store.put("session", hash(token), { identity }, 600000);
+    const original = await context.newPage();
+    await original.goto(service.localUrl + "?view=board");
+    await original.evaluate(async (token) => {
+      const r = await fetch("/api/rpc", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-MyPad-Request": "1" },
+        body: JSON.stringify({ name: "resumeLogin", args: [token] }),
+      });
+      if (!r.ok) throw Error("could not establish test session");
+    }, token);
+    // 與桌面捷徑一樣，新分頁沒有 sessionStorage，只帶同站 Cookie。
+    const page = await context.newPage();
+    await page.goto(service.localUrl + "?view=home");
+    await page.locator("#homeGrid .home-card").first().waitFor();
+    assert.equal(
+      await page.locator("#homeTotal").innerText(),
+      identity === teacher ? "2" : "1",
+    );
+    assert.equal(await page.locator("#loginButton").isVisible(), false);
+    assert.equal(
+      await page.evaluate(
+        () => JSON.parse(sessionStorage.getItem("mypad:session")).identity.sub,
+      ),
+      identity.sub,
+    );
+    assert.equal(
+      await page.evaluate(() => document.cookie.includes("mypad_session")),
+      false,
+    );
+    await page.reload();
+    await page.locator("#homeGrid .home-card").first().waitFor();
+    await page.evaluate(
+      async (token) =>
+        fetch("/api/rpc", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-MyPad-Request": "1",
+          },
+          body: JSON.stringify({ name: "logout", args: [token] }),
+        }),
+      token,
+    );
+    const loggedOut = await context.newPage();
+    await loggedOut.goto(service.localUrl + "?view=home");
+    await loggedOut.locator("#loginPanel:not([hidden])").waitFor();
+    assert.equal(
+      await loggedOut.locator("#boardTitle").innerText(),
+      "我的看板",
+    );
+    assert.equal(await loggedOut.locator("#teacherHome").isVisible(), false);
+    await context.close();
+  }
+});

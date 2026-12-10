@@ -1,0 +1,314 @@
+/**
+ * 【繁體中文註解版】我的看板及整板複製介面
+ * 讓老師選擇看板、輸入副本名稱並追蹤分段複製進度。大型附件可能需要多次請求才能完成。
+ * 操作重試保留 operationId；畫面不能在伺服器確認所有附件完成之前宣稱副本已可使用。
+ * 閱讀索引：README.md、docs/ARCHITECTURE.md；沿用 MyPad 共用資料規則，Windows 持久化見 src/server。
+ */
+import { setupBoardDeletion } from './board-delete-client.js';
+/**
+ * setupBoardCopies — 讓老師選擇看板、輸入副本名稱並追蹤分段複製進度。大型附件可能需要多次請求才能完成。
+ * 相依介面由主控制器注入；註冊事件後回傳同步／重置方法，讓登入切換與資料刷新能統一管理這個功能。
+ */
+export function setupBoardCopies({
+  api,
+  context,
+  id,
+  store,
+  handle,
+  refresh = async () => {},
+  onList = null,
+}) {
+  const $ = (name) => document.getElementById(name),
+    dialog = $('boardCopyDialog'),
+    listDialog = $('boardsDialog');
+  let busy = false,
+    pending = null,
+    owner = null,
+    generation = 0,
+    migrationTarget = null;
+  const canManage = () =>
+    (context().board?.role === 'teacher' || context().home?.authorized) &&
+    !context().board?.studentView &&
+    !document.body.dataset.embed;
+  const canCopy = () =>
+    canManage() &&
+    context().board?.role === 'teacher' &&
+    !context().home?.active &&
+    !context().board?.deleted;
+  const deletion = setupBoardDeletion({
+    api,
+    context,
+    id,
+    canManage,
+    handle,
+    onDone: async (r) => {
+      await (onList ? onList() : list());
+      if (r?.boardId === (document.body.dataset.board || '')) await refresh();
+    },
+  });
+  const key = () => 'mypad:board-copy:' + context().identity?.sub;
+  function sync() {
+    const visible = canCopy();
+    $('copyBoardButton').hidden = !visible;
+    $('myBoardsButton').hidden = !canManage();
+    $('deletedMyBoards').hidden = !canManage();
+    $('copyBoardButton').disabled = busy;
+    $('myBoardsButton').disabled = busy;
+    const sub = context().identity?.sub;
+    if (sub !== owner) {
+      owner = sub;
+      try {
+        pending = JSON.parse(store.get(key()) || 'null');
+      } catch {
+        pending = null;
+      }
+    }
+  }
+  function open() {
+    sync();
+    if (!canCopy() || busy) return;
+    $('boardCopyTitleInput').value =
+      pending?.title || context().board.title.slice(0, 116) + '（副本）';
+    $('boardCopyTitleInput').disabled = !!pending;
+    $('boardCopyCreate').hidden = false;
+    $('boardCopyCreate').disabled = false;
+    $('boardCopyCreate').textContent = pending ? '確認／重試複製' : '建立副本';
+    $('boardCopyOpen').hidden = true;
+    $('boardCopyStatus').textContent = pending ? '上次複製尚未確認，重試會接續同一個副本。' : '';
+    dialog.showModal();
+    (pending ? $('boardCopyCreate') : $('boardCopyTitleInput')).focus();
+  }
+  async function copy() {
+    if (!canCopy() || busy) return;
+    if (!pending) {
+      const title = $('boardCopyTitleInput').value.trim();
+      if (!title || title.length > 120) {
+        $('boardCopyStatus').textContent = '請填寫 1～120 字的看板名稱。';
+        return;
+      }
+      pending = { operationId: id(), title, baseVersion: context().board.version };
+      store.set(key(), JSON.stringify(pending));
+    }
+    const token = context().token,
+      run = ++generation;
+    busy = true;
+    sync();
+    $('boardCopyTitleInput').disabled = true;
+    $('boardCopyCreate').disabled = true;
+    $('boardCopyClose').disabled = true;
+    $('boardCopyStatus').textContent = '正在建立獨立看板，請稍候…';
+    try {
+      let r;
+      do {
+        r = await api('copyBoard', token, pending);
+        if (run !== generation || token !== context().token) return;
+        if (r.inProgress)
+          $('boardCopyStatus').textContent =
+            (r.phase === 'verify' ? '正在核對附件' : '正在複製附件') +
+            '：' +
+            r.copied +
+            ' / ' +
+            r.total +
+            '。請保持此視窗開啟；中斷後可接續。';
+      } while (r.inProgress);
+      if (!r.saved) throw Error('尚未確認副本保存，請重試。');
+      store.remove(key());
+      pending = null;
+      $('boardCopyCreate').hidden = true;
+      $('boardCopyStatus').textContent =
+        '已建立「' +
+        r.title +
+        '」：' +
+        r.sectionCount +
+        ' 個欄位、' +
+        r.postCount +
+        ' 篇貼文。新班級代碼：' +
+        r.joinCode +
+        '。';
+      $('boardCopyOpen').href = r.url;
+      $('boardCopyOpen').hidden = false;
+      $('boardCopyOpen').focus();
+    } catch (e) {
+      if (run !== generation) return;
+      const definitive = [
+        'INVALID_INPUT',
+        'FORBIDDEN',
+        'BOARD_COPY_CONFLICT',
+        'COPY_CONFLICT',
+        'COPY_FILE',
+        'BOARD_LIMIT',
+        'PROTOTYPE_LIMIT',
+        'OPERATION_CONFLICT',
+        'BOARD_DELETED',
+      ].includes(e.code);
+      if (definitive) {
+        store.remove(key());
+        pending = null;
+        $('boardCopyTitleInput').disabled = false;
+      }
+      $('boardCopyStatus').textContent =
+        (e.message || '尚未確認保存。') + (definitive ? '' : ' 請重試同一筆複製，不會重複建立。');
+      $('boardCopyCreate').textContent = pending ? '確認／重試複製' : '建立副本';
+      if (e.code === 'LOGIN_REQUIRED') handle(e);
+    } finally {
+      if (run === generation) {
+        busy = false;
+        $('boardCopyCreate').disabled = false;
+        $('boardCopyClose').disabled = false;
+        sync();
+      }
+    }
+  }
+  async function list() {
+    if (!canManage() || busy) return;
+    const token = context().token,
+      run = ++generation;
+    if (!listDialog.open) listDialog.showModal();
+    $('boardsList').replaceChildren();
+    $('deletedBoardsList').replaceChildren();
+    $('boardsStatus').textContent = '正在讀取我的看板…';
+    try {
+      const r = await api('listBoards', token);
+      if (run !== generation || token !== context().token || !canManage()) return;
+      for (const board of [...r.boards, ...(r.deletedBoards || [])]) {
+        const row = document.createElement('div');
+        row.className = 'board-list-row';
+        const a = document.createElement(board.deleted ? 'span' : 'a');
+        a.className = 'board-list-link';
+        if (!board.deleted) {
+          a.href = board.url;
+          a.target = '_top';
+        }
+        a.textContent = board.title + (board.id === r.currentId ? '（目前看板）' : '');
+        if (board.id === r.currentId) a.setAttribute('aria-current', 'page');
+        row.append(a);
+        if (board.storageReady && board.folderUrl) {
+          const folder = document.createElement('a');
+          folder.href = board.folderUrl;
+          folder.target = '_blank';
+          folder.rel = 'noopener';
+          folder.textContent = 'Drive 資料夾';
+          folder.className = 'button secondary small';
+          row.append(folder);
+        }
+        deletion.decorate(row, board);
+        $(board.deleted ? 'deletedBoardsList' : 'boardsList').append(row);
+      }
+      $('deletedBoardsSection').hidden = !(r.deletedBoards || []).length;
+      if (!r.boards.length) $('deletedBoardsSection').open = true;
+      $('boardsStatus').textContent = r.boards.length
+        ? '選擇要開啟的看板。刪除前會再次確認，可從「已刪除看板」還原。'
+        : '目前沒有使用中的看板。請從下方還原一個看板，即可繼續使用。';
+    } catch (e) {
+      if (run === generation) {
+        $('boardsStatus').textContent = e.message || '讀取失敗，請重新開啟。';
+        if (e.code === 'LOGIN_REQUIRED') handle(e);
+      }
+    }
+  }
+  async function migrate() {
+    if (!canManage() || busy) return;
+    const token = context().token,
+      run = ++generation;
+    busy = true;
+    $('cancelFolderMigration').hidden = true;
+    $('migrateBoardFolders').disabled = true;
+    $('boardsClose').disabled = true;
+    sync();
+    try {
+      const all = await api('listBoards', token);
+      if (run !== generation || token !== context().token) return;
+      const boards = [...all.boards, ...(all.deletedBoards || [])].filter((b) => !b.storageReady);
+      for (let i = 0; i < boards.length; i++) {
+        migrationTarget = boards[i].id;
+        let r;
+        do {
+          if (run !== generation || token !== context().token) return;
+          $('boardsStatus').textContent =
+            '正在整理 ' +
+            (i + 1) +
+            ' / ' +
+            boards.length +
+            '：「' +
+            boards[i].title +
+            '」。原檔保留；此看板暫停保存。';
+          r = await api('migrateBoardStorage', token, { boardId: boards[i].id });
+          if (!r.done && !Number.isInteger(r.copied))
+            throw Error('尚未確認整理進度，請重新開啟後接續。');
+        } while (!r.done);
+      }
+      migrationTarget = null;
+      $('boardsStatus').textContent = '所有看板已使用獨立資料夾，原檔保留作為遷移備份。';
+      await refresh();
+    } catch (e) {
+      if (run === generation) {
+        $('boardsStatus').textContent =
+          (e.message || '整理尚未完成。') +
+          ' 已完成的進度會保留，再按一次即可接續；也可停止整理，恢復使用原資料。';
+        $('cancelFolderMigration').hidden = migrationTarget === null;
+      }
+    } finally {
+      if (run === generation) {
+        busy = false;
+        $('migrateBoardFolders').disabled = false;
+        $('boardsClose').disabled = false;
+        sync();
+      }
+    }
+  }
+  if ($('cancelFolderMigration'))
+    $('cancelFolderMigration').onclick = async () => {
+      if (!canManage() || busy || migrationTarget === null) return;
+      const token = context().token,
+        run = ++generation;
+      busy = true;
+      sync();
+      try {
+        await api('cancelBoardStorageMigration', token, { boardId: migrationTarget });
+        if (run !== generation || token !== context().token) return;
+        migrationTarget = null;
+        $('cancelFolderMigration').hidden = true;
+        $('boardsStatus').textContent = '已停止整理，恢復使用原資料。原檔與已建立的副本均保留。';
+      } catch (e) {
+        if (run === generation) $('boardsStatus').textContent = e.message || '尚未確認，請重試。';
+      } finally {
+        if (run === generation) {
+          busy = false;
+          sync();
+        }
+      }
+    };
+  $('copyBoardButton').onclick = open;
+  $('boardCopyForm').onsubmit = (e) => {
+    e.preventDefault();
+    copy();
+  };
+  $('boardCopyClose').onclick = () => dialog.close();
+  dialog.oncancel = (e) => {
+    if (busy) e.preventDefault();
+  };
+  $('myBoardsButton').onclick = onList || list;
+  $('deletedMyBoards').onclick = onList || list;
+  $('boardsClose').onclick = () => listDialog.close();
+  if ($('migrateBoardFolders')) $('migrateBoardFolders').onclick = migrate;
+  return {
+    sync,
+    deletion,
+    reset() {
+      generation++;
+      deletion.reset();
+      busy = false;
+      migrationTarget = null;
+      if ($('cancelFolderMigration')) $('cancelFolderMigration').hidden = true;
+      if ($('migrateBoardFolders')) $('migrateBoardFolders').disabled = false;
+      $('boardsClose').disabled = false;
+      pending = null;
+      owner = null;
+      dialog.close();
+      listDialog.close();
+      $('copyBoardButton').hidden = true;
+      $('myBoardsButton').hidden = true;
+      $('boardCopyClose').disabled = false;
+    },
+  };
+}

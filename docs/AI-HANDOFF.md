@@ -32,7 +32,7 @@ GitHub：https://github.com/coollinyoung/pcps-mypad-standalone
 - 基於上游 v1.0.19 文件修訂 2，新的獨立版本軸從 1.0.0 開始。
 - 使用者已選擇學校專用品牌與設定，維持原新北登入資格；不要擅自加上校籍或 Email 白名單限制。
 - 學校維護帳號 mypad@pcps.ntpc.edu.tw。Google Drive 必須使用校方獨立專案，不得回退作者舊專案 magnetic-alloy-517217-k7。
-- 已核對學校專案 pcps-mypad（637761943043）、組織 pcps.ntpc.edu.tw、學校帳號 IAM 擁有者、未連結帳單。API、Desktop OAuth、目標對象與真人授權仍待完成；Standard Tier 依未連結帳單及官方規則判斷，未取得獨立層級畫面。見 [GOOGLE-PROJECT-AUDIT](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/GOOGLE-PROJECT-AUDIT.md)。
+- 已核對學校專案 pcps-mypad（637761943043）、組織 pcps.ntpc.edu.tw、學校帳號 IAM 擁有者、未連結帳單。Desktop JSON 已匯入、Drive／Picker API 已啟用、drive.file 已儲存，外部 OAuth 已顯示「實際運作中」；專用品牌網址儲存與真人授權仍待完成；Standard Tier 依未連結帳單及官方規則判斷，未取得獨立層級畫面。見 [GOOGLE-PROJECT-AUDIT](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/GOOGLE-PROJECT-AUDIT.md)。
 - Desktop JSON 只放 resources/drive-desktop.json；公開 resources/school-google-project.json 僅記錄 projectId／clientId。不得提交 secret、權杖、教師資料或更新私鑰。
 - 新北是 MyPad 登入方式；Google 只供教材、備份與課後分享。老師登入親師生平台不代表已授予 Drive 權限。
 - 學校用戶端變更後本人重新授權；舊版 Drive 檔案須重新選取或下載 ZIP，舊分享從原版停止，不可僅以相同 Email 重用授權。

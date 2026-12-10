@@ -2,7 +2,7 @@
 
 維護帳號：**mypad@pcps.ntpc.edu.tw**。本頁供校方維護者使用，一般教師只需官方授權，不自行建立 Cloud 專案。
 
-目前狀態：專案 **pcps-mypad（637761943043）** 已建立，學校帳號 IAM 擁有者與未連結帳單已核對；品牌與 Desktop 用戶端已建立、JSON 已匯入；API、授權範圍及真人 Drive 驗收尚待完成。[查核紀錄](GOOGLE-PROJECT-AUDIT.md)。不能沿用作者原專案 magnetic-alloy-517217-k7。
+目前狀態：專案 **pcps-mypad（637761943043）** 已建立，學校帳號 IAM 擁有者與未連結帳單已核對；品牌與 Desktop 用戶端已建立、JSON 已匯入；Drive／Picker API 已啟用、drive.file 已儲存，外部 OAuth 已顯示「實際運作中」；品牌專用網址及真人 Drive 驗收尚待完成。[查核紀錄](GOOGLE-PROJECT-AUDIT.md)。不能沿用作者原專案 magnetic-alloy-517217-k7。
 
 ## 一次性 Google 設定
 
@@ -24,3 +24,12 @@ JSON 放在 `resources/drive-desktop.json`（被 Git 忽略）。公開 `resourc
 費用依 **Cloud 專案、帳單與用量層級**，不是依聯絡信箱決定。[Google Standard Tier 說明](https://developers.google.com/workspace/guides/quota-usage-tiers) 說明免費層不需連結帳單；超額可能受限，不能保證無限制使用。教師個人的 Drive 儲存容量另計，備份不放在維護帳號的 Drive。未來更改帳單／層級／API 前須重新評估。
 
 Production 狀態不等於品牌驗證通過。學校管理員仍可能限制第三方應用程式。實際驗收與缺項見 [VALIDATION](VALIDATION.md)。
+
+## 公開品牌連結
+
+- 首頁：https://coollinyoung.github.io/pcps-mypad-standalone/
+- 隱私權：https://coollinyoung.github.io/pcps-mypad-standalone/privacy.html
+- 使用條款：https://coollinyoung.github.io/pcps-mypad-standalone/terms.html
+- 對應授權網域：coollinyoung.github.io（不含通訊協定與路徑）。
+
+這些頁面提供應用程式介紹與政策，不參與本機 OAuth 回跳。不可用倉庫首頁代替隱私權或條款頁。若 Google 要求網域或品牌驗證，依 Console 實際要求處理；不能把「實際運作中」當作品牌已驗證。

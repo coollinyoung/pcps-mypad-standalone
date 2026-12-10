@@ -1,0 +1,288 @@
+/**
+ * 【繁體中文註解版】分組與欄位權限設定畫面
+ * 搜尋、勾選學生後批次套用組別，再指定每個欄位可投稿組別。
+ * 切換登入或學生檢視時清除私人名單；畫面權限不是服務端授權的替代。
+ * 閱讀索引：README.md、docs/ARCHITECTURE.md；沿用 MyPad 共用資料規則，Windows 持久化見 src/server。
+ */
+/**
+ * setupGroups — 搜尋、勾選學生後批次套用組別，再指定每個欄位可投稿組別。
+ * 相依介面由主控制器注入；註冊事件後回傳同步／重置方法，讓登入切換與資料刷新能統一管理這個功能。
+ */
+export function setupGroups({ api, context, id, apply, handle }) {
+  const $ = (key) => document.getElementById(key),
+    dialog = $('groupsDialog');
+  let roster = null,
+    busy = false,
+    generation = 0,
+    pending = null,
+    selected = new Set();
+  const allowed = () =>
+    context().board?.role === 'teacher' &&
+    !context().board?.studentView &&
+    !context().board?.deleted;
+  const el = (tag, text, cls) => {
+    const e = document.createElement(tag);
+    if (text) e.textContent = text;
+    if (cls) e.className = cls;
+    return e;
+  };
+  const status = (text) => {
+    $('groupsStatus').textContent = text;
+  };
+  const groupName = (gid) => roster?.groups.find((g) => g.id === gid)?.name || '未分組';
+  function controls() {
+    dialog.querySelectorAll('button,input,select').forEach((e) => (e.disabled = busy || !!pending));
+    $('groupsClose').disabled = busy;
+    $('groupsRetry').hidden = !pending;
+    $('groupsRetry').disabled = busy;
+    $('groupAssign').disabled = busy || !!pending || !selected.size;
+    $('groupRename').disabled = busy || !!pending || !$('groupEdit').value;
+    $('groupDelete').disabled = $('groupRename').disabled;
+  }
+  function options(select, first) {
+    const previous = select.value;
+    select.replaceChildren(new Option(first, ''));
+    for (const g of roster.groups) select.add(new Option(g.name, g.id));
+    select.value = previous;
+    if (select.selectedIndex < 0) select.value = '';
+  }
+  function visible() {
+    const text = $('groupSearch').value.trim().toLowerCase(),
+      filter = $('groupFilter').value;
+    return (roster?.students || []).filter(
+      (s) =>
+        (!text || (s.name + ' ' + s.email).toLowerCase().includes(text)) &&
+        (filter === 'all' || (filter === 'none' ? !s.groupId : s.groupId === filter)),
+    );
+  }
+  function paintStudents() {
+    const rows = visible(),
+      list = $('groupStudents');
+    list.replaceChildren();
+    for (const s of rows) {
+      const row = el('label', null, 'group-student'),
+        check = el('input');
+      check.type = 'checkbox';
+      check.value = s.key;
+      check.checked = selected.has(s.key);
+      check.setAttribute('aria-label', '選取 ' + s.name);
+      check.onchange = () => {
+        if (check.checked) selected.add(s.key);
+        else selected.delete(s.key);
+        paintSelection();
+        controls();
+      };
+      const info = el('span');
+      info.append(el('strong', s.name), el('small', s.email || '已加入學生'));
+      row.append(check, info, el('span', groupName(s.groupId), 'group-tag'));
+      list.append(row);
+    }
+    if (!rows.length)
+      list.append(
+        el(
+          'p',
+          roster?.students.length
+            ? '沒有符合的學生。'
+            : '尚無學生。請先匯入 Classroom 名單，或讓學生登入並加入看板。',
+          'hint',
+        ),
+      );
+    $('groupAll').checked = !!rows.length && rows.every((s) => selected.has(s.key));
+    paintSelection();
+    controls();
+  }
+  function paintSelection() {
+    const rows = visible(),
+      count = rows.filter((s) => selected.has(s.key)).length;
+    $('groupAll').checked = !!rows.length && count === rows.length;
+    $('groupAll').indeterminate = count > 0 && count < rows.length;
+    $('groupSelection').textContent =
+      '已選 ' + selected.size + ' 名／名單 ' + (roster?.students.length || 0) + ' 名';
+  }
+  function paint() {
+    options($('groupEdit'), '選擇要修改的組別');
+    options($('groupAssignTarget'), '取消分組');
+    const filter = $('groupFilter').value;
+    $('groupFilter').replaceChildren(new Option('全部學生', 'all'), new Option('未分組', 'none'));
+    for (const g of roster.groups) $('groupFilter').add(new Option(g.name, g.id));
+    $('groupFilter').value = filter;
+    if ($('groupFilter').selectedIndex < 0) $('groupFilter').value = 'all';
+    $('groupName').value = roster.groups.find((g) => g.id === $('groupEdit').value)?.name || '';
+    const list = $('groupSections');
+    list.replaceChildren();
+    for (const section of roster.sections) {
+      const row = el('div', null, 'group-section'),
+        label = el('label', section.name),
+        select = el('select');
+      select.setAttribute('aria-label', section.name + '可投稿組別');
+      select.add(new Option('全班可投稿', ''));
+      for (const g of roster.groups) select.add(new Option('僅限 ' + g.name, g.id));
+      select.value = section.groupId || '';
+      label.append(select);
+      const save = el('button', '儲存', 'secondary small');
+      save.type = 'button';
+      save.onclick = () =>
+        mutate({ action: 'restrict', sectionId: section.id, groupId: select.value || null });
+      row.dataset.section = section.id;
+      row.append(label, save);
+      list.append(row);
+    }
+    paintStudents();
+  }
+  async function load() {
+    if (busy || !allowed() || pending) return;
+    const run = ++generation,
+      token = context().token;
+    busy = true;
+    controls();
+    status('正在載入學生與分組…');
+    try {
+      const data = await api('getStudentGroups', token);
+      if (run !== generation || token !== context().token || !allowed()) return;
+      roster = data;
+      selected.clear();
+      paint();
+      status('設定只套用目前看板；每位學生可指定一組。');
+    } catch (e) {
+      if (run === generation) {
+        status(e.message || '載入未完成，請重試。');
+        if (e.code === 'LOGIN_REQUIRED') handle(e);
+      }
+    } finally {
+      if (run === generation) {
+        busy = false;
+        controls();
+      }
+    }
+  }
+  const definitive = new Set([
+    'FORBIDDEN',
+    'JOIN_REQUIRED',
+    'INVALID_INPUT',
+    'INVALID_STUDENT',
+    'GROUP_CONFLICT',
+    'GROUP_EXISTS',
+    'GROUP_IN_USE',
+    'GROUP_NOT_FOUND',
+    'GROUP_LIMIT',
+    'SECTION_NOT_FOUND',
+    'OPERATION_CONFLICT',
+  ]);
+  async function commit() {
+    if (busy || !pending || !allowed()) return;
+    const run = ++generation,
+      token = context().token;
+    busy = true;
+    controls();
+    status('正在儲存分組設定…');
+    try {
+      const result = await api('manageStudentGroups', token, pending);
+      if (run !== generation || token !== context().token || !allowed()) return;
+      if (!result.saved) throw Error('尚未確認保存，請重試。');
+      pending = null;
+      roster = result.roster;
+      selected.clear();
+      apply(result.board);
+      paint();
+      status('已儲存；欄位投稿權限會同步更新，其他組仍可留言與按讚。');
+    } catch (e) {
+      if (run !== generation) return;
+      if (definitive.has(e.code)) pending = null;
+      status((e.message || '連線中斷。') + (pending ? ' 請按「確認／重試」，不會重複建立。' : ''));
+      if (e.code === 'LOGIN_REQUIRED') handle(e);
+    } finally {
+      if (run === generation) {
+        busy = false;
+        controls();
+      }
+    }
+  }
+  function mutate(input) {
+    if (!roster || busy || pending || !allowed()) return;
+    pending = { ...input, operationId: id(), baseRevision: roster.revision };
+    commit();
+  }
+  async function open(sectionId) {
+    if (!allowed() || busy) return;
+    $('functionDrawer').close();
+    dialog.showModal();
+    if (!pending) await load();
+    if (sectionId)
+      Array.from($('groupSections').children)
+        .find((e) => e.dataset.section === sectionId)
+        ?.scrollIntoView({ block: 'center' });
+  }
+  function reset() {
+    generation++;
+    busy = false;
+    roster = null;
+    pending = null;
+    selected.clear();
+    dialog.close();
+    $('groupDeleteDialog').close();
+    $('groupsButton').hidden = true;
+    $('groupStudents').replaceChildren();
+    $('groupSections').replaceChildren();
+  }
+  function sync() {
+    $('groupsButton').hidden = !allowed();
+    if (!allowed() && dialog.open) reset();
+  }
+  $('groupsButton').onclick = () => open();
+  $('groupsClose').onclick = () => dialog.close();
+  $('groupsReload').onclick = load;
+  $('groupsRetry').onclick = commit;
+  dialog.oncancel = (e) => {
+    if (busy) e.preventDefault();
+  };
+  $('groupCreate').onclick = () => mutate({ action: 'create', name: $('groupNewName').value });
+  $('groupEdit').onchange = () => {
+    $('groupName').value = roster.groups.find((g) => g.id === $('groupEdit').value)?.name || '';
+    controls();
+  };
+  $('groupRename').onclick = () =>
+    mutate({ action: 'rename', groupId: $('groupEdit').value, name: $('groupName').value });
+  $('groupDelete').onclick = () => {
+    $('groupDeleteMessage').textContent =
+      '刪除「' +
+      groupName($('groupEdit').value) +
+      '」後，組員將變成未分組，貼文不會刪除。仍有欄位使用此組時須先調整欄位。';
+    $('groupDeleteDialog').showModal();
+  };
+  $('groupDeleteCancel').onclick = () => $('groupDeleteDialog').close();
+  $('groupDeleteConfirm').onclick = () => {
+    $('groupDeleteDialog').close();
+    mutate({ action: 'delete', groupId: $('groupEdit').value });
+  };
+  $('groupAssign').onclick = () =>
+    mutate({
+      action: 'assign',
+      studentKeys: [...selected],
+      groupId: $('groupAssignTarget').value || null,
+    });
+  $('groupSearch').oninput = paintStudents;
+  $('groupFilter').onchange = paintStudents;
+  $('groupAll').onchange = () => {
+    for (const s of visible())
+      if ($('groupAll').checked) selected.add(s.key);
+      else selected.delete(s.key);
+    paintStudents();
+  };
+  return {
+    sync,
+    reset,
+    decorate(head, section) {
+      if (section.postingGroupId)
+        head.append(el('span', '僅限 ' + section.postingGroupName + ' 投稿', 'group-column-badge'));
+      if (!allowed()) return;
+      const actions = head.querySelector('.column-menu-actions'),
+        button = el('button', '設定投稿組別');
+      button.type = 'button';
+      button.onclick = () => {
+        head.querySelector('details').open = false;
+        open(section.id);
+      };
+      actions?.append(button);
+    },
+  };
+}
