@@ -199,7 +199,7 @@ if (!app.requestSingleInstanceLock()) {
           event.senderFrame.url !== pathToFileURL(panel).href
         )
           throw Error("無法執行這個本機操作");
-        if (backupBusy && !["state", "copy", "open-help"].includes(name))
+        if (backupBusy && !["state", "copy", "open-help", "contact-maker"].includes(name))
           throw Error("備份或還原正在進行，請等待完成。");
         if ((service?.drive.jobs.size || service?.drive.starting.size || service?.drive.imports.size) && ["restore", "restore-folder", "confirm-migration"].includes(name))
           throw Error("Drive 備份或教材匯入正在進行，請完成後再還原或轉換帳號。");
@@ -378,6 +378,8 @@ if (!app.requestSingleInstanceLock()) {
       return state();
     });
     handler("open-board", openTeachingSite);
+    // 聯絡連結只允許固定的製作者信箱，不向 renderer 開放任意協定或外部網址。
+    handler("contact-maker", () => shell.openExternal("mailto:coollinyoung@gmail.com"));
     // 系統瀏覽器無法讀取 app.asar 內部檔案；安裝版使用隨程式解封裝的離線說明。
     handler("open-help", () =>
       shell.openPath(

@@ -16,6 +16,7 @@ const files = [
   [path.join(output, installer), installer],
   ["src/desktop/help.html", "先讀我.html"],
   ["README.md", "README.md"],
+  ["COPYRIGHT.md", "COPYRIGHT.md"],
   [`docs/FINAL-DELIVERY-v${version}.md`, `docs/FINAL-DELIVERY-v${version}.md`],
   ["tools/Deploy-MyPad.ps1", "tools/Deploy-MyPad.ps1"],
   ...[

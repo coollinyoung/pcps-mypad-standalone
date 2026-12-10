@@ -140,6 +140,15 @@ $("copyMigration").onclick = () =>
     tell("已複製 10 分鐘有效的本人驗證連結，請只交給原帳號本人。");
   });
 $("help").onclick = () => window.desktop.openHelp();
+// 啟動系統預設郵件程式；只開啟撰寫畫面，不會自動寄出郵件。
+$("contactMaker").onclick = async (event) => {
+  event.preventDefault();
+  try {
+    await window.desktop.contactMaker();
+  } catch {
+    tell("無法開啟郵件程式。請先設定預設郵件應用程式，或寄信至 coollinyoung@gmail.com。", true);
+  }
+};
 $("trustHttps").onclick = () => run($("trustHttps"), async () => {
   const result = await window.desktop.trustHttps(); await reload();
   tell(result.trusted ? '已信任，可回到教學空間開啟看板。' : '已取消信任設定。');

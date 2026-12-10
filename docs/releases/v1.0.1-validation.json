@@ -1,0 +1,44 @@
+{
+  "version": "1.0.1",
+  "edition": "pcps",
+  "date": "2026-12-10",
+  "change": "maker-credit-ui-only",
+  "maker": "MyPad由板橋國小 楊凱文製作",
+  "contact": "Email:coollinyoung@gmail.com",
+  "schoolGoogleProject": "pcps-mypad",
+  "realGoogleAndInstallerEvidence": "v1.0.0-validation.json",
+  "realStudentCrossDevice": "skipped-by-user",
+  "validation": "passed-local-scope",
+  "unitTests": 154,
+  "packedSourcesMatch": 129,
+  "installer": {
+    "name": "MyPad-PCPS-Setup-1.0.1-x64.exe",
+    "bytes": 143915492,
+    "sha256": "3067eecda40197d8f995176463496bc3512311542eb86f975bacbae0d72bd0b8"
+  },
+  "mailLink": {
+    "uri": "mailto:coollinyoung@gmail.com",
+    "desktopObserved": "Outlook 新增郵件視窗",
+    "emailSent": false
+  },
+  "visualChecks": [
+    "desktop-launcher",
+    "board-function-menu",
+    "teacher-home-sidebar",
+    "blue-slides",
+    "forest-slides",
+    "guide-portal",
+    "slide-footer-390px"
+  ],
+  "preservation": {
+    "boards": 9,
+    "files": 13,
+    "teacherSetting": true,
+    "encryptedDriveGrant": true,
+    "httpsCertificates": true,
+    "originalBoardsUnchanged": 8,
+    "originalFilesUnchanged": 11
+  },
+  "newRealGoogleAuthorization": false,
+  "newNsisLifecycleTest": false
+}

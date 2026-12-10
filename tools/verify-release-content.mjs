@@ -62,7 +62,14 @@ for(const [kind,filename,prefix,deckRoot] of [
     const portal=Buffer.from(entries[deckRoot+'index.html']).toString();
     assert.match(portal,/配色，39\s*頁/);
     assert.ok(!portal.includes('1.0.13')&&!portal.includes('候選版'));
+    // 兩色與教學首頁都應帶有可寄信的署名，離線包不可漏帶新版頁尾。
+    for(const file of ['blue.html','forest.html','index.html']){
+      const html=Buffer.from(entries[deckRoot+file]).toString();
+      assert.ok(html.includes('MyPad由板橋國小 楊凱文製作'),file);
+      assert.ok(html.includes('href="mailto:coollinyoung@gmail.com"'),file);
+    }
   }
+  if(kind==='it'||kind==='guide')assert.equal(hash(entries[prefix+'COPYRIGHT.md']),hash(fs.readFileSync('COPYRIGHT.md')));
   if(kind==='it'){
     const sums=Buffer.from(entries[prefix+'SHA256SUMS.txt']).toString().trim().split('\n');
     for(const line of sums){const [,sha,name]=line.match(/^([a-f0-9]{64})  (.+)$/);assert.equal(hash(entries[prefix+name]),sha,name);}
