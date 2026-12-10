@@ -1,6 +1,6 @@
 # 板橋國小 MyPad v1.0.0 交付清單
 
-**發布準備中：下列下載目標尚待實測通過後發布，不代表已可下載。**
+**v1.0.0 正式版｜2026-12-10。** [正式發布頁](https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.0)。安裝包與文件均使用本校獨立倉庫。
 
 | 資源 | 網址 |
 | --- | --- |

@@ -2,7 +2,7 @@
 
 維護帳號：**mypad@pcps.ntpc.edu.tw**。本頁供校方維護者使用，一般教師只需官方授權，不自行建立 Cloud 專案。
 
-目前狀態：專案 **pcps-mypad（637761943043）** 已建立，學校帳號 IAM 擁有者與未連結帳單已核對；品牌與 Desktop 用戶端已建立、JSON 已匯入；Drive／Picker API 已啟用、drive.file 已儲存，外部 OAuth 已顯示「實際運作中」；品牌專用網址及真人 Drive 驗收尚待完成。[查核紀錄](GOOGLE-PROJECT-AUDIT.md)。不能沿用作者原專案 magnetic-alloy-517217-k7。
+目前狀態：專案 **pcps-mypad（637761943043）** 已建立，學校帳號 IAM 擁有者與未連結帳單已核對；品牌與 Desktop 用戶端已建立、JSON 已匯入；Drive／Picker API 已啟用、drive.file 已儲存，外部 OAuth 已顯示「實際運作中」；使用者已確認儲存品牌網址；真人授權頁顯示「PCPS MyPad 板橋國小」，教材匯入與 Drive ZIP 備份還原已通過。[查核紀錄](GOOGLE-PROJECT-AUDIT.md)。不能沿用作者原專案 magnetic-alloy-517217-k7。
 
 ## 一次性 Google 設定
 
