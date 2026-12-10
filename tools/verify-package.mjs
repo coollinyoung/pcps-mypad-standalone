@@ -8,6 +8,7 @@ import { loadDriveClient } from '../src/server/drive-client.mjs';
 const version = JSON.parse(fs.readFileSync('package.json')).version;
 const archive = path.resolve('release/win-unpacked/resources/app.asar');
 assert.equal(JSON.parse(extractFile(archive, 'package.json')).version, version);
+assert.deepEqual(extractFile(archive, 'COPYRIGHT.md'), fs.readFileSync('COPYRIGHT.md'));
 const files = listPackage(archive).map(p => p.split(path.sep).join('/')).filter(p => !p.startsWith('/node_modules/'));
 assert.ok(!files.some(p => /\.(sqlite|db)(-|$)|^\/(artifacts|data|release|test)\/|\/(authority|server)\.json$|\.cer$|private\.pem$/.test(p)));
 assert.deepEqual(extractFile(archive, path.normalize('src/desktop/update-public.pem')), fs.readFileSync('src/desktop/update-public.pem'));

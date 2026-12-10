@@ -20,6 +20,7 @@ contextBridge.exposeInMainWorld(
     openBoard: () => ipcRenderer.invoke("open-board"),
     chooseNetwork: (url) => ipcRenderer.invoke("choose-network", url),
     openHelp: () => ipcRenderer.invoke("open-help"),
+    contactMaker: () => ipcRenderer.invoke("contact-maker"),
     openData: () => ipcRenderer.invoke("open-data"),
     backup: () => ipcRenderer.invoke("backup"),
     restore: () => ipcRenderer.invoke("restore"),

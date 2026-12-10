@@ -33,6 +33,7 @@ function collect(folder, prefix, files = {}) {
   return files;
 }
 const files = collect("docs", "MyPad-PCPS-Guide/");
+files["MyPad-PCPS-Guide/COPYRIGHT.md"] = new Uint8Array(readFileSync("COPYRIGHT.md"));
 // Git 儲存 LF；Windows checkout 可能使用 CRLF。交接原文不改寫，讓離線檔與 GitHub 位元組一致。
 for (const name of ["AI-HANDOFF.md", "AI-HANDOFF-PROMPT.md"])
   files["MyPad-PCPS-Guide/" + name] = new TextEncoder().encode(

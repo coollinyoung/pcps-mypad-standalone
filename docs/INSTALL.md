@@ -1,8 +1,8 @@
 # 板橋國小 MyPad｜Windows 安裝指南
 
-## 學校版 v1.0.0
+## 學校版 v1.0.1
 
-目前版本為 v1.0.0 正式版。下載入口見 [最終交付清單](FINAL-DELIVERY-v1.0.0.md)，實際驗收範圍見 [VALIDATION](VALIDATION.md)。
+目前版本為 v1.0.1 正式版。下載入口見 [最終交付清單](FINAL-DELIVERY-v1.0.1.md)，實際驗收範圍見 [VALIDATION](VALIDATION.md)。
 
 本版採校方專案 pcps-mypad，由 mypad@pcps.ntpc.edu.tw 管理；維持原新北登入資格，不另加校籍白名單。與原本機版分開安裝，資料目錄、更新來源與 HTTPS 埠皆獨立。
 
@@ -16,7 +16,7 @@
 
 教師需確認一次 Windows 憑證信任，學生每台裝置也需信任老師的公開憑證。請先閱讀 [HTTPS 操作與派送說明](HTTPS.md)。一般更新保留原 HTTPS 憑證；只有重設或換機後需重新派送信任。Windows 原生信任與真人 HTTPS 待現場驗收，正式發布不代表已完成全校驗收。
 
-版本與公開下載以 [Release](https://github.com/coollinyoung/pcps-mypad-standalone/releases) 與 [交付清單](FINAL-DELIVERY-v1.0.0.md) 為準。
+版本與公開下載以 [Release](https://github.com/coollinyoung/pcps-mypad-standalone/releases) 與 [交付清單](FINAL-DELIVERY-v1.0.1.md) 為準。
 
 正式安裝包內建校方統一的 Drive 桌面設定；校方維護者完成一次設定後，一般教師只需本人授權。本版已通過教師授權、教材匯入與 Drive ZIP 獨立還原驗收。新北登入不變；Google 僅作教師選用的教材與備份。先從親師生平台進入 Google 服務 → 用新北帳號進 MyPad → 首次在首頁按「授權我的 Google Drive」並允許。詳細[教師 Drive 步驟](TEACHER-GOOGLE-DRIVE.md)與[驗收結果](VALIDATION.md)。
 
@@ -28,7 +28,7 @@
 
 本版不是原 mypad-standalone 的覆蓋升級。原版先匯出課程 ZIP 或整機 ZIP；在學校版主動匯入後重新以新北帳號登入，Drive 另授權學校用戶端。不要複製原 AppData、權杖或 TLS 私鑰。學校版後續更新使用自己的「軟體更新」。詳見 [線上更新與復原](ONLINE-UPDATE.md)。
 
-1. 從 [Release](https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.0) 下載 MyPad-PCPS-Setup-1.0.0-x64.exe 與 SHA256SUMS.txt，核對 SHA-256。
+1. 從 [Release](https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.1) 下載 MyPad-PCPS-Setup-1.0.1-x64.exe 與 SHA256SUMS.txt，核對 SHA-256。
 2. 執行安裝或由資訊組[統一派送](SCHOOL-DEPLOYMENT.md)。程式包含 Node.js、Electron、SQLite 與 PDF 資源，不需開發工具。
 3. 點桌面捷徑，到「HTTPS 連線」核對公開憑證指紋，按「信任此電腦的 HTTPS 憑證」，由本人完成 Windows 確認，再按「使用新北帳號建立教學空間」。
 4. 本人在 `https://openid.ntpc.edu.tw/` 完成教師帳號登入及資料授權。程式收到官方簽署的教師職稱後建立第一個空間。
@@ -38,7 +38,7 @@
 
 ## 首次登入返回後出現「登入交接已過期」
 
-歷史 rc.2 診斷顯示官方驗證成功，但持有證明不一致（NTPC-H03）；使用者沒有重複點擊。v1.0.0 沿用服務端管理、每次請求獨立的 Cookie 綁定，合成驗收通過；家中真人 HTTPS 重試仍待確認。不能把歷史失敗一概歸因於連按或逾時。詳見 [登入診斷](LOGIN-DIAGNOSTICS.md)。
+歷史 rc.2 診斷顯示官方驗證成功，但持有證明不一致（NTPC-H03）；使用者沒有重複點擊。v1.0.1 沿用服務端管理、每次請求獨立的 Cookie 綁定，合成驗收通過；家中真人 HTTPS 重試仍待確認。不能把歷史失敗一概歸因於連按或逾時。詳見 [登入診斷](LOGIN-DIAGNOSTICS.md)。
 
 1. 關閉先前失敗的 MyPad 與新北登入分頁。
 2. 回到桌面 MyPad，重新按「使用新北帳號建立教學空間」，在新開的同一分頁完成官方驗證。
@@ -102,6 +102,11 @@ Google/Firebase 登入及 Classroom 匯入不提供；已匯入本機的附件�
 
 ## 教學與驗收
 
-[雙配色 HTML 簡報](https://coollinyoung.github.io/pcps-mypad-standalone/installation/)可公開觀看；[完整離線包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.0/MyPad-PCPS-Guide-1.0.0.zip)解壓縮後雙擊 index.html。官方帳號驗證及下載仍需網路。
+[雙配色 HTML 簡報](https://coollinyoung.github.io/pcps-mypad-standalone/installation/)可公開觀看；[完整離線包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.1/MyPad-PCPS-Guide-1.0.1.zip)解壓縮後雙擊 index.html。官方帳號驗證及下載仍需網路。
 
 本版學生真人跨裝置驗收依使用者要求略過；校內投入課堂前，請用自己的師生帳號檢查加入、投稿、重新整理及附件，參閱[驗證範圍](VALIDATION.md)。
+
+## 版權宣告
+
+MyPad由板橋國小 楊凱文製作  
+[Email:coollinyoung@gmail.com](mailto:coollinyoung@gmail.com)

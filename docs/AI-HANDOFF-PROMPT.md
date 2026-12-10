@@ -1,15 +1,15 @@
 # 板橋國小版 AI 接手提示詞
 
-2026-12-10，v1.0.0 正式版。
+2026-12-10，v1.0.1 正式版。
 
 ```markdown
 請接手「板橋國小 MyPad」Windows 本機專用版。
 
 GitHub：https://github.com/coollinyoung/pcps-mypad-standalone
 本機目錄：C:/Users/user/Desktop/Mypad/pcps-mypad-standalone
-目前發布版本 v1.0.0 正式版。開始工作前核對 main、package.json、git status、Release 與 VALIDATION；不可直接修改原版或拿歷史驗收代替本校驗收。
-完整離線包：https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.0/MyPad-PCPS-Guide-1.0.0.zip
-發布頁：https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.0
+目前發布版本 v1.0.1 正式版。開始工作前核對 main、package.json、git status、Release 與 VALIDATION；不可直接修改原版或拿歷史驗收代替本校驗收。
+完整離線包：https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.1/MyPad-PCPS-Guide-1.0.1.zip
+發布頁：https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.1
 
 只修改 pcps-mypad-standalone。原本機版 mypad-standalone、雲端版 mypad／github-workshop-publish、正式課程資料與原 Google 專案不要改動。ilovecoollin 雲端測試已停止，不得恢復。
 
@@ -31,7 +31,7 @@ GitHub：https://github.com/coollinyoung/pcps-mypad-standalone
 - [TEACHER-GOOGLE-DRIVE](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/TEACHER-GOOGLE-DRIVE.md)
 - [TEACHER-COURSE-TRANSFER](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/TEACHER-COURSE-TRANSFER.md)
 - [COURSE-PRESENTATIONS](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/COURSE-PRESENTATIONS.md)
-- [FINAL-DELIVERY-v1.0.0](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.0.md)
+- [FINAL-DELIVERY-v1.0.1](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.1.md)
 
 一、校方分版
 - 基於上游 v1.0.19 文件修訂 2，新的獨立版本軸從 1.0.0 開始。
@@ -51,12 +51,13 @@ GitHub：https://github.com/coollinyoung/pcps-mypad-standalone
 - 更新私鑰已獨立產生，resources/update-signing-private.pem 不進 Git 或安裝包；後續不得重新產生或遺失。更新清單僅接受本倉庫與 pcps-mypad-standalone 產品。
 
 三、驗收與發布
-- npm ci、npm run build、npm run test:unit 已通過：154 項測試，含學校設定防誤用、原版目錄保護及更新產品隔離。瀏覽器真人驗收與自動合成測試分開。
-- 學校版教師真人新北登入、校方 Google 授權、原生文件轉 1 頁 PDF、一般 32 頁 PDF 匯入與重新整理已通過。完整 ZIP 上傳教師 Drive／MyPad，瀏覽器下載 25,084,666 bytes 並核對雲端 SHA-256，再還原至全新目錄：9 看板、8 貼文、13 檔案、權限及每份附件雜湊一致；原有 8 看板／11 檔案未變。
-- 關閉及重啟後教師登入、加密 Drive 授權、HTTPS 憑證與課程保留，教材選取清單仍可讀取。NSIS 實際新裝、同版重裝保留測試資料、自動備份與移除只清除學校測試資料通過。這是本機目前使用者模式，不代表跨版本升級、全校派送或所有使用者模式已真人驗收。
+- v1.0.1 介面更新：啟動程式左下、「我的看板」側欄與功能表左下顯示兩行固定資訊：「MyPad由板橋國小 楊凱文製作」及「Email:coollinyoung@gmail.com」。此為製作者聯絡資訊；Google 專案仍由 mypad@pcps.ntpc.edu.tw 維護，不可替換校方 OAuth。資料與授權機制沿用 v1.0.0。Email 使用 mailto:coollinyoung@gmail.com，可開啟預設郵件程式；桌面透過固定收件人的受限 IPC，不開放任意外部網址。雙配色簡報、教學首頁、離線指引、README 與 COPYRIGHT.md 同步保留相同宣告。
+- v1.0.1 已通過 154 項自動測試、129 個封裝來源一致性檢查，以及啟動程式／看板功能表／我的看板側欄的實際畫面檢查。點擊桌面 Email 已啟動 Outlook「新增郵件」視窗，未寄出郵件；網頁、兩色簡報及指引的 mailto 目標均為指定信箱。兩色簡報桌面版面與 390px 窄版頁尾已檢查，未遮擋換頁操作。重啟後隔離環境的 9 個看板、13 份檔案、教師設定、加密 Drive 授權及 HTTPS 憑證與基線一致；原 8 看板／11 檔案及來源備份未變。 瀏覽器真人驗收與自動合成測試分開。
+- v1.0.0 歷史驗收：學校版教師真人新北登入、校方 Google 授權、原生文件轉 1 頁 PDF、一般 32 頁 PDF 匯入與重新整理已通過。完整 ZIP 上傳教師 Drive／MyPad，瀏覽器下載 25,084,666 bytes 並核對雲端 SHA-256，再還原至全新目錄：9 看板、8 貼文、13 檔案、權限及每份附件雜湊一致；原有 8 看板／11 檔案未變。
+- v1.0.0 歷史安裝驗收：關閉及重啟後教師登入、加密 Drive 授權、HTTPS 憑證與課程保留，教材選取清單仍可讀取。NSIS 實際新裝、同版重裝保留測試資料、自動備份與移除只清除學校測試資料通過。這是本機目前使用者模式，不代表跨版本升級、全校派送或所有使用者模式已真人驗收。
 - 發布資產由 tools/publish.mjs 在草稿階段下載核對 SHA-256，再公開並檢查匿名下載；公開檔請對照同版 SHA256SUMS.txt，不將本次打包檢查誤稱為學生實測。
 - 學生真人跨裝置登入依先前指示略過；合成學生、教師登入及手機教材下載不替代。全校派送、第二台實體 Windows、手機 HTTPS 信任與 250 人負載未驗收。
-- 後續修改後依序 npm run dist、verify-package、sign-update、package-it、package-guide、verify-release-content，發布後核對公開資產。新校方版尚無後續版本，本次未實際跨版本升級。
+- 後續修改後依序 npm run dist、verify-package、sign-update、package-it、package-guide、verify-release-content，發布後核對公開資產。v1.0.1 僅增製作者顯示；不把此介面檢查當作重新完成 Google 真人授權或跨版本安裝驗收。
 - 雙配色簡報共用 docs/installation/content.js，維持 39 頁與離線資源。發布文件與離線 AI 文件保持一致。
 
 四、先前簡報刪除內容不可再加回

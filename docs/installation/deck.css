@@ -651,7 +651,9 @@ td:first-child {
   content: "↗";
 }
 .bottombar {
-  height: 65px;
+  min-height: 65px;
+  height: auto;
+  flex-wrap: wrap;
   max-width: 1800px;
   margin: auto;
   padding: 0 3.2vw;
@@ -1168,3 +1170,12 @@ dialog .close {
 .header-background-demo > div { display: flex; gap: 14px; margin: 28px 0 22px; }
 .header-background-demo b { flex: 1; padding: 20px 14px; border-radius: 14px; background: #fff2c0; color: #26352f; font-weight: 500; }
 .header-background-demo small { color: #fff4db; }
+
+/* 製作者資訊使用正常文流，窄螢幕換列，不覆蓋換頁與下載操作。 */
+.maker-credit { margin:0; font-size:11.5px; line-height:1.8; overflow-wrap:anywhere; }
+.maker-credit span, .maker-credit a { display:block; }
+.maker-credit a { color:inherit; text-decoration:underline; text-underline-offset:3px; }
+.guide-credit { margin-top:32px; padding-top:20px; border-top:1px solid var(--line, #d8ddcf); }
+
+.bottombar > .maker-credit { flex-shrink:0; color:var(--muted); }
+@media (max-width:560px) { .bottombar { padding-top:8px; padding-bottom:12px; gap:8px; } .bottombar > .maker-credit { flex-basis:100%; order:3; } }

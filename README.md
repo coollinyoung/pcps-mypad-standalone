@@ -2,12 +2,12 @@
 
 安裝在教師 Windows 11 電腦，以新北市教育帳號登入；多位教師獨立管理課程，學生透過校園網路瀏覽器參與。
 
-目前版本 **v1.0.0 正式版**。學校 Google 授權、教材匯入、Drive ZIP 備份還原、重啟保存及本機安裝生命週期已驗收；完整範圍與限制見 [VALIDATION](docs/VALIDATION.md)。
+目前版本 **v1.0.1 正式版**。本次加入製作者與聯絡資訊；v1.0.0 已完成學校 Google 授權、教材匯入、Drive ZIP 備份還原、重啟保存及本機安裝生命週期驗收；完整範圍與限制見 [VALIDATION](docs/VALIDATION.md)。
 
-[下載 Windows 安裝程式](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.0/MyPad-PCPS-Setup-1.0.0-x64.exe) · [正式發布頁](https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.0)
+[下載 Windows 安裝程式](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.1/MyPad-PCPS-Setup-1.0.1-x64.exe) · [正式發布頁](https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.1)
 
 - [安裝說明](docs/INSTALL.md) · [雙配色 HTML 簡報](https://coollinyoung.github.io/pcps-mypad-standalone/installation/)
-- [版本與交付清單](docs/FINAL-DELIVERY-v1.0.0.md) · [驗收狀態](docs/VALIDATION.md)
+- [版本與交付清單](docs/FINAL-DELIVERY-v1.0.1.md) · [驗收狀態](docs/VALIDATION.md)
 - [AI 工作交接](docs/AI-HANDOFF.md) · [完整接手提示詞](docs/AI-HANDOFF-PROMPT.md)
 - [學校 Google 專案設定](docs/DRIVE-PUBLISHER.md) · [帳單與管理權查核](docs/GOOGLE-PROJECT-AUDIT.md) · [資訊組派送](docs/SCHOOL-DEPLOYMENT.md)
 
@@ -37,3 +37,10 @@
 所有課程、資料庫、權杖、TLS 私鑰與更新簽章私鑰禁止提交 Git。雲端版及原本機版不修改。學生真人跨裝置登入仍依先前指示略過，不得以合成測試或教師手機下載取代。
 
 基於 [上游 v1.0.19](https://github.com/coollinyoung/mypad-standalone/tree/a333610a725055ec36e96a58488eefdfc1ce7d4b)，保留原作者著作權與第三方 licenses。
+
+## 版權宣告
+
+[版權宣告文件](COPYRIGHT.md)
+
+MyPad由板橋國小 楊凱文製作  
+[Email:coollinyoung@gmail.com](mailto:coollinyoung@gmail.com)

@@ -1,7 +1,7 @@
 {
   "name": "pcps-mypad-standalone",
   "productName": "PCPS MyPad",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "板橋國小 MyPad：新北教育帳號登入、教師電腦 SQLite、學校 Google Drive 授權",
   "author": "coollinyoung",
   "private": true,
@@ -55,7 +55,8 @@
       "src/hosted-entry/*.js",
       "dist/**",
       "package.json",
-      "licenses/**"
+      "licenses/**",
+      "COPYRIGHT.md"
     ],
     "asarUnpack": [
       "dist/**",

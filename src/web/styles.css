@@ -4501,6 +4501,34 @@ body.sticky-viewing {
   min-height: 0;
   flex: 1;
 }
+/* 功能表使用獨立底列；內容捲動及手機橫向分類列都不會蓋住製作者資訊。 */
+.maker-credit {
+  margin: 0;
+  text-align: left;
+  font-size: 12px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+.maker-credit span {
+  display: block;
+}
+.maker-credit a {
+  display: block;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.maker-credit a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.drawer-maker-credit {
+  flex: 0 0 auto;
+  padding: 12px 24px;
+  border-top: 1px solid #dfe5ec;
+  color: #586577;
+  background: #edf0f5;
+}
 .settings-nav {
   padding: 18px 12px;
   background: #edf0f5;
