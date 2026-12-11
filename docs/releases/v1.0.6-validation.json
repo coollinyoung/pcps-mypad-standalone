@@ -1,0 +1,244 @@
+{
+  "date": "2026-12-11",
+  "version": "1.0.6",
+  "previousVersion": "1.0.5",
+  "issue": "Opaque cream footer covers custom board background",
+  "fix": "Transparent footer using existing board text color and photo shadow",
+  "runtimeScope": "CSS only; no database schema or authentication changes",
+  "unitTests": {
+    "passed": 166,
+    "failed": 0
+  },
+  "packaging": {
+    "version": "1.0.6",
+    "packedSourcesMatch": 132,
+    "noCourseDataOrTlsPrivateKeys": true,
+    "noUpdateSigningPrivateKey": true,
+    "schoolDriveConfigurationMatched": true,
+    "schoolProjectId": "pcps-mypad",
+    "installer": {
+      "name": "MyPad-PCPS-Setup-1.0.6-x64.exe",
+      "bytes": 143920268,
+      "sha256": "9d72ca8e0243231f53ac258dee208936ebcc0bebc25711a92a281824a8fa14dd"
+    }
+  },
+  "footerVisualChecks": {
+    "passed": 8,
+    "widths": [
+      1920,
+      390
+    ],
+    "themes": [
+      "default",
+      "ocean",
+      "dark",
+      "photo"
+    ],
+    "fixture": "Built stylesheet and actual footer markup in an isolated browser page",
+    "cases": [
+      {
+        "repo": "pcps-mypad-standalone",
+        "theme": "default",
+        "viewport": 1920,
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "color": "rgb(103, 93, 66)",
+        "shadow": "none",
+        "width": 1920,
+        "bodyImage": false
+      },
+      {
+        "repo": "pcps-mypad-standalone",
+        "theme": "ocean",
+        "viewport": 1920,
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "color": "rgb(103, 93, 66)",
+        "shadow": "none",
+        "width": 1920,
+        "bodyImage": true
+      },
+      {
+        "repo": "pcps-mypad-standalone",
+        "theme": "dark",
+        "viewport": 1920,
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "color": "rgb(255, 244, 219)",
+        "shadow": "none",
+        "width": 1920,
+        "bodyImage": false
+      },
+      {
+        "repo": "pcps-mypad-standalone",
+        "theme": "photo",
+        "viewport": 1920,
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "color": "rgb(255, 244, 219)",
+        "shadow": "rgba(0, 0, 0, 0.867) 0px 1px 3px, rgba(0, 0, 0, 0.6) 0px 0px 6px",
+        "width": 1920,
+        "bodyImage": true
+      },
+      {
+        "repo": "pcps-mypad-standalone",
+        "theme": "default",
+        "viewport": 390,
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "color": "rgb(103, 93, 66)",
+        "shadow": "none",
+        "width": 390,
+        "bodyImage": false
+      },
+      {
+        "repo": "pcps-mypad-standalone",
+        "theme": "ocean",
+        "viewport": 390,
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "color": "rgb(103, 93, 66)",
+        "shadow": "none",
+        "width": 390,
+        "bodyImage": true
+      },
+      {
+        "repo": "pcps-mypad-standalone",
+        "theme": "dark",
+        "viewport": 390,
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "color": "rgb(255, 244, 219)",
+        "shadow": "none",
+        "width": 390,
+        "bodyImage": false
+      },
+      {
+        "repo": "pcps-mypad-standalone",
+        "theme": "photo",
+        "viewport": 390,
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "color": "rgb(255, 244, 219)",
+        "shadow": "rgba(0, 0, 0, 0.867) 0px 1px 3px, rgba(0, 0, 0, 0.6) 0px 0px 6px",
+        "width": 390,
+        "bodyImage": true
+      }
+    ]
+  },
+  "previousReleaseSource": "234e015c3dc2ee9604f88e5f8094a0d959ce59fa",
+  "fullUpdateCycle": {
+    "fromVersion": "1.0.5",
+    "toVersion": "1.0.6",
+    "isolatedRepackedInstaller": true,
+    "actualNsis": true,
+    "fullDesktopExitInstallerAndAutomaticRelaunch": true,
+    "runnerLaunchedOnlyByDesktop": true,
+    "noScopeFileEdits": true,
+    "noManualRunnerExecution": true,
+    "downloadReached100": true,
+    "folderButtonRevealedInstaller": true,
+    "cancelPreservedService": true,
+    "nsisExitCode": 0,
+    "automaticRelaunchHttps": true,
+    "backups": 1,
+    "events": [
+      "waiting-for-app-exit",
+      "verifying-installer",
+      "installing",
+      "installer-exited",
+      "relaunching"
+    ],
+    "boards": 2,
+    "attachments": 1,
+    "sessionPreserved": true,
+    "encryptedCredentialDecrypts": true,
+    "httpsCaUnchanged": true,
+    "httpsVerified": true,
+    "refreshedRequests": true,
+    "realHumanLogin": false,
+    "studentHumanCrossDevice": "skipped"
+  },
+  "packagedSmoke": {
+    "version": "1.0.6",
+    "passed": true,
+    "syntheticIdentity": true,
+    "realStudentLogin": false,
+    "productionDataTouched": false,
+    "installedViaNsis": false,
+    "packagedExecutable": true,
+    "security": {
+      "packaged": true,
+      "contextIsolation": true,
+      "sandbox": true,
+      "nodeIntegration": false,
+      "encryptionRoundtrip": true
+    },
+    "httpsAuthorityPreserved": true,
+    "reports": [
+      {
+        "round": 1,
+        "studentDashboard": 2,
+        "homeReload": true,
+        "courseReload": true,
+        "originalCourseAndMembershipUnchanged": true,
+        "attachmentBytesUnchanged": true,
+        "sessionAndOwnerPreserved": true,
+        "httpsHealthWithOwnCa": true
+      },
+      {
+        "round": 2,
+        "studentDashboard": 2,
+        "homeReload": true,
+        "courseReload": true,
+        "originalCourseAndMembershipUnchanged": true,
+        "attachmentBytesUnchanged": true,
+        "sessionAndOwnerPreserved": true,
+        "httpsHealthWithOwnCa": true
+      }
+    ]
+  },
+  "slides": {
+    "passed": true,
+    "report": [
+      {
+        "theme": "blue",
+        "slides": 39,
+        "desktop": true,
+        "mobile": true,
+        "offline": true,
+        "navigation": true,
+        "dialogs": true,
+        "fullscreen": true,
+        "reload": true,
+        "themeSwitch": true,
+        "errors": []
+      },
+      {
+        "theme": "forest",
+        "slides": 39,
+        "desktop": true,
+        "mobile": true,
+        "offline": true,
+        "navigation": true,
+        "dialogs": true,
+        "fullscreen": true,
+        "reload": true,
+        "themeSwitch": true,
+        "errors": []
+      }
+    ]
+  },
+  "testHarnessNote": "Initial isolated lab product name included dots and was correctly rejected by path validation before backup. Rerun used a valid isolated name; no production guard or runtime logic changed.",
+  "limits": {
+    "transport": "Local test stream and isolated signing key",
+    "installer": "Repacked prior tagged source and current source with independent test product identity",
+    "installationScope": "current user",
+    "realTeacherDataTouched": false,
+    "studentHumanCrossDevice": "skipped",
+    "realGoogleOrNtpcLoginRetested": false,
+    "allUsersUacFullCycleRetested": false,
+    "cloudVersionChanged": false
+  },
+  "publicationChecks": "tools/publish.mjs downloads and hashes every draft asset before publication. Anonymous signed download, Pages and offline/GitHub equality are checked afterward; evidence in artifacts/footer-transparent/public-validation.json."
+}
