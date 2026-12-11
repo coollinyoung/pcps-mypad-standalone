@@ -1,5 +1,27 @@
 # 板橋國小 MyPad 工作交接
 
+## 目前版本 v1.0.2（2026-12-11）
+
+學生完成新北登入後先進入「我的看板」，從一般課程網址或班級 QR 開始登入也相同。首頁可輸入班級代碼加入課程，或選擇已加入的課程。返回首頁會切換到 /?view=home，重新整理不會回到舊課程。已登入的課程瀏覽、教師指定課程、文字雲與嵌入活動保留原目的地。
+
+只修改 pcps-mypad-standalone；本次依使用者指示與原本機版 v1.0.20同步發布相同修正，但各版的資料、Google 設定、安裝識別、更新來源與簽章金鑰保持獨立。雲端版 mypad／github-workshop-publish 不要改動，ilovecoollin 雲端測試維持刪除／停止。學生真人跨裝置登入依要求略過，不可把模擬登入、教師驗收或手機 Drive 下載當作學生真人驗收。
+
+一般安裝、同版重裝與更新保留課程、附件、登入設定及 HTTPS 憑證；更新前自動備份，備份失敗停止更新，不在上課中強制重啟。只有明確重設及解除安裝才清除該產品內部資料，外部 ZIP／Drive 備份不刪除。不可恢復歷史版本「每次安裝清除資料」規則。
+
+appId tw.pcps.mypad.standalone；產品 PCPS MyPad；資料 %APPDATA%/PCPS MyPad/data；HTTPS 43120。校方 Google 專案 pcps-mypad（637761943043），由 mypad@pcps.ntpc.edu.tw 維護。不要回退作者的舊 Google 專案。保持原新北登入資格，不增加校籍或 Email 白名單。製作者宣告「MyPad由板橋國小 楊凱文製作」與 mailto:coollinyoung@gmail.com 保留。
+
+完整最新版提示詞見 [AI-HANDOFF-PROMPT.md](AI-HANDOFF-PROMPT.md)；[學生首頁修正](STUDENT-HOME.md)、[本版驗證](releases/v1.0.2-validation.json)、[交付清單](FINAL-DELIVERY-v1.0.2.md)。本次重新打包安裝程式、雙配色簡報、派送包及完整離線包；既有公開版本不覆寫。公開狀態以正式 Release 為準。
+
+本次完整 npm test 共 169 項通過、0 失敗，包含 15 項獨立 Chromium 測試；新北官方回應使用明確測試替身。 詳細來源與限制見本版驗證 JSON。
+
+
+
+Windows 封裝的 129 個來源檔逐一核對一致；兩次隔離啟動確認學生首頁、課程、貼文、附件、有效 session 與 HTTPS 根憑證保留，Windows safeStorage 加密回讀正常。兩色各 39 頁已在 1440 與 390 像素寬度及離線模式檢查，全部頁面無溢位或缺圖，導覽、放大、QR、重整與切換配色通過。本次沒有重新執行 NSIS 安裝／移除或真人授權。
+
+## 歷史版本紀錄（下文版本與測試數量僅代表當時）
+
+
+
 請接手「板橋國小 MyPad」Windows 本機專用版。
 
 GitHub：https://github.com/coollinyoung/pcps-mypad-standalone

@@ -1,0 +1,142 @@
+{
+  "schema": 1,
+  "product": "pcps-mypad-standalone",
+  "version": "1.0.2",
+  "date": "2026-12-11",
+  "change": "學生完成新北登入後先到我的看板；首頁網址與重新整理保留",
+  "tests": {
+    "command": "npm test",
+    "passed": 169,
+    "failed": 0,
+    "skipped": 0,
+    "chromium": 15,
+    "ntpcProvider": "explicit synthetic test substitute",
+    "log": "artifacts/student-home-release-tests.log"
+  },
+  "package": {
+    "version": "1.0.2",
+    "packedSourcesMatch": 129,
+    "noCourseDataOrTlsPrivateKeys": true,
+    "noUpdateSigningPrivateKey": true,
+    "schoolDriveConfigurationMatched": true,
+    "schoolProjectId": "pcps-mypad",
+    "installer": {
+      "name": "MyPad-PCPS-Setup-1.0.2-x64.exe",
+      "bytes": 143917185,
+      "sha256": "0736bd61b92d8483fd8f21b4c75e850a84cf93b214429f7622ca0805e4f7c5d3"
+    }
+  },
+  "packagedRuntime": {
+    "version": "1.0.2",
+    "passed": true,
+    "syntheticIdentity": true,
+    "realStudentLogin": false,
+    "productionDataTouched": false,
+    "installedViaNsis": false,
+    "packagedExecutable": true,
+    "security": {
+      "packaged": true,
+      "contextIsolation": true,
+      "sandbox": true,
+      "nodeIntegration": false,
+      "encryptionRoundtrip": true
+    },
+    "httpsAuthorityPreserved": true,
+    "reports": [
+      {
+        "round": 1,
+        "studentDashboard": 2,
+        "homeReload": true,
+        "courseReload": true,
+        "originalCourseAndMembershipUnchanged": true,
+        "attachmentBytesUnchanged": true,
+        "sessionAndOwnerPreserved": true,
+        "httpsHealthWithOwnCa": true
+      },
+      {
+        "round": 2,
+        "studentDashboard": 2,
+        "homeReload": true,
+        "courseReload": true,
+        "originalCourseAndMembershipUnchanged": true,
+        "attachmentBytesUnchanged": true,
+        "sessionAndOwnerPreserved": true,
+        "httpsHealthWithOwnCa": true
+      }
+    ]
+  },
+  "presentations": {
+    "passed": true,
+    "report": [
+      {
+        "theme": "blue",
+        "slides": 39,
+        "desktop": true,
+        "mobile": true,
+        "offline": true,
+        "navigation": true,
+        "dialogs": true,
+        "fullscreen": true,
+        "reload": true,
+        "themeSwitch": true,
+        "errors": []
+      },
+      {
+        "theme": "forest",
+        "slides": 39,
+        "desktop": true,
+        "mobile": true,
+        "offline": true,
+        "navigation": true,
+        "dialogs": true,
+        "fullscreen": true,
+        "reload": true,
+        "themeSwitch": true,
+        "errors": []
+      }
+    ]
+  },
+  "limitations": [
+    "學生真人跨裝置登入依使用者要求略過",
+    "本次未重新執行真人 Google Drive 授權與備份還原",
+    "本次使用實際 Windows 封裝程式啟動／重啟，未重新執行 NSIS 安裝／移除驗收",
+    "第二台實體 Windows、全校派送、手機 HTTPS 信任與 250 人實際負載未驗收"
+  ],
+  "scope": {
+    "productionCourseDataTouched": false,
+    "cloudEditionChanged": false,
+    "googleConfigurationChanged": false,
+    "updateSigningKeyChanged": false,
+    "otherEditionDataOrIdentityMerged": false
+  },
+  "releaseVerificationPolicy": "先通過 verify-release-content 與 verify-offline-guides；publish 工具在草稿階段逐一上傳完整下載核對 SHA-256 後才公開，實際公開狀態以 GitHub Release 為準。",
+  "offlineArchives": {
+    "passed": true,
+    "report": [
+      {
+        "name": "MyPad-PCPS-Guide-1.0.2.zip",
+        "entries": 75,
+        "offline": true,
+        "images": true,
+        "links": true,
+        "navigation": true
+      },
+      {
+        "name": "MyPad-PCPS-Install-Slides-Blue-1.0.2.zip",
+        "entries": 25,
+        "offline": true,
+        "images": true,
+        "links": true,
+        "navigation": true
+      },
+      {
+        "name": "MyPad-PCPS-Install-Slides-Forest-1.0.2.zip",
+        "entries": 25,
+        "offline": true,
+        "images": true,
+        "links": true,
+        "navigation": true
+      }
+    ]
+  }
+}

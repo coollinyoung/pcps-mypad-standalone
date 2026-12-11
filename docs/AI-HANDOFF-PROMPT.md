@@ -1,66 +1,77 @@
-# 板橋國小版 AI 接手提示詞
+# 板橋國小 MyPad AI 接手提示詞
 
-2026-12-10，v1.0.1 正式版。
+更新：2026-12-11，v1.0.2。可完整複製下列區塊。
 
 ```markdown
-請接手「板橋國小 MyPad」Windows 本機專用版。
+請接手板橋國小 MyPad，先核對 GitHub main、Release、package.json 與 git status，保留既有未提交異動。
 
-GitHub：https://github.com/coollinyoung/pcps-mypad-standalone
-本機目錄：C:/Users/user/Desktop/Mypad/pcps-mypad-standalone
-目前發布版本 v1.0.1 正式版。開始工作前核對 main、package.json、git status、Release 與 VALIDATION；不可直接修改原版或拿歷史驗收代替本校驗收。
-完整離線包：https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.1/MyPad-PCPS-Guide-1.0.1.zip
-發布頁：https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.1
+只修改 pcps-mypad-standalone；本次依使用者指示與原本機版 v1.0.20同步發布相同修正，但各版的資料、Google 設定、安裝識別、更新來源與簽章金鑰保持獨立。雲端版 mypad／github-workshop-publish 不要改動，ilovecoollin 雲端測試維持刪除／停止。學生真人跨裝置登入依要求略過，不可把模擬登入、教師驗收或手機 Drive 下載當作學生真人驗收。
 
-只修改 pcps-mypad-standalone。原本機版 mypad-standalone、雲端版 mypad／github-workshop-publish、正式課程資料與原 Google 專案不要改動。ilovecoollin 雲端測試已停止，不得恢復。
+一、版本與下載
 
-必讀文件：
-- [README](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/README.md)
-- [工作交接](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/AI-HANDOFF.md)
-- [本提示詞](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/AI-HANDOFF-PROMPT.md)
-- [INSTALL](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/INSTALL.md)
-- [DRIVE-PUBLISHER](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/DRIVE-PUBLISHER.md)
-- [VALIDATION](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/VALIDATION.md)
-- [ONLINE-UPDATE](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/ONLINE-UPDATE.md)
-- [INSTALL-LIFECYCLE](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/INSTALL-LIFECYCLE.md)
-- [HTTPS](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/HTTPS.md)
-- [SCHOOL-DEPLOYMENT](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/SCHOOL-DEPLOYMENT.md)
-- [ARCHITECTURE](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/ARCHITECTURE.md)
-- [PRIVACY](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/PRIVACY.md)
-- [NTPC-LOGIN](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/NTPC-LOGIN.md)
-- [LOGIN-DIAGNOSTICS](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/LOGIN-DIAGNOSTICS.md)
-- [TEACHER-GOOGLE-DRIVE](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/TEACHER-GOOGLE-DRIVE.md)
-- [TEACHER-COURSE-TRANSFER](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/TEACHER-COURSE-TRANSFER.md)
-- [COURSE-PRESENTATIONS](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/COURSE-PRESENTATIONS.md)
-- [FINAL-DELIVERY-v1.0.1](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.1.md)
+- 本次正式版本：v1.0.2（2026-12-11），學生登入首頁修正。
+- GitHub：https://github.com/coollinyoung/pcps-mypad-standalone
+- Release：https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.2
+- Windows 安裝程式：https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.2/MyPad-PCPS-Setup-1.0.2-x64.exe
+- 完整離線包：https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.2/MyPad-PCPS-Guide-1.0.2.zip
+- 雙配色簡報：https://coollinyoung.github.io/pcps-mypad-standalone/installation/
+- 本機目錄：C:/Users/user/Desktop/Mypad/pcps-mypad-standalone
+- 舊版 v1.0.1 的安裝包與文件修訂保留歷史快照，不覆寫。是否已正式公開，以 Release 的 draft=false 及本次發布後下載核對為準。
 
-一、校方分版
-- 基於上游 v1.0.19 文件修訂 2，新的獨立版本軸從 1.0.0 開始。
-- 使用者已選擇學校專用品牌與設定，維持原新北登入資格；不要擅自加上校籍或 Email 白名單限制。
-- 學校維護帳號 mypad@pcps.ntpc.edu.tw。Google Drive 必須使用校方獨立專案，不得回退作者舊專案 magnetic-alloy-517217-k7。
-- 已核對學校專案 pcps-mypad（637761943043）、組織 pcps.ntpc.edu.tw、學校帳號 IAM 擁有者、未連結帳單。Desktop JSON 已匯入、Drive／Picker API 已啟用、drive.file 已儲存，外部 OAuth 已顯示「實際運作中」；使用者已確認品牌儲存；Google 真實同意頁顯示學校品牌，教師授權與 Drive 存取已通過；Standard Tier 依未連結帳單及官方規則判斷，未取得獨立層級畫面。見 [GOOGLE-PROJECT-AUDIT](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/GOOGLE-PROJECT-AUDIT.md)。
-- Desktop JSON 只放 resources/drive-desktop.json；公開 resources/school-google-project.json 僅記錄 projectId／clientId。不得提交 secret、權杖、教師資料或更新私鑰。
-- 新北是 MyPad 登入方式；Google 只供教材、備份與課後分享。老師登入親師生平台不代表已授予 Drive 權限。
-- 學校用戶端變更後本人重新授權；舊版 Drive 檔案須重新選取或下載 ZIP，舊分享從原版停止，不可僅以相同 Email 重用授權。
+二、必讀文件
 
-二、隔離與資料規則
-- appId tw.pcps.mypad.standalone；產品 PCPS MyPad；資料 %APPDATA%/PCPS MyPad/data；HTTPS 43120。
-- 與原版不同資料目錄、埠、安裝識別、更新倉庫及 Ed25519 金鑰。不是原版原地升級；移轉用課程或整機 ZIP。
-- 同學校版一般安裝、同版重裝與更新保留資料；更新前自動備份，失敗停止；上課中不強制退出或重啟。
-- 只有明確重設與解除安裝清除學校版內部資料；不得清除原版目錄、外部 ZIP 或 Drive。
-- HTTPS 私鑰與 Windows 授權不進可攜式 ZIP；學生裝置需要信任公開憑證，不能略過瀏覽器憑證驗證。
-- 更新私鑰已獨立產生，resources/update-signing-private.pem 不進 Git 或安裝包；後續不得重新產生或遺失。更新清單僅接受本倉庫與 pcps-mypad-standalone 產品。
+- https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/README.md
+- https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/INSTALL.md
+- https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/STUDENT-HOME.md
+- https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/AI-HANDOFF.md
+- https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/AI-HANDOFF-PROMPT.md
+- https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/VALIDATION.md
+- https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.2-validation.json
+- https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/ONLINE-UPDATE.md
+- https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/INSTALL-LIFECYCLE.md
+- https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/HTTPS.md
+- https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/SCHOOL-DEPLOYMENT.md
+- https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/ARCHITECTURE.md
+- https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/NTPC-LOGIN.md
+- https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/LOGIN-DIAGNOSTICS.md
+- https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/TEACHER-GOOGLE-DRIVE.md
+- https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/DRIVE-PUBLISHER.md
+- https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/TEACHER-COURSE-TRANSFER.md
+- https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/COURSE-PRESENTATIONS.md
+- https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/PRIVACY.md
+- https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.2.md
 
-三、驗收與發布
-- v1.0.1 介面更新：啟動程式左下、「我的看板」側欄與功能表左下顯示兩行固定資訊：「MyPad由板橋國小 楊凱文製作」及「Email:coollinyoung@gmail.com」。此為製作者聯絡資訊；Google 專案仍由 mypad@pcps.ntpc.edu.tw 維護，不可替換校方 OAuth。資料與授權機制沿用 v1.0.0。Email 使用 mailto:coollinyoung@gmail.com，可開啟預設郵件程式；桌面透過固定收件人的受限 IPC，不開放任意外部網址。雙配色簡報、教學首頁、離線指引、README 與 COPYRIGHT.md 同步保留相同宣告。
-- v1.0.1 已通過 154 項自動測試、129 個封裝來源一致性檢查，以及啟動程式／看板功能表／我的看板側欄的實際畫面檢查。點擊桌面 Email 已啟動 Outlook「新增郵件」視窗，未寄出郵件；網頁、兩色簡報及指引的 mailto 目標均為指定信箱。兩色簡報桌面版面與 390px 窄版頁尾已檢查，未遮擋換頁操作。重啟後隔離環境的 9 個看板、13 份檔案、教師設定、加密 Drive 授權及 HTTPS 憑證與基線一致；原 8 看板／11 檔案及來源備份未變。 瀏覽器真人驗收與自動合成測試分開。
-- v1.0.0 歷史驗收：學校版教師真人新北登入、校方 Google 授權、原生文件轉 1 頁 PDF、一般 32 頁 PDF 匯入與重新整理已通過。完整 ZIP 上傳教師 Drive／MyPad，瀏覽器下載 25,084,666 bytes 並核對雲端 SHA-256，再還原至全新目錄：9 看板、8 貼文、13 檔案、權限及每份附件雜湊一致；原有 8 看板／11 檔案未變。
-- v1.0.0 歷史安裝驗收：關閉及重啟後教師登入、加密 Drive 授權、HTTPS 憑證與課程保留，教材選取清單仍可讀取。NSIS 實際新裝、同版重裝保留測試資料、自動備份與移除只清除學校測試資料通過。這是本機目前使用者模式，不代表跨版本升級、全校派送或所有使用者模式已真人驗收。
-- 發布資產由 tools/publish.mjs 在草稿階段下載核對 SHA-256，再公開並檢查匿名下載；公開檔請對照同版 SHA256SUMS.txt，不將本次打包檢查誤稱為學生實測。
-- 學生真人跨裝置登入依先前指示略過；合成學生、教師登入及手機教材下載不替代。全校派送、第二台實體 Windows、手機 HTTPS 信任與 250 人負載未驗收。
-- 後續修改後依序 npm run dist、verify-package、sign-update、package-it、package-guide、verify-release-content，發布後核對公開資產。v1.0.1 僅增製作者顯示；不把此介面檢查當作重新完成 Google 真人授權或跨版本安裝驗收。
-- 雙配色簡報共用 docs/installation/content.js，維持 39 頁與離線資源。發布文件與離線 AI 文件保持一致。
+三、這次修正與驗證
 
-四、先前簡報刪除內容不可再加回
+學生完成新北登入後先進入「我的看板」，從一般課程網址或班級 QR 開始登入也相同。首頁可輸入班級代碼加入課程，或選擇已加入的課程。返回首頁會切換到 /?view=home，重新整理不會回到舊課程。已登入的課程瀏覽、教師指定課程、文字雲與嵌入活動保留原目的地。
+
+本次完整 npm test 共 169 項通過、0 失敗，包含 15 項獨立 Chromium 測試；新北官方回應使用明確測試替身。 封裝、簡報與離線驗證見 docs/releases/v1.0.2-validation.json。公開資產由發布工具完整下載比對 SHA-256 後才公開；發布紀錄與限制以該檔及 docs/VALIDATION.md 為準。不可將歷史真人 Drive／ZIP 驗收描述成本次重新驗收。
+
+新增回歸涵蓋新學生從課程網址登入、零課程加入、兩門課程清單、投稿與重整、登出後重新登入、私人課程不外洩及教師原入口。先完成一次性交接與 Cookie 驗證、保存 session 後才轉首頁，不能先改 boardId 或放寬驗證。首頁與課程內重新整理的目的地不同，兩者皆須保留。
+
+
+
+Windows 封裝的 129 個來源檔逐一核對一致；兩次隔離啟動確認學生首頁、課程、貼文、附件、有效 session 與 HTTPS 根憑證保留，Windows safeStorage 加密回讀正常。兩色各 39 頁已在 1440 與 390 像素寬度及離線模式檢查，全部頁面無溢位或缺圖，導覽、放大、QR、重整與切換配色通過。本次沒有重新執行 NSIS 安裝／移除或真人授權。
+
+四、資料、登入與更新
+
+一般安裝、同版重裝與更新保留課程、附件、登入設定及 HTTPS 憑證；更新前自動備份，備份失敗停止更新，不在上課中強制重啟。只有明確重設及解除安裝才清除該產品內部資料，外部 ZIP／Drive 備份不刪除。不可恢復歷史版本「每次安裝清除資料」規則。
+
+appId tw.pcps.mypad.standalone；產品 PCPS MyPad；資料 %APPDATA%/PCPS MyPad/data；HTTPS 43120。校方 Google 專案 pcps-mypad（637761943043），由 mypad@pcps.ntpc.edu.tw 維護。不要回退作者的舊 Google 專案。保持原新北登入資格，不增加校籍或 Email 白名單。製作者宣告「MyPad由板橋國小 楊凱文製作」與 mailto:coollinyoung@gmail.com 保留。
+
+新北為 MyPad 登入方式；Google 只用於教師自選教材、備份與課後分享。新北登入或先登入親師生平台不代表取得 Drive 權限。保留穩定 sub、各看板權限、一次性 state、HttpOnly Cookie、PKCE 舊流程相容性及 Windows safeStorage；不要以姓名／Email 或前端角色授權。
+
+resources/drive-desktop.json 與 resources/update-signing-private.pem 不進 Git 或離線包；不得更換更新公鑰或遺失私鑰。不得提交教師資料庫、附件、session、HTTPS 私鑰與 OAuth 權杖。公開安裝包只帶既有桌面應用程式設定，不帶使用者資料。
+
+五、驗收限制
+
+學生真人跨裝置測試維持略過。第二台實體 Windows、全校派送、手機 HTTPS 信任及 250 人實際負載未在本次驗收。只有隔離環境可寫入測試資料；原教師資料及正式憑證不動。不自行恢復 ilovecoollin 測試。
+
+六、簡報與文件
+
+雙配色 HTML 共用 docs/installation/content.js，維持 39 頁。學生首頁操作已放入原「我的看板」頁。所有公開文件、完整離線包及派送包中的 AI 文字應一致；發布後檢查下載、版本、SHA-256 與更新簽章。後續內容變更另開新版或文件修訂，不覆寫舊公開資產。
+
+先前簡報刪除內容不可再加回：
 1. 舊 v1.0.11 驗收前言與 INSTALLATION GUIDE / v1.0.11。
 2. 不用 Firebase／OAuth JSON／自有網域／GitHub 帳號的段落。
 3. GitHub 用途、登入不經作者網站及 HTTP 注意事項段落。
@@ -72,8 +83,9 @@ GitHub：https://github.com/coollinyoung/pcps-mypad-standalone
 9. 正式用戶端、約 17 MB ZIP 及還原數量驗收段落。
 10. 簡報末頁四個技術文件連結。
 11. 「下載派送包」按鈕與派送 ZIP 下載步驟。
-末頁僅有安裝程式、完整離線指南及教學 QR。技術手冊仍須如實記錄限制。
+末頁只提供安裝程式、完整離線指南與教學 QR。技術文件仍須如實記錄限制。
 
-五、工作方法
-保留中文註解、穩定身分 ID、教師／學生／協同權限、PKCE、一次性 state、HttpOnly Cookie 與 safeStorage。先查檔案及真正狀態再修改。只在獨立資料目錄測試；不把真人帳密、憑證或課程上傳 GitHub。使用者已授權完成本校版本與新倉庫發布，Google 官方登入及權限操作由本人完成。
+七、發布方法
+
+先測試及 build，再由 electron-builder 產生 Windows x64 NSIS；執行 tools/verify-package.mjs、tools/sign-update.mjs、tools/package-it.mjs、tools/package-guide.mjs、tools/verify-release-content.mjs。tools/publish.mjs 使用既有 Git credential helper，先草稿上傳及下載比對，最後公開。不要輸出憑證；發布前核對 main 與待發布提交一致。安裝說明、README、教學首頁、簡報下載與最終交付清單必須指向同版。
 ```
