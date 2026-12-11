@@ -127,6 +127,7 @@
         </div>
         <div class="home-account-actions" aria-label="帳號與教材">
         <button id="homeTeacherDrive" class="secondary" type="button" hidden>Google Drive 教材與備份</button>
+        <button id="homeSoftwareUpdate" class="secondary" type="button" hidden>軟體更新</button>
         <button id="homeAccountLinks" class="secondary" type="button">
           登入帳號資訊</button
         ><button id="homeLogout" class="secondary" type="button">
@@ -358,6 +359,12 @@
     >
       <span aria-hidden="true">＋</span>貼文
     </button>
+    <dialog id="softwareUpdateDialog" class="share-dialog" aria-labelledby="softwareUpdateTitle">
+      <header class="drawer-header"><h2 id="softwareUpdateTitle">軟體更新</h2><button id="softwareUpdateClose" class="icon-button" type="button" aria-label="關閉軟體更新">×</button></header>
+      <div class="share-body"><p id="softwareUpdateVersion"></p><p id="softwareUpdateStatus" role="status"></p>
+      <p class="hint">更新會保留課程、附件、登入設定與 HTTPS 憑證；安裝前自動備份，不在上課中強制重啟。</p>
+      <div class="drawer-action-list"><button id="softwareUpdateOpen" type="button" disabled>開啟更新並檢查</button><a id="softwareUpdateDownload" target="_blank" rel="noopener noreferrer" hidden>下載安裝程式</a></div></div>
+    </dialog>
     <dialog
       id="functionDrawer"
       class="function-drawer"
@@ -411,6 +418,7 @@
             <span aria-hidden="true">◎</span>我的帳號
           </button>
           <button id="teacherDriveButton" type="button" hidden><span aria-hidden="true">△</span>Google Drive</button>
+          <button id="softwareUpdateButton" type="button" hidden><span aria-hidden="true">↻</span>軟體更新</button>
           <p class="settings-nav-note">設定會自動保存<br />並同步到這個看板</p>
         </nav>
         <div class="drawer-body" tabindex="0" aria-label="可捲動的功能面板">

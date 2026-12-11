@@ -114,7 +114,11 @@
     !insertmacro MyPadCleanData
   ${EndIf}
   FileOpen $0 "$INSTDIR\mypad-install-scope.txt" w
-  FileWrite $0 "$installMode"
+  ${If} $installMode == "all"
+    FileWrite $0 "all"
+  ${Else}
+    FileWrite $0 "current"
+  ${EndIf}
   FileClose $0
 !macroend
 

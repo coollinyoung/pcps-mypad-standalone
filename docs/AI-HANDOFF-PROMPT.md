@@ -1,22 +1,22 @@
 # 板橋國小 MyPad AI 接手提示詞
 
-更新：2026-12-11，v1.0.3 正式版。完整複製下列區塊。
+更新：2026-12-11，v1.0.4 正式版。完整複製下列區塊。
 
 ```markdown
 請接手 板橋國小 MyPad，先核對 GitHub main、Release、package.json 與 git status，保留未提交異動。
 
-本次維護目標為 pcps-mypad-standalone v1.0.3。兩個 Windows 版本已同步更新下載修正，但後續不可混用資料、Google 設定、安裝識別、埠與更新金鑰。雲端版 mypad／github-workshop-publish 不要改動；ilovecoollin 雲端測試維持刪除／停止。學生真人跨裝置測試仍略過。
+本次維護目標為 pcps-mypad-standalone v1.0.4。兩個 Windows 版本已同步新增看板更新入口與安裝接續修正，但後續不可混用資料、Google 設定、安裝識別、埠與更新金鑰。雲端版 mypad／github-workshop-publish 不要改動；ilovecoollin 雲端測試維持刪除／停止。學生真人跨裝置測試仍略過。
 
 一、版本與下載
 
 - GitHub：https://github.com/coollinyoung/pcps-mypad-standalone
-- Release：https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.3
-- Windows 安裝程式：https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.3/MyPad-PCPS-Setup-1.0.3-x64.exe
-- 完整離線包：https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.3/MyPad-PCPS-Guide-1.0.3.zip
-- SHA-256：https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.3/SHA256SUMS.txt
+- Release：https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.4
+- Windows 安裝程式：https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.4/MyPad-PCPS-Setup-1.0.4-x64.exe
+- 完整離線包：https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.4/MyPad-PCPS-Guide-1.0.4.zip
+- SHA-256：https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.4/SHA256SUMS.txt
 - 雙配色簡報：https://coollinyoung.github.io/pcps-mypad-standalone/installation/
 - 本機目錄：C:/Users/user/Desktop/Mypad/pcps-mypad-standalone
-- 前版 v1.0.2 與「文件修訂 1」保留歷史快照，不覆寫；本版安裝包與完整離線包同步新版文件。
+- 歷史 v1.0.2「文件修訂 1」及 v1.0.3保留歷史快照，不覆寫；本版安裝包與完整離線包同步新版文件。
 
 二、必讀文件
 
@@ -26,8 +26,8 @@
 - https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/AI-HANDOFF.md
 - https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/AI-HANDOFF-PROMPT.md
 - https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/VALIDATION.md
-- https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.3-validation.json
-- https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.3.md
+- https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.4-validation.json
+- https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.4.md
 - https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/STUDENT-HOME.md
 - https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/HTTPS.md
 - https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/INSTALL-LIFECYCLE.md
@@ -41,19 +41,21 @@
 - https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/COURSE-PRESENTATIONS.md
 - https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/PRIVACY.md
 
-三、本次更新修正與驗收
+三、本次功能、修正與驗收
 
-修正下載已校驗後，底部仍停在 98%／99% 的顯示。更新改用獨立狀態與進度列：下載中 → 校驗中 → 完成 100%；延遲的舊進度不會蓋掉完成狀態。下載連線連續 60 秒沒有新資料會停止等待，提供「重試下載」，只有大小與 SHA-256 校驗通過才可安裝。
+新增「我的看板」與課程主功能表的「軟體更新」。管理教師可在授課電腦開啟桌面更新頁並檢查新版，下載時繼續上課，下課後再確認安裝。修正個人安裝範圍的格式不一致，並等待 Windows 更新程序確認啟動後才關閉授課服務。
 
-截圖同時顯示「下載已校驗」與底部 98%，原因是舊版百分比每 400ms 節流，結束時未清除備份共用提示列；不能把這張圖當作真正未下載完成。舊版出現更新按鈕可下課後更新；無法完成者下載新 EXE，結束 MyPad 後覆蓋安裝，不先移除、不勾重設。
+舊版若顯示「無法確認安裝範圍」，請下載新版 EXE，完全關閉 MyPad 後覆蓋安裝一次，不先解除安裝、不勾選重設。這是舊版更新程式本身的限制，僅發布新版檔案無法修好正在執行的舊程式。
 
-新版使用 update-progress 獨立 IPC，顯示 downloading、verifying、ready/error 狀態與單調序號，過期事件不能覆蓋完成。只有大小、雜湊驗證通過後顯示 100% 並開放安裝。網路連續 60 秒沒有新資料會停止並提供重試；整次安裝檔傳輸仍有 30 分鐘期限。失敗刪除該次半成品，不清理課程與備份；重試完整重新下載，不是續傳。
+更新格式接受 CurrentUser/current 與 AllUsers/all；安裝器固定寫入 current 或 all。保留簽章、固定來源、大小、SHA-256、60 秒停傳逾時及 30 分鐘下載上限。重試重新下載，不是續傳。
 
-回歸涵蓋最後一塊不滿 400ms、HTTP 在 98%／99% 停傳、逾時後重試、錯誤雜湊、完成後延遲事件、取消安裝繼續授課。測試數量、公開完整下載及封裝保存結果以 docs/releases/v1.0.3-validation.json 為準，不把測試替身當真人或實際 NSIS 升級。原安裝器與更新前備份規則未修改。
+本版測試數量與實際 NSIS 升級及封裝驗收結果見 docs/releases/v1.0.4-validation.json。隔離跨版本測試先重現舊版 CurrentUser 格式錯誤，再僅正規化該測試安裝的範圍檔，讓舊版完成真實 NSIS 更新；不得宣稱未修復的舊版個人安裝可直接一鍵更新。資料與簽章均使用隔離環境，不當作真人登入。
+
+完整自動測試 179 項通過，正式封裝 132 個來源檔一致。隔離真實 NSIS 升級 exit 0，2 看板、1 附件、有效 session、加密設定與 HTTPS CA 保留，首頁及課程更新入口通過。正式封裝兩次啟動及雙配色各 39 頁檢查通過。Playwright 會清理舊 Electron 子程序，因此 runner 獨立執行並確認 PID 回報；此限制必須保留。公開資產由發布工具逐檔下載核對，發布後另檢查匿名安裝檔下載，勿把隔離傳輸寫成公開下載。
 
 四、真人驗收來源及限制
 
-歷史真人首次設定、教師登入、Windows HTTPS 信任與首頁重整，實際在板橋國小版 v1.0.2 完成；本次下載修正沒有重做這些真人驗收。
+歷史真人首次設定、教師登入、Windows HTTPS 信任與首頁重整，實際在板橋國小版 v1.0.2 完成；本次更新沒有重做這些真人驗收。
 來源：https://github.com/coollinyoung/pcps-mypad-standalone/blob/efee7a6f50df32d9c4824c81adacf8b360f342d6/docs/releases/v1.0.2-first-setup.md
 
 該次 PCPS 正式資料為 1 看板、0 附件，另一份隔離資料為 9 看板、13 附件；不可移植為本版資料或當作附件保存驗收。只有 service-start 與 ownerReady=false 表示尚未完成教師建立，不足以證明失敗。
@@ -72,7 +74,7 @@ resources/drive-desktop.json、resources/update-signing-private.pem、教師資�
 
 六、簡報與交付
 
-兩色共用 docs/installation/content.js，維持 39 頁；更新頁說明下載、校驗、完成及逾時重試。README、安裝教學首頁、Release、安裝包、派送包、完整指南與 AI 文件均應指向 v1.0.3，舊公開資產不覆寫。
+兩色共用 docs/installation/content.js，維持 39 頁；更新頁說明下載、校驗、完成及逾時重試。README、安裝教學首頁、Release、安裝包、派送包、完整指南與 AI 文件均應指向 v1.0.4，舊公開資產不覆寫。
 
 先前簡報刪除內容不可再加回：
 1. 舊 v1.0.11 驗收前言與 INSTALLATION GUIDE / v1.0.11。

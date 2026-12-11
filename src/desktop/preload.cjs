@@ -9,6 +9,10 @@ contextBridge.exposeInMainWorld(
     downloadUpdate: () => ipcRenderer.invoke('update-download'),
     installUpdate: () => ipcRenderer.invoke('update-install'),
     updateBackups: () => ipcRenderer.invoke('update-backups'),
+    onShowUpdates: (callback) => {
+      if (typeof callback !== 'function') return;
+      ipcRenderer.on('show-updates', () => callback());
+    },
     onUpdateProgress: (callback) => {
       if (typeof callback !== 'function') return;
       ipcRenderer.on('update-progress', (_event, value) => callback(value));

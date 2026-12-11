@@ -7,7 +7,7 @@ if (!/^\d+\.\d+\.\d+$/.test(version)) throw Error('Online channel only accepts s
 const file = path.resolve('release', `MyPad-PCPS-Setup-${version}-x64.exe`);
 const key = fs.readFileSync('resources/update-signing-private.pem');
 const publicKey = fs.readFileSync('src/desktop/update-public.pem');
-const payload = JSON.stringify({ schema: 1, product: 'pcps-mypad-standalone', arch: 'x64', version,
+const payload = JSON.stringify({ schema: 1, product: 'pcps-mypad-standalone', arch: 'x64', version, releaseLabel: JSON.parse(fs.readFileSync('package.json')).releaseLabel,
   url: `https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v${version}/${path.basename(file)}`,
   bytes: fs.statSync(file).size, sha256: crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex') });
 const signature = crypto.sign(null, Buffer.from(payload), key);

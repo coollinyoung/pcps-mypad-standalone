@@ -25,7 +25,7 @@ async function run(button, fn) {
 async function reload() {
   state = await window.desktop.state();
   showUpdate(await window.desktop.updateState());
-  $("version").textContent = "v" + state.version + " · Windows 11";
+  $("version").textContent = (state.releaseLabel || "v" + state.version) + " · Windows 11";
   $("httpsStatus").textContent = state.https?.mode === 'external' ? '使用學校提供的 HTTPS 憑證，信任設定請洽資訊組。' : state.https?.trusted ? '目前 Windows 使用者已信任此 MyPad。' : '尚未信任此 MyPad，請先完成一次憑證確認。';
   $("httpsFingerprint").textContent = state.https?.fingerprint || '';
   $("trustHttps").hidden = $("exportHttps").hidden = state.https?.mode === 'external';
@@ -216,6 +216,10 @@ function showUpdate(value) {
   for (const name of ['checkUpdate', 'downloadUpdate', 'installUpdate']) $(name).disabled = updateActionPending || ['checking', 'downloading', 'verifying'].includes(value.phase);
 }
 window.desktop.onUpdateProgress(showUpdate);
+window.desktop.onShowUpdates(() => {
+  selectPanel('updates');
+  window.desktop.updateState().then(showUpdate).catch(e => tell(e.message, true));
+});
 for (const id of ['checkUpdate', 'downloadUpdate', 'installUpdate']) $(id).onclick = () => run($(id), async () => {
   updateActionPending = true;
   tell('');

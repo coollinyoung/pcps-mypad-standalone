@@ -16,11 +16,14 @@ const { teachingHomeUrl } = require("./launch-url.cjs");
 const { createTlsManager } = require("./tls-manager.cjs");
 const { trusted, installTrust } = require("./tls-trust.cjs");
 const { OnlineUpdate } = require('./online-update.cjs');
+const { waitForUpdateRunner, parseInstallScope } = require('./update-launch.cjs');
+const releaseLabel = require('../../package.json').releaseLabel;
 const { spawn } = require('node:child_process');
 let window,
   service,
   pendingLaunch = false;
 let tlsManager, refreshHttps, ensureHttpsTrust, tlsRefreshTimer;
+let openUpdates = () => { throw Error("桌面更新頁尚未就緒，請稍後再試。"); };
 const managementOnly = process.argv.includes("--manage");
 let backupBusy = false;
 function backupJob(input) {
@@ -124,6 +127,7 @@ if (!app.requestSingleInstanceLock()) {
         vault,
         driveOptions: loadDriveClient(app.isPackaged ? process.resourcesPath : path.join(app.getAppPath(), "resources")),
         tls,
+        openUpdates: () => openUpdates(),
       });
     } catch (error) {
       dialog.showErrorBox(
@@ -219,6 +223,7 @@ if (!app.requestSingleInstanceLock()) {
         );
       return {
         version: app.getVersion(),
+        releaseLabel,
         https: httpsStatus(),
         ready: service.auth.ready(),
         owner: (() => {
@@ -248,9 +253,18 @@ if (!app.requestSingleInstanceLock()) {
     if (fs.existsSync(updateResult)) {
       try {
         const previous = JSON.parse(fs.readFileSync(updateResult, 'utf8').replace(/^\uFEFF/, ''));
-        updater.setStatus({ phase: 'idle', message: previous.ok && previous.version === app.getVersion() ? '已完成更新至 v' + app.getVersion() + '，原課程與設定已保留。' : '上次更新未完成。原資料已保留，請檢查磁碟空間及是否仍有其他 MyPad，再重新檢查更新。' });
+        updater.setStatus({ phase: 'idle', message: previous.ok && previous.version === app.getVersion() ? '已完成更新至 ' + (releaseLabel || 'v' + app.getVersion()) + '，原課程與設定已保留。' : '上次更新未完成。原資料已保留，請檢查磁碟空間及是否仍有其他 MyPad，再重新檢查更新。' });
       } catch { /* 損壞結果不影響課程或後續檢查。 */ }
     }
+    openUpdates = () => {
+      if (backupBusy) throw Error('備份或還原正在進行，請等待完成。');
+      if (!window || window.isDestroyed()) throw Error('桌面更新視窗尚未就緒。');
+      if (window.isMinimized()) window.restore();
+      window.show(); window.focus();
+      window.webContents.send('show-updates');
+      // 已下載或正在下載時保留進度，不因重開入口丟棄已校驗的安裝檔。
+      if (!updater.busy && updater.status.phase !== 'ready') void updater.check().catch(() => {});
+    };
     handler('update-state', () => updater.status);
     handler('update-check', () => updater.check());
     handler('update-download', () => updater.download());
@@ -260,19 +274,25 @@ if (!app.requestSingleInstanceLock()) {
     });
     handler('update-install', async () => {
       if (!app.isPackaged || process.platform !== 'win32' || customData) throw Error('線上安裝僅適用已安裝的 Windows 版。自訂資料目錄請由資訊組備份後手動更新。');
-      const installer = updater.installer();
+      const installer = updater.installer(), readyStatus = { ...updater.status };
+      const stage = message => updater.setStatus({ ...readyStatus, message });
+      if (window.isMinimized()) window.restore();
+      window.show(); window.focus();
+      stage('下載已完成；請在確認視窗選擇現在更新或繼續上課。');
       const answer = await dialog.showMessageBox(window, { type: 'question', title: '結束授課並更新',
         buttons: ['繼續上課，稍後更新', '結束授課並更新'], defaultId: 0, cancelId: 0,
-        message: '現在結束學生連線並更新至 v' + updater.info.version + '？',
+        message: '現在結束學生連線並更新至 ' + (updater.info.releaseLabel || 'v' + updater.info.version) + '？',
         detail: '安裝器會先自動備份課程、附件、登入設定及 HTTPS 憑證，再保留資料更新。備份失敗就停止。更新期間請勿關機；上課中可選擇稍後。' });
-      if (answer.response !== 1) return { canceled: true };
+      if (answer.response !== 1) { updater.setStatus(readyStatus); return { canceled: true }; }
       // 對話框期間仍可授課，因此必須在本人確認後才鎖定寫入並重新校驗安裝檔。
       backupBusy = true;
       try {
+        stage('下載已完成；正在等待目前的投稿與教材工作保存…');
         updater.installer(); await service.prepareUpdate();
-        const scope = fs.readFileSync(path.join(path.dirname(process.execPath), 'mypad-install-scope.txt'), 'utf8').trim();
-        if (!['all', 'current'].includes(scope)) throw Error('無法確認安裝範圍，請改用新版安裝程式更新。');
+        const scope = parseInstallScope(fs.readFileSync(path.join(path.dirname(process.execPath), 'mypad-install-scope.txt'), 'utf8'));
+        stage('資料已就緒；正在啟動 Windows 更新程序…');
         const runner = path.join(path.dirname(installer), 'update-runner.ps1');
+        const readyFile = path.join(path.dirname(installer), 'runner-' + require('node:crypto').randomBytes(8).toString('hex') + '.json');
         // UTF-8 BOM 避免 Windows PowerShell 5.1 誤讀中文註解；不修改執行原則。
         fs.writeFileSync(runner, '\uFEFF' + fs.readFileSync(path.join(__dirname, 'update-runner.ps1'), 'utf8'));
         const powershell = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
@@ -280,18 +300,20 @@ if (!app.requestSingleInstanceLock()) {
         const quote = value => "'" + String(value).replaceAll("'", "''") + "'";
         const command = '& ([scriptblock]::Create([IO.File]::ReadAllText(' + quote(runner) + '))) ' +
           ['-ParentId', process.pid, '-Installer', installer, '-ExpectedHash', updater.info.sha256, '-ExpectedSize', updater.info.bytes,
-            '-Executable', process.execPath, '-Scope', scope === 'all' ? 'allusers' : 'currentuser', '-Version', updater.info.version, '-ResultFile', updateResult,
+            '-Executable', process.execPath, '-Scope', scope, '-Version', updater.info.version, '-ResultFile', updateResult, '-ReadyFile', readyFile,
             '-LaunchArguments', process.argv.includes('--test-random-port') ? '--manage --test-random-port' : '--manage']
             .map((value, index) => index % 2 === 0 ? value : quote(value)).join(' ');
         const child = spawn(powershell, ['-NoLogo', '-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(command, 'utf16le').toString('base64')],
           // Windows PowerShell 在 DETACHED_PROCESS 下可能直接結束；隱藏視窗並 unref 即可跨越正常父程序退出。
           { detached: false, stdio: 'ignore', windowsHide: true });
         await new Promise((resolve, reject) => { child.once('spawn', resolve); child.once('error', reject); });
+        try { await waitForUpdateRunner(readyFile, child); } catch (e) { child.kill(); throw e; }
         child.unref();
+        stage('更新程序已啟動，即將備份並安裝；完成後會重新開啟 MyPad。');
         await service.close(); service = null; clearInterval(tlsRefreshTimer);
         backupBusy = false; app.isQuitting = true; app.quit();
         return { updating: true };
-      } catch (e) { service?.cancelUpdate(); throw e; }
+      } catch (e) { service?.cancelUpdate(); updater.setStatus({ ...readyStatus, message: '更新尚未完成：' + e.message }); throw e; }
       finally { backupBusy = false; }
     });
     handler("trust-https", async () => ({ trusted: await ensureHttpsTrust() }));

@@ -19,6 +19,7 @@ function verifyManifest(envelope, key, current) {
   if (!crypto.verify(null, Buffer.from(envelope.payload), key, Buffer.from(envelope.signature, 'base64'))) throw Error('更新清單簽章不正確，已拒絕下載。');
   const value = JSON.parse(envelope.payload);
   if (value.schema !== 1 || value.product !== 'pcps-mypad-standalone' || value.arch !== 'x64' || !versionParts(value.version) || !Number.isSafeInteger(value.bytes) || value.bytes < 1 || value.bytes > 1024 * 1024 * 1024 || !/^[a-f0-9]{64}$/.test(value.sha256) || value.url !== origin + `download/v${value.version}/MyPad-PCPS-Setup-${value.version}-x64.exe`) throw Error('更新內容不符合此產品。');
+  if (value.releaseLabel !== undefined && (typeof value.releaseLabel !== 'string' || !/^\d{1,5}(?:\.\d{1,5}){1,2}$/.test(value.releaseLabel))) throw Error('更新顯示版次格式不正確。');
   return newer(value.version, current) ? value : null;
 }
 function safeDownloadUrl(url) {
@@ -73,7 +74,7 @@ class OnlineUpdate {
       for await (const block of r.body) { size += block.length; if (size > 24000) throw Error('更新清單過大。'); blocks.push(Buffer.from(block)); }
       const envelope = JSON.parse(Buffer.concat(blocks).toString('utf8')), info = verifyManifest(envelope, this.key, this.current);
       this.envelope = envelope; this.info = info;
-      return this.setStatus(info ? { phase: 'available', version: info.version, message: `可更新至 v${info.version}。下載時可繼續上課。` } : { phase: 'current', message: '目前已是最新正式版。' });
+      return this.setStatus(info ? { phase: 'available', version: info.version, message: `可更新至 ${info.releaseLabel || "v" + info.version}。下載時可繼續上課。` } : { phase: 'current', message: '目前已是最新正式版。' });
     });
   }
   async download() {
