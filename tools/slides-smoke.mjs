@@ -20,7 +20,7 @@ try {
     await page.route(/^https?:/, (route) => route.abort()); // 驗證教學本身離線仍可讀。
     await page.goto(pathToFileURL(path.join(directory, theme + ".html")).href);
     const count = await page.locator(".slide").count();
-    assert.equal(count, 30);
+    assert.equal(count, 39);
     for (const width of [1440, 390]) {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
       for (let n = 1; n <= count; n++) {
@@ -77,7 +77,8 @@ try {
     await page.getByRole("button", { name: "目錄", exact: true }).click();
     await page.locator("#outline-list button").nth(10).click();
     await page.locator("#slide-11").waitFor({ state: "visible" });
-    await page.locator("#slide-11 [data-image]").click();
+    await page.locator(".slide:has([data-image])").first().evaluate(el => { location.hash = el.id.replace("slide-", ""); });
+    await page.locator(".slide.active [data-image]").first().click();
     await page.locator("#lightbox").waitFor({ state: "visible" });
     await page.keyboard.press("Escape");
     assert.equal(await page.locator("#lightbox").isVisible(), false);

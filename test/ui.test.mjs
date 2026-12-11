@@ -274,7 +274,12 @@ test("browser: mixed teacher and student roles share one dashboard with per-boar
   assert.equal(await page.locator("#homeGrid .home-card").count(), 1);
   assert.equal(await page.locator("#homeGrid .board-delete-button").count(), 0);
   await page.locator('[data-home-filter="shared"]').click();
-  assert.equal(await page.locator("#homeGrid .home-card").count(), 2);
+  // 協同教學只含他人擁有的課程；自己新建的課程列於「我擁有的」。
+  assert.equal(await page.locator("#homeGrid .home-card").count(), 1);
+  assert.equal(await page.locator("#homeGrid h3").innerText(), "協同教學課程");
+  await page.locator('[data-home-filter="owned"]').click();
+  assert.equal(await page.locator("#homeGrid .home-card").count(), 1);
+  assert.equal(await page.locator("#homeGrid h3").innerText(), "協同建立課程");
   await page.locator('[data-home-filter="all"]').click();
   await page.screenshot({
     path: "artifacts/my-boards-desktop.png",

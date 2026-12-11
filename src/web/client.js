@@ -2667,8 +2667,7 @@ const homeUI = setupTeacherHome({
  * goTeacherHome：切換至師生共用首頁並保留正確的入口路由。
  */
 function goTeacherHome() {
-  const url = document.body.dataset.homeUrl;
-  if (!url) return homeUI.open();
+  const url = document.body.dataset.homeUrl || new URL("/?view=home", location.href).href;
   const link = document.createElement("a");
   link.href = url;
   link.target = "_top";
@@ -2852,7 +2851,15 @@ const loginUI = setupLogin({
     syncAccount();
     $("logoutButton").hidden = false;
   },
-  afterLogin: openLanding,
+  async afterLogin(result) {
+    // 學生從課程網址登入也先選課；完成交接、保存 session 後才換路由，
+    // 避免破壞綁定原課程的登入驗證。文字雲及嵌入活動維持指定目的地。
+    if (result?.landingView === "home" && !embedMode && !wordCloudUI.pendingTarget()) {
+      location.replace(new URL("/?view=home", location.href).href);
+      return;
+    }
+    await openLanding();
+  },
   tell,
   handle,
 });

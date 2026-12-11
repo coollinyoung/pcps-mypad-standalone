@@ -26,6 +26,7 @@ for (const file of [
   "board-previews-100.png",
   "board-qr.png",
   "teacher-drive-import.png",
+  "student-home.png",
 ])
   fs.copyFileSync(
     path.join(root, "docs/assets", file),

@@ -75,6 +75,17 @@ test("browser: NTPC owner begins immediately, hides login after success and surv
   await page.locator("#homeGrid .home-card").first().waitFor();
   assert.equal(await page.locator("#homeTotal").innerText(), "1");
   assert.equal(service.store.setting("owner").authProvider, "ntpc");
+  // 教師明確從課程連結重新登入，仍保留課程目的地。
+  await page.locator("#homeLogout").click();
+  await page.goto(service.localUrl + "?view=board");
+  await page.locator("#ntpcLoginButton").click();
+  await page.locator("#test-return").click();
+  await page.locator("#board:not([hidden])").waitFor();
+  assert.equal(await page.locator("#teacherHome").isVisible(), false);
+  await page.locator("#teacherHomeButton").click();
+  await page.waitForURL((url) => url.searchParams.get("view") === "home");
+  await page.reload();
+  await page.locator("#homeGrid .home-card").first().waitFor();
   assert.deepEqual(errors, []);
 });
 
@@ -95,11 +106,19 @@ test("browser: simulated NTPC student joins by code, submits and keeps post afte
     owner,
     service.localUrl,
   );
-  await page.goto(service.localUrl);
+  const second = service.boards.call("", "createBlankBoard",
+    [{ operationId: randomId(), title: "學生第二門課程" }], owner, service.localUrl);
+  const privateCourse = service.boards.call("", "createBlankBoard",
+    [{ operationId: randomId(), title: "未加入的私人課程" }], owner, service.localUrl);
+  const originalPrivate = JSON.stringify(service.store.board(privateCourse.boardId));
+  // 全新學生從班級 QR／課程網址登入，也應先到我的看板，再自行加入課程。
+  await page.goto(course.url);
   assert.equal(await page.locator("#loginButton").isVisible(), false);
   await page.locator("#ntpcLoginButton").click();
   await page.locator("#test-return").click();
   await page.locator("#homeEmpty:not([hidden])").waitFor();
+  assert.equal(new URL(page.url()).search, "?view=home");
+  assert.equal(new URL(page.url()).hash, "");
   assert.equal(await page.locator("#accountName").innerText(), "新北測試學生");
   assert.equal(await page.locator("#homeCreate").isVisible(), false);
   await page.locator("#homeJoin").click();
@@ -128,18 +147,37 @@ test("browser: simulated NTPC student joins by code, submits and keeps post afte
   assert.equal(row.data.members.length, 1);
   assert.equal(row.data.members[0].email, "");
   assert.equal(service.store.board("").data.posts.length, 0);
+  await page.locator("#teacherHomeButton").click();
+  await page.waitForURL((url) => url.searchParams.get("view") === "home");
+  await page.reload();
+  await page.locator("#homeGrid .home-card").first().waitFor();
+  await page.locator("#homeJoin").click();
+  await page.locator("#homeJoinCode").fill(second.joinCode);
+  await page.locator("#homeJoinSubmit").click();
+  await page.waitForURL((url) => url.searchParams.get("board") === second.boardId);
+  await page.locator("#board:not([hidden])").waitFor();
   // 真正登出再登入測試替身，同一學生仍保留課程資格，不需重填代碼。
   await page.goto(service.localUrl + "?view=home");
   await page.locator("#homeLogout").click();
+  await page.goto(course.url);
   await page.locator("#ntpcLoginButton").click();
   await page.locator("#test-return").click();
-  await page.locator("#homeGrid .home-card").first().waitFor();
-  assert.equal(await page.locator("#homeTotal").innerText(), "1");
-  await page.goto(
-    service.localUrl + "?board=" + course.boardId + "&view=board",
-  );
+  await page.locator("#homeGrid .home-card").nth(1).waitFor();
+  assert.equal(new URL(page.url()).search, "?view=home");
+  await page.reload();
+  await page.locator("#homeGrid .home-card").nth(1).waitFor();
+  assert.equal(await page.locator("#homeTotal").innerText(), "2");
+  mkdirSync("artifacts", { recursive: true });
+  await page.screenshot({ path: "artifacts/student-home.png" });
+  assert.equal(await page.locator("#homeCreate").isVisible(), false);
+  assert.equal(await page.getByRole("link", { name: "開啟看板：未加入的私人課程", exact: true }).count(), 0);
+  await page.getByRole("link", { name: "開啟看板：新北學生獨立測試課程", exact: true }).click();
+  await heading.waitFor();
+  await page.reload();
   await heading.waitFor();
   assert.equal(service.store.board(course.boardId).data.posts.length, 1);
+  assert.equal(service.store.board(course.boardId).data.members.length, 1);
+  assert.equal(JSON.stringify(service.store.board(privateCourse.boardId)), originalPrivate);
   assert.deepEqual(errors, []);
 });
 

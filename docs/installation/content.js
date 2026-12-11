@@ -1,8 +1,8 @@
 /* 純本機的教學內容；不讀取帳號、金鑰或看板資料。兩套樣式共用此檔。 */
 const RELEASE =
-  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.1";
+  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.2";
 const DOWNLOAD =
-  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.1/";
+  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.2/";
 const GUIDE = "https://coollinyoung.github.io/pcps-mypad-standalone/installation/";
 
 const external = (href, text, cls = "") =>
@@ -28,7 +28,7 @@ const SLIDES = [
     "讓每個想法，<br><em>在課堂相遇。</em>",
     "",
     split(
-      `<p class="eyebrow">PCPS MyPad / Windows 11</p><h1>讓每個想法，<br><em>在課堂相遇。</em></h1><p class="intro">從安裝到第一堂共學課。<br>板橋國小專用，新北教育帳號登入。</p>${qr}<span class="edition">v1.0.1 正式版　／　2026.12.10</span>`,
+      `<p class="eyebrow">PCPS MyPad / Windows 11</p><h1>讓每個想法，<br><em>在課堂相遇。</em></h1><p class="intro">從安裝到第一堂共學課。<br>板橋國小專用，新北教育帳號登入。</p>${qr}<span class="edition">v1.0.2 正式版　／　2026.12.11</span>`,
       `<div class="cover-art" aria-label="共學牆版型示意"><p class="label">MY TEACHING SPACE</p><div class="mini-title">今天，我們一起探索。</div><div class="mini-board"><div class="mini-column">觀察與提問<div class="mini-post">一個問題，<br>打開新的世界。<small>留下你的第一個想法</small></div></div><div class="mini-column">我們的發現<div class="mini-post">讓不同觀點<br>彼此連結。<small>傾聽・回應・一起學習</small></div></div></div><div class="stamp">Windows 電腦安裝<br>學生用瀏覽器加入</div></div>`,
     ),
     { cover: true },
@@ -57,13 +57,13 @@ const SLIDES = [
   section(
     "安裝",
     "01　下載同一版本的安裝程式",
-    "v1.0.1 正式版；更新保留課程與設定",
+    "v1.0.2 正式版；更新保留課程與設定",
     split(
       steps([
         ["開啟 Release", "下載 Windows x64 EXE 與 SHA256SUMS.txt。"],
         [
           "核對版本與校驗碼",
-          "檔名含 1.0.1；資訊組可協助核對 SHA-256。",
+          "檔名含 1.0.2；資訊組可協助核對 SHA-256。",
         ],
         ["執行安裝", "一般安裝保留資料；更新前自動備份，不要先解除安裝。"],
       ]),
@@ -93,7 +93,7 @@ const SLIDES = [
     "首次做一次；重新啟動與一般更新沿用原憑證",
     split(
       steps([
-        ["開啟桌面「HTTPS 連線」", "確認版本為 v1.0.1，查看公開憑證指紋。"],
+        ["開啟桌面「HTTPS 連線」", "確認版本為 v1.0.2，查看公開憑證指紋。"],
         ["本人確認信任", "按「信任此電腦的 HTTPS 憑證」，核對 Windows 提示後確認。"],
         ["開啟看板", "顯示已信任後，使用 HTTPS 網址，確認瀏覽器沒有憑證警告。"],
       ]),
@@ -188,26 +188,17 @@ const SLIDES = [
     ),
   ),
   section(
-    "教學",
-    "我的看板，依課程選擇教學空間",
-    "師生登入主入口後，列出自己可進入的課程",
+    "學生登入",
+    "登入後，先到我的看板",
+    "已加入的課程集中顯示，選擇今天要上的課",
     split(
       steps([
-        ["選擇課程卡片", "在「我的看板」搜尋並進入指定課程。"],
-        [
-          "準備不同主題",
-          "教師按「空白看板」，或複製／匯入課程包建立另一個看板。",
-        ],
-        ["確認課程後再分享", "不同看板有自己的加入資格及班級代碼。"],
+        ["用自己的新北帳號登入", "從主入口或班級 QR 碼開始，完成登入後先看課程清單。"],
+        ["第一次加入課程", "按「加入看板」，輸入老師提供的六位班級代碼。"],
+        ["選擇已加入的課程", "點選課程卡片進入，不需重填班級代碼。"],
+        ["切換課程", "按「我的看板」回到清單，重新整理也會保留首頁。"],
       ]),
-      shot(
-        "board-previews-75.png",
-        "合成帳號與獨立示範課程；右上可返回我的看板",
-        [
-          [69, 4, 1],
-          [80, 4, 2],
-        ],
-      ),
+      shot("student-home.png", "模擬學生的獨立測試畫面；兩門已加入的課程"),
     ),
   ),
   section(
@@ -218,7 +209,7 @@ const SLIDES = [
       steps([
         ["打開齒輪主功能表", "選第一項「班級 QR 碼」。"],
         ["投影或分享", "全螢幕投影、下載圖片／PDF，將班級代碼交給學生。"],
-        ["提醒學生登入加入", "QR 只開啟課程，仍需自己的帳號與首次加入代碼。"],
+        ["提醒學生登入加入", "未登入者先完成登入，再從「我的看板」加入或選擇課程。"],
       ]),
       shot("board-qr.png", "隔離課程示例 QR；請勿掃此圖加入正式課程", [
         [53, 25, 1],
@@ -424,7 +415,7 @@ const SLIDES = [
   section(
     "教師 Google Drive",
     "教師選用 Drive，登入仍用新北",
-    "v1.0.1 正式版；一般教師不用填 OAuth 設定",
+    "v1.0.2 正式版；一般教師不用填 OAuth 設定",
     split(
       steps([
         ["先登入親師生平台與 Google", "再用新北帳號進 MyPad；首次按首頁「授權我的 Google Drive」並允許。"],
@@ -560,12 +551,12 @@ const SLIDES = [
     split(
       '<div class="actions">' +
         external(
-          DOWNLOAD + "MyPad-PCPS-Setup-1.0.1-x64.exe",
+          DOWNLOAD + "MyPad-PCPS-Setup-1.0.2-x64.exe",
           "Windows 安裝程式 ↓",
           "button",
         ) +
         external(
-          DOWNLOAD + "MyPad-PCPS-Guide-1.0.1.zip",
+          DOWNLOAD + "MyPad-PCPS-Guide-1.0.2.zip",
           "完整離線指南 ↓",
           "button secondary",
         ) +

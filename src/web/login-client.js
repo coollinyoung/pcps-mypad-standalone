@@ -183,7 +183,7 @@ export function setupLogin({
       tell("");
       await flush();
       if (request !== generation) return;
-      await afterLogin();
+      await afterLogin(r);
     } catch (e) {
       if (request === generation) {
         show(hasSession() ? "signedIn" : "idle");

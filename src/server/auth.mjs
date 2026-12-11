@@ -362,7 +362,13 @@ export class Authentication {
       12 * 60 * 60 * 1000,
     );
     this.diagnostics.record("session-created");
-    return { token, identity: this.session(token).identity };
+    // 登入完成後由服務端資格決定起始畫面；不從前端姓名或角色推定教師權限。
+    // 只影響本次登入導向，既有 session 的課程瀏覽與重新整理仍保留原頁。
+    return {
+      token,
+      identity: this.session(token).identity,
+      landingView: this.boards.canCreate(r.identity) ? "board" : "home",
+    };
   }
   logout(token) {
     this.session(token);
