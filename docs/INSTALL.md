@@ -2,7 +2,7 @@
 
 ## 學校版 v1.0.2
 
-目前版本為 v1.0.2 正式版。下載入口見 [最終交付清單](FINAL-DELIVERY-v1.0.2.md)，實際驗收範圍見 [VALIDATION](VALIDATION.md)。
+目前程式版本為 v1.0.2 正式版；本說明為 **文件修訂 1**（2026-12-11）。下載入口見 [最終交付清單](FINAL-DELIVERY-v1.0.2.md)，實際驗收範圍見 [VALIDATION](VALIDATION.md)。
 
 本版採校方專案 pcps-mypad，由 mypad@pcps.ntpc.edu.tw 管理；維持原新北登入資格，不另加校籍白名單。與原本機版分開安裝，資料目錄、更新來源與 HTTPS 埠皆獨立。
 
@@ -14,7 +14,7 @@
 
 新增[多教師與完整課程轉移](TEACHER-COURSE-TRANSFER.md)，保留透明標題背景。更新時原課程自動保留。
 
-教師需確認一次 Windows 憑證信任，學生每台裝置也需信任老師的公開憑證。請先閱讀 [HTTPS 操作與派送說明](HTTPS.md)。一般更新保留原 HTTPS 憑證；只有重設或換機後需重新派送信任。Windows 原生信任與真人 HTTPS 待現場驗收，正式發布不代表已完成全校驗收。
+教師需確認一次 Windows 憑證信任，學生每台裝置也需信任老師的公開憑證。請先閱讀 [HTTPS 操作與派送說明](HTTPS.md)。一般更新保留原 HTTPS 憑證；只有重設或換機後需重新派送信任。本台教師 Windows 信任與新北真人 HTTPS 登入已完成本次驗收；學生裝置、手機信任、第二台實體 Windows 與全校派送仍未驗收。
 
 版本與公開下載以 [Release](https://github.com/coollinyoung/pcps-mypad-standalone/releases) 與 [交付清單](FINAL-DELIVERY-v1.0.2.md) 為準。
 
@@ -36,9 +36,17 @@
 
 無 OAuth JSON、API 金鑰、Firebase 或 DNS 欄位。只有原生管理程式能發起首次教師認領，區網使用者無法搶先取得擁有權。
 
+## 首次設定已完成的驗收（文件修訂 1）
+
+2026-12-11 已在本台 Windows 的正式安裝版 v1.0.2 完成首次教師建立、新北真人登入、目前 Windows 使用者的 HTTPS 憑證信任，以及瀏覽器重新整理保存。正式資料目錄有 1 個預設看板、0 份附件；先前隔離測試的 9 個看板、13 份附件仍在另一個資料目錄，未刪除、未自動匯入。學生真人跨裝置測試仍維持略過。 [完整結果與限制](releases/v1.0.2-first-setup.md)。
+
+新的資料目錄若只有 `service-start`、`ownerReady=false`，表示服務已啟動但尚未建立教師，不能只憑此判定登入失敗。完成後應有 `handoff-accepted`、`owner-created` 與 `session-created`，桌面顯示教師及「開啟我的看板」；Chrome 重新整理後仍顯示同一教師與預設看板。
+
+先前 9 看板／13 附件屬於另一個隔離測試資料目錄；需要移入時須先備份並主動匯入，不要為找回資料而重設或解除安裝。這次正式資料沒有附件，未重驗附件保存、Drive 或 ZIP 還原。
+
 ## 首次登入返回後出現「登入交接已過期」
 
-歷史 rc.2 診斷顯示官方驗證成功，但持有證明不一致（NTPC-H03）；使用者沒有重複點擊。v1.0.2 沿用服務端管理、每次請求獨立的 Cookie 綁定，合成驗收通過；家中真人 HTTPS 重試仍待確認。不能把歷史失敗一概歸因於連按或逾時。詳見 [登入診斷](LOGIN-DIAGNOSTICS.md)。
+歷史 rc.2 診斷顯示官方驗證成功，但持有證明不一致（NTPC-H03）；使用者沒有重複點擊。v1.0.2 沿用服務端管理、每次請求獨立的 Cookie 綁定，合成驗收通過，另於 2026-12-11 在本台正式安裝版完成教師真人 HTTPS 首次建立。家中另一台電腦的歷史重試仍未單獨驗收。不能把歷史失敗一概歸因於連按或逾時。詳見 [登入診斷](LOGIN-DIAGNOSTICS.md)。
 
 1. 關閉先前失敗的 MyPad 與新北登入分頁。
 2. 回到桌面 MyPad，重新按「使用新北帳號建立教學空間」，在新開的同一分頁完成官方驗證。
@@ -104,7 +112,7 @@ Google/Firebase 登入及 Classroom 匯入不提供；已匯入本機的附件�
 
 ## 教學與驗收
 
-[雙配色 HTML 簡報](https://coollinyoung.github.io/pcps-mypad-standalone/installation/)可公開觀看；[完整離線包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.2/MyPad-PCPS-Guide-1.0.2.zip)解壓縮後雙擊 index.html。官方帳號驗證及下載仍需網路。
+[雙配色 HTML 簡報](https://coollinyoung.github.io/pcps-mypad-standalone/installation/)可公開觀看；[完整離線包（文件修訂 1）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.2/MyPad-PCPS-Guide-1.0.2.docs.1.zip)解壓縮後雙擊 index.html。官方帳號驗證及下載仍需網路。
 
 本版學生真人跨裝置驗收依使用者要求略過；校內投入課堂前，請用自己的師生帳號檢查加入、投稿、重新整理及附件，參閱[驗證範圍](VALIDATION.md)。
 

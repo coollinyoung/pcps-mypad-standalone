@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "product": "pcps-mypad-standalone",
+  "version": "1.0.2",
+  "documentationRevision": 1,
+  "date": "2026-12-11",
+  "timezone": "Asia/Taipei",
+  "scope": "Installed Windows application first teacher setup and browser reload, after user installation",
+  "observations": {
+    "installedDesktopVersion": "1.0.2",
+    "realNtpcTeacherLogin": true,
+    "ownerReadyBefore": false,
+    "ownerReadyAfter": true,
+    "successfulSequence": [
+      "request-created",
+      "callback-verified",
+      "handoff-created",
+      "handoff-accepted",
+      "owner-created",
+      "session-created"
+    ],
+    "browserCookieMode": true,
+    "boardMatch": true,
+    "proofMatch": true,
+    "currentWindowsUserRootCertificatePresent": true,
+    "desktopHttpsStatus": "目前 Windows 使用者已信任此 MyPad。",
+    "httpsChainAndHostnameVerifiedWithOwnCa": true,
+    "httpsStatusCode": 200,
+    "chromeHttpsDashboard": true,
+    "browserReload": true,
+    "sameTeacherAfterReload": true,
+    "sameDefaultBoardAfterReload": true,
+    "dashboardPathAfterReload": "/?view=home",
+    "installedData": {
+      "boards": 1,
+      "files": 0
+    },
+    "previousIsolatedData": {
+      "boards": 9,
+      "files": 13,
+      "stillPresent": true,
+      "automaticallyImported": false
+    },
+    "initialAuxiliaryTrustCheckDisagreed": true,
+    "finalTrustCrossCheck": "Windows certificate store, desktop status and HTTPS service validation agree"
+  },
+  "notRetested": [
+    "real student cross-device login (skipped by user)",
+    "mobile certificate trust",
+    "attachments after reload (fresh database has none)",
+    "Google Drive authorization/import/backup/restore",
+    "application restart",
+    "NSIS install/reinstall/uninstall",
+    "cross-version upgrade",
+    "second physical Windows device",
+    "school-wide deployment",
+    "250-user load"
+  ],
+  "changeBoundaries": {
+    "applicationCodeChanged": false,
+    "googleConfigurationChanged": false,
+    "originalStandaloneChanged": false,
+    "cloudChanged": false,
+    "oldPublicAssetsOverwritten": false
+  },
+  "documentation": {
+    "revision": 1,
+    "guideAsset": "MyPad-PCPS-Guide-1.0.2.docs.1.zip",
+    "checksumAsset": "MyPad-PCPS-Guide-1.0.2.docs.1.sha256.txt",
+    "studentRealCrossDevice": "skipped"
+  }
+}

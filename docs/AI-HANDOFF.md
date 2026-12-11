@@ -1,22 +1,30 @@
 # 板橋國小 MyPad 工作交接
 
-## 目前版本 v1.0.2（2026-12-11）
+## 目前版本 v1.0.2／文件修訂 1（2026-12-11）
+
+2026-12-11 已在本台 Windows 的正式安裝版 v1.0.2 完成首次教師建立、新北真人登入、目前 Windows 使用者的 HTTPS 憑證信任，以及瀏覽器重新整理保存。正式資料目錄有 1 個預設看板、0 份附件；先前隔離測試的 9 個看板、13 份附件仍在另一個資料目錄，未刪除、未自動匯入。學生真人跨裝置測試仍維持略過。
+
+[首次設定驗收](releases/v1.0.2-first-setup.md)／[結構化摘要](releases/v1.0.2-first-setup-validation.json)。成功流程確認 `ownerReady=true`、`handoff-accepted`、`owner-created`、`session-created`；管理頁與 Windows 根憑證清單一致，Chrome HTTPS 重整後同一教師及看板保留。不要再寫成本台教師 Windows 信任仍待驗收，也不可擴張為學生或手機已通過。
+
+[完整離線包（文件修訂 1）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.2/MyPad-PCPS-Guide-1.0.2.docs.1.zip)／[獨立校驗碼](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.2/MyPad-PCPS-Guide-1.0.2.docs.1.sha256.txt)。程式維持 v1.0.2；安裝程式、MyPad-Update.json、資訊組派送包與原 ZIP 是發布時快照，沒有覆寫。最新 AI 文件以 GitHub main 及文件修訂 1 完整包為準，舊派送包內的文件不代表最新補驗結果。
+
+## v1.0.2 原始功能與發布驗收
 
 學生完成新北登入後先進入「我的看板」，從一般課程網址或班級 QR 開始登入也相同。首頁可輸入班級代碼加入課程，或選擇已加入的課程。返回首頁會切換到 /?view=home，重新整理不會回到舊課程。已登入的課程瀏覽、教師指定課程、文字雲與嵌入活動保留原目的地。
 
-只修改 pcps-mypad-standalone；本次依使用者指示與原本機版 v1.0.20同步發布相同修正，但各版的資料、Google 設定、安裝識別、更新來源與簽章金鑰保持獨立。雲端版 mypad／github-workshop-publish 不要改動，ilovecoollin 雲端測試維持刪除／停止。學生真人跨裝置登入依要求略過，不可把模擬登入、教師驗收或手機 Drive 下載當作學生真人驗收。
+只修改 pcps-mypad-standalone；本次為 v1.0.2 文件修訂 1，僅同步首次設定驗收與完整離線包。原本機版 mypad-standalone 不改動，各版的資料、Google 設定、安裝識別、更新來源與簽章金鑰保持獨立。雲端版 mypad／github-workshop-publish 不要改動，ilovecoollin 雲端測試維持刪除／停止。學生真人跨裝置登入依要求略過，不可把模擬登入、教師驗收或手機 Drive 下載當作學生真人驗收。
 
 一般安裝、同版重裝與更新保留課程、附件、登入設定及 HTTPS 憑證；更新前自動備份，備份失敗停止更新，不在上課中強制重啟。只有明確重設及解除安裝才清除該產品內部資料，外部 ZIP／Drive 備份不刪除。不可恢復歷史版本「每次安裝清除資料」規則。
 
 appId tw.pcps.mypad.standalone；產品 PCPS MyPad；資料 %APPDATA%/PCPS MyPad/data；HTTPS 43120。校方 Google 專案 pcps-mypad（637761943043），由 mypad@pcps.ntpc.edu.tw 維護。不要回退作者的舊 Google 專案。保持原新北登入資格，不增加校籍或 Email 白名單。製作者宣告「MyPad由板橋國小 楊凱文製作」與 mailto:coollinyoung@gmail.com 保留。
 
-完整最新版提示詞見 [AI-HANDOFF-PROMPT.md](AI-HANDOFF-PROMPT.md)；[學生首頁修正](STUDENT-HOME.md)、[本版驗證](releases/v1.0.2-validation.json)、[交付清單](FINAL-DELIVERY-v1.0.2.md)。本次重新打包安裝程式、雙配色簡報、派送包及完整離線包；既有公開版本不覆寫。公開狀態以正式 Release 為準。
+完整最新版提示詞見 [AI-HANDOFF-PROMPT.md](AI-HANDOFF-PROMPT.md)；[學生首頁修正](STUDENT-HOME.md)、[本版驗證](releases/v1.0.2-validation.json)、[交付清單](FINAL-DELIVERY-v1.0.2.md)。v1.0.2 原始發布時已打包安裝程式、雙配色簡報、派送包及完整離線包；既有公開版本不覆寫。公開狀態以正式 Release 為準。
 
 本次完整 npm test 共 169 項通過、0 失敗，包含 15 項獨立 Chromium 測試；新北官方回應使用明確測試替身。 詳細來源與限制見本版驗證 JSON。
 
 
 
-Windows 封裝的 129 個來源檔逐一核對一致；兩次隔離啟動確認學生首頁、課程、貼文、附件、有效 session 與 HTTPS 根憑證保留，Windows safeStorage 加密回讀正常。兩色各 39 頁已在 1440 與 390 像素寬度及離線模式檢查，全部頁面無溢位或缺圖，導覽、放大、QR、重整與切換配色通過。本次沒有重新執行 NSIS 安裝／移除或真人授權。
+Windows 封裝的 129 個來源檔逐一核對一致；兩次隔離啟動確認學生首頁、課程、貼文、附件、有效 session 與 HTTPS 根憑證保留，Windows safeStorage 加密回讀正常。兩色各 39 頁已在 1440 與 390 像素寬度及離線模式檢查，全部頁面無溢位或缺圖，導覽、放大、QR、重整與切換配色通過。以上是 v1.0.2 原始發布階段的封裝與合成測試，不是本次文件修訂重跑；教師首次設定真人補驗另見本次驗收段落。NSIS 安裝／移除及 Google 真人授權均未在此次文件修訂重驗。
 
 ## 歷史版本紀錄（下文版本與測試數量僅代表當時）
 

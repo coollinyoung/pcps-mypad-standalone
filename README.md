@@ -8,11 +8,13 @@
 
 appId tw.pcps.mypad.standalone；產品 PCPS MyPad；資料 %APPDATA%/PCPS MyPad/data；HTTPS 43120。校方 Google 專案 pcps-mypad（637761943043），由 mypad@pcps.ntpc.edu.tw 維護。不要回退作者的舊 Google 專案。保持原新北登入資格，不增加校籍或 Email 白名單。製作者宣告「MyPad由板橋國小 楊凱文製作」與 mailto:coollinyoung@gmail.com 保留。
 
+文件更新：**v1.0.2 文件修訂 1**（2026-12-11）。2026-12-11 已在本台 Windows 的正式安裝版 v1.0.2 完成首次教師建立、新北真人登入、目前 Windows 使用者的 HTTPS 憑證信任，以及瀏覽器重新整理保存。正式資料目錄有 1 個預設看板、0 份附件；先前隔離測試的 9 個看板、13 份附件仍在另一個資料目錄，未刪除、未自動匯入。學生真人跨裝置測試仍維持略過。 [首次設定驗收](docs/releases/v1.0.2-first-setup.md)。安裝程式與既有更新清單維持原 v1.0.2；新版完整離線包另附獨立 SHA-256。
+
 ## 安裝與操作
 
 - [安裝說明](docs/INSTALL.md)
 - [安裝教學與雙配色 HTML 簡報](https://coollinyoung.github.io/pcps-mypad-standalone/installation/)
-- [完整離線包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.2/MyPad-PCPS-Guide-1.0.2.zip)
+- [完整離線包（文件修訂 1）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.2/MyPad-PCPS-Guide-1.0.2.docs.1.zip)
 - [學生登入與加入課程](docs/STUDENT-HOME.md)
 - [資訊組派送](docs/SCHOOL-DEPLOYMENT.md)
 - [HTTPS 信任與連線](docs/HTTPS.md)

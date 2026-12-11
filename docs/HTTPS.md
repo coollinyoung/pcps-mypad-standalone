@@ -1,6 +1,6 @@
 # MyPad 本機 HTTPS 操作指南
 
-適用板橋國小版 **v1.0.0**（2026-12-10），使用獨立資料目錄的 HTTPS 憑證，同產品更新保留根憑證。Windows／手機實際信任與新北真人 HTTPS 登入仍待現場驗收，請先用獨立資料試點再擴大派送。只改本機版，雲端版沒有變更。
+適用板橋國小版 **v1.0.2／文件修訂 1**（2026-12-11），使用獨立資料目錄的 HTTPS 憑證，同產品更新保留根憑證。本台教師電腦的 Windows 信任、新北真人 HTTPS 登入與首頁重整已通過；手機與學生裝置信任仍未驗收。只更新板橋國小版文件，原本機版與雲端版沒有變更。
 
 ## 安裝前
 
@@ -10,7 +10,7 @@
 
 ## 教師電腦
 
-1. 安裝後開啟桌面 MyPad，確認版本為 v1.0.0。
+1. 安裝後開啟桌面 MyPad，確認版本為 v1.0.2。
 2. 到「HTTPS 連線」，按「信任此電腦的 HTTPS 憑證」。核對公開憑證 SHA-256 指紋與 Windows 確認視窗後，由本人同意。首次直接按「建立教學空間」也會先出現此確認。
 3. 顯示「目前 Windows 使用者已信任」後，回到「教學空間」開啟我的看板，完成新北官方登入。
 4. 確認網址為 HTTPS、瀏覽器沒有憑證警告，建立測試貼文並重新整理。若先前課程已備份，從「資料與備份」主動匯入。
@@ -40,6 +40,8 @@
 
 ## 本校驗收範圍
 
-見 [VALIDATION](VALIDATION.md)。自動測試涵蓋真實 Node HTTPS、主機名稱及 CA 驗證、加密私鑰與重啟保存；不能替代 Windows 本人確認或手機信任操作。[上游 HTTPS 歷史](https://github.com/coollinyoung/mypad-standalone/tree/a333610a725055ec36e96a58488eefdfc1ce7d4b/docs/HTTPS.md) 僅供參考。
+2026-12-11 的[首次設定真人驗收](releases/v1.0.2-first-setup.md)已確認管理程式顯示「目前 Windows 使用者已信任此 MyPad」、Windows 信任清單有相符根憑證、Chrome HTTPS 首頁及重整保存正常。僅代表本台教師電腦；學生真人跨裝置測試仍略過。
+
+其他範圍見 [VALIDATION](VALIDATION.md)。自動測試涵蓋真實 Node HTTPS、主機名稱及 CA 驗證、加密私鑰與重啟保存；不能替代 Windows 本人確認或手機信任操作。[上游 HTTPS 歷史](https://github.com/coollinyoung/mypad-standalone/tree/a333610a725055ec36e96a58488eefdfc1ce7d4b/docs/HTTPS.md) 僅供參考。
 
 技術依據：[Microsoft certutil](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/certutil)、[Windows 憑證儲存區](https://learn.microsoft.com/en-us/windows/win32/seccrypto/system-store-locations)、[Apple 手動憑證信任](https://support.apple.com/en-us/102390)、[Node X509Certificate](https://nodejs.org/api/crypto.html#class-x509certificate)。
