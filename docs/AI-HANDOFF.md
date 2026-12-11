@@ -1,5 +1,21 @@
 # 板橋國小 MyPad 工作交接
 
+## v1.0.5 文件修訂 1：完整提示詞與發布後驗收（2026-12-11）
+
+[完整離線說明包（文件修訂 1）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.5/MyPad-PCPS-Guide-1.0.5.docs.1.zip)／[獨立 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.5/MyPad-PCPS-Guide-1.0.5.docs.1.sha256.txt)。程式版號不變，本次不修改安裝程式、簽章更新清單或原始公開資產。原派送包、雙色獨立簡報 ZIP 與原完整指南保留發布時快照；最新 AI 文件以 GitHub main 及文件修訂 1 完整包為準。
+
+已將上一則對話的完整提示詞原文存入 [AI-HANDOFF-PROMPT.md](AI-HANDOFF-PROMPT.md)，並保留原始 11 項簡報刪除清單。本文中的首次覆蓋安裝指舊程式升級，本次純文件修訂不需重裝。
+
+發布後實際結果：
+
+- 正式發布提交為 234e015c3dc2ee9604f88e5f8094a0d959ce59fa，原始 Release 有 7 項資產，發布工具逐項完整下載核對 SHA-256。
+- 產品更新器已完成公開安裝檔下載：143921323 bytes、ready、100%，原簽章及 SHA-256 通過；未執行正式教師安裝器。
+- 安裝檔 SHA-256：101dba3070fd725d84be70f119e0eec8cc0f76901a69e93a76d3c23a3e6d17f0。
+- GitHub 與原完整包的 AI 提示詞、交接手冊、安裝、線上更新、驗收及交付清單已核對一致；Pages 首頁、安裝教學首頁與簡報來源一致。
+- 這些是發布後公開下載證據，與隔離 NSIS 安裝接續測試分開記錄，不混稱真人驗收。
+
+[公開驗收摘要](releases/v1.0.5-postrelease.json) 收錄核對結果與原始資產識別。舊安裝交接修正、首次覆蓋安裝、更新前備份及課程／附件／登入／HTTPS 保存規則均維持。學生真人跨裝置測試仍略過；所有使用者 UAC 完整流程未重測；雲端版與正式教師資料不改動。
+
 ## v1.0.5：更新下載完成後的安裝交接修正（2026-12-11）
 
 舊版直接從 Node 啟動 PowerShell，再呼叫 unref，仍可能在桌面父程序退出時一起被終止；安裝檔已下載完成卻沒有開始安裝。現在以 Windows Start-Process 啟動獨立更新程序，確認 PID 回報後才退出桌面，接續校驗、備份、NSIS 安裝及自動重新開啟。
