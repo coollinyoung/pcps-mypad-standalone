@@ -241,12 +241,14 @@ if (!app.requestSingleInstanceLock()) {
     }
     handler("state", state);
     const updater = new OnlineUpdate({ directory: path.join(app.getPath('userData'), 'updates'), current: app.getVersion(),
-      key: fs.readFileSync(path.join(__dirname, 'update-public.pem')), progress: text => window.webContents.send('backup-progress', text) });
+      key: fs.readFileSync(path.join(__dirname, 'update-public.pem')), progress: value => {
+        if (window && !window.isDestroyed()) window.webContents.send('update-progress', value);
+      } });
     const updateResult = path.join(app.getPath('userData'), 'update-result.json');
     if (fs.existsSync(updateResult)) {
       try {
         const previous = JSON.parse(fs.readFileSync(updateResult, 'utf8').replace(/^\uFEFF/, ''));
-        updater.status = { phase: 'idle', message: previous.ok && previous.version === app.getVersion() ? '已完成更新至 v' + app.getVersion() + '，原課程與設定已保留。' : '上次更新未完成。原資料已保留，請檢查磁碟空間及是否仍有其他 MyPad，再重新檢查更新。' };
+        updater.setStatus({ phase: 'idle', message: previous.ok && previous.version === app.getVersion() ? '已完成更新至 v' + app.getVersion() + '，原課程與設定已保留。' : '上次更新未完成。原資料已保留，請檢查磁碟空間及是否仍有其他 MyPad，再重新檢查更新。' });
       } catch { /* 損壞結果不影響課程或後續檢查。 */ }
     }
     handler('update-state', () => updater.status);

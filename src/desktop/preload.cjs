@@ -9,6 +9,10 @@ contextBridge.exposeInMainWorld(
     downloadUpdate: () => ipcRenderer.invoke('update-download'),
     installUpdate: () => ipcRenderer.invoke('update-install'),
     updateBackups: () => ipcRenderer.invoke('update-backups'),
+    onUpdateProgress: (callback) => {
+      if (typeof callback !== 'function') return;
+      ipcRenderer.on('update-progress', (_event, value) => callback(value));
+    },
     trustHttps: () => ipcRenderer.invoke("trust-https"),
     exportHttps: () => ipcRenderer.invoke("export-https"),
     copyLoginDiagnostics: () => ipcRenderer.invoke("copy-login-diagnostics"),
