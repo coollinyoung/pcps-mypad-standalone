@@ -16,9 +16,8 @@ const { teachingHomeUrl } = require("./launch-url.cjs");
 const { createTlsManager } = require("./tls-manager.cjs");
 const { trusted, installTrust } = require("./tls-trust.cjs");
 const { OnlineUpdate } = require('./online-update.cjs');
-const { waitForUpdateRunner, parseInstallScope } = require('./update-launch.cjs');
+const { launchUpdateRunner, parseInstallScope } = require('./update-launch.cjs');
 const releaseLabel = require('../../package.json').releaseLabel;
-const { spawn } = require('node:child_process');
 let window,
   service,
   pendingLaunch = false;
@@ -224,6 +223,7 @@ if (!app.requestSingleInstanceLock()) {
       return {
         version: app.getVersion(),
         releaseLabel,
+        updateDirectory: path.join(app.getPath('userData'), 'updates'),
         https: httpsStatus(),
         ready: service.auth.ready(),
         owner: (() => {
@@ -268,6 +268,10 @@ if (!app.requestSingleInstanceLock()) {
     handler('update-state', () => updater.status);
     handler('update-check', () => updater.check());
     handler('update-download', () => updater.download());
+    handler('update-folder', () => {
+      if (updater.status.phase === 'ready') { shell.showItemInFolder(updater.installer()); return { revealed: true }; }
+      fs.mkdirSync(updater.directory, { recursive: true }); return shell.openPath(updater.directory);
+    });
     handler('update-backups', () => {
       const folder = path.join(app.getPath('userData'), 'update-backups');
       fs.mkdirSync(folder, { recursive: true }); return shell.openPath(folder);
@@ -303,12 +307,7 @@ if (!app.requestSingleInstanceLock()) {
             '-Executable', process.execPath, '-Scope', scope, '-Version', updater.info.version, '-ResultFile', updateResult, '-ReadyFile', readyFile,
             '-LaunchArguments', process.argv.includes('--test-random-port') ? '--manage --test-random-port' : '--manage']
             .map((value, index) => index % 2 === 0 ? value : quote(value)).join(' ');
-        const child = spawn(powershell, ['-NoLogo', '-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(command, 'utf16le').toString('base64')],
-          // Windows PowerShell 在 DETACHED_PROCESS 下可能直接結束；隱藏視窗並 unref 即可跨越正常父程序退出。
-          { detached: false, stdio: 'ignore', windowsHide: true });
-        await new Promise((resolve, reject) => { child.once('spawn', resolve); child.once('error', reject); });
-        try { await waitForUpdateRunner(readyFile, child); } catch (e) { child.kill(); throw e; }
-        child.unref();
+        await launchUpdateRunner({ powershell, command, readyFile });
         stage('更新程序已啟動，即將備份並安裝；完成後會重新開啟 MyPad。');
         await service.close(); service = null; clearInterval(tlsRefreshTimer);
         backupBusy = false; app.isQuitting = true; app.quit();

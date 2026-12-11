@@ -102,3 +102,12 @@ test('failed checksum has no install button or 100%; retry clears the error and 
   assert.equal(ui.get('message').textContent, ''); assert.equal(ui.get('message').classList.contains('error'), false);
   assert.equal(ui.get('installUpdate').hidden, false);
 });
+
+
+test('restart reuses the signed complete download, but rejects a modified cached installer', async t => {
+  const dir=directory(t), options={directory:dir,current:'1.0.0',key:keys.publicKey,fetcher:async url=>url.endsWith('.json')?Response.json(envelope):chunks()};
+  const first=new OnlineUpdate(options);await first.check();await first.download();
+  const restarted=new OnlineUpdate(options);await restarted.check();assert.equal(restarted.status.phase,'ready');assert.equal(restarted.status.percent,100);assert.equal(restarted.installer(),first.installer());
+  fs.writeFileSync(first.file,Buffer.alloc(bytes.length));
+  const damaged=new OnlineUpdate(options);await damaged.check();assert.equal(damaged.status.phase,'available');assert.throws(()=>damaged.installer());
+});

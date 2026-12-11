@@ -1,4 +1,5 @@
-/** 只建置不同產品身分的隔離安裝包，不執行正式安裝器。 */
+/** 歷史分段驗收建置工具，不證明桌面退出後的自動交接。
+ * 完整接續驗收請使用 verify-update-handoff.mjs；只建置獨立產品，不執行正式安裝器。 */
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';

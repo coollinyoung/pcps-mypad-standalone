@@ -1,22 +1,27 @@
 # 板橋國小 MyPad｜Windows 安裝指南
 
+修正按「結束授課並更新」後未啟動安裝：更新輔助程序改由 Windows 獨立啟動，舊程式退出後仍會備份、安裝並重新開啟 MyPad。新增「開啟下載資料夾」，重新檢查更新時可校驗並沿用已下載完成的安裝檔。
+
+本次須先完全關閉 MyPad，下載同產品新版 EXE 覆蓋安裝一次，不先解除安裝、不勾選重設。舊版的啟動錯誤無法由尚未執行的新安裝檔修正；本次覆蓋後，後續更新才會使用修正後的自動接續流程。
+
+
 ## 從看板更新
 
 新增「我的看板」與課程主功能表的「軟體更新」。管理教師可在授課電腦開啟桌面更新頁並檢查新版，下載時繼續上課，下課後再確認安裝。修正個人安裝範圍的格式不一致，並等待 Windows 更新程序確認啟動後才關閉授課服務。
 
 舊版若顯示「無法確認安裝範圍」，請下載新版 EXE，完全關閉 MyPad 後覆蓋安裝一次，不先解除安裝、不勾選重設。這是舊版更新程式本身的限制，僅發布新版檔案無法修好正在執行的舊程式。
 
-本機版 v1.0.22 與板橋國小版 v1.0.4 同步提供這次修正，請使用原本安裝的版本，不跨產品覆蓋安裝。
+本機版 v1.0.23 與板橋國小版 v1.0.5 同步提供這次修正，請使用原本安裝的版本，不跨產品覆蓋安裝。
 
-## v1.0.4 更新下載修正
+## 已保留的下載進度修正
 
 修正下載已校驗後，底部仍停在 98%／99% 的顯示。更新改用獨立狀態與進度列：下載中 → 校驗中 → 完成 100%；延遲的舊進度不會蓋掉完成狀態。下載連線連續 60 秒沒有新資料會停止等待，提供「重試下載」，只有大小與 SHA-256 校驗通過才可安裝。
 
 舊版如已顯示「下載已校驗」，請在下課後按「結束授課並更新」。無法線上更新時，下載本版 EXE，結束 MyPad 後覆蓋安裝；不先移除、不勾重設。[完整更新與復原步驟](ONLINE-UPDATE.md)。
 
-## 學校版 v1.0.4
+## 學校版 v1.0.5
 
-目前程式版本為 v1.0.4 正式版。下載入口見 [最終交付清單](FINAL-DELIVERY-v1.0.4.md)，實際驗收範圍見 [VALIDATION](VALIDATION.md)。
+目前程式版本為 v1.0.5 正式版。下載入口見 [最終交付清單](FINAL-DELIVERY-v1.0.5.md)，實際驗收範圍見 [VALIDATION](VALIDATION.md)。
 
 本版採校方專案 pcps-mypad，由 mypad@pcps.ntpc.edu.tw 管理；維持原新北登入資格，不另加校籍白名單。與原本機版分開安裝，資料目錄、更新來源與 HTTPS 埠皆獨立。
 
@@ -30,7 +35,7 @@
 
 教師需確認一次 Windows 憑證信任，學生每台裝置也需信任老師的公開憑證。請先閱讀 [HTTPS 操作與派送說明](HTTPS.md)。一般更新保留原 HTTPS 憑證；只有重設或換機後需重新派送信任。歷史 v1.0.2 已完成本台教師 Windows 信任與新北真人 HTTPS 登入；本次未重新真人驗收，學生裝置、手機信任、第二台實體 Windows 與全校派送仍未驗收。
 
-版本與公開下載以 [Release](https://github.com/coollinyoung/pcps-mypad-standalone/releases) 與 [交付清單](FINAL-DELIVERY-v1.0.4.md) 為準。
+版本與公開下載以 [Release](https://github.com/coollinyoung/pcps-mypad-standalone/releases) 與 [交付清單](FINAL-DELIVERY-v1.0.5.md) 為準。
 
 正式安裝包內建校方統一的 Drive 桌面設定；校方維護者完成一次設定後，一般教師只需本人授權。校方用戶端歷史教師授權、教材匯入與 Drive ZIP 獨立還原已有驗收紀錄，本次未重新實測。新北登入不變；Google 僅作教師選用的教材與備份。先從親師生平台進入 Google 服務 → 用新北帳號進 MyPad → 首次在首頁按「授權我的 Google Drive」並允許。詳細[教師 Drive 步驟](TEACHER-GOOGLE-DRIVE.md)與[驗收結果](VALIDATION.md)。
 
@@ -42,7 +47,7 @@
 
 本版不是原 mypad-standalone 的覆蓋升級。原版先匯出課程 ZIP 或整機 ZIP；在學校版主動匯入後重新以新北帳號登入，Drive 另授權學校用戶端。不要複製原 AppData、權杖或 TLS 私鑰。學校版後續更新使用自己的「軟體更新」。詳見 [線上更新與復原](ONLINE-UPDATE.md)。
 
-1. 從 [Release](https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.4) 下載 MyPad-PCPS-Setup-1.0.4-x64.exe 與 SHA256SUMS.txt，核對 SHA-256。
+1. 從 [Release](https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.5) 下載 MyPad-PCPS-Setup-1.0.5-x64.exe 與 SHA256SUMS.txt，核對 SHA-256。
 2. 執行安裝或由資訊組[統一派送](SCHOOL-DEPLOYMENT.md)。程式包含 Node.js、Electron、SQLite 與 PDF 資源，不需開發工具。
 3. 點桌面捷徑，到「HTTPS 連線」核對公開憑證指紋，按「信任此電腦的 HTTPS 憑證」，由本人完成 Windows 確認，再按「使用新北帳號建立教學空間」。
 4. 本人在 `https://openid.ntpc.edu.tw/` 完成教師帳號登入及資料授權。程式收到官方簽署的教師職稱後建立第一個空間。
@@ -126,7 +131,7 @@ Google/Firebase 登入及 Classroom 匯入不提供；已匯入本機的附件�
 
 ## 教學與驗收
 
-[雙配色 HTML 簡報](https://coollinyoung.github.io/pcps-mypad-standalone/installation/)可公開觀看；[完整離線包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.4/MyPad-PCPS-Guide-1.0.4.zip)解壓縮後雙擊 index.html。官方帳號驗證及下載仍需網路。
+[雙配色 HTML 簡報](https://coollinyoung.github.io/pcps-mypad-standalone/installation/)可公開觀看；[完整離線包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.5/MyPad-PCPS-Guide-1.0.5.zip)解壓縮後雙擊 index.html。官方帳號驗證及下載仍需網路。
 
 本版學生真人跨裝置驗收依使用者要求略過；校內投入課堂前，請用自己的師生帳號檢查加入、投稿、重新整理及附件，參閱[驗證範圍](VALIDATION.md)。
 

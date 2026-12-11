@@ -74,6 +74,13 @@ class OnlineUpdate {
       for await (const block of r.body) { size += block.length; if (size > 24000) throw Error('更新清單過大。'); blocks.push(Buffer.from(block)); }
       const envelope = JSON.parse(Buffer.concat(blocks).toString('utf8')), info = verifyManifest(envelope, this.key, this.current);
       this.envelope = envelope; this.info = info;
+      if (info) {
+        const cached = this.cachedInstaller(info);
+        if (cached) {
+          this.file = cached;
+          return this.setStatus({ phase: 'ready', version: info.version, percent: 100, message: '已找到下載完成的安裝檔，重新校驗通過。上課結束後可直接更新。' });
+        }
+      }
       return this.setStatus(info ? { phase: 'available', version: info.version, message: `可更新至 ${info.releaseLabel || "v" + info.version}。下載時可繼續上課。` } : { phase: 'current', message: '目前已是最新正式版。' });
     });
   }
@@ -137,6 +144,21 @@ class OnlineUpdate {
         if (!this.file) for (const target of [partial, file]) await fs.promises.unlink(target).catch(() => {});
       }
     });
+  }
+  cachedInstaller(info) {
+    if (!fs.existsSync(this.directory)) return null;
+    for (const name of fs.readdirSync(this.directory).filter(n => /^download-[A-Za-z0-9_-]+$/.test(n))) {
+      try {
+        const folder = path.join(this.directory, name), stat = fs.lstatSync(folder);
+        if (!stat.isDirectory() || stat.isSymbolicLink()) continue;
+        const manifest = path.join(folder, 'manifest.json'), meta = fs.lstatSync(manifest);
+        if (!meta.isFile() || meta.isSymbolicLink() || meta.size > 24000) continue;
+        const cached = verifyManifest(JSON.parse(fs.readFileSync(manifest, 'utf8')), this.key, this.current);
+        if (!cached || ['version', 'sha256', 'bytes', 'url'].some(k => cached[k] !== info[k])) continue;
+        return verifyFile(path.join(folder, 'MyPad-Setup.exe'), info);
+      } catch { /* 舊版、損壞或未完成的下載不能用來安裝。 */ }
+    }
+    return null;
   }
   installer() { const info = verifyManifest(this.envelope, this.key, this.current); if (!info || !this.file || this.status.phase !== 'ready') throw Error('請先完成下載。'); return verifyFile(this.file, info); }
 }
