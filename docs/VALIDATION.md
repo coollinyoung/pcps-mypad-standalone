@@ -1,5 +1,17 @@
 # 板橋國小版驗收紀錄
 
+## v1.0.5 文件修訂 2：保存指定完整提示詞（2026-12-11）
+
+[完整離線說明包（文件修訂 2）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.5/MyPad-PCPS-Guide-1.0.5.docs.2.zip)／[獨立 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.5/MyPad-PCPS-Guide-1.0.5.docs.2.sha256.txt)。程式版號及安裝程式不變；原始 7 項資產與文件修訂 1 的 2 項資產保留，不覆寫。最新線上／離線交接以本修訂為準。
+
+已將使用者上一則指定的「文件修訂 1」完整提示詞逐字存入 [AI-HANDOFF-PROMPT.md](AI-HANDOFF-PROMPT.md) 的文字區塊，包含完整必讀網址、首次覆蓋安裝、資料保留、公開下載驗收、證據限制與 11 項簡報刪除要求。原文 SHA-256：`13929e43c1bbfc10cd6994fc313ff786529a7ba2c215407051c66e6841265a34`。原文中的修訂 1 與 9 項資產是歷史快照，檔案頂端另註明目前修訂 2 的下載入口，避免混淆。
+
+GitHub main 與離線包以同一份來源打包，README、交付清單、安裝教學首頁及雙配色簡報的完整包連結一併更新。安裝器、程式來源、Google 設定及更新簽章不變；文件修訂不需重裝。受影響舊程式仍須先下載同產品新版 EXE 覆蓋安裝，不先解除安裝、不選重設。更新保留課程、附件、登入設定及 HTTPS 憑證，並先備份。
+
+本次僅核對文件及離線包，不新增或擴張程式／真人驗收結果；既有公開下載證據仍見 [發布後驗收](releases/v1.0.5-postrelease.json)。學生真人跨裝置測試仍略過；雲端版不改動。[文件修訂 2 紀錄](releases/v1.0.5-docs.2.md)。
+
+以下為歷史交接紀錄；舊文件修訂的「最新」與資產數量只代表當時。
+
 ## v1.0.5 文件修訂 1：完整提示詞與發布後驗收（2026-12-11）
 
 [完整離線說明包（文件修訂 1）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.5/MyPad-PCPS-Guide-1.0.5.docs.1.zip)／[獨立 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.5/MyPad-PCPS-Guide-1.0.5.docs.1.sha256.txt)。程式版號不變，本次不修改安裝程式、簽章更新清單或原始公開資產。原派送包、雙色獨立簡報 ZIP 與原完整指南保留發布時快照；最新 AI 文件以 GitHub main 及文件修訂 1 完整包為準。

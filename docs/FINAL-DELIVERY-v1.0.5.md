@@ -1,6 +1,6 @@
 # 板橋國小 MyPad v1.0.5 最終交付清單
 
-文件修訂 1：[完整離線說明包（文件修訂 1）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.5/MyPad-PCPS-Guide-1.0.5.docs.1.zip)／[獨立 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.5/MyPad-PCPS-Guide-1.0.5.docs.1.sha256.txt)。同步完整 AI 提示詞、工作交接與發布後公開下載驗收；安裝程式及更新清單維持原版。
+文件修訂 2：[完整離線說明包（文件修訂 2）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.5/MyPad-PCPS-Guide-1.0.5.docs.2.zip)／[獨立 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.5/MyPad-PCPS-Guide-1.0.5.docs.2.sha256.txt)。逐字保存指定的完整「文件修訂 1」AI 提示詞，並同步工作交接與離線文件；安裝程式及更新清單維持原版，既有公開資產不覆寫。
 
 2026-12-11。修正按「結束授課並更新」後未啟動安裝：更新輔助程序改由 Windows 獨立啟動，舊程式退出後仍會備份、安裝並重新開啟 MyPad。新增「開啟下載資料夾」，重新檢查更新時可校驗並沿用已下載完成的安裝檔。
 
@@ -12,7 +12,7 @@
 | 正式 Release | [正式 Release](https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.5) |
 | Windows x64 安裝程式 | [Windows x64 安裝程式](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.5/MyPad-PCPS-Setup-1.0.5-x64.exe) |
 | 資訊組派送包 | [資訊組派送包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.5/MyPad-PCPS-IT-Deployment-1.0.5.zip) |
-| 完整離線說明包 | [完整離線說明包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.5/MyPad-PCPS-Guide-1.0.5.docs.1.zip) |
+| 完整離線說明包 | [完整離線說明包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.5/MyPad-PCPS-Guide-1.0.5.docs.2.zip) |
 | SHA-256 | [SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.5/SHA256SUMS.txt) |
 | 簽章更新清單 | [簽章更新清單](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.5/MyPad-Update.json) |
 | 安裝說明 | [安裝說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/INSTALL.md) |
