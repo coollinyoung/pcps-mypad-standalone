@@ -1,5 +1,6 @@
 /** LAN 入口（Windows 預設 HTTPS）。僅接受本機網卡 Host、同源 JSON POST 與明確 RPC；不暴露資料目錄。 */
 import express from "express";
+import { SoftwareUpdates } from "./software-updates.mjs";
 import { maintenanceGate } from './maintenance.mjs';
 import http from "node:http";
 import https from "node:https";
@@ -17,9 +18,10 @@ import { loginBrowserCookie } from "./login-browser.mjs";
 import { fail } from "../web/core.js";
 
 // 桌面標示與 HTTP 健康檢查共用套件版本，避免候選版被誤認為舊正式版。
-const VERSION = JSON.parse(
+const METADATA = JSON.parse(
   readFileSync(new URL("../../package.json", import.meta.url), "utf8"),
-).version;
+);
+const VERSION = METADATA.version;
 
 export function lanNetworks(interfaces = networkInterfaces()) {
   // 優先顯示實體 Wi-Fi／乙太網路，避免把 Hyper-V／WSL 虛擬介面發給學生。
@@ -71,6 +73,7 @@ export async function startServer({
   authOptions = {},
   driveOptions = {},
   tls = null,
+  openUpdates = null,
 }) {
   const store = new Store(directory),
     boards = new BoardService(store),
@@ -79,6 +82,7 @@ export async function startServer({
   const presentations = new Presentations(store, boards, auth);
   const presentationDrive = new PresentationDrive(presentations, drive);
   const previews = new LinkPreviews();
+  const softwareUpdates = new SoftwareUpdates({ store, boards, auth, metadata: METADATA, openUpdates });
   const app = express();
   const maintenance = maintenanceGate(app, () => drive.jobs.size || drive.starting.size || drive.imports.size || presentationDrive.busy.size);
   app.disable("x-powered-by");
@@ -253,6 +257,10 @@ export async function startServer({
           args[1],
           name === "stopPresentationDrive",
         );
+      else if (name === "getSoftwareUpdateInfo")
+        value = softwareUpdates.status(args[0], localDrive);
+      else if (name === "openSoftwareUpdate")
+        value = softwareUpdates.open(args[0], localDrive);
       else if (name === "getTeacherDrive")
         value = drive.status(args[0], localDrive);
       else if (name === "beginTeacherDrive")

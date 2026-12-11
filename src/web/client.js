@@ -4,6 +4,7 @@
  * sendAPI 統一處理本機 HTTP RPC；功能模組不直接掌握 Google 密鑰。非同步回應可能晚於登出或切換看板，因此需比對 token、refreshId 或操作代次。
  * 閱讀索引：README.md、docs/READING-GUIDE.md；v0.2.67 文字雲可靠保存變更見 docs/WORD-CLOUD-RELIABILITY.md。
  */
+import { setupSoftwareUpdates } from "./software-update-client.js";
 import { setupTeacherHome } from "./teacher-home-client.js";
 import { setupTeacherDrive } from "./teacher-drive-client.js";
 import { classCodeText } from "./class-code.js";
@@ -625,6 +626,7 @@ function resetLogin() {
   loginUI.reset();
   accountLinksUI.reset();
   teacherDriveUI.reset();
+  softwareUpdateUI.reset();
   [
     "board",
     "boardTools",
@@ -1008,6 +1010,7 @@ function renderDeletedBoard() {
  */
 function render(force = false) {
   teacherDriveUI.sync();
+  softwareUpdateUI.sync();
   if (homeUI.active) return;
   syncStudentView();
   const b = state.board;
@@ -2641,6 +2644,7 @@ const homeUI = setupTeacherHome({
   onReady: (teacher) => {
     teacherCourseUI.sync();
     presentationUI.sync();
+    softwareUpdateUI.syncHome(teacher);
     return teacherDriveUI.syncHome(teacher);
   },
   handle,
@@ -2779,6 +2783,7 @@ const menuUI = setupMenu({
   addSection: openSectionDialog,
   newPost: () => openEditor(),
 });
+const softwareUpdateUI = setupSoftwareUpdates({ api, context: () => state });
 const teacherDriveUI = setupTeacherDrive({
   api,
   id,

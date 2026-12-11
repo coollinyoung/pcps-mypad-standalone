@@ -1,0 +1,137 @@
+{
+  "version": "1.0.4",
+  "date": "2026-12-11",
+  "product": "pcps-mypad-standalone",
+  "features": [
+    "Teacher browser home and course menu open desktop software updates",
+    "Owner plus local network endpoint required; students and remote/other teachers cannot launch host updater",
+    "CurrentUser/current and AllUsers/all install scope compatibility",
+    "Runner acknowledgement before closing teaching service"
+  ],
+  "tests": {
+    "passed": 179,
+    "failed": 0
+  },
+  "package": {
+    "version": "1.0.4",
+    "packedSourcesMatch": 132,
+    "noCourseDataOrTlsPrivateKeys": true,
+    "noUpdateSigningPrivateKey": true,
+    "schoolDriveConfigurationMatched": true,
+    "schoolProjectId": "pcps-mypad",
+    "installer": {
+      "name": "MyPad-PCPS-Setup-1.0.4-x64.exe",
+      "bytes": 143919491,
+      "sha256": "26ace97f13c4372e33e44d41171eef067b47233a48f692ffdae2375227345738"
+    }
+  },
+  "legacyClient": {
+    "from": "1.0.3",
+    "to": "1.0.4",
+    "oldClientAcceptsNewProductionSignedManifest": true,
+    "unchangedPublicKey": true
+  },
+  "isolatedUpgrade": {
+    "version": "1.0.4",
+    "releaseLabel": "1.0.4",
+    "from": "1.0.3",
+    "actualOldDesktopDownload": true,
+    "legacyScopeReceiptNormalizedForLab": true,
+    "transport": "isolated signed stream fixture, not public GitHub",
+    "cancelKeptClass": true,
+    "runnerHarness": "Real PowerShell/NSIS run independently after Playwright closes the old Electron process; launch acknowledgement verified",
+    "actualNsisExitCode": 0,
+    "updated": true,
+    "backups": 3,
+    "newBrowserHomeAndCourseMenuOpenedDesktop": true,
+    "boards": 2,
+    "attachments": 1,
+    "sessionPreserved": true,
+    "encryptedCredentialDecrypts": true,
+    "httpsCaUnchanged": true,
+    "httpsVerified": true,
+    "refreshedRequests": true,
+    "realHumanLogin": false,
+    "studentHumanCrossDevice": "skipped"
+  },
+  "packagedRuntime": {
+    "version": "1.0.4",
+    "passed": true,
+    "syntheticIdentity": true,
+    "realStudentLogin": false,
+    "productionDataTouched": false,
+    "installedViaNsis": false,
+    "packagedExecutable": true,
+    "security": {
+      "packaged": true,
+      "contextIsolation": true,
+      "sandbox": true,
+      "nodeIntegration": false,
+      "encryptionRoundtrip": true
+    },
+    "httpsAuthorityPreserved": true,
+    "reports": [
+      {
+        "round": 1,
+        "studentDashboard": 2,
+        "homeReload": true,
+        "courseReload": true,
+        "originalCourseAndMembershipUnchanged": true,
+        "attachmentBytesUnchanged": true,
+        "sessionAndOwnerPreserved": true,
+        "httpsHealthWithOwnCa": true
+      },
+      {
+        "round": 2,
+        "studentDashboard": 2,
+        "homeReload": true,
+        "courseReload": true,
+        "originalCourseAndMembershipUnchanged": true,
+        "attachmentBytesUnchanged": true,
+        "sessionAndOwnerPreserved": true,
+        "httpsHealthWithOwnCa": true
+      }
+    ]
+  },
+  "slides": {
+    "passed": true,
+    "report": [
+      {
+        "theme": "blue",
+        "slides": 39,
+        "desktop": true,
+        "mobile": true,
+        "offline": true,
+        "navigation": true,
+        "dialogs": true,
+        "fullscreen": true,
+        "reload": true,
+        "themeSwitch": true,
+        "errors": []
+      },
+      {
+        "theme": "forest",
+        "slides": 39,
+        "desktop": true,
+        "mobile": true,
+        "offline": true,
+        "navigation": true,
+        "dialogs": true,
+        "fullscreen": true,
+        "reload": true,
+        "themeSwitch": true,
+        "errors": []
+      }
+    ]
+  },
+  "limits": {
+    "realStudentCrossDevice": "skipped",
+    "realGoogleOrNtpcLoginRepeated": false,
+    "productionDataTouched": false,
+    "cloudTouched": false,
+    "oldIndividualInstallRequiresOneTimeManualOverwrite": true,
+    "labScopeReceiptNormalized": true,
+    "runnerExecutedSeparatelyToAvoidPlaywrightChildCleanup": true
+  },
+  "releaseVerification": "tools/publish.mjs checks every uploaded draft asset by full SHA-256 before publication. Anonymous installer download is checked after publication; its execution receipt stays in local artifacts/update-public-download.json, outside this offline snapshot."
+}

@@ -66,7 +66,7 @@ async function panel(t, fetcher) {
   win.desktop = {
     state: async () => ({ version: '1.0.0', owner: null, ready: false, migrationCandidates: [], migrationPending: [], boards: 0,
       dataDirectory: 'isolated', shareUrl: 'https://localhost:43120/', localUrl: 'https://localhost:43120/', lanUrls: [], networks: [] }),
-    updateState: async () => ({ ...updater.status }), onBackupProgress() {}, onUpdateProgress(callback) { notify = callback; },
+    updateState: async () => ({ ...updater.status }), onBackupProgress() {}, onShowUpdates() {}, onUpdateProgress(callback) { notify = callback; },
     checkUpdate: () => updater.check(), downloadUpdate: () => updater.download(), installUpdate: async () => ({ canceled: true }),
   };
   runInNewContext(fs.readFileSync(new URL('../src/desktop/panel.js', import.meta.url), 'utf8'), { window: win, document: win.document });

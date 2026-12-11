@@ -1,9 +1,10 @@
 # 等待教師確認後的正常結束，不終止任何 MyPad 程序。
 # 簽章已由主程序核對；真正啟動前再次核對完整檔案雜湊與大小。
-param([int]$ParentId,[string]$Installer,[string]$ExpectedHash,[long]$ExpectedSize,[string]$Executable,[ValidateSet('currentuser','allusers')][string]$Scope,[string]$Version,[string]$ResultFile,[ValidateSet('--manage','--manage --test-random-port')][string]$LaunchArguments='--manage')
+param([int]$ParentId,[string]$Installer,[string]$ExpectedHash,[long]$ExpectedSize,[string]$Executable,[ValidateSet('currentuser','allusers')][string]$Scope,[string]$Version,[string]$ResultFile,[string]$ReadyFile,[ValidateSet('--manage','--manage --test-random-port')][string]$LaunchArguments='--manage')
 $ErrorActionPreference = 'Stop'
 $result = @{ok=$false;code='UPDATE_START_FAILED';version=$Version;at=[DateTime]::UtcNow.ToString('o')}
 try {
+  if ($ReadyFile) { @{ready=$true;pid=$PID} | ConvertTo-Json -Compress | Set-Content -LiteralPath $ReadyFile -Encoding UTF8 }
   for ($attempt=0; Get-Process -Id $ParentId -ErrorAction SilentlyContinue; $attempt++) {
     if ($attempt -ge 120) { throw 'MYPAD_STILL_RUNNING' }
     Start-Sleep -Milliseconds 500
