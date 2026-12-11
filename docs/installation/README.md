@@ -1,6 +1,6 @@
 # 板橋國小 MyPad 雙配色 HTML 簡報
 
-學校版 v1.0.2；兩色共用 content.js，均為 39 頁。包括學生登入後先到「我的看板」、班級代碼加入課程、HTTPS、登入、教師獨立看板、協同、ZIP 轉移、Drive 教材、課後簡報分享與保留資料更新。發布狀態與實測見 [VALIDATION](../VALIDATION.md)。
+學校版 v1.0.2／文件修訂 1；兩色共用 content.js，均為 39 頁。包括學生登入後先到「我的看板」、班級代碼加入課程、HTTPS、登入、教師獨立看板、協同、ZIP 轉移、Drive 教材、課後簡報分享與保留資料更新。發布狀態與實測見 [VALIDATION](../VALIDATION.md)。
 
 - [霧藍光白](blue.html)
 - [墨綠米金](forest.html)
@@ -16,3 +16,5 @@
 
 MyPad由板橋國小 楊凱文製作  
 [Email:coollinyoung@gmail.com](mailto:coollinyoung@gmail.com)
+
+文件修訂 1 補記教師首次設定真人驗收，並把線上簡報的完整指南下載指向新版完整包；未新增驗收投影片或恢復先前刪除內容。原個別簡報 ZIP 保留發布時快照，最新入口及 AI 文件請使用文件修訂 1 完整包。

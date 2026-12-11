@@ -4,6 +4,12 @@
 
 上游曾出現約 10 秒內 NTPC-H03，官方驗證成功但交接證明不一致；不能一概歸因於重複點擊或逾時。[歷史演進](https://github.com/coollinyoung/mypad-standalone/tree/a333610a725055ec36e96a58488eefdfc1ce7d4b/docs/LOGIN-DIAGNOSTICS.md)。
 
+## v1.0.2 首次設定的成功判讀
+
+文件修訂 1（2026-12-11）補入[本台真人驗收](releases/v1.0.2-first-setup.md)。新的正式資料目錄初始只有 `service-start`、`ownerReady=false`，並非已發生登入失敗。完成設定後，最後一次流程出現 `handoff-accepted`、`owner-created` 與 `session-created`，且 `ownerReady=true`；桌面及 Chrome 均顯示教師，首頁重新整理後同一看板仍在。HTTPS 頁面顯示已信任，Windows 信任清單及連線驗證也已交叉核對。
+
+舊隔離測試的 9 看板／13 附件與正式新資料目錄的 1 看板／0 附件是不同資料來源；不要據此判定更新刪除資料，也不要自動搬移舊權杖或憑證。學生真人跨裝置仍略過。
+
 ## 安裝器提示程式仍在執行
 
 請正常結束桌面 MyPad 管理視窗；只關閉 Chrome 不會結束服務。全機更新須等待其他 Windows 使用者結束授課，不可強制終止。
