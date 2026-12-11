@@ -1,41 +1,34 @@
 # 板橋國小 MyPad
 
-## v1.0.2 正式版：學生登入後先選課
+## v1.0.3 正式版：更新進度清楚顯示完成
 
-學生完成新北登入後先進入「我的看板」，從一般課程網址或班級 QR 開始登入也相同。首頁可輸入班級代碼加入課程，或選擇已加入的課程。返回首頁會切換到 /?view=home，重新整理不會回到舊課程。已登入的課程瀏覽、教師指定課程、文字雲與嵌入活動保留原目的地。
+修正下載已校驗後，底部仍停在 98%／99% 的顯示。更新改用獨立狀態與進度列：下載中 → 校驗中 → 完成 100%；延遲的舊進度不會蓋掉完成狀態。下載連線連續 60 秒沒有新資料會停止等待，提供「重試下載」，只有大小與 SHA-256 校驗通過才可安裝。
 
-**[最終交付清單](docs/FINAL-DELIVERY-v1.0.2.md)**　[下載 Windows 安裝程式](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.2/MyPad-PCPS-Setup-1.0.2-x64.exe)　[正式 Release](https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.2)
+**[最終交付清單](docs/FINAL-DELIVERY-v1.0.3.md)**　[下載 Windows 安裝程式](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.3/MyPad-PCPS-Setup-1.0.3-x64.exe)　[正式 Release](https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.3)
 
-appId tw.pcps.mypad.standalone；產品 PCPS MyPad；資料 %APPDATA%/PCPS MyPad/data；HTTPS 43120。校方 Google 專案 pcps-mypad（637761943043），由 mypad@pcps.ntpc.edu.tw 維護。不要回退作者的舊 Google 專案。保持原新北登入資格，不增加校籍或 Email 白名單。製作者宣告「MyPad由板橋國小 楊凱文製作」與 mailto:coollinyoung@gmail.com 保留。
+舊版畫面若已顯示「下載已校驗」與「結束授課並更新」，可在下課後按更新。若下載中斷，可直接下載本版覆蓋安裝；不先解除安裝、不勾重設。
 
-文件更新：**v1.0.2 文件修訂 1**（2026-12-11）。2026-12-11 已在本台 Windows 的正式安裝版 v1.0.2 完成首次教師建立、新北真人登入、目前 Windows 使用者的 HTTPS 憑證信任，以及瀏覽器重新整理保存。正式資料目錄有 1 個預設看板、0 份附件；先前隔離測試的 9 個看板、13 份附件仍在另一個資料目錄，未刪除、未自動匯入。學生真人跨裝置測試仍維持略過。 [首次設定驗收](docs/releases/v1.0.2-first-setup.md)。安裝程式與既有更新清單維持原 v1.0.2；新版完整離線包另附獨立 SHA-256。
+## 安裝、教學與維護
 
-## 安裝與操作
+- [安裝說明](docs/INSTALL.md)／[線上更新與復原](docs/ONLINE-UPDATE.md)
+- [安裝教學與雙配色簡報](https://coollinyoung.github.io/pcps-mypad-standalone/installation/)／[完整離線包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.3/MyPad-PCPS-Guide-1.0.3.zip)
+- [學生首頁與加入課程](docs/STUDENT-HOME.md)／[HTTPS 信任](docs/HTTPS.md)
+- [資訊組派送](docs/SCHOOL-DEPLOYMENT.md)／[課程 ZIP 轉移](docs/TEACHER-COURSE-TRANSFER.md)
+- [教師 Drive](docs/TEACHER-GOOGLE-DRIVE.md)／[課程簡報與課後下載](docs/COURSE-PRESENTATIONS.md)
+- [本版驗證](docs/releases/v1.0.3-validation.json)／[歷史驗收與限制](docs/VALIDATION.md)
+- [AI 工作交接](docs/AI-HANDOFF.md)／[完整 AI 接手提示詞](docs/AI-HANDOFF-PROMPT.md)
 
-- [安裝說明](docs/INSTALL.md)
-- [安裝教學與雙配色 HTML 簡報](https://coollinyoung.github.io/pcps-mypad-standalone/installation/)
-- [完整離線包（文件修訂 1）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.2/MyPad-PCPS-Guide-1.0.2.docs.1.zip)
-- [學生登入與加入課程](docs/STUDENT-HOME.md)
-- [資訊組派送](docs/SCHOOL-DEPLOYMENT.md)
-- [HTTPS 信任與連線](docs/HTTPS.md)
-- [線上更新與復原](docs/ONLINE-UPDATE.md)
-- [多教師與課程 ZIP 轉移](docs/TEACHER-COURSE-TRANSFER.md)
-- [Drive 教材及備份](docs/TEACHER-GOOGLE-DRIVE.md)
-- [課程簡報與課後下載](docs/COURSE-PRESENTATIONS.md)
+一般安裝、同版重裝與更新保留課程、附件、登入設定及 HTTPS 憑證；更新前自動備份，備份失敗停止更新，不在上課中強制重啟。只有明確重設或解除安裝才清除本產品內部資料；外部 ZIP／Drive 備份不刪除。
 
-一般安裝、同版重裝與更新保留課程、附件、登入設定及 HTTPS 憑證；更新前自動備份，備份失敗停止更新，不在上課中強制重啟。只有明確重設及解除安裝才清除該產品內部資料，外部 ZIP／Drive 備份不刪除。不可恢復歷史版本「每次安裝清除資料」規則。
+appId `tw.pcps.mypad.standalone`；產品 `PCPS MyPad`；資料 `%APPDATA%/PCPS MyPad/data`；HTTPS 43120。兩個 Windows 版本各自保存 Google Drive 用戶端與更新公鑰，不混用。
 
-新北帳號負責登入；Google Drive 為教師選用功能。教師電腦需保持開啟，學生裝置依 HTTPS 指南完成信任，再從同一可互連網路登入。
+新北教育帳號負責登入，Google Drive 只供教師自選教材、備份與課後分享。學生登入先到「我的看板」，可加入或選擇自己的課程。
 
-## 驗證與維護
+歷史真人首次設定、教師登入、Windows HTTPS 信任與首頁重整，實際在板橋國小版 v1.0.2 完成；本次下載修正沒有重做這些真人驗收。學生真人跨裝置登入測試仍維持略過。本次未重做新北／Google 真人授權、手機信任、第二台實體 Windows、全校派送或 250 人負載；沒有在正式教師資料上執行安裝器、重設或移除。雲端版不要改動，ilovecoollin 測試維持停止。舊版 Release 與文件修訂保留歷史快照，不覆寫。
 
-[本版驗證紀錄](docs/releases/v1.0.2-validation.json) · [驗收與限制](docs/VALIDATION.md) · [AI 工作交接](docs/AI-HANDOFF.md) · [完整 AI 接手提示詞](docs/AI-HANDOFF-PROMPT.md) · [架構](docs/ARCHITECTURE.md)
+開發：Node.js／Electron、JavaScript、HTML／CSS、SQLite；`npm run build` 建置，`npm test` 驗證，發布程序見交接文件。
 
-學生真人跨裝置測試仍依要求略過；模擬登入不能替代官方真人登入。雲端版不要改動，ilovecoollin 測試維持停止。前版 Release 保留，不覆寫已公開資產。
-
-開發：Node.js／Electron、JavaScript、HTML／CSS、SQLite。執行 npm install、npm run build；npm test 進行自動化測試。發布程序與私密設定保護見交接文件。
-
-## 版權宣告
+校方 Google 專案 `pcps-mypad`，維護帳號 `mypad@pcps.ntpc.edu.tw`；維持原新北登入資格，不另加校籍白名單。
 
 MyPad由板橋國小 楊凱文製作  
 [Email:coollinyoung@gmail.com](mailto:coollinyoung@gmail.com)

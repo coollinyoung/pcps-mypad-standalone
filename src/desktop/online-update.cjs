@@ -26,11 +26,12 @@ function safeDownloadUrl(url) {
   return u.protocol === 'https:' && !u.username && !u.password && !u.port &&
     (u.hostname === 'github.com' || u.hostname === 'release-assets.githubusercontent.com' || u.hostname === 'objects.githubusercontent.com');
 }
-async function request(url, fetcher = fetch, timeoutMs = 120000) {
+async function request(url, fetcher = fetch, timeoutMs = 120000, signal) {
   // 手動核對每一次重新導向，避免信任不明主機或 HTTP 降級。
   for (let i = 0; i < 6; i++) {
     if (!safeDownloadUrl(url)) throw Error('更新下載來源不被允許。');
-    const r = await fetcher(url, { redirect: 'manual', signal: AbortSignal.timeout(timeoutMs), headers: { 'User-Agent': 'MyPad-PCPS-Updater' } });
+    const deadline = AbortSignal.timeout(timeoutMs);
+    const r = await fetcher(url, { redirect: 'manual', signal: signal ? AbortSignal.any([signal, deadline]) : deadline, headers: { 'User-Agent': 'MyPad-PCPS-Updater' } });
     if ([301, 302, 303, 307, 308].includes(r.status)) {
       const location = r.headers.get('location'); await r.body?.cancel();
       if (!location) throw Error('更新下載網址無效。');
@@ -46,25 +47,33 @@ function verifyFile(file, info) {
   return file;
 }
 class OnlineUpdate {
-  constructor({ directory, current, key, fetcher = fetch, progress = () => {} }) {
+  constructor({ directory, current, key, fetcher = fetch, progress = () => {}, idleTimeoutMs = 60000 }) {
     this.directory = directory; this.current = current; this.key = key; this.fetcher = fetcher; this.progress = progress;
-    this.status = { phase: 'idle', message: '由老師決定何時檢查、下載與更新。' }; this.busy = false;
+    this.idleTimeoutMs = idleTimeoutMs; this.sequence = 0;
+    this.status = { phase: 'idle', sequence: 0, message: '由老師決定何時檢查、下載與更新。' }; this.busy = false;
+  }
+  setStatus(value) {
+    this.status = { ...value, sequence: ++this.sequence };
+    this.progress({ ...this.status });
+    return this.status;
   }
   async work(fn) {
     if (this.busy) throw Error('更新檢查或下載正在進行。');
     this.busy = true;
-    try { return await fn(); } catch (e) { this.status = { phase: 'error', message: e.message }; throw e; } finally { this.busy = false; }
+    try { return await fn(); } catch (e) {
+      this.setStatus({ phase: 'error', message: e.message, canRetry: Boolean(this.info && this.envelope) });
+      throw e;
+    } finally { this.busy = false; }
   }
   async check() {
     return this.work(async () => {
       this.info = null; this.envelope = null; this.file = null;
-      this.status = { phase: 'checking', message: '正在檢查正式更新…' };
+      this.setStatus({ phase: 'checking', message: '正在檢查正式更新…' });
       const r = await request(manifestUrl, this.fetcher); const blocks = []; let size = 0;
       for await (const block of r.body) { size += block.length; if (size > 24000) throw Error('更新清單過大。'); blocks.push(Buffer.from(block)); }
       const envelope = JSON.parse(Buffer.concat(blocks).toString('utf8')), info = verifyManifest(envelope, this.key, this.current);
       this.envelope = envelope; this.info = info;
-      this.status = info ? { phase: 'available', version: info.version, message: `可更新至 v${info.version}。下載時可繼續上課。` } : { phase: 'current', message: '目前已是最新正式版。' };
-      return this.status;
+      return this.setStatus(info ? { phase: 'available', version: info.version, message: `可更新至 v${info.version}。下載時可繼續上課。` } : { phase: 'current', message: '目前已是最新正式版。' });
     });
   }
   async download() {
@@ -75,14 +84,24 @@ class OnlineUpdate {
       fs.mkdirSync(this.directory, { recursive: true, mode: 0o700 });
       const folder = fs.mkdtempSync(path.join(this.directory, 'download-'));
       const partial = path.join(folder, 'installer.partial'), file = path.join(folder, 'MyPad-Setup.exe');
-      let handle;
+      let handle, idleTimer;
+      this.file = null;
+      const controller = new AbortController();
+      const stopIdleTimer = () => clearTimeout(idleTimer);
+      const waitForData = () => {
+        stopIdleTimer();
+        idleTimer = setTimeout(() => controller.abort(Error('下載連線暫停過久，已停止等待。請按「重試下載」；原課程仍可使用。')), this.idleTimeoutMs);
+      };
       try {
-        this.status = { phase: 'downloading', version: info.version, message: '正在下載，不會中斷課程…' };
+        this.setStatus({ phase: 'downloading', version: info.version, percent: 0, message: '下載進度 0%，可以繼續上課。' });
         handle = await fs.promises.open(partial, 'wx', 0o600);
         // 大型 Windows 安裝包容許較慢校園連線；不能沿用小型清單的兩分鐘期限。
         // 仍限制整次傳輸最多三十分鐘，失敗保留原程式、不執行半成品。
-        const r = await request(info.url, this.fetcher, 30 * 60 * 1000); let received = 0, last = 0;
+        waitForData();
+        const r = await request(info.url, this.fetcher, 30 * 60 * 1000, controller.signal); let received = 0, last = 0;
+        waitForData();
         for await (const block of r.body) {
+          stopIdleTimer();
           received += block.length;
           if (received > info.bytes) throw Error('下載大小與簽章清單不符。');
           // 逐塊等待實際寫入；磁碟滿或短寫立即拒絕，不能卡在永遠不會發生的 finish。
@@ -92,15 +111,30 @@ class OnlineUpdate {
             if (!bytesWritten) throw Error('安裝檔寫入未完成。');
             offset += bytesWritten;
           }
-          if (Date.now() - last > 400) { this.progress('下載進度 ' + Math.floor(received / info.bytes * 100) + '%'); last = Date.now(); }
+          if (Date.now() - last > 400) {
+            const percent = Math.min(99, Math.floor(received / info.bytes * 100));
+            this.setStatus({ phase: 'downloading', version: info.version, percent, message: `下載進度 ${percent}%，可以繼續上課。` });
+            last = Date.now();
+          }
+          waitForData();
         }
+        stopIdleTimer();
+        this.setStatus({ phase: 'verifying', version: info.version, message: '傳輸結束，正在校驗安裝檔，請稍候…' });
         await handle.sync(); await handle.close(); handle = null;
         verifyFile(partial, info); fs.renameSync(partial, file);
         fs.writeFileSync(path.join(folder, 'manifest.json'), JSON.stringify(this.envelope), { mode: 0o600 });
         this.file = file;
-        this.status = { phase: 'ready', version: info.version, message: '下載已校驗。上課結束後再按「結束授課並更新」。' };
-        return this.status;
-      } finally { if (handle) await handle.close(); }
+        return this.setStatus({ phase: 'ready', version: info.version, percent: 100, message: '下載完成 100%，校驗通過。上課結束後再按「結束授課並更新」。' });
+      } catch (error) {
+        if (controller.signal.aborted) throw controller.signal.reason;
+        if (error.name === 'TimeoutError') throw Error('下載超過時間限制。請按「重試下載」；原課程仍可使用。');
+        throw error;
+      } finally {
+        stopIdleTimer();
+        if (handle) await handle.close();
+        // 只移除這次獨立下載的檔案；不清理課程、備份或其他更新目錄。
+        if (!this.file) for (const target of [partial, file]) await fs.promises.unlink(target).catch(() => {});
+      }
     });
   }
   installer() { const info = verifyManifest(this.envelope, this.key, this.current); if (!info || !this.file || this.status.phase !== 'ready') throw Error('請先完成下載。'); return verifyFile(this.file, info); }

@@ -1,6 +1,7 @@
 /* 原生視窗只提供受限 IPC；不收取密碼、Google JSON 或 Firebase 設定。 */
 const $ = (id) => document.getElementById(id);
 let state;
+let updateSequence = -1, updateActionPending = false;
 function tell(message, error = false) {
   $("message").textContent = message;
   $("message").classList.toggle("error", error);
@@ -200,16 +201,32 @@ for (const id of ["restore", "restoreFolder"])
     });
 reload().catch((e) => tell(e.message, true));
 function showUpdate(value) {
+  if (Number.isInteger(value.sequence)) {
+    if (value.sequence < updateSequence) return;
+    updateSequence = value.sequence;
+  }
   $('updateStatus').textContent = value.message;
-  $('downloadUpdate').hidden = value.phase !== 'available';
+  const progress = $('updateProgress');
+  progress.hidden = !['downloading', 'verifying', 'ready'].includes(value.phase);
+  if (Number.isFinite(value.percent)) progress.value = value.percent;
+  else progress.removeAttribute('value');
+  $('downloadUpdate').hidden = value.phase !== 'available' && !(value.phase === 'error' && value.canRetry);
+  $('downloadUpdate').textContent = value.phase === 'error' ? '重試下載' : '下載新版';
   $('installUpdate').hidden = value.phase !== 'ready';
+  for (const name of ['checkUpdate', 'downloadUpdate', 'installUpdate']) $(name).disabled = updateActionPending || ['checking', 'downloading', 'verifying'].includes(value.phase);
 }
+window.desktop.onUpdateProgress(showUpdate);
 for (const id of ['checkUpdate', 'downloadUpdate', 'installUpdate']) $(id).onclick = () => run($(id), async () => {
+  updateActionPending = true;
+  tell('');
   if (id === 'checkUpdate') $('updateStatus').textContent = '正在檢查正式更新…';
   if (id === 'downloadUpdate') $('updateStatus').textContent = '正在下載並校驗，可以繼續上課…';
   for (const name of ['checkUpdate', 'downloadUpdate', 'installUpdate']) $(name).disabled = true;
   try { const result = await window.desktop[id](); if (result?.canceled) tell('已保留課程連線，可稍後更新。'); }
-  finally { showUpdate(await window.desktop.updateState()); for (const name of ['checkUpdate', 'downloadUpdate', 'installUpdate']) $(name).disabled = false; }
+  finally {
+    updateActionPending = false;
+    showUpdate(await window.desktop.updateState());
+  }
 });
 $('updateBackups').onclick = () => run($('updateBackups'), () => window.desktop.updateBackups());
 window.addEventListener("focus", () => reload().catch(() => {}));

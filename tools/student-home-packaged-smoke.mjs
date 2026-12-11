@@ -41,6 +41,14 @@ try {
     await panel.locator('#openBoard').waitFor();
     const state=await panel.evaluate(()=>window.desktop.state());
     assert.equal(state.version,pkg.version);
+    assert.equal(await panel.evaluate(()=>typeof window.desktop.onUpdateProgress),'function');
+    await panel.locator('[data-panel="updates"]').click();
+    await panel.locator('#checkUpdate').click();
+    await panel.getByText('目前已是最新正式版。',{exact:true}).waitFor();
+    assert.equal(await panel.locator('#installUpdate').isVisible(),false);
+    assert.equal(await panel.locator('#updateProgress').isVisible(),false);
+    await panel.screenshot({path:`artifacts/packaged-update-status-${round}.png`});
+
     assert.equal(state.ready,true);
     assert.equal(state.dataDirectory,directory);
     assert.equal(state.boards,3);

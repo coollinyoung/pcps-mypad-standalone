@@ -338,7 +338,8 @@ test("native panel diagnostic button invokes only the diagnostic IPC and reports
     state: async () => ({ version: "1.0.14-rc.1", owner: null, ready: false,
       migrationCandidates: [], migrationPending: [], boards: 0, dataDirectory: "test",
       shareUrl: origin, localUrl: origin, lanUrls: [], networks: [] }),
-    onBackupProgress() {},
+    onBackupProgress() {}, onUpdateProgress() {},
+    updateState: async () => ({ phase: 'idle', sequence: 0, message: '' }),
     copyLoginDiagnostics: async () => { if (deny) throw Error("複製未完成"); copied++; },
   };
   runInNewContext(readFileSync(new URL("../src/desktop/panel.js", import.meta.url), "utf8"), {

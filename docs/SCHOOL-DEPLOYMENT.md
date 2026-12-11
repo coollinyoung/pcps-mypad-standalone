@@ -1,8 +1,10 @@
 # 資訊組統一派送｜新北專用版
 
-## v1.0.2：保留資料的線上更新
+目前派送使用 v1.0.3，含更新下載進度及逾時重試修正。歷史文件修訂紀錄不代表本次重新真人驗收；本版派送包已包含同版文件。
 
-教師需確認一次 Windows 憑證信任，學生每台裝置也需信任老師的公開憑證。請先閱讀 [HTTPS 操作與派送說明](HTTPS.md)。一般更新保留 HTTPS 根憑證，不需重新派送信任。本台教師 Windows 信任與新北真人 HTTPS 首次建立已於 2026-12-11 驗收；學生真人跨裝置仍略過，手機信任與全校派送未驗收。[本次範圍](releases/v1.0.2-first-setup.md)。
+## v1.0.3：保留資料的線上更新
+
+教師需確認一次 Windows 憑證信任，學生每台裝置也需信任老師的公開憑證。請先閱讀 [HTTPS 操作與派送說明](HTTPS.md)。一般更新保留 HTTPS 根憑證，不需重新派送信任。本台教師 Windows 信任與新北真人 HTTPS 首次建立已於 2026-12-11 驗收；學生真人跨裝置仍略過，手機信任與全校派送未驗收。[歷史 v1.0.2 範圍](releases/v1.0.2-first-setup.md)。
 
 學校版 v1.0.0 已完成本機目前使用者的實際安裝、同版重裝、自動備份與移除測試；校方派送系統、所有使用者模式及第二台實體 Windows 尚未驗收。本機測試不等於全校派送通過。
 
@@ -11,7 +13,7 @@
 NSIS 支援以下參數，已核對本專案 electron-builder 範本：
 
 ```powershell
-& '.\MyPad-PCPS-Setup-1.0.2-x64.exe' /S /allusers
+& '.\MyPad-PCPS-Setup-1.0.3-x64.exe' /S /allusers
 ```
 
 以系統管理員或 SYSTEM 執行，`/S` 大寫。安裝結束不啟動 MyPad，不在 SYSTEM 帳號建立教師資料。教師日後點桌面捷徑，先在「HTTPS 連線」由本人核對並信任憑證，再完成新北官方驗證。
@@ -19,7 +21,7 @@ NSIS 支援以下參數，已核對本專案 electron-builder 範本：
 也可用 [Deploy-MyPad.ps1](../tools/Deploy-MyPad.ps1)，提供安裝檔及實際 SHA-256。使用中時腳本停止派送，避免中斷授課；請安排維護時段、先備份並結束程式。
 
 ```powershell
-.\tools\Deploy-MyPad.ps1 -InstallerPath '.\MyPad-PCPS-Setup-1.0.2-x64.exe' -ExpectedSha256 'SHA256SUMS.txt 中安裝檔的64位校驗值'
+.\tools\Deploy-MyPad.ps1 -InstallerPath '.\MyPad-PCPS-Setup-1.0.3-x64.exe' -ExpectedSha256 'SHA256SUMS.txt 中安裝檔的64位校驗值'
 ```
 
 腳本不修改防火牆。資訊組用既有 GPO／MDM 原則建立僅限授課網段的 TCP 43120 入站規則，不開放公網。Wi-Fi 必須允許裝置互連。安裝檔未簽章，須符合校方軟體信任政策。
@@ -38,7 +40,7 @@ NSIS 支援以下參數，已核對本專案 electron-builder 範本：
 
 ## 派送包內容
 
-[下載資訊組派送 ZIP](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.2/MyPad-PCPS-IT-Deployment-1.0.2.zip)，解壓縮後先讀「先讀我.html」。包含同版 EXE、tools/Deploy-MyPad.ps1、安裝／派送／轉換／驗證及 AI 接手文件、內部 SHA256SUMS.txt。Release 外層 SHA256SUMS.txt 另列整個 ZIP 校驗碼。
+[下載資訊組派送 ZIP](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.3/MyPad-PCPS-IT-Deployment-1.0.3.zip)，解壓縮後先讀「先讀我.html」。包含同版 EXE、tools/Deploy-MyPad.ps1、安裝／派送／轉換／驗證及 AI 接手文件、內部 SHA256SUMS.txt。Release 外層 SHA256SUMS.txt 另列整個 ZIP 校驗碼。
 
 先在一台校內測試電腦執行，再以教師 Windows 帳號開啟、完成官方驗證，並從另一台學生裝置加入及投稿。實際校內驗收通過後再擴大派送；不要把使用者資料目錄一併派送。
 

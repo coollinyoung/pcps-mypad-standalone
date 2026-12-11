@@ -70,7 +70,7 @@ test('interrupted installer stream cannot become an installable file', async t =
     fetcher: async url => url.endsWith('.json') ? new Response(JSON.stringify(signed())) : new Response(new ReadableStream({ start(controller) {
       controller.enqueue(bytes.subarray(0, 3)); setTimeout(() => controller.error(new DOMException('timeout', 'TimeoutError')), 10);
     } })) });
-  await updater.check(); await assert.rejects(updater.download(), /timeout/);
+  await updater.check(); await assert.rejects(updater.download(), /超過時間限制/);
   assert.equal(updater.status.phase, 'error'); assert.throws(() => updater.installer());
 });
 test('update snapshot preserves credentials, database and TLS bytes without recursively copying snapshots', t => {

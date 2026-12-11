@@ -1,0 +1,148 @@
+{
+  "schema": 1,
+  "date": "2026-12-11",
+  "product": "pcps-mypad-standalone",
+  "version": "1.0.3",
+  "scope": "更新下載進度與停傳重試；兩次打包程式重啟使用獨立合成資料，沒有執行正式資料的 NSIS 升級。",
+  "automatedTests": {
+    "passed": 174,
+    "failed": 0,
+    "skipped": 0,
+    "command": "npm test"
+  },
+  "updateRegression": {
+    "passed": true,
+    "command": "node --test test/update-progress.test.mjs",
+    "cases": [
+      "最後 2% 在 400ms 節流內仍完成校驗並顯示 100%",
+      "真實 HTTP 在 98% 停傳，逾時清除半成品，重試成功",
+      "真實 HTTP 在 99% 停傳，逾時清除半成品，重試成功",
+      "面板完成 100%，延遲舊事件不覆蓋；取消安裝保持授課",
+      "SHA-256 錯誤禁止安裝並可重試"
+    ],
+    "productionIdleTimeoutMs": 60000,
+    "testIdleTimeoutMs": 100,
+    "overallDownloadDeadlineMinutes": 30,
+    "retryStartsFullDownload": true,
+    "signatureAndProductChecksPreserved": true
+  },
+  "realPublicDownloadBeforePublication": {
+    "product": "pcps-mypad-standalone",
+    "sourceVersion": "1.0.2",
+    "testCurrentVersion": "0.0.0",
+    "realPublicDownload": true,
+    "bytes": 143917185,
+    "signedManifestAndSha256Verified": true,
+    "finalStatus": {
+      "phase": "ready",
+      "version": "1.0.2",
+      "percent": 100,
+      "message": "下載完成 100%，校驗通過。上課結束後再按「結束授課並更新」。",
+      "sequence": 15
+    },
+    "noInstallerExecuted": true
+  },
+  "windowsPackaging": {
+    "version": "1.0.3",
+    "packedSourcesMatch": 129,
+    "noCourseDataOrTlsPrivateKeys": true,
+    "noUpdateSigningPrivateKey": true,
+    "schoolDriveConfigurationMatched": true,
+    "schoolProjectId": "pcps-mypad",
+    "installer": {
+      "name": "MyPad-PCPS-Setup-1.0.3-x64.exe",
+      "bytes": 143916922,
+      "sha256": "bdd7a737b993ab4c4835792c6320473b3a2b6076025923ef60c41222e06f6972"
+    }
+  },
+  "packagedIsolation": {
+    "version": "1.0.3",
+    "passed": true,
+    "syntheticIdentity": true,
+    "realStudentLogin": false,
+    "productionDataTouched": false,
+    "installedViaNsis": false,
+    "packagedExecutable": true,
+    "security": {
+      "packaged": true,
+      "contextIsolation": true,
+      "sandbox": true,
+      "nodeIntegration": false,
+      "encryptionRoundtrip": true
+    },
+    "httpsAuthorityPreserved": true,
+    "reports": [
+      {
+        "round": 1,
+        "studentDashboard": 2,
+        "homeReload": true,
+        "courseReload": true,
+        "originalCourseAndMembershipUnchanged": true,
+        "attachmentBytesUnchanged": true,
+        "sessionAndOwnerPreserved": true,
+        "httpsHealthWithOwnCa": true
+      },
+      {
+        "round": 2,
+        "studentDashboard": 2,
+        "homeReload": true,
+        "courseReload": true,
+        "originalCourseAndMembershipUnchanged": true,
+        "attachmentBytesUnchanged": true,
+        "sessionAndOwnerPreserved": true,
+        "httpsHealthWithOwnCa": true
+      }
+    ]
+  },
+  "packagedUpdatePanel": {
+    "realPreloadAndIpc": true,
+    "realPublicManifestCheck": true,
+    "rounds": 2,
+    "expectedState": "current",
+    "noAutomaticInstall": true
+  },
+  "slides": {
+    "themes": [
+      "blue",
+      "forest"
+    ],
+    "slidesEach": 39,
+    "desktopAndMobile": true,
+    "offline": true,
+    "navigationAndDialogs": true,
+    "fullscreenAndReload": true,
+    "themeSwitch": true,
+    "errors": 0
+  },
+  "dataPolicy": {
+    "normalInstallAndUpgradePreserveData": true,
+    "backupBeforeUpgrade": true,
+    "backupFailureBlocksUpgrade": true,
+    "explicitResetAndUninstallClearInternalData": true,
+    "externalBackupsNotDeleted": true,
+    "forceRestartDuringTeaching": false
+  },
+  "evidenceLimitations": {
+    "realStudentCrossDeviceLogin": "skipped_by_user",
+    "newRealTeacherAuthentication": false,
+    "newRealGoogleAuthorization": false,
+    "nsisInstalledThisRun": false,
+    "secondPhysicalWindows": false,
+    "mobileCertificateTrust": false,
+    "schoolWideDeployment": false,
+    "load250Users": false,
+    "productionDataTouched": false
+  },
+  "historicalRealAcceptance": {
+    "sourceProduct": "pcps-mypad-standalone",
+    "sourceVersion": "1.0.2",
+    "scope": [
+      "教師首次設定",
+      "教師登入",
+      "Windows HTTPS 信任",
+      "首頁重新整理"
+    ],
+    "notRepeatedInThisRelease": true
+  },
+  "cloudUnchanged": true
+}
