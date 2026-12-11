@@ -38,6 +38,7 @@ async function reload() {
   $("setupHint").textContent = state.migrationCandidates.some((x) => x.owner)
     ? "原教師尚未轉換，請先到「舊帳號轉換」核對身分。原課程仍完整保留。"
     : "教師與學生都使用新北市教育帳號，無需填寫應用程式設定。";
+  $("updateDirectory").textContent = state.updateDirectory || '';
   $("boardCount").textContent = state.boards;
   $("dataDirectory").textContent = state.dataDirectory;
   $("shareUrl").textContent = state.shareUrl;
@@ -51,7 +52,7 @@ async function reload() {
     $("network").append(option);
   }
   $("networkHint").textContent = state.lanUrls.length
-    ? "校園 Wi-Fi 須允許裝置互連；由資訊組確認 Windows 防火牆允許授課網段的 TCP 43120。"
+    ? "校園 Wi-Fi 須允許裝置互連；由資訊組確認 Windows 防火牆允許授課網段的 TCP 43110。"
     : "尚未偵測到校園網路；127.0.0.1 只供本機使用。";
   const selected = $("migrationAccount").value;
   $("migrationAccount").replaceChildren();
@@ -141,15 +142,6 @@ $("copyMigration").onclick = () =>
     tell("已複製 10 分鐘有效的本人驗證連結，請只交給原帳號本人。");
   });
 $("help").onclick = () => window.desktop.openHelp();
-// 啟動系統預設郵件程式；只開啟撰寫畫面，不會自動寄出郵件。
-$("contactMaker").onclick = async (event) => {
-  event.preventDefault();
-  try {
-    await window.desktop.contactMaker();
-  } catch {
-    tell("無法開啟郵件程式。請先設定預設郵件應用程式，或寄信至 coollinyoung@gmail.com。", true);
-  }
-};
 $("trustHttps").onclick = () => run($("trustHttps"), async () => {
   const result = await window.desktop.trustHttps(); await reload();
   tell(result.trusted ? '已信任，可回到教學空間開啟看板。' : '已取消信任設定。');
@@ -232,5 +224,6 @@ for (const id of ['checkUpdate', 'downloadUpdate', 'installUpdate']) $(id).oncli
     showUpdate(await window.desktop.updateState());
   }
 });
+$('updateFolder').onclick = () => run($('updateFolder'), () => window.desktop.updateFolder());
 $('updateBackups').onclick = () => run($('updateBackups'), () => window.desktop.updateBackups());
 window.addEventListener("focus", () => reload().catch(() => {}));

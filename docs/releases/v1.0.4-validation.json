@@ -133,5 +133,10 @@
     "labScopeReceiptNormalized": true,
     "runnerExecutedSeparatelyToAvoidPlaywrightChildCleanup": true
   },
-  "releaseVerification": "tools/publish.mjs checks every uploaded draft asset by full SHA-256 before publication. Anonymous installer download is checked after publication; its execution receipt stays in local artifacts/update-public-download.json, outside this offline snapshot."
+  "releaseVerification": "tools/publish.mjs checks every uploaded draft asset by full SHA-256 before publication. Anonymous installer download is checked after publication; its execution receipt stays in local artifacts/update-public-download.json, outside this offline snapshot.",
+  "retrospectiveCorrection": {
+    "correctedIn": "1.0.5",
+    "fullDesktopHandoffWasNotProven": true,
+    "note": "更正 v1.0.4 的驗收解讀：當時在舊程式結束後另外執行 runner，只證明安裝器及資料保存，沒有證明原桌面能把更新工作完整交接。先前將此現象歸因於 Playwright 清理子程序並不充分；本次以獨立 Node 父程序也重現舊啟動方式失敗，已確認為實際啟動生命週期問題。歷史公開資產與標籤不覆寫。"
+  }
 }

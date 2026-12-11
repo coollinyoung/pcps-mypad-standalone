@@ -8,6 +8,7 @@ contextBridge.exposeInMainWorld(
     checkUpdate: () => ipcRenderer.invoke('update-check'),
     downloadUpdate: () => ipcRenderer.invoke('update-download'),
     installUpdate: () => ipcRenderer.invoke('update-install'),
+    updateFolder: () => ipcRenderer.invoke('update-folder'),
     updateBackups: () => ipcRenderer.invoke('update-backups'),
     onShowUpdates: (callback) => {
       if (typeof callback !== 'function') return;
@@ -28,7 +29,6 @@ contextBridge.exposeInMainWorld(
     openBoard: () => ipcRenderer.invoke("open-board"),
     chooseNetwork: (url) => ipcRenderer.invoke("choose-network", url),
     openHelp: () => ipcRenderer.invoke("open-help"),
-    contactMaker: () => ipcRenderer.invoke("contact-maker"),
     openData: () => ipcRenderer.invoke("open-data"),
     backup: () => ipcRenderer.invoke("backup"),
     restore: () => ipcRenderer.invoke("restore"),

@@ -7,6 +7,7 @@ import { temporary, vault, teacher, student } from './helpers.mjs';
 import { startServer } from '../src/server/server.mjs';
 import { hash, randomId } from '../src/server/database.mjs';
 import { setupSoftwareUpdates } from '../src/web/software-update-client.js';
+const pkg = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 
 test('update menu RPC verifies owner, real network source, session and origin without changing courses', async t => {
   let opened = 0;
@@ -27,7 +28,7 @@ test('update menu RPC verifies owner, real network source, session and origin wi
     }); req.on('error', reject); req.end(JSON.stringify({ name, args: [token, true], boardId: '' }));
   });
   const status = await rpc('getSoftwareUpdateInfo', tokens[0]);
-  assert.equal(status.ok, true); assert.equal(status.value.label, '1.0.4'); assert.equal(status.value.canOpen, true);
+  assert.equal(status.ok, true); assert.equal(status.value.label, pkg.releaseLabel || pkg.version); assert.equal(status.value.canOpen, true);
   assert.equal((await rpc('openSoftwareUpdate', tokens[0])).value.opened, true); assert.equal(opened, 1);
   assert.equal((await rpc('getSoftwareUpdateInfo', tokens[2])).value.canOpen, false);
   for (const [token, options] of [[tokens[1], {}], [tokens[2], {}], ['expired', {}], [tokens[0], { remote: true }], [tokens[0], { origin: 'https://untrusted.example' }]])

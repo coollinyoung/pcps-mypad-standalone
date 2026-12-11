@@ -1,0 +1,147 @@
+{
+  "date": "2026-12-11",
+  "version": "1.0.5",
+  "previousVersion": "1.0.4",
+  "issue": "Downloaded installer never launched after desktop exit",
+  "rootCause": "Attached Node child lifetime; unref is not independent Windows process creation",
+  "fix": "Independent Start-Process worker with PID acknowledgement",
+  "unitTests": {
+    "passed": 181,
+    "failed": 0
+  },
+  "packaging": {
+    "version": "1.0.5",
+    "packedSourcesMatch": 132,
+    "noCourseDataOrTlsPrivateKeys": true,
+    "noUpdateSigningPrivateKey": true,
+    "schoolDriveConfigurationMatched": true,
+    "schoolProjectId": "pcps-mypad",
+    "installer": {
+      "name": "MyPad-PCPS-Setup-1.0.5-x64.exe",
+      "bytes": 143921323,
+      "sha256": "101dba3070fd725d84be70f119e0eec8cc0f76901a69e93a76d3c23a3e6d17f0"
+    }
+  },
+  "fullUpdateCycle": {
+    "version": "1.0.5",
+    "syntheticTarget": "1.0.6",
+    "syntheticTargetPublished": false,
+    "actualNsis": true,
+    "fullDesktopExitInstallerAndAutomaticRelaunch": true,
+    "runnerLaunchedOnlyByDesktop": true,
+    "noScopeFileEdits": true,
+    "noManualRunnerExecution": true,
+    "downloadReached100": true,
+    "folderButtonRevealedInstaller": true,
+    "cancelPreservedService": true,
+    "nsisExitCode": 0,
+    "automaticRelaunchHttps": true,
+    "backups": 1,
+    "events": [
+      "waiting-for-app-exit",
+      "verifying-installer",
+      "installing",
+      "installer-exited",
+      "relaunching"
+    ],
+    "boards": 2,
+    "attachments": 1,
+    "sessionPreserved": true,
+    "encryptedCredentialDecrypts": true,
+    "httpsCaUnchanged": true,
+    "httpsVerified": true,
+    "refreshedRequests": true,
+    "realHumanLogin": false,
+    "studentHumanCrossDevice": "skipped"
+  },
+  "packagedSmoke": {
+    "version": "1.0.5",
+    "passed": true,
+    "syntheticIdentity": true,
+    "realStudentLogin": false,
+    "productionDataTouched": false,
+    "installedViaNsis": false,
+    "packagedExecutable": true,
+    "security": {
+      "packaged": true,
+      "contextIsolation": true,
+      "sandbox": true,
+      "nodeIntegration": false,
+      "encryptionRoundtrip": true
+    },
+    "httpsAuthorityPreserved": true,
+    "reports": [
+      {
+        "round": 1,
+        "studentDashboard": 2,
+        "homeReload": true,
+        "courseReload": true,
+        "originalCourseAndMembershipUnchanged": true,
+        "attachmentBytesUnchanged": true,
+        "sessionAndOwnerPreserved": true,
+        "httpsHealthWithOwnCa": true
+      },
+      {
+        "round": 2,
+        "studentDashboard": 2,
+        "homeReload": true,
+        "courseReload": true,
+        "originalCourseAndMembershipUnchanged": true,
+        "attachmentBytesUnchanged": true,
+        "sessionAndOwnerPreserved": true,
+        "httpsHealthWithOwnCa": true
+      }
+    ]
+  },
+  "slides": {
+    "passed": true,
+    "report": [
+      {
+        "theme": "blue",
+        "slides": 39,
+        "desktop": true,
+        "mobile": true,
+        "offline": true,
+        "navigation": true,
+        "dialogs": true,
+        "fullscreen": true,
+        "reload": true,
+        "themeSwitch": true,
+        "errors": []
+      },
+      {
+        "theme": "forest",
+        "slides": 39,
+        "desktop": true,
+        "mobile": true,
+        "offline": true,
+        "navigation": true,
+        "dialogs": true,
+        "fullscreen": true,
+        "reload": true,
+        "themeSwitch": true,
+        "errors": []
+      }
+    ]
+  },
+  "cache": {
+    "directory": "%APPDATA%/PCPS MyPad/updates",
+    "installer": "download-<random>/MyPad-Setup.exe",
+    "folderButton": true,
+    "restartRevalidatesSignedManifestAndCompleteInstaller": true,
+    "tamperedCacheRejected": true
+  },
+  "previousValidationCorrection": "更正 v1.0.4 的驗收解讀：當時在舊程式結束後另外執行 runner，只證明安裝器及資料保存，沒有證明原桌面能把更新工作完整交接。先前將此現象歸因於 Playwright 清理子程序並不充分；本次以獨立 Node 父程序也重現舊啟動方式失敗，已確認為實際啟動生命週期問題。歷史公開資產與標籤不覆寫。",
+  "bootstrap": "本次請先完全關閉 MyPad，從同產品 v1.0.5 Release 下載 EXE 覆蓋安裝一次，不先解除安裝、不勾選重設。舊版正在執行的啟動錯誤無法只靠下載新檔修正；本次覆蓋後，後續更新才使用新的接續流程。",
+  "limits": {
+    "syntheticNextVersionNotPublished": true,
+    "transport": "local test stream and isolated signing key",
+    "installationScope": "current user",
+    "allUsersUacFullCycleRetested": false,
+    "studentHumanCrossDevice": "skipped",
+    "realGoogleOrNtpcLoginRetested": false,
+    "realTeacherDataTouched": false,
+    "cloudVersionChanged": false
+  },
+  "publicationChecks": "Release publisher must download and verify all seven assets before making public; then verify anonymous signed EXE download, Pages and GitHub/offline document equality. Results kept in artifacts/update-public-download.json and update-publication-verified.json."
+}

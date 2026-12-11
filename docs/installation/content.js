@@ -1,8 +1,8 @@
 /* 純本機的教學內容；不讀取帳號、金鑰或看板資料。兩套樣式共用此檔。 */
 const RELEASE =
-  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.4";
+  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.5";
 const DOWNLOAD =
-  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.4/";
+  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.5/";
 const GUIDE = "https://coollinyoung.github.io/pcps-mypad-standalone/installation/";
 
 const external = (href, text, cls = "") =>
@@ -28,7 +28,7 @@ const SLIDES = [
     "讓每個想法，<br><em>在課堂相遇。</em>",
     "",
     split(
-      `<p class="eyebrow">PCPS MyPad / Windows 11</p><h1>讓每個想法，<br><em>在課堂相遇。</em></h1><p class="intro">從安裝到第一堂共學課。<br>板橋國小專用，新北教育帳號登入。</p>${qr}<span class="edition">v1.0.4 正式版　／　2026.12.11</span>`,
+      `<p class="eyebrow">PCPS MyPad / Windows 11</p><h1>讓每個想法，<br><em>在課堂相遇。</em></h1><p class="intro">從安裝到第一堂共學課。<br>板橋國小專用，新北教育帳號登入。</p>${qr}<span class="edition">v1.0.5 正式版　／　2026.12.11</span>`,
       `<div class="cover-art" aria-label="共學牆版型示意"><p class="label">MY TEACHING SPACE</p><div class="mini-title">今天，我們一起探索。</div><div class="mini-board"><div class="mini-column">觀察與提問<div class="mini-post">一個問題，<br>打開新的世界。<small>留下你的第一個想法</small></div></div><div class="mini-column">我們的發現<div class="mini-post">讓不同觀點<br>彼此連結。<small>傾聽・回應・一起學習</small></div></div></div><div class="stamp">Windows 電腦安裝<br>學生用瀏覽器加入</div></div>`,
     ),
     { cover: true },
@@ -57,7 +57,7 @@ const SLIDES = [
   section(
     "安裝",
     "01　下載同一版本的安裝程式",
-    "v1.0.4 正式版；更新保留課程與設定",
+    "v1.0.5 正式版；更新保留課程與設定",
     split(
       steps([
         ["開啟 Release", "下載 Windows x64 EXE 與 SHA256SUMS.txt。"],
@@ -93,7 +93,7 @@ const SLIDES = [
     "首次做一次；重新啟動與一般更新沿用原憑證",
     split(
       steps([
-        ["開啟桌面「HTTPS 連線」", "確認版本為 v1.0.4，查看公開憑證指紋。"],
+        ["開啟桌面「HTTPS 連線」", "確認版本為 v1.0.5，查看公開憑證指紋。"],
         ["本人確認信任", "按「信任此電腦的 HTTPS 憑證」，核對 Windows 提示後確認。"],
         ["開啟看板", "顯示已信任後，使用 HTTPS 網址，確認瀏覽器沒有憑證警告。"],
       ]),
@@ -415,7 +415,7 @@ const SLIDES = [
   section(
     "教師 Google Drive",
     "教師選用 Drive，登入仍用新北",
-    "v1.0.4 正式版；一般教師不用填 OAuth 設定",
+    "v1.0.5 正式版；一般教師不用填 OAuth 設定",
     split(
       steps([
         ["先登入親師生平台與 Google", "再用新北帳號進 MyPad；首次按首頁「授權我的 Google Drive」並允許。"],
@@ -530,8 +530,8 @@ const SLIDES = [
     steps([
       ["開啟更新並檢查", "管理教師在授課電腦操作。桌面更新頁開啟後，按「下載新版」。"],
       ["下載完成，下課再安裝", "校驗通過顯示 100%。按「結束授課並更新」，確認後才停止連線。"],
-      ["自動備份，再完成安裝", "更新保留課程、附件、登入設定與 HTTPS 憑證，完成後開啟管理視窗。"],
-      ["舊版無法接續安裝", "下載新版 EXE 並關閉 MyPad，覆蓋安裝一次。保留原資料，不勾重設。"],
+      ["自動備份，再完成安裝", "確認後由獨立更新程序完成安裝並重新開啟，課程、附件與設定保留。"],
+      ["查看已下載的安裝檔", "按「開啟下載資料夾」。本次先關閉 MyPad 並覆蓋安裝修正版，不勾重設。"],
     ]),
   ),
   section(
@@ -551,12 +551,12 @@ const SLIDES = [
     split(
       '<div class="actions">' +
         external(
-          DOWNLOAD + "MyPad-PCPS-Setup-1.0.4-x64.exe",
+          DOWNLOAD + "MyPad-PCPS-Setup-1.0.5-x64.exe",
           "Windows 安裝程式 ↓",
           "button",
         ) +
         external(
-          DOWNLOAD + "MyPad-PCPS-Guide-1.0.4.zip",
+          DOWNLOAD + "MyPad-PCPS-Guide-1.0.5.zip",
           "完整離線指南 ↓",
           "button secondary",
         ) +
