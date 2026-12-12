@@ -1,8 +1,8 @@
 /* 純本機的教學內容；不讀取帳號、金鑰或看板資料。兩套樣式共用此檔。 */
 const RELEASE =
-  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.7";
+  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.8";
 const DOWNLOAD =
-  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.7/";
+  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.8/";
 const GUIDE = "https://coollinyoung.github.io/pcps-mypad-standalone/installation/";
 
 const external = (href, text, cls = "") =>
@@ -28,7 +28,7 @@ const SLIDES = [
     "讓每個想法，<br><em>在課堂相遇。</em>",
     "",
     split(
-      `<p class="eyebrow">PCPS MyPad / Windows 11</p><h1>讓每個想法，<br><em>在課堂相遇。</em></h1><p class="intro">從安裝到第一堂共學課。<br>板橋國小專用，新北教育帳號登入。</p>${qr}<span class="edition">v1.0.7 正式版　／　2026.12.12</span>`,
+      `<p class="eyebrow">PCPS MyPad / Windows 11</p><h1>讓每個想法，<br><em>在課堂相遇。</em></h1><p class="intro">從安裝到第一堂共學課。<br>板橋國小專用，新北教育帳號登入。</p>${qr}<span class="edition">v1.0.8 正式版　／　2026.12.12</span>`,
       `<div class="cover-art" aria-label="共學牆版型示意"><p class="label">MY TEACHING SPACE</p><div class="mini-title">今天，我們一起探索。</div><div class="mini-board"><div class="mini-column">觀察與提問<div class="mini-post">一個問題，<br>打開新的世界。<small>留下你的第一個想法</small></div></div><div class="mini-column">我們的發現<div class="mini-post">讓不同觀點<br>彼此連結。<small>傾聽・回應・一起學習</small></div></div></div><div class="stamp">Windows 電腦安裝<br>學生用瀏覽器加入</div></div>`,
     ),
     { cover: true },
@@ -57,13 +57,13 @@ const SLIDES = [
   section(
     "安裝",
     "01　下載同一版本的安裝程式",
-    "v1.0.7 正式版；更新保留課程與設定",
+    "v1.0.8 正式版；更新保留課程與設定",
     split(
       steps([
         ["開啟 Release", "下載 Windows x64 EXE 與 SHA256SUMS.txt。"],
         [
           "核對版本與校驗碼",
-          "檔名含 1.0.7；資訊組可協助核對 SHA-256。",
+          "檔名含 1.0.8；資訊組可協助核對 SHA-256。",
         ],
         ["執行安裝", "一般安裝保留資料；更新前自動備份，不要先解除安裝。"],
       ]),
@@ -93,7 +93,7 @@ const SLIDES = [
     "首次做一次；重新啟動與一般更新沿用原憑證",
     split(
       steps([
-        ["開啟桌面「HTTPS 連線」", "確認版本為 v1.0.7，查看公開憑證指紋。"],
+        ["開啟桌面「HTTPS 連線」", "確認版本為 v1.0.8，查看公開憑證指紋。"],
         ["本人確認信任", "按「信任此電腦的 HTTPS 憑證」，核對 Windows 提示後確認。"],
         ["開啟看板", "顯示已信任後，使用 HTTPS 網址，確認瀏覽器沒有憑證警告。"],
       ]),
@@ -415,7 +415,7 @@ const SLIDES = [
   section(
     "教師 Google Drive",
     "教師選用 Drive，登入仍用新北",
-    "v1.0.7 正式版；一般教師不用填 OAuth 設定",
+    "v1.0.8 正式版；一般教師不用填 OAuth 設定",
     split(
       steps([
         ["先登入親師生平台與 Google", "再用新北帳號進 MyPad；首次按首頁「授權我的 Google Drive」並允許。"],
@@ -558,18 +558,62 @@ const SLIDES = [
     ),
   ),
   section(
+    "貼文排程",
+    "讓解答在討論後自動出現",
+    "用臺北時間設定開始與停止。兩欄都留白，就維持原本的發布方式。",
+    split(
+      steps([
+        [
+          "先寫好解答",
+          "老師新增貼文，在主題下展開「顯示時間」。"
+        ],
+        [
+          "設定公開時段",
+          "開始選 08:40，停止選 09:20，按「排程發布」。學生看板會自動同步。"
+        ],
+        [
+          "到期後再次使用",
+          "在原欄展開「排程與已到期」，編輯貼文並修改或清除時間，再儲存變更。"
+        ]
+      ]),
+      "<div style=\"background:#eff6f4;border:1px solid #c7dfd7;color:#133e3a;border-radius:18px;padding:24px;font-size:18px;line-height:1.5\"><strong style=\"font-size:23px\">第二節課 · 公布解答</strong><div style=\"margin:16px 0 6px\">開始顯示　<span style=\"font-size:16px\">臺北時間</span></div><div style=\"background:white;padding:9px 14px;border-radius:8px\">12 月 14 日　08:40</div><div style=\"margin:12px 0 6px\">停止顯示</div><div style=\"background:white;padding:9px 14px;border-radius:8px\">12 月 14 日　09:20</div><div style=\"text-align:right;margin-top:20px\"><strong style=\"border-radius:24px;padding:8px 18px;background:#6843c9;color:white\">排程發布</strong></div></div>",
+    ),
+  ),
+  section(
+    "看板外觀",
+    "依教材調整欄寬和字型",
+    "在「看板外觀」點選選項，畫面立即套用，系統自動儲存。",
+    split(
+      steps([
+        [
+          "想多看幾組作品",
+          "選「標準」，每欄 230 像素，方便同時比較各組的想法。"
+        ],
+        [
+          "想看清楚圖片",
+          "選「寬」，每欄 340 像素。窄螢幕會配合可用空間調整。"
+        ],
+        [
+          "配合教室投影",
+          "切換佈景，試用黑體、明體或楷體。實際字型依裝置而定。"
+        ]
+      ]),
+      "<div style=\"background:#eef4f9;color:#193d50;padding:22px;border-radius:18px;font-size:18px\"><strong style=\"font-size:23px\">貼文寬度</strong><div style=\"padding:16px 0\">標準　230 px</div><div style=\"height:48px;width:67.65%;background:#8abdb6;border-radius:9px\"></div><div style=\"padding:16px 0\">寬　340 px</div><div style=\"height:48px;background:#196b72;border-radius:9px\"></div><div style=\"margin-top:18px\">字型　預設　黑體　明體　楷體</div></div>",
+    ),
+  ),
+  section(
     "帶走",
     "把工具與教學，一起帶回課堂",
     "公開觀看不需登入；離線包解壓縮即可開啟 HTML",
     split(
       '<div class="actions">' +
         external(
-          DOWNLOAD + "MyPad-PCPS-Setup-1.0.7-x64.exe",
+          DOWNLOAD + "MyPad-PCPS-Setup-1.0.8-x64.exe",
           "Windows 安裝程式 ↓",
           "button",
         ) +
         external(
-          DOWNLOAD + "MyPad-PCPS-Guide-1.0.7.zip",
+          DOWNLOAD + "MyPad-PCPS-Guide-1.0.8.zip",
           "完整離線指南 ↓",
           "button secondary",
         ) +

@@ -54,6 +54,84 @@ async function browserFixture(t) {
   return { service, call, browser, pageFor };
 }
 
+test("browser: background, font, text and width apply instantly and sync without a save button", async (t) => {
+  const { service, call, pageFor } = await browserFixture(t);
+  const page = await pageFor(teacher);
+  const learner = await pageFor(student);
+  const width = (tab) => tab.locator("#section-share").evaluate((n) => n.getBoundingClientRect().width);
+  const open = async () => {
+    await page.locator("#menuButton").click();
+    await page.locator('[data-settings-page="appearance"]').click();
+  };
+  const synced = async (value, fontKey) => {
+    assert.ok(await page.locator("#saveAppearance").isHidden());
+    await page.locator("#appearanceStatus").filter({ hasText: "已保存" }).waitFor();
+    await page.locator("#closeDrawer").click();
+    await learner.locator('body[data-board-font="' + fontKey + '"][data-post-width="' + value + '"] #section-share').waitFor({ timeout: 18000 });
+  };
+  call("submitPost", [{
+    operationId: operation(), sectionId: "share", title: "長標題也不應該和放大按鈕或移動按鈕互相重疊", body: "課堂內容",
+  }]);
+  for (const tab of [page, learner]) {
+    await tab.goto(service.localUrl + "?view=board");
+    await tab.locator("#section-share .card").waitFor();
+    assert.equal(await width(tab), 230);
+  }
+  const card = page.locator("#section-share .card").first();
+  const font = () => card.locator("h3").evaluate((h) => getComputedStyle(h).fontSize);
+  const fontFamily = () => card.locator("h3").evaluate((h) => getComputedStyle(h).fontFamily);
+  const standardFont = await font();
+  assert.ok(await card.evaluate((c) => {
+    const title = c.querySelector("h3").getBoundingClientRect();
+    return [...c.querySelectorAll(".post-open, .post-drag-handle, .post-menu > summary")]
+      .every((n) => n.getBoundingClientRect().bottom <= title.top);
+  }));
+  await learner.locator("#menuButton").click();
+  assert.ok(await learner.locator('[data-settings-page="appearance"]').isHidden());
+  await learner.locator("#closeDrawer").click();
+  await open();
+  await page.locator("#postWidthWide").check();
+  assert.equal(await width(page), 340);
+  assert.equal(await font(), standardFont);
+  await page.locator("#boardFont-kai").check();
+  assert.match(await fontFamily(), /DFKai-SB/);
+  await page.locator("#background-tab-gradient").click();
+  await page.locator("#background-options-gradient button").nth(1).click();
+  const background = (tab) => tab.locator("body").evaluate((el) => el.style.backgroundImage);
+  assert.match(await background(page), /linear-gradient/);
+  await page.locator("#appearanceName").fill("一起觀察，分享新發現");
+  await page.locator("#appearanceDescription").fill("一張照片，一個好問題");
+  assert.equal(await page.locator("#boardTitle").textContent(), "一起觀察，分享新發現");
+  await synced("wide", "kai");
+  await learner.getByRole("heading", { name: "一起觀察，分享新發現" }).waitFor({ timeout: 18000 });
+  assert.equal(await width(learner), 340);
+  assert.equal(await background(learner), await background(page));
+  assert.equal(await learner.locator("#description").textContent(), "一張照片，一個好問題");
+  await page.reload();
+  await page.locator("#section-share .card").waitFor();
+  assert.equal(await width(page), 340);
+  assert.match(await fontFamily(), /DFKai-SB/);
+  assert.equal(await background(learner), await background(page));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open();
+  await page.locator("#postWidthWide").press("ArrowLeft");
+  assert.ok(await page.locator("#postWidthStandard").isChecked());
+  assert.equal(await width(page), 230);
+  for (const [key, family] of [["hei", /Noto Sans TC/], ["ming", /PMingLiU/], ["default", /Microsoft JhengHei/]]) {
+    await page.locator("#boardFont-" + key).check();
+    assert.match(await fontFamily(), family);
+  }
+  assert.ok(await page.locator(".drawer-body").evaluate((n) => n.clientHeight > 300 && n.scrollWidth <= n.clientWidth + 1));
+  await page.locator("#removeBackground").click();
+  assert.equal(await background(page), "");
+  await synced("standard", "default");
+  await learner.reload();
+  await learner.locator("#section-share .card").waitFor();
+  assert.equal(await width(learner), 230);
+  assert.equal(await background(learner), "");
+  assert.equal(call("getBoard", [], student).posts.length, 1);
+});
+
 test("browser: teachers hide and restore sections across refreshes, students see only open ones", async (t) => {
   const { service, call, pageFor } = await browserFixture(t);
   const page = await pageFor(teacher);
@@ -565,4 +643,46 @@ test("browser: teacher and student shortcut tabs restore identity and always sho
     assert.equal(await loggedOut.locator("#teacherHome").isVisible(), false);
     await context.close();
   }
+});
+
+test("browser: teacher schedules and reopens a post, student wall updates at both limits", async (t) => {
+  const { service, call, pageFor } = await browserFixture(t);
+  const page = await pageFor(teacher), learner = await pageFor(student);
+  const url = service.localUrl + "?view=board";
+  const errors = [];
+  for (const tab of [page, learner]) tab.on("pageerror", (e) => errors.push(e.message));
+  await page.goto(url);
+  await page.locator("#newPostButton").click();
+  await page.locator("#postTitle").fill("限時公布");
+  await page.locator("#postBody").fill("課程解答");
+  await page.locator("#postTimePanel summary").click();
+  const time = (delay) => new Date(Date.now() + 28800000 + delay).toISOString().slice(0, 19);
+  const start = page.locator("#postStartAt"), end = page.locator("#postEndAt");
+  await start.fill(time(10000));
+  await end.fill(time(3000));
+  assert.match(await page.locator("#postTimeError").innerText(), /晚於/);
+  await page.locator("#submitButton").click();
+  assert.equal(call("getBoard").posts.length, 0);
+  await start.fill(time(5500));
+  await end.fill(time(9500));
+  await page.locator("#submitButton").click();
+  await page.locator(".scheduled-posts").waitFor();
+  await learner.goto(url);
+  await learner.locator("#section-share").waitFor();
+  const card = (tab) => tab.locator("#board .card").filter({ hasText: "限時公布" });
+  assert.equal(await card(learner).count(), 0);
+  assert.equal(await learner.locator(".scheduled-posts").count(), 0);
+  assert.equal(await learner.locator("#postTimePanel").isVisible(), false);
+  await Promise.all([card(learner).waitFor(), card(page).waitFor()]);
+  await Promise.all([card(learner).waitFor({ state: "detached" }), card(page).waitFor({ state: "detached" })]);
+  assert.equal(call("getBoard", [], student).posts.length, 0);
+  await page.reload();
+  await page.locator(".scheduled-posts summary").click();
+  await page.locator(".scheduled-row button").first().click();
+  assert.ok(await end.inputValue());
+  await page.locator("#postTimeClear").click();
+  await page.locator("#submitButton").click();
+  await card(page).waitFor();
+  assert.equal(call("getBoard", [], student).posts[0].body, "課程解答");
+  assert.deepEqual(errors, []);
 });

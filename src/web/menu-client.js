@@ -22,6 +22,7 @@ export function setupMenu({
   handle,
   addSection,
   newPost,
+  flushAppearance = () => {},
 }) {
   const $ = (name) => document.getElementById(name),
     dialog = $('functionDrawer'),
@@ -202,7 +203,10 @@ export function setupMenu({
     $('closeDrawer').focus();
   };
   $('closeDrawer').onclick = close;
-  dialog.addEventListener('close', () => launcher.setAttribute('aria-expanded', 'false'));
+  dialog.addEventListener('close', () => {
+    flushAppearance();
+    launcher.setAttribute('aria-expanded', 'false');
+  });
   dialog.addEventListener('click', (e) => {
     if (e.target !== dialog) return;
     const r = dialog.getBoundingClientRect();

@@ -4,7 +4,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { randomId } from "./database.mjs";
-import { fail, isOwner, isTeacher } from "../web/core.js";
+import { fail, isOwner, isTeacher, postVisibleAt } from "../web/core.js";
 import { safeFilename } from "../web/share-data.js";
 import { postPreviewLinks } from "../web/link-preview.js";
 
@@ -174,6 +174,7 @@ export class Presentations {
           (p) =>
             p.sectionId === s.id &&
             p.status === "published" &&
+            postVisibleAt(p) &&
             !p.deletedAt &&
             (options.participants === true ||
               isTeacher(b, { sub: p.authorSub })),

@@ -419,7 +419,7 @@
           </button>
           <button id="teacherDriveButton" type="button" hidden><span aria-hidden="true">△</span>Google Drive</button>
           <button id="softwareUpdateButton" type="button" hidden><span aria-hidden="true">↻</span>軟體更新</button>
-          <p class="settings-nav-note">設定會自動保存<br />並同步到這個看板</p>
+          <p class="settings-nav-note">功能開關自動保存<br />看板外觀自動儲存</p>
         </nav>
         <div class="drawer-body" tabindex="0" aria-label="可捲動的功能面板">
           <div id="boardTools" class="drawer-status" hidden>
@@ -474,8 +474,13 @@
           </div>
           <div data-settings-panel="appearance">
             <section id="appearanceSection" hidden>
-              <h3>看板外觀設定</h3>
               <form id="appearanceForm">
+                <div class="appearance-feedback">
+                  <h3 id="appearanceSample">看板外觀</h3>
+                  <p id="appearanceStatus" class="drawer-setting-status" role="status" aria-live="polite">變更會自動儲存</p>
+                  <button id="saveAppearance" type="submit" hidden>重試儲存</button>
+                  <button id="reloadAppearance" class="quiet small" type="button" hidden>捨棄草稿並載入最新設定</button>
+                </div>
                 <label class="field"
                   >看板名稱<input
                     id="appearanceName"
@@ -490,6 +495,26 @@
                     placeholder="說明這個看板的用途或活動規則"
                   ></textarea>
                 </label>
+                <div class="post-width-setting">
+                  <div>
+                    <strong id="postWidthLabel">貼文寬度</strong>
+                    <small id="postWidthHint">字級不變，全班同步。</small>
+                  </div>
+                  <div class="post-width-options" role="radiogroup" aria-labelledby="postWidthLabel" aria-describedby="postWidthHint">
+                    <label><input id="postWidthStandard" type="radio" name="postWidth" value="standard" checked><span>標準</span></label>
+                    <label><input id="postWidthWide" type="radio" name="postWidth" value="wide"><span>寬</span></label>
+                  </div>
+                </div>
+                <fieldset class="board-fonts" aria-describedby="boardFontHint">
+                  <legend>中文字型</legend>
+                  <div class="board-font-options">
+                    <label><input type="radio" id="boardFont-default" name="boardFont" value="default" checked><span><b aria-hidden="true">學習</b>預設</span></label>
+                    <label><input type="radio" id="boardFont-hei" name="boardFont" value="hei"><span><b aria-hidden="true">學習</b>黑體</span></label>
+                    <label><input type="radio" id="boardFont-ming" name="boardFont" value="ming"><span><b aria-hidden="true">學習</b>明體</span></label>
+                    <label><input type="radio" id="boardFont-kai" name="boardFont" value="kai"><span><b aria-hidden="true">學習</b>楷體</span></label>
+                  </div>
+                  <small id="boardFontHint">套用到看板標題、欄位與貼文。字型依裝置略有不同。</small>
+                </fieldset>
                 <fieldset class="background-settings">
                   <legend>背景設定</legend>
                   <div
@@ -589,20 +614,6 @@
                   </button>
                 </fieldset>
                 <p id="backgroundLoadStatus" class="hint" role="status"></p>
-                <p
-                  id="appearanceStatus"
-                  class="drawer-setting-status"
-                  role="status"
-                  aria-live="polite"
-                ></p>
-                <button id="saveAppearance" type="submit">儲存看板外觀</button
-                ><button
-                  id="reloadAppearance"
-                  class="quiet small"
-                  type="button"
-                >
-                  捨棄草稿並載入最新設定
-                </button>
               </form>
             </section>
           </div>
@@ -871,6 +882,18 @@
             autocomplete="off"
           />
           <p id="editNotice" class="edit-notice" hidden></p>
+          <details id="postTimePanel" class="post-time" hidden>
+            <summary>顯示時間<span id="postTimeLabel"></span></summary>
+            <div class="post-time-inputs">
+              <label>開始顯示<input type="datetime-local" id="postStartAt" step="1"></label>
+              <label>停止顯示<input type="datetime-local" id="postEndAt" step="1"></label>
+            </div>
+            <p id="postTimeError" role="alert"></p>
+            <div class="post-time-note">
+              <span>臺北時間。開始留白就立即顯示，停止留白就持續顯示。<br>到期後可在該欄的「排程與已到期」重新編輯。</span>
+              <button type="button" id="postTimeClear">清除時間</button>
+            </div>
+          </details>
           <div
             id="attachmentTools"
             class="attachment-tools"

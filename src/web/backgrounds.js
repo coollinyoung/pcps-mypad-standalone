@@ -4,6 +4,12 @@
  * 自訂照片在資料中以附件引用表示；背景資料不能成為注入任意 CSS 或網址的通道。
  * 閱讀索引：README.md、docs/ARCHITECTURE.md；沿用 MyPad 共用資料規則，Windows 持久化見 src/server。
  */
+// 看板只保存字型代號，實際顯示由本機字型與 CSS 候補順序決定。
+export const BOARD_FONTS = ['default', 'hei', 'ming', 'kai'];
+export function normalizeBoardFont(value) {
+  return BOARD_FONTS.includes(value) ? value : null;
+}
+
 export const BACKGROUND_CATEGORIES = [
   { id: 'solid', name: '純色' },
   { id: 'texture', name: '紋理' },

@@ -1,7 +1,7 @@
 /**
  * 【繁體中文註解版】五類背景選項的互動選擇器
  * 將 backgrounds.js 的資料規則轉為按鈕、色票與預覽；回傳選擇值給外觀控制器。
- * 選取只是草稿變更，真正保存仍須由 appearance-client.js 經伺服器完成。
+ * 選取後由外觀控制器即時套用並排程自動儲存。
  * 閱讀索引：README.md、docs/ARCHITECTURE.md；沿用 MyPad 共用資料規則，Windows 持久化見 src/server。
  */
 import {

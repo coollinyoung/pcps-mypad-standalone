@@ -206,12 +206,26 @@ textarea {
 .board::-webkit-scrollbar {
   display: none;
 }
+body[data-post-width="standard"] {
+  --post-width: min(230px, 83vw);
+}
+body[data-post-width="standard"] .column .card {
+  min-width: 0;
+  padding: 14px 12px;
+}
+body[data-post-width="standard"] .column .cards {
+  grid-template-columns: minmax(0, 1fr);
+}
+body[data-post-width="standard"] .column .card-actions,
+body[data-post-width="standard"] .column .response-bar {
+  flex-wrap: wrap;
+}
 .column {
   /* 只縮放欄位；選單、閱讀視窗與縮放控制保持正常大小。 */
   zoom: var(--board-zoom, 1);
-  flex: 0 0 340px;
+  flex: 0 0 auto;
   min-width: 0;
-  width: 340px;
+  width: var(--post-width, 340px);
 }
 .column-header {
   display: flex;
@@ -660,8 +674,7 @@ summary {
     scroll-padding: 18px;
   }
   .column {
-    flex-basis: min(340px, 83vw);
-    width: min(340px, 83vw);
+    width: var(--post-width, min(340px, 100vw - 36px));
   }
   .cards {
     max-height: calc(60vh / var(--board-zoom, 1));
@@ -2370,7 +2383,7 @@ summary {
   color: #254c40;
   border-radius: 16px;
   padding: 24px;
-  flex: 0 0 300px;
+  flex: 0 0 var(--post-width, min(340px, 83vw));
   max-height: 65vh;
   overflow: auto;
   overflow-wrap: anywhere;
@@ -2820,6 +2833,92 @@ body.custom-background {
 #description {
   white-space: pre-wrap;
 }
+.post-width-setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 16px;
+  margin: 18px 0;
+  background: #fff;
+  border: 1px solid #d9e1eb;
+  border-radius: 12px;
+}
+.post-width-setting strong {
+  display: block;
+  font-size: 1rem;
+}
+.post-width-setting small {
+  display: block;
+  color: #526277;
+  line-height: 1.5;
+  margin-top: 4px;
+}
+.post-width-options {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: #eef1f5;
+}
+.post-width-options label {
+  position: relative;
+  flex: 1;
+}
+.post-width-options input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  opacity: 0;
+  cursor: pointer;
+  margin: 0;
+}
+.post-width-options span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 90px;
+  min-height: 40px;
+  padding: 8px 12px;
+  color: #455467;
+  font-size: 0.9rem;
+  font-weight: 700;
+  border-radius: 9px;
+  white-space: nowrap;
+}
+.post-width-options span::before {
+  content: "";
+  width: 12px;
+  height: 14px;
+  border: 1.5px solid currentColor;
+  border-radius: 3px;
+  background: linear-gradient(currentColor, currentColor) center 3px / 66% 2px no-repeat;
+}
+#postWidthWide + span::before {
+  width: 21px;
+}
+.post-width-options input:hover + span {
+  background: #dfe6ef;
+}
+.post-width-options input:checked + span {
+  background: var(--teal);
+  color: white;
+}
+.post-width-options input:focus-visible + span {
+  outline: 3px solid #4085cb;
+  outline-offset: 2px;
+}
+.post-width-options input:disabled {
+  cursor: wait;
+}
+@media (max-width: 550px) {
+  .post-width-options { width: 100%; }
+  .post-width-options span { min-width: 0; }
+}
 #appearanceForm .field {
   font-size: 0.875rem;
 }
@@ -2828,11 +2927,127 @@ body.custom-background {
   min-height: 90px;
   max-height: 240px;
 }
-#appearanceForm > button {
-  margin: 5px 0;
+/* 只調整看板內容，設定介面仍使用原來的字體。裝置自行選擇已安裝的中文字型。 */
+body[data-board-font="hei"],
+.board-font-options input[value="hei"] + span {
+  --board-font: "Noto Sans TC", "Noto Sans CJK TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
 }
-#appearanceForm #saveAppearance {
+body[data-board-font="ming"],
+.board-font-options input[value="ming"] + span {
+  --board-font: "PMingLiU", "新細明體", "Songti TC", "Noto Serif TC", "Noto Serif CJK TC", serif;
+}
+body[data-board-font="kai"],
+.board-font-options input[value="kai"] + span {
+  --board-font: "DFKai-SB", "標楷體", "BiauKai", "Kaiti TC", "KaiTi", "TW-Kai", cursive;
+}
+body[data-board-font] :is(.hero-copy, #board, #embedContent, #postViewerCard, #backgroundDefault, #postTitle, #postBody),
+.board-font-options b {
+  font-family: var(--board-font, inherit);
+}
+.board-font-options input[value="default"] + span {
+  --board-font: "Microsoft JhengHei", system-ui, sans-serif;
+}
+.board-fonts {
+  padding: 0;
+  border: 0;
+  margin: 0 0 18px;
+  min-width: 0;
+}
+.board-fonts legend {
+  font-weight: 700;
+  margin: 0 0 10px;
+  padding: 0;
+}
+.board-font-options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.board-font-options label {
+  position: relative;
+}
+.board-font-options input {
+  position: absolute;
+  inset: 0;
   width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.board-font-options span {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 9px 0 7px;
+  border: 1px solid #d6dfe7;
+  border-radius: 10px;
+  color: #455467;
+  background: #fff;
+  font-size: 0.8rem;
+}
+.board-font-options b {
+  font-size: 1.4rem;
+  line-height: 1.25;
+}
+.board-font-options input:hover + span {
+  border-color: var(--teal);
+}
+.board-font-options input:checked + span {
+  border-color: var(--teal);
+  color: #10595e;
+  background: #e3f3f0;
+  box-shadow: inset 0 0 0 1px var(--teal);
+  font-weight: 700;
+}
+.board-font-options input:focus-visible + span {
+  outline: 3px solid #4085cb;
+  outline-offset: 2px;
+}
+.board-fonts small {
+  display: block;
+  margin-top: 7px;
+  color: #526277;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+.appearance-feedback {
+  position: sticky;
+  top: 0;
+  background: #f3f5f8;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  align-items: center;
+  padding: 12px 0;
+}
+#appearanceSample {
+  font-family: var(--board-font, inherit);
+  color: var(--board-heading-color, #26352f);
+  text-shadow: var(--board-heading-shadow, none);
+  background: #f8dc99;
+  padding: 9px 16px;
+  font-size: 1.12rem;
+  margin: 0 auto 0 0;
+  border-radius: 9px;
+  box-shadow: inset 0 0 0 1px #24394a18;
+}
+#appearanceStatus {
+  margin: 0;
+  border-radius: 9px;
+  padding: 5px 8px;
+  background: #e3f3f0;
+  color: #10595e;
+}
+#appearanceStatus.error {
+  background: #fff0ec;
+  color: #99372a;
+}
+@media (max-width: 420px) {
+  .board-font-options { gap: 5px; }
+  .board-font-options b { font-size: 1.25rem; }
+  #appearanceSample { font-size: 1.03rem; padding: 8px 12px; }
 }
 .appearance-label {
   font-size: 0.875rem;
@@ -4770,6 +4985,13 @@ body.sticky-viewing {
     transform: translateY(0);
   }
 }
+/* 在桌機保留至少一欄供老師直接比對寬度。 */
+@media (min-width: 1120px) {
+  .function-drawer:has([data-settings-panel="appearance"]:not([hidden])) {
+    width: min(900px, 98vw - 392px);
+    margin-right: 2vw;
+  }
+}
 @media (max-width: 680px) {
   .function-drawer {
     width: 100vw;
@@ -4778,17 +5000,24 @@ body.sticky-viewing {
     border-radius: 0;
   }
   .settings-shell {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
   }
   .settings-nav {
     display: flex;
+    align-items: center;
     gap: 4px;
     overflow-x: auto;
     padding: 8px 12px;
     border-right: 0;
     border-bottom: 1px solid #dfe5ec;
   }
+  .settings-nav .maker-credit {
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 0 8px;
+  }
+  .settings-nav #classAccessButton { margin-bottom: 0; }
   .settings-nav button {
     flex: 0 0 auto;
     width: auto;
@@ -5797,3 +6026,50 @@ body.sticky-viewing {
 #presentationPreview { width: 100%; border-radius: 12px; margin: 12px 0; }
 .presentation-dialog details { margin: 24px 0; }
 .presentation-dialog fieldset { border: 1px solid #c5d7cf; border-radius: 12px; }
+
+/* 貼文顯示時間 */
+.post-time, .scheduled-posts {
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: #eff6f4;
+  color: #194846;
+  font-size: .9rem;
+}
+.post-time summary, .scheduled-posts summary { font-weight: 700; cursor: pointer; }
+#postTimeLabel { margin-left: 12px; font-weight: 400; font-size: .85rem; }
+.post-time-inputs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  margin: 14px 0 10px;
+  gap: 12px;
+}
+.post-time-inputs label { min-width: 0; font-weight: 600; }
+.post-time-inputs input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin-top: 5px;
+  padding: 8px 6px;
+  border-radius: 8px;
+  border: 1px solid #94b6b1;
+  font: 14px system-ui, sans-serif;
+  color: #193d3a;
+  background: white;
+}
+#postTimeError { margin: 0; color: #9c283c; }
+.post-time-note { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between; font-size: .82rem; line-height: 1.6; }
+.post-time-note button, .scheduled-row button {
+  color: #115e59;
+  font-size: .85rem;
+  font-weight: 600;
+  padding: 7px 10px;
+  background: white;
+  border: 1px solid #bcd7d2;
+  border-radius: 8px;
+}
+.scheduled-posts { margin-bottom: 12px; max-height: 260px; overflow: auto; }
+.scheduled-row { border-top: 1px solid #c9ded8; padding-top: 10px; margin-top: 10px; overflow-wrap: anywhere; }
+.scheduled-row small { display: block; margin: 4px 0 8px; }
+.scheduled-row .danger-text { margin-left: 6px; color: #9c283c; }
+.post-time-badge { display: block; margin: 0 24px 6px 0; font-size: .75rem; }
