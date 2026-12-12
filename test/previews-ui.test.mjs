@@ -37,6 +37,10 @@ test("browser: link/PDF/document cards, zoom fit and persistence, first QR actio
     "reflection",
     "resources",
     "questions",
+    "project",
+    "quiz",
+    "group",
+    "feedback",
   ].map((id, i) => ({
     id,
     name: [
@@ -46,6 +50,10 @@ test("browser: link/PDF/document cards, zoom fit and persistence, first QR actio
       "學習心得",
       "延伸資源",
       "提問交流",
+      "專題實作",
+      "課堂小考",
+      "小組討論",
+      "回饋",
     ][i],
   }));
   service.store.saveBoard(row);
@@ -154,6 +162,10 @@ test("browser: link/PDF/document cards, zoom fit and persistence, first QR actio
               n.getBoundingClientRect().right <= innerWidth,
           ).length,
       );
+  assert.equal(width100, 230);
+  assert.ok(await page.locator(".cards, .card").evaluateAll((nodes) =>
+    nodes.every((n) => n.scrollWidth <= n.clientWidth + 1),
+  ), "標準欄寬下，縮圖和附件不可撐開貼文");
   const count100 = await visible();
   await page.locator("#boardZoomSlider").fill("75");
   assert.equal(await page.locator("#boardZoomValue").innerText(), "75%");

@@ -1,32 +1,33 @@
-# 板橋國小 MyPad v1.0.7｜AI 接手提示詞
+# 板橋國小 MyPad v1.0.8｜AI 接手提示詞
 
 複製以下整段到新對話，並填入本次需求。
 
 ```text
-請使用繁體中文接手 板橋國小 MyPad v1.0.7，基準日 2026-12-12。本次只處理 pcps-mypad-standalone 倉庫，其他版本須有使用者明確要求才可修改。學生真人跨裝置測試依要求略過。ilovecoollin 測試維持停止。
+請使用繁體中文接手 板橋國小 MyPad v1.0.8，基準日 2026-12-12。本次只處理 pcps-mypad-standalone 倉庫，其他版本須有使用者明確要求才可修改。學生真人跨裝置測試依要求略過。ilovecoollin 測試維持停止。
 
 【倉庫與版本】
 GitHub　https://github.com/coollinyoung/pcps-mypad-standalone
-正式發布　https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.7
-Windows x64 安裝程式　https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.7/MyPad-PCPS-Setup-1.0.7-x64.exe
-資訊組派送包　https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.7/MyPad-PCPS-IT-Deployment-1.0.7.zip
+正式發布　https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.8
+Windows x64 安裝程式　https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.8/MyPad-PCPS-Setup-1.0.8-x64.exe
+資訊組派送包　https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.8/MyPad-PCPS-IT-Deployment-1.0.8.zip
 安裝教學　https://coollinyoung.github.io/pcps-mypad-standalone/
+排程與外觀教學　https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/POST-TIME.md
 欄位顯示教學　https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/SECTION-VISIBILITY.md
-藍色簡報　https://coollinyoung.github.io/pcps-mypad-standalone/installation/blue.html#39
-綠色簡報　https://coollinyoung.github.io/pcps-mypad-standalone/installation/forest.html#39
-完整離線說明包　https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.7/MyPad-PCPS-Guide-1.0.7.zip
-藍色離線簡報　https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.7/MyPad-PCPS-Install-Slides-Blue-1.0.7.zip
-綠色離線簡報　https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.7/MyPad-PCPS-Install-Slides-Forest-1.0.7.zip
-下載校驗碼　https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.7/SHA256SUMS.txt
+藍色簡報　https://coollinyoung.github.io/pcps-mypad-standalone/installation/blue.html#40
+綠色簡報　https://coollinyoung.github.io/pcps-mypad-standalone/installation/forest.html#40
+完整離線說明包　https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.8/MyPad-PCPS-Guide-1.0.8.zip
+藍色離線簡報　https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.8/MyPad-PCPS-Install-Slides-Blue-1.0.8.zip
+綠色離線簡報　https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.8/MyPad-PCPS-Install-Slides-Forest-1.0.8.zip
+下載校驗碼　https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.8/SHA256SUMS.txt
 AI 接手提示詞　https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/AI-HANDOFF-PROMPT.md
 工作交接手冊　https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/AI-HANDOFF.md
-本版驗收　https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.7-validation.json
+本版驗收　https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.8-validation.json
 工作目錄　C:\Users\user\Desktop\Mypad\pcps-mypad-standalone
 先確認 git status、origin、main 及 Release。保護工作區原有修改，勿將私密資料或憑證提交。
 
 【必讀文件】
 https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/README.md
-https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.7.md
+https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.8.md
 https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/INSTALL.md
 https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/ONLINE-UPDATE.md
 https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/INSTALL-LIFECYCLE.md
@@ -41,15 +42,23 @@ https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/COURSE-PRES
 https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/SCHOOL-DEPLOYMENT.md
 
 【本版教學與權限】
+老師新增或編輯自己的貼文時，展開主題下方的「顯示時間」，依臺北時間設定「開始顯示」和「停止顯示」。開始留白就立即顯示，停止留白就持續顯示。
+
+設定未來的開始時間後按「排程發布」。貼文到期會自動隱藏，原文、留言與附件都會保留。在原欄展開「排程與已到期」，按「編輯貼文」修改或清除時間，再按「儲存變更」。
+
+在「看板外觀」點選佈景、字型或貼文寬度，畫面立即套用並自動儲存。可選黑體、明體、楷體或預設字型。標準欄寬為 230 像素，寬版為 340 像素。舊看板未設定時保留寬版。
+
+伺服器必須檢查教師身分，學生在顯示時段外不能讀取貼文、留言或附件。只允許作者編輯自己的貼文。到期只撤下，不能刪除內容。測試涵蓋新舊貼文、跨時段同步、學生活動及複製轉移。保留舊看板寬度和外觀自動儲存行為。
+
 在欄位標題旁按「⋯」→「隱藏欄位」，即可暫時收起整欄。要逐欄開放或一次調整多欄，請選齒輪 →「看板工具」→「欄位顯示設定」，勾選要顯示的欄位，再按「套用設定」。
 教師投影與學生看板同步顯示已開放的欄位。隱藏會保留原來的貼文、留言、投票與附件。全部隱藏時，教師可從看板中央的「欄位顯示設定」重新開放，學生暫時無法投稿。
 現有看板預設顯示所有尚未設定的欄位。先前已下載、另存或分享的檔案不會被收回。
-看板擁有者及協同教師可設定，伺服器須檢查權限與版本。學生端不可取得隱藏內容或繞過限制直接操作。測試請使用獨立資料，涵蓋全部隱藏、恢復、同步、重整、附件權限和保留原順序。兩套簡報共 40 頁，欄位教學在第 39 頁。
+看板擁有者及協同教師可設定，伺服器須檢查權限與版本。學生端不可取得隱藏內容或繞過限制直接操作。測試請使用獨立資料，涵蓋全部隱藏、恢復、同步、重整、附件權限和保留原順序。兩套簡報共 42 頁，第 39 頁說明隱藏欄位，第 40–41 頁介紹貼文排程與看板外觀。
 
 【更新、備份與驗收】
 授課電腦的管理教師可在「軟體更新」檢查並下載，待下課後按「結束授課並更新」。安裝前會自動建立並檢查還原點，更新保留課程、附件、登入設定與 HTTPS 憑證。若舊版無法啟動更新，請完全關閉程式，以相同帳號覆蓋安裝同一產品的新版。切勿先解除安裝或選擇重設，這兩項會清除本機資料與內部備份。
 確認捷徑及執行檔指向正式安裝目錄。不得誤開 Footer Lab 測試程式、將 .disabled 測試檔重新啟用或把測試資料當成正式資料。保留新北帳號登入、每位老師的獨立權限、既有網址及授權設定。不得混用另一產品的 OAuth、更新簽章、下載來源或資料目錄。
-186 項自動測試通過。以隔離的教師、學生模擬身分在瀏覽器驗證隱藏、同步、重整、再顯示及附件存取。安裝包校驗比對 132 個程式來源檔。封裝程式以獨立資料啟動兩次，課程、名單、附件位元組、登入狀態與 HTTPS 憑證均保留。兩套 40 頁簡報已檢查桌面與窄螢幕。未在使用中的授課電腦覆蓋安裝或重做真人登入。
+196 項自動測試通過。以隔離的模擬師生身分驗證排程生效、到期撤下、重整後清除排程及外觀同步。安裝包校驗比對 134 個來源檔。封裝程式使用獨立資料啟動兩次，課程、名單、附件、登入狀態與 HTTPS 憑證均保留。兩套 42 頁簡報通過桌面與窄螢幕檢查。未在使用中的授課電腦覆蓋安裝或重做真人登入。
 學生真人跨裝置測試依要求略過。ilovecoollin 測試維持停止。
 
 【產品與安全邊界】

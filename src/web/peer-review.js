@@ -4,6 +4,7 @@
  * 小組成員在派發時保存快照。服務端檢查參與資格、活動開關與時間；操作憑據避免重送重複寫入，課程分享及複製不帶走私人互評。
  * 閱讀索引：README.md、docs/ARCHITECTURE.md；沿用 MyPad 共用資料規則，Windows 持久化見 src/server。
  */
+import { postVisibleAt } from './post-time.js';
 import { activityWindow, requireActivityTime } from './activity-time.js';
 import {
   requireTeacher,
@@ -25,7 +26,7 @@ const visiblePost = (b, id) =>
     (p) =>
       p.id === id &&
       !p.deletedAt &&
-      p.status === 'published' &&
+      p.status === 'published' && postVisibleAt(p) &&
       b.sections.some((s) => s.id === p.sectionId && s.hidden !== true),
   );
 const mine = (task, identity) => task.memberKeys.includes(studentKey(identity));
@@ -69,7 +70,7 @@ export function peerReviewState(board, identity) {
   const teacher = isTeacher(board, identity),
     enabled = boardSettings(board).peerReview;
   const hiddenSections = new Set(board.sections.filter((s) => s.hidden === true).map((s) => s.id));
-  const hiddenPosts = new Set(board.posts.filter((p) => hiddenSections.has(p.sectionId)).map((p) => p.id));
+  const hiddenPosts = new Set(board.posts.filter((p) => hiddenSections.has(p.sectionId) || !postVisibleAt(p)).map((p) => p.id));
   const project = (a, t, assigned) => {
     const post = visiblePost(board, t.postId);
     return {

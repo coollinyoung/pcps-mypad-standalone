@@ -1,21 +1,26 @@
 /**
- * 【繁體中文註解版】看板名稱、說明及背景的編輯介面
- * 將純色、紋理、漸層、內建照片及自訂上傳組成外觀草稿；背景檔完成上傳後才提交引用。
+ * 【繁體中文註解版】看板名稱、說明、貼文寬度、字型與背景的編輯介面
+ * 即時套用外觀，合併連續修改後依序儲存；背景檔完成上傳後才提交引用。
  * 保存使用外觀專用版號，遇到其他教師同時修改會保留草稿並要求重新核對。更名後伺服器會更新 SQLite 看板索引。
  * 閱讀索引：README.md、docs/ARCHITECTURE.md；沿用 MyPad 共用資料規則，Windows 持久化見 src/server。
  */
-import { appearanceTheme, backgroundStyle, backgroundName, backgroundHeadingStyle } from './backgrounds.js';
+import { BOARD_FONTS, normalizeBoardFont, appearanceTheme, backgroundStyle, backgroundName, backgroundHeadingStyle } from './backgrounds.js';
 import { setupBackgroundPicker } from './background-picker.js';
 /**
- * setupAppearance — 將純色、紋理、漸層、內建照片及自訂上傳組成外觀草稿；背景檔完成上傳後才提交引用。
+ * setupAppearance — 即時套用外觀，合併連續修改後依序儲存；背景檔完成上傳後才提交引用。
  * 相依介面由主控制器注入；註冊事件後回傳同步／重置方法，讓登入切換與資料刷新能統一管理這個功能。
  */
-export function setupAppearance({ context, api, id, store, apply, refresh, handle, photos = {} }) {
+export function setupAppearance({
+  context, api, id, store, apply, refresh, handle, tell = () => {}, photos = {}, refreshScroll = () => {},
+}) {
   const $ = (name) => document.getElementById(name),
     form = $('appearanceForm');
   let sub = null,
     draft = null,
+    timer = null,
+    saving = false,
     busy = false,
+    composing = false,
     generation = 0,
     backgroundId = null,
     backgroundURL = null,
@@ -24,9 +29,16 @@ export function setupAppearance({ context, api, id, store, apply, refresh, handl
     loadGeneration = 0,
     message = '';
   const key = () => 'mypad:appearance:' + sub;
+  const canEdit = () => context().board?.role === 'teacher' && !document.body.dataset.embed &&
+    !!sub && context().identity?.sub === sub;
+  const locked = () => busy || (!!draft?.pending && !saving) || !!draft?.conflict;
   function persist() {
-    if (draft?.dirty || draft?.pending) store.set(key(), JSON.stringify(draft));
-    else store.remove(key());
+    if (!draft?.dirty && !draft?.pending) return store.remove(key());
+    // 圖片可能接近 1 MB，傳送中的圖片與下一筆草稿相同時只保存一次。
+    const saved = draft.file && draft.sent?.file === draft.file
+      ? { ...draft, sent: { input: draft.sent.input, sameFile: true } }
+      : draft;
+    store.set(key(), JSON.stringify(saved));
   }
   function fromBoard() {
     const b = context().board;
@@ -35,6 +47,8 @@ export function setupAppearance({ context, api, id, store, apply, refresh, handl
       description: b.description,
       backgroundId: b.appearance?.background?.id || null,
       backgroundTheme: appearanceTheme(b.appearance),
+      postWidth: b.appearance?.postWidth || 'wide',
+      boardFont: normalizeBoardFont(b.appearance?.boardFont) || 'default',
       baseRevision: b.appearance?.revision || 1,
       operationId: id(),
       dirty: false,
@@ -44,19 +58,20 @@ export function setupAppearance({ context, api, id, store, apply, refresh, handl
   }
   const draftTheme = () =>
     draft?.backgroundTheme || { type: draft?.backgroundId || draft?.file ? 'upload' : 'default' };
+  const dataURL = (file) => 'data:' + file.mime + ';base64,' + file.base64;
   function fill() {
     if (!draft) return;
     $('appearanceName').value = draft.title;
     $('appearanceDescription').value = draft.description;
-    preview();
+    const wide = (draft.postWidth || context().board?.appearance?.postWidth) !== 'standard';
+    $('postWidthStandard').checked = !wide;
+    $('postWidthWide').checked = wide;
+    const font = draft.boardFont || context().board?.appearance?.boardFont || 'default';
+    for (const value of BOARD_FONTS) $('boardFont-' + value).checked = value === font;
   }
   function preview() {
     const theme = draftTheme(),
-      src = draft?.file
-        ? 'data:' + draft.file.mime + ';base64,' + draft.file.base64
-        : draft?.backgroundId === backgroundId
-          ? backgroundURL
-          : null;
+      src = draft?.file ? dataURL(draft.file) : draft?.backgroundId === backgroundId ? backgroundURL : null;
     $('backgroundPreview').hidden = true;
     $('backgroundPreview').removeAttribute('src');
     Object.assign($('backgroundPreviewSurface').style, backgroundStyle(theme, photos, src), {
@@ -68,43 +83,84 @@ export function setupAppearance({ context, api, id, store, apply, refresh, handl
     picker.sync(theme);
   }
   function controls() {
-    const locked = busy || !!draft?.pending;
-    for (const node of form.querySelectorAll('input,textarea,button')) node.disabled = locked;
-    $('saveAppearance').disabled = busy || !draft || (!draft.dirty && !draft.pending);
-    $('saveAppearance').textContent = draft?.pending ? '確認／重試儲存' : '儲存看板外觀';
-    $('reloadAppearance').disabled = busy;
-    $('appearanceStatus').textContent = message;
-    $('appearanceStatus').classList.toggle('error', !!draft?.conflict);
+    const disabled = locked() || !canEdit();
+    for (const node of form.querySelectorAll('input,textarea,button')) node.disabled = disabled;
+    $('chooseBackground').disabled = disabled || saving;
+    const retry = !!(draft?.failed || (draft?.pending && !saving));
+    $('saveAppearance').hidden = !retry || !!draft?.conflict;
+    $('saveAppearance').disabled = busy || saving || !retry || !canEdit();
+    $('saveAppearance').textContent = draft?.pending ? '確認／重試儲存' : '重試儲存';
+    $('reloadAppearance').hidden = !retry && !draft?.conflict;
+    $('reloadAppearance').disabled = busy || saving;
+    $('appearanceStatus').textContent = message || '變更會自動儲存';
+    $('appearanceStatus').classList.toggle('error', !!(retry || draft?.conflict));
   }
-  function changed() {
-    if (!draft || busy || draft.pending) return;
+  function cancelTimer() {
+    clearTimeout(timer);
+    timer = null;
+  }
+  function schedule(delay) {
+    cancelTimer();
+    if (composing || !canEdit() || !draft?.dirty || draft.conflict) return;
+    timer = setTimeout(() => {
+      timer = null;
+      save();
+    }, delay);
+  }
+  // 先在老師畫面套用，短時間內的連續選取只寫入最後一次。輸入法組字時不送出半個字。
+  function changed(delay = 220) {
+    if (!draft || !canEdit() || locked()) return;
     draft.title = $('appearanceName').value;
     draft.description = $('appearanceDescription').value;
     draft.backgroundTheme = draftTheme();
+    draft.postWidth = $('postWidthWide').checked ? 'wide' : 'standard';
+    draft.boardFont = BOARD_FONTS.find((v) => $('boardFont-' + v).checked) || 'default';
     draft.dirty = true;
+    draft.auto = true;
+    draft.failed = false;
     draft.operationId = id();
-    draft.conflict = false;
-    message = '尚未儲存，修改只在此處預覽。';
+    message = draft.title.trim() ? '正在自動儲存…' : '請填寫看板名稱，才能自動儲存。';
+    paintBoard();
     persist();
     controls();
+    schedule(delay);
   }
   function clearBackground() {
     loadGeneration++;
     loading = false;
     backgroundId = null;
     retryAt = 0;
-    if (backgroundURL) URL.revokeObjectURL(backgroundURL);
+    if (backgroundURL?.startsWith('blob:')) URL.revokeObjectURL(backgroundURL);
     backgroundURL = null;
     Object.assign(document.body.style, backgroundStyle({ type: 'default' }));
     paintHeading({ type: 'default' });
     document.body.classList.remove('custom-background');
     $('backgroundLoadStatus').textContent = '';
+    $('appearanceSample').style.backgroundImage = '';
   }
   function paintBoard() {
-    const theme = appearanceTheme(context().board?.appearance);
-    Object.assign(document.body.style, backgroundStyle(theme, photos, backgroundURL));
+    const board = context().board;
+    if (!board) return;
+    const local = canEdit() && draft?.dirty && !draft.conflict;
+    const theme = local ? draftTheme() : appearanceTheme(board.appearance);
+    const src = local && draft.file ? dataURL(draft.file) : backgroundURL;
+    const style = backgroundStyle(theme, photos, src);
+    Object.assign(document.body.style, style);
+    Object.assign($('appearanceSample').style, style, {
+      backgroundColor: style.backgroundColor || '#f8dc99', backgroundAttachment: 'scroll',
+    });
     document.body.classList.toggle('custom-background', theme.type !== 'default');
     paintHeading(theme);
+    const width = (local && draft.postWidth) || board.appearance?.postWidth || 'wide';
+    const font = normalizeBoardFont((local && draft.boardFont) || board.appearance?.boardFont) || 'default';
+    const data = document.body.dataset;
+    if (data.postWidth !== width || data.boardFont !== font) {
+      data.postWidth = width;
+      data.boardFont = font;
+      refreshScroll();
+    }
+    $('boardTitle').textContent = local ? draft.title.trim() || board.title : board.title;
+    $('description').textContent = local ? draft.description : board.description;
   }
   function paintHeading(theme) {
     // 只調整標題文字，不改背景資料；切換課程／重置時也一併更新，避免沿用上一面牆的配色。
@@ -125,6 +181,8 @@ export function setupAppearance({ context, api, id, store, apply, refresh, handl
       clearBackground();
       backgroundId = asset.id;
     }
+    paintBoard();
+    preview();
     if (backgroundURL || loading || Date.now() < retryAt) return;
     const expected = backgroundId,
       epoch = ++loadGeneration;
@@ -156,34 +214,51 @@ export function setupAppearance({ context, api, id, store, apply, refresh, handl
       }
     }
   }
+  function conflict() {
+    cancelTimer();
+    if (!draft.conflict && !$('functionDrawer').open) tell('外觀已由其他視窗修改，請開啟「看板外觀」確認。', true);
+    draft.conflict = true;
+    message = '其他視窗已修改外觀。草稿已保留，請先確認最新設定。';
+    persist();
+    paintBoard();
+    controls();
+  }
   function sync() {
     const { board, identity } = context();
-    $('appearanceSection').hidden = board?.role !== 'teacher' || !!document.body.dataset.embed;
+    let restored = false;
     if (sub !== identity?.sub) {
+      cancelTimer();
+      generation++;
+      saving = busy = composing = false;
       sub = identity?.sub;
       try {
-        draft = JSON.parse(store.get(key()) || 'null');
+        draft = canEdit() ? JSON.parse(store.get(key()) || 'null') : null;
+        if (draft?.sent?.sameFile) draft.sent = { input: draft.sent.input, file: draft.file };
       } catch {
         draft = null;
       }
-      message = draft?.pending
-        ? '上次儲存尚未確認，請按「確認／重試儲存」。'
-        : draft?.dirty
-          ? '已恢復尚未儲存的外觀草稿。'
-          : '';
+      restored = !!draft?.dirty;
+      message = draft?.pending ? '上次儲存尚未確認。' : restored ? '已恢復外觀草稿。' : '';
       fill();
     }
-    if (board && (!draft || (!draft.dirty && !draft.pending && !busy))) {
+    $('appearanceSection').hidden = !canEdit();
+    if (!canEdit()) cancelTimer();
+    if (board && (!draft || (!draft.dirty && !draft.pending && !saving && !busy))) {
       draft = fromBoard();
       fill();
     }
-    if (
-      draft?.dirty &&
-      board &&
-      (board.appearance?.revision || 1) !== draft.baseRevision &&
-      !draft.pending
-    )
-      message = '其他視窗已修改外觀。草稿已保留，請先查看最新設定。';
+    if (draft?.dirty && canEdit() && !draft.pending && !saving &&
+        (board.appearance?.revision || 1) !== draft.baseRevision) {
+      conflict();
+    } else if (restored && draft.conflict) {
+      conflict();
+    } else if (restored && draft.auto && !draft.failed) {
+      schedule(0);
+    } else if (restored && !draft.auto && !draft.pending) {
+      // 舊版草稿未曾要求自動儲存，保留供老師確認。
+      draft.failed = true;
+      message = '有舊版未儲存的草稿，請確認後重試或載入最新設定。';
+    }
     controls();
     loadBackground();
   }
@@ -228,7 +303,7 @@ export function setupAppearance({ context, api, id, store, apply, refresh, handl
   const picker = setupBackgroundPicker({
     photos,
     choose(theme) {
-      if (!draft || busy || draft.pending) return;
+      if (!draft || !canEdit() || locked()) return;
       draft.backgroundTheme = theme;
       draft.backgroundId = null;
       draft.file = null;
@@ -236,19 +311,32 @@ export function setupAppearance({ context, api, id, store, apply, refresh, handl
       preview();
     },
   });
-  $('appearanceName').oninput = changed;
-  $('appearanceDescription').oninput = changed;
+  for (const value of BOARD_FONTS) $('boardFont-' + value).onchange = () => changed();
+  $('postWidthStandard').onchange = () => changed();
+  $('postWidthWide').onchange = () => changed();
+  for (const input of [$('appearanceName'), $('appearanceDescription')]) {
+    input.oncompositionstart = () => {
+      composing = true;
+      cancelTimer();
+    };
+    input.oncompositionend = () => {
+      composing = false;
+      changed(750);
+    };
+    input.oninput = () => changed(750);
+  }
   $('chooseBackground').onclick = () => $('backgroundInput').click();
   $('backgroundInput').onchange = async () => {
     const file = $('backgroundInput').files?.[0];
-    if (!file || busy || draft?.pending) return;
+    if (!file || !canEdit() || locked() || saving) return;
+    cancelTimer();
     const epoch = ++generation;
     busy = true;
     message = '正在縮小背景圖片…';
     controls();
     try {
       const prepared = await prepare(file);
-      if (epoch !== generation) return;
+      if (epoch !== generation || !canEdit()) return;
       draft.file = prepared;
       draft.backgroundId = null;
       draft.backgroundTheme = { type: 'upload' };
@@ -256,7 +344,10 @@ export function setupAppearance({ context, api, id, store, apply, refresh, handl
       changed();
       preview();
     } catch (e) {
-      if (epoch === generation) message = e.message || '無法讀取這張圖片。';
+      if (epoch === generation) {
+        message = e.message || '無法讀取這張圖片。';
+        if (draft.auto && draft.dirty && !draft.failed) schedule(0);
+      }
     } finally {
       if (epoch === generation) {
         busy = false;
@@ -266,7 +357,7 @@ export function setupAppearance({ context, api, id, store, apply, refresh, handl
     }
   };
   $('removeBackground').onclick = () => {
-    if (!draft || busy || draft.pending) return;
+    if (!draft || !canEdit() || locked()) return;
     draft.file = null;
     draft.backgroundId = null;
     draft.backgroundTheme = { type: 'default' };
@@ -274,20 +365,22 @@ export function setupAppearance({ context, api, id, store, apply, refresh, handl
     preview();
   };
   $('reloadAppearance').onclick = async () => {
-    if (busy) return;
+    if (busy || saving || !canEdit()) return;
+    cancelTimer();
     const epoch = ++generation;
     busy = true;
     controls();
     try {
       const refreshed = await refresh();
-      if (epoch !== generation) return;
+      if (epoch !== generation || !canEdit()) return;
       if (!refreshed) throw Error('無法讀取最新設定，原草稿仍保留。');
       draft = fromBoard();
       persist();
       fill();
+      loadBackground();
       message = '已載入最新設定。';
     } catch (e) {
-      message = e.message;
+      if (epoch === generation) message = e.message;
     } finally {
       if (epoch === generation) {
         busy = false;
@@ -295,78 +388,117 @@ export function setupAppearance({ context, api, id, store, apply, refresh, handl
       }
     }
   };
-  form.onsubmit = async (e) => {
-    e.preventDefault();
-    if (busy || context().board?.role !== 'teacher' || !draft) return;
-    if (!form.reportValidity()) return;
-    const epoch = ++generation,
-      { token } = context();
+  // 傳送中的內容與最新選擇分開。斷線重試沿用完全相同的要求，不能把新值套到舊操作識別碼。
+  function snapshot() {
+    const { operationId, baseRevision, title, description, backgroundId, backgroundTheme, postWidth, boardFont } = draft;
+    return {
+      operationId, baseRevision, title, description, backgroundId,
+      ...(postWidth ? { postWidth } : {}),
+      ...(boardFont ? { boardFont } : {}),
+      ...(backgroundTheme ? { backgroundTheme } : {}),
+    };
+  }
+  async function save() {
+    if (busy || saving || composing || !canEdit() || !draft?.dirty || draft.conflict) return;
+    cancelTimer();
+    if (!draft.pending && !draft.title.trim()) {
+      if (!$('functionDrawer').open) tell('看板名稱不能留空，請開啟「看板外觀」填寫名稱。', true);
+      message = '請填寫看板名稱，才能自動儲存。';
+      controls();
+      return;
+    }
+    const epoch = generation, { token } = context();
+    const sent = draft.sent || { input: snapshot(), file: draft.file };
+    const current = () => epoch === generation && context().token === token && canEdit();
+    draft.sent = sent;
     draft.pending = true;
-    draft.dirty = true;
-    busy = true;
-    message = '正在保存看板外觀…';
+    draft.failed = false;
+    saving = true;
+    message = '正在自動儲存…';
     persist();
     controls();
-    const current = () => epoch === generation && context().token === token;
     try {
-      if (draft.file) {
-        const a = await api('uploadBoardBackground', token, draft.file);
+      if (sent.file && !sent.input.backgroundId) {
+        const a = await api('uploadBoardBackground', token, sent.file);
         if (!current()) return;
-        draft.backgroundId = a.id;
-        draft.file = null;
+        sent.input.backgroundId = a.id;
         persist();
       }
-      const r = await api('setBoardAppearance', token, {
-        operationId: draft.operationId,
-        baseRevision: draft.baseRevision,
-        title: draft.title,
-        description: draft.description,
-        backgroundId: draft.backgroundId,
-        ...(draft.backgroundTheme ? { backgroundTheme: draft.backgroundTheme } : {}),
-      });
+      const r = await api('setBoardAppearance', token, sent.input);
       if (!current()) return;
-      if (!r.saved) throw Error('尚未確認保存。');
-      draft.dirty = false;
+      if (!r.saved || !r.board) throw Error('尚未確認保存。');
+      const queued = draft.operationId !== sent.input.operationId;
       draft.pending = false;
-      persist();
+      delete draft.sent;
+      if (sent.file && r.board.appearance?.background?.id === sent.input.backgroundId) {
+        clearBackground();
+        backgroundId = sent.input.backgroundId;
+        backgroundURL = dataURL(sent.file);
+        if (draft.file?.id === sent.file.id) {
+          draft.file = null;
+          draft.backgroundId = backgroundId;
+        }
+      }
       apply(r.board);
-      draft = fromBoard();
-      fill();
-      message = '已保存至老師電腦，全班將自動更新。';
+      if (!current()) return;
+      if (queued) {
+        const revision = r.board.appearance?.revision || 1;
+        if (revision > sent.input.baseRevision + 1 ||
+            revision !== (context().board.appearance?.revision || 1)) {
+          conflict();
+          return;
+        }
+        draft.baseRevision = revision;
+        message = '正在自動儲存…';
+        if (timer === null) schedule(0);
+      } else {
+        draft = fromBoard();
+        fill();
+        message = '已保存，全班同步';
+      }
+      persist();
+      loadBackground();
     } catch (err) {
       if (!current()) return;
+      cancelTimer();
       const definite = [
-        'INVALID_INPUT',
-        'FORBIDDEN',
-        'APPEARANCE_CONFLICT',
-        'OPERATION_CONFLICT',
-        'INVALID_IMAGE',
-        'INVALID_FILE',
-        'FILE_SIZE',
-        'FILE_LIMIT',
-        'FILE_CONFLICT',
-        'PROTOTYPE_LIMIT',
+        'INVALID_INPUT', 'FORBIDDEN', 'APPEARANCE_CONFLICT', 'OPERATION_CONFLICT',
+        'INVALID_IMAGE', 'INVALID_FILE', 'FILE_SIZE', 'FILE_LIMIT', 'FILE_CONFLICT', 'PROTOTYPE_LIMIT',
       ].includes(err.code);
       if (definite) {
         draft.pending = false;
-        draft.conflict = err.code === 'APPEARANCE_CONFLICT';
+        delete draft.sent;
       }
-      message =
-        (err.message || '連線中斷，尚未確認保存。') + (definite ? '' : ' 請按「確認／重試儲存」。');
-      persist();
+      draft.failed = true;
+      if (err.code === 'APPEARANCE_CONFLICT') conflict();
+      else {
+        message = (err.message || '連線中斷，尚未確認保存。') + ' 請重試。';
+        if (!$('functionDrawer').open) tell('外觀尚未確認儲存，請開啟「看板外觀」重試。', true);
+        persist();
+      }
       if (err.code === 'LOGIN_REQUIRED') handle(err);
     } finally {
       if (epoch === generation) {
-        busy = false;
+        saving = false;
         controls();
       }
     }
+  }
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    return save();
   };
   return {
     sync,
+    flush() {
+      if (timer !== null) return save();
+    },
     reset() {
+      cancelTimer();
+      delete document.body.dataset.postWidth;
+      delete document.body.dataset.boardFont;
       generation++;
-      busy = false;
+      busy = saving = composing = false;
       sub = null;
       draft = null;
       message = '';

@@ -284,7 +284,7 @@ export function setupPostViewer({ context, fileURL, download, createPdf, handle 
     button.setAttribute('aria-label', '放大閱讀：' + post.title);
     button.title = '放大閱讀';
     button.onclick = () => open(post);
-    node.append(button);
+    node.insertBefore(button, node.querySelector(".badge, h3"));
     node.addEventListener('click', (event) => {
       if (shouldOpenPost(event, node)) {
         const asset = (post.attachments || []).find(

@@ -1,6 +1,14 @@
 # 板橋國小 MyPad 工作交接手冊
 
-## 板橋國小 MyPad v1.0.7｜2026-12-12
+## 板橋國小 MyPad v1.0.8｜2026-12-12
+
+老師新增或編輯自己的貼文時，展開主題下方的「顯示時間」，依臺北時間設定「開始顯示」和「停止顯示」。開始留白就立即顯示，停止留白就持續顯示。
+
+設定未來的開始時間後按「排程發布」。貼文到期會自動隱藏，原文、留言與附件都會保留。在原欄展開「排程與已到期」，按「編輯貼文」修改或清除時間，再按「儲存變更」。
+
+在「看板外觀」點選佈景、字型或貼文寬度，畫面立即套用並自動儲存。可選黑體、明體、楷體或預設字型。標準欄寬為 230 像素，寬版為 340 像素。舊看板未設定時保留寬版。
+
+[貼文排程與看板外觀](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/POST-TIME.md) · [簡報操作示範](https://coollinyoung.github.io/pcps-mypad-standalone/installation/blue.html#40)
 
 在欄位標題旁按「⋯」→「隱藏欄位」，即可暫時收起整欄。要逐欄開放或一次調整多欄，請選齒輪 →「看板工具」→「欄位顯示設定」，勾選要顯示的欄位，再按「套用設定」。
 
@@ -8,17 +16,17 @@
 
 授課電腦的管理教師可在「軟體更新」檢查並下載，待下課後按「結束授課並更新」。安裝前會自動建立並檢查還原點，更新保留課程、附件、登入設定與 HTTPS 憑證。若舊版無法啟動更新，請完全關閉程式，以相同帳號覆蓋安裝同一產品的新版。切勿先解除安裝或選擇重設，這兩項會清除本機資料與內部備份。
 
-186 項自動測試通過。以隔離的教師、學生模擬身分在瀏覽器驗證隱藏、同步、重整、再顯示及附件存取。安裝包校驗比對 132 個程式來源檔。封裝程式以獨立資料啟動兩次，課程、名單、附件位元組、登入狀態與 HTTPS 憑證均保留。兩套 40 頁簡報已檢查桌面與窄螢幕。未在使用中的授課電腦覆蓋安裝或重做真人登入。
+196 項自動測試通過。以隔離的模擬師生身分驗證排程生效、到期撤下、重整後清除排程及外觀同步。安裝包校驗比對 134 個來源檔。封裝程式使用獨立資料啟動兩次，課程、名單、附件、登入狀態與 HTTPS 憑證均保留。兩套 42 頁簡報通過桌面與窄螢幕檢查。未在使用中的授課電腦覆蓋安裝或重做真人登入。
 
 學生真人跨裝置測試依要求略過。ilovecoollin 測試維持停止。
 
-[欄位操作說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/SECTION-VISIBILITY.md) · [最終交付清單](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.7.md) · [驗收報告](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.7-validation.json)
+[欄位操作說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/SECTION-VISIBILITY.md) · [最終交付清單](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.8.md) · [驗收報告](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.8-validation.json)
 
 確認捷徑及執行檔指向正式安裝目錄。不得誤開 Footer Lab 測試程式、將 .disabled 測試檔重新啟用或把測試資料當成正式資料。保留新北帳號登入、每位老師的獨立權限、既有網址及授權設定。不得混用另一產品的 OAuth、更新簽章、下載來源或資料目錄。
 
-本版回歸測試見 test/section-visibility.test.mjs。雙配色簡報共 40 頁，欄位教學在第 39 頁。更新以同一產品的正式來源為準。
+本版回歸測試見 test/post-time.test.mjs、test/post-width.test.mjs 和 test/section-visibility.test.mjs。雙配色簡報共 42 頁，第 39 頁說明隱藏欄位，第 40–41 頁介紹貼文排程與看板外觀。更新以同一產品的正式來源為準。
 
-[完整提示詞](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/AI-HANDOFF-PROMPT.md) · [離線包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.7/MyPad-PCPS-Guide-1.0.7.zip)
+[完整提示詞](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/AI-HANDOFF-PROMPT.md) · [離線包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.8/MyPad-PCPS-Guide-1.0.8.zip)
 
 ## 先前版本紀錄
 

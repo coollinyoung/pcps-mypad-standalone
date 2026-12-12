@@ -308,7 +308,7 @@ export class BoardService {
       if (name === "getStudentBoard") C.requireStudentPreview(b, identity);
       else C.requireMember(b, identity);
       this.store.profile(identity);
-      if (input === b.version)
+      if (C.boardUnchanged(b, input))
         return {
           notModified: true,
           version: b.version,

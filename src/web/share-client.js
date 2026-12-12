@@ -644,8 +644,9 @@ export function setupSharing({ api, context, handle }) {
     $("boardTitle").textContent = board.title;
     $("description").textContent = board.description;
     $("embedViewer").hidden = false;
-    if (lastEmbedVersion === board.version) return;
-    lastEmbedVersion = board.version;
+    const key = board.version + ':' + board.posts.map((p) => p.id).join(',');
+    if (lastEmbedVersion === key) return;
+    lastEmbedVersion = key;
     const b = board,
       posts = orderedPosts(b),
       target = $("embedContent");

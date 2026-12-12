@@ -4,8 +4,9 @@
  * 匯出依目前可見資料，不能繞過服務端角色過濾；試算表文字要避免被誤判成可執行公式。
  * 閱讀索引：README.md、docs/ARCHITECTURE.md；沿用 MyPad 共用資料規則，Windows 持久化見 src/server。
  */
+import { postVisibleAt } from './post-time.js';
 import { pinnedFirst } from './post-highlights.js';
-import { normalizeBackgroundTheme } from './backgrounds.js';
+import { normalizeBackgroundTheme, normalizeBoardFont } from './backgrounds.js';
 import { zipSync, strToU8 } from 'fflate';
 
 export const escapeXML = (value) =>
@@ -81,6 +82,8 @@ export function shareSnapshot(board) {
           ...(board.appearance.theme
             ? { theme: normalizeBackgroundTheme(board.appearance.theme) || { type: 'default' } }
             : {}),
+          boardFont: normalizeBoardFont(board.appearance.boardFont) || 'default',
+          postWidth: board.appearance.postWidth === 'standard' ? 'standard' : 'wide',
           revision: board.appearance.revision,
           background: board.appearance.background
             ? {
@@ -95,12 +98,14 @@ export function shareSnapshot(board) {
     title: board.title,
     description: board.description,
     version: board.version,
+    ...(board.serverNow ? { serverNow: board.serverNow, nextPostChangeAt: board.nextPostChangeAt } : {}),
     sections: (board.sections || []).map((s) => ({ id: s.id, name: s.name })),
     posts: (board.posts || [])
-      .filter((p) => p.status === 'published' && !p.deletedAt)
+      .filter((p) => p.status === 'published' && !p.deletedAt && postVisibleAt(p))
       .map((p) => ({
         id: p.id,
         sectionId: p.sectionId,
+        ...(p.displayWindow ? { displayWindow: { ...p.displayWindow } } : {}),
         title: p.title,
         body: p.body,
         pinned: p.pinned === true,

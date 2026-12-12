@@ -4,6 +4,8 @@
  * sendAPI 統一處理本機 HTTP RPC；功能模組不直接掌握 Google 密鑰。非同步回應可能晚於登出或切換看板，因此需比對 token、refreshId 或操作代次。
  * 閱讀索引：README.md、docs/READING-GUIDE.md；v0.2.67 文字雲可靠保存變更見 docs/WORD-CLOUD-RELIABILITY.md。
  */
+import { setupPostTime, appendScheduled, appendTimeBadge, createPostClock } from './post-time-client.js';
+import { pollVersion, postVisibleAt } from './post-time.js';
 import { setupSoftwareUpdates } from "./software-update-client.js";
 import { setupTeacherHome } from "./teacher-home-client.js";
 import { setupTeacherDrive } from "./teacher-drive-client.js";
@@ -271,6 +273,7 @@ function saveDraft() {
   store.set(
     draftKey(),
     JSON.stringify({
+      postTime: postTime.draft(),
       title: $("postTitle").value,
       body: $("postBody").value,
       sectionId: $("postSection").value,
@@ -326,6 +329,7 @@ function changed() {
  * publishState：計算發布按鈕狀態，避免不完整或重複送出。
  */
 function publishState() {
+  $('submitButton').textContent = postTime.submitLabel(state.editingPostId);
   const options = state.pollDraft?.options,
     validPoll =
       !options ||
@@ -341,7 +345,7 @@ function publishState() {
     (state.editingPostId &&
       !mayPostToSection(
         state.board,
-        state.board?.posts.find((p) => p.id === state.editingPostId)?.sectionId,
+        editingPost()?.sectionId,
       )) ||
     !$("postTitle").value.trim() ||
     !validPoll ||
@@ -369,7 +373,7 @@ function setBusy(value) {
  * pollLocked：判斷編輯或拖曳狀態是否需要暫緩重繪看板。
  */
 function pollLocked() {
-  return !!state.board?.posts.find((p) => p.id === state.editingPostId)?.poll
+  return !!editingPost()?.poll
     ?.total;
 }
 /**
@@ -601,6 +605,7 @@ function resetLogin() {
   lotteryUI.reset();
   saveDraft();
   boardPolling.stop();
+  postClock.stop();
   state.boardIdentity = null;
   state.failures = 0;
   state.refreshId++;
@@ -648,6 +653,19 @@ function schedule() {
 /**
  * refresh：更新看板內容，處理讀取結果與登入／網路錯誤。
  */
+const postTime = setupPostTime(changed);
+const postClock = createPostClock(
+  () => !homeUI.active && state.board,
+  () => {
+    state.renderedVersion = null;
+    render(true);
+    refresh();
+  },
+);
+function editingPost() {
+  const match = (p) => p.id === state.editingPostId;
+  return (state.board?.teacherPosts || state.board?.posts)?.find(match);
+}
 function refresh() {
   return boardPolling.request();
 }
@@ -757,7 +775,9 @@ async function readLatestBoard() {
     identity = state.identity?.sub,
     preview = viewAccess.active,
     knownVersion =
-      state.boardIdentity === identity ? state.board?.version : undefined;
+      state.boardIdentity === identity
+      ? pollVersion(state.board?.version, state.board?.nextPostChangeAt)
+      : undefined;
   const current = () =>
     !homeUI.active &&
     n === state.refreshId &&
@@ -779,7 +799,9 @@ async function readLatestBoard() {
         b.version < state.board?.version
       )
         return;
+      if (b.nextPostChangeAt !== state.board?.nextPostChangeAt) state.renderedVersion = null;
       state.board = b;
+      postClock.receive(b);
       state.boardIdentity = identity;
     } else if (
       state.board?.role === "teacher" &&
@@ -1052,8 +1074,6 @@ function render(force = false) {
   $("boardTools").hidden = false;
   syncAccount();
   $("logoutButton").hidden = false;
-  $("boardTitle").textContent = b.title;
-  $("description").textContent = b.description;
   $("newPostButton").hidden = b.locked && b.role !== "teacher";
   $("newPostButton").disabled =
     !!b.studentView || !b.sections.some((s) => mayPostToSection(b, s.id));
@@ -1138,11 +1158,13 @@ function render(force = false) {
           "此欄限 " + s.postingGroupName + " 投稿；可留言及按讚。",
         ),
       );
+    appendScheduled(col, b, s, el, openEditor, askDelete);
     const cards = el("div", "cards");
     cards.dataset.section = s.id;
     posts.forEach((p) => {
       const card = el("article", "card");
       card.dataset.color = p.color || "ink";
+      appendTimeBadge(card, p, el);
       if (p.isMine) {
         const menu = el("details", "post-menu"),
           summary = el("summary", "", "⋯"),
@@ -1424,6 +1446,7 @@ function openEditor(section, post) {
     state.editorIdentity = target;
     disposeAttachments();
     $("postForm").reset();
+    postTime.fill(state.board.role === 'teacher', post?.displayWindow);
     state.whiteboardEnabled = !!post?.whiteboardEnabled;
     state.stickyDraft = post?.whiteboardEnabled ? undefined : [];
     state.stickyHasNotes = !!post?.stickyStoredCount;
@@ -1461,6 +1484,7 @@ function openEditor(section, post) {
         $("postTitle").value = d.title || "";
         $("postBody").value = d.body || "";
         $("postColor").value = d.color || "ink";
+        if (d.postTime) postTime.fill(state.board.role === 'teacher', post?.displayWindow, d.postTime);
         state.operationId = d.operationId || state.operationId;
         state.editBaseRevision = d.baseRevision || state.editBaseRevision;
         if ("poll" in d) state.pollDraft = d.poll;
@@ -1482,7 +1506,6 @@ function openEditor(section, post) {
     $("postSection").value =
       state.board.sections.find((s) => s.canPost !== false)?.id || "";
   $("editorHeading").textContent = post ? "編輯貼文" : "新增貼文";
-  $("submitButton").textContent = post ? "儲存變更" : "發布";
   $("reloadEdit").hidden = !post;
   renderReviewMode();
   $("editorOverlay").hidden = false;
@@ -1758,6 +1781,7 @@ async function submit(e) {
   stopCamera();
   saveDraft();
   try {
+    const displayWindow = state.board.role === 'teacher' ? postTime.read() : undefined;
     let i = 0;
     for (const a of state.attachments) {
       if (a.kind === "link" || a.remote) continue;
@@ -1790,6 +1814,7 @@ async function submit(e) {
     }
     hint("附件已保存，正在儲存貼文…");
     const input = {
+      ...(displayWindow !== undefined ? { displayWindow } : {}),
       operationId: state.operationId,
       postId: state.editingPostId,
       baseRevision: state.editBaseRevision,
@@ -1817,7 +1842,9 @@ async function submit(e) {
     state.editingPostId = null;
     $("editorOverlay").hidden = true;
     await refresh();
-    tell(
+    if (displayWindow && !postVisibleAt({ displayWindow }, activityNow()))
+      tell('已保存，請在該欄的「排程與已到期」查看。');
+    else tell(
       window.MYPAD_DEMO
         ? "預覽貼文已保存；未寫入本機資料庫。"
         : r.status === "pending"
@@ -1948,7 +1975,7 @@ async function reloadEditContent() {
   try {
     if (!(await refresh()))
       throw { message: "尚未取得最新貼文，請重試；原草稿仍保留。" };
-    const post = state.board?.posts.find((p) => p.id === state.editingPostId);
+    const post = editingPost();
     if (!post)
       throw { message: "貼文已刪除或無法讀取，請關閉後查看我的回收區。" };
     store.remove(draftKey());
@@ -2365,7 +2392,7 @@ function renderStickyTool() {
     state.busy || !enabledFeature(state.board, "whiteboard");
   $("stickyComposerHint").hidden = !state.whiteboardEnabled;
   if (state.whiteboardEnabled) {
-    const p = state.board?.posts.find((p) => p.id === state.editingPostId),
+    const p = editingPost(),
       notes = state.stickyDraft ?? p?.stickyPreview ?? [];
     const preview = $("stickyDraftPreview");
     preview.replaceChildren(
@@ -2388,7 +2415,7 @@ function openComposerWhiteboard() {
   state.whiteboardEnabled = true;
   changed();
   renderStickyTool();
-  const post = state.board?.posts.find((p) => p.id === state.editingPostId);
+  const post = editingPost();
   if (post?.whiteboardEnabled) {
     void stickyUI.open(post, renderStickyTool);
     return;
@@ -2479,6 +2506,7 @@ function applyBoardChange(board) {
   }
   state.refreshId++;
   state.board = { ...state.board, ...board };
+  postClock.receive(state.board);
   state.boardIdentity = state.identity.sub;
   state.failures = 0;
   state.renderedVersion = null;
@@ -2727,6 +2755,8 @@ const shareUI = setupSharing({
   handle,
 });
 const appearanceUI = setupAppearance({
+  tell,
+  refreshScroll: boardScroll.refresh,
   api,
   id,
   store,
@@ -2770,6 +2800,7 @@ const joinCodeUI = setupJoinCode({
   handle,
 });
 const menuUI = setupMenu({
+  flushAppearance: appearanceUI.flush,
   api,
   id,
   store,

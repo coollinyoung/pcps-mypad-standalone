@@ -147,7 +147,7 @@ export function setupCopying({ context, api, id, apply, refresh, tell, handle, s
         ? { baseRevision: source.revision }
         : {
             baseSectionsRevision: b.sectionsRevision,
-            sourcePosts: b.posts
+            sourcePosts: (b.teacherPosts || b.posts)
               .filter((p) => p.sectionId === source.id)
               .map((p) => ({ id: p.id, revision: p.revision })),
           }),
