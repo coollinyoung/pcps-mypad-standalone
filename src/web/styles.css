@@ -4780,6 +4780,13 @@ body.sticky-viewing {
 .function-drawer[open] {
   animation: settings-appear 0.16s ease-out;
 }
+/* 選背景時，遮罩與視窗陰影都不能改變看板顏色。 */
+.function-drawer:has([data-settings-panel="appearance"]:not([hidden])) {
+  box-shadow: none;
+}
+.function-drawer:has([data-settings-panel="appearance"]:not([hidden]))::backdrop {
+  background: transparent;
+}
 .drawer-header {
   background: #f3f5f8;
   padding: 20px 26px;
