@@ -112,6 +112,22 @@ test("browser: background, font, text and width apply instantly and sync without
   assert.equal(await width(page), 340);
   assert.match(await fontFamily(), /DFKai-SB/);
   assert.equal(await background(learner), await background(page));
+  for (const [type, expected] of [["photo", "data:image/jpeg"], ["art", "data:image/svg+xml"]]) {
+    await open();
+    await page.locator("#background-tab-" + type).click();
+    const buttons = page.locator("#background-options-" + type + " button");
+    assert.ok(await buttons.count() >= 12);
+    await buttons.nth(0).click();
+    await buttons.nth(1).click();
+    assert.equal(await buttons.nth(1).getAttribute("aria-pressed"), "true");
+    assert.ok((await background(page)).includes(expected));
+    await synced("wide", "kai");
+    await learner.waitForFunction((src) => document.body.style.backgroundImage.includes(src), expected, { timeout: 18000 });
+    assert.equal(await background(learner), await background(page));
+    await page.reload();
+    await page.locator("#section-share .card").waitFor();
+    assert.equal(await background(page), await background(learner));
+  }
   await page.setViewportSize({ width: 390, height: 844 });
   await open();
   await page.locator("#postWidthWide").press("ArrowLeft");

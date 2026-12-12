@@ -72,12 +72,9 @@ export function setupAppearance({
   function preview() {
     const theme = draftTheme(),
       src = draft?.file ? dataURL(draft.file) : draft?.backgroundId === backgroundId ? backgroundURL : null;
-    $('backgroundPreview').hidden = true;
-    $('backgroundPreview').removeAttribute('src');
     Object.assign($('backgroundPreviewSurface').style, backgroundStyle(theme, photos, src), {
       backgroundAttachment: 'scroll',
     });
-    $('backgroundDefault').hidden = false;
     $('backgroundName').textContent =
       backgroundName(theme) + (draft?.file ? ' · ' + draft.file.name : '');
     picker.sync(theme);

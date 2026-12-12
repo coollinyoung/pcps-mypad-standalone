@@ -517,101 +517,41 @@
                 </fieldset>
                 <fieldset class="background-settings">
                   <legend>背景設定</legend>
-                  <div
-                    id="backgroundTabs"
-                    class="background-tabs"
-                    role="tablist"
-                    aria-label="背景分類"
-                  ></div>
-                  <div id="background-panel-solid" class="background-panel">
-                    <div
-                      id="background-options-solid"
-                      class="background-options"
-                    ></div>
-                    <label class="background-color-label"
-                      >自訂顏色<input
-                        id="backgroundColor"
-                        type="color"
-                        value="#f8dc99"
-                      /><output id="backgroundColorValue"
-                        >#F8DC99</output
-                      ></label
-                    >
-                  </div>
-                  <div
-                    id="background-panel-texture"
-                    class="background-panel"
-                    hidden
-                  >
-                    <div
-                      id="background-options-texture"
-                      class="background-options"
-                    ></div>
-                  </div>
-                  <div
-                    id="background-panel-gradient"
-                    class="background-panel"
-                    hidden
-                  >
-                    <div
-                      id="background-options-gradient"
-                      class="background-options"
-                    ></div>
-                  </div>
-                  <div
-                    id="background-panel-photo"
-                    class="background-panel"
-                    hidden
-                  >
-                    <div
-                      id="background-options-photo"
-                      class="background-options background-photo-options"
-                    ></div>
-                  </div>
-                  <div
-                    id="background-panel-upload"
-                    class="background-panel"
-                    hidden
-                  >
-                    <button
-                      id="chooseBackground"
-                      class="secondary"
-                      type="button"
-                    >
-                      ＋ 選擇背景圖片</button
-                    ><input
-                      id="backgroundInput"
-                      type="file"
-                      accept="image/jpeg,image/png,image/webp"
-                      hidden
-                    />
-                    <p class="hint">
-                      JPG、PNG、WebP，原圖最多 10 MB；自動縮小至最長邊 1,600
-                      像素。圖片填滿畫面時，邊緣可能裁切。
-                    </p>
-                  </div>
-                  <p class="appearance-label">背景預覽</p>
-                  <div id="backgroundPreviewSurface" class="background-preview">
-                    <img id="backgroundPreview" alt="背景圖片預覽" hidden />
-                    <div id="backgroundDefault">
-                      MyPad<br /><small>讓每個想法，都有位置</small>
+                  <div class="background-current">
+                    <div id="backgroundPreviewSurface" class="background-preview" role="img" aria-labelledby="backgroundName"></div>
+                    <div class="background-summary">
+                      <span id="backgroundName"></span>
+                      <span id="backgroundCredit" hidden>
+                        <a id="backgroundCreditLink" target="_blank" rel="noopener noreferrer"></a>
+                      </span>
+                      <button id="removeBackground" class="quiet small" type="button">恢復預設背景</button>
                     </div>
                   </div>
-                  <p id="backgroundName" class="hint"></p>
-                  <p id="backgroundCredit" class="hint" hidden>
-                    照片：<a
-                      id="backgroundCreditLink"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    ></a>
-                  </p>
-                  <button
-                    id="removeBackground"
-                    class="quiet small"
-                    type="button"
-                  >
-                    恢復預設背景
-                  </button>
+                  <div id="backgroundTabs" class="background-tabs" role="tablist" aria-label="背景分類"></div>
+                  <div id="background-panel-solid" class="background-panel">
+                    <label class="background-color-label">自訂顏色
+                      <input id="backgroundColor" type="color" value="#f8dc99">
+                      <output id="backgroundColorValue" for="backgroundColor">#F8DC99</output>
+                    </label>
+                    <div id="background-options-solid" class="background-options"></div>
+                  </div>
+                  <div id="background-panel-gradient" class="background-panel" hidden>
+                    <div id="background-options-gradient" class="background-options"></div>
+                  </div>
+                  <div id="background-panel-texture" class="background-panel" hidden>
+                    <div id="background-options-texture" class="background-options"></div>
+                  </div>
+                  <div id="background-panel-photo" class="background-panel" hidden>
+                    <div id="background-options-photo" class="background-options"></div>
+                  </div>
+                  <div id="background-panel-art" class="background-panel" hidden>
+                    <div id="background-options-art" class="background-options"></div>
+                  </div>
+                  <div id="background-panel-upload" class="background-panel" hidden>
+                    <button id="chooseBackground" class="secondary" type="button">＋ 選擇背景圖片</button>
+                    <input id="backgroundInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+                    <p class="hint">JPG、PNG、WebP，原圖最多 10 MB；自動縮小至最長邊 1,600 像素。圖片填滿畫面時，邊緣可能裁切。</p>
+                  </div>
                 </fieldset>
                 <p id="backgroundLoadStatus" class="hint" role="status"></p>
               </form>

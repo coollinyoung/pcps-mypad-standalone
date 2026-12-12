@@ -1,0 +1,81 @@
+{
+  "version": "1.0.9",
+  "date": "2026-12-12",
+  "feature": "background-gallery",
+  "tests": {
+    "passed": 199,
+    "failed": 0
+  },
+  "realStudentCrossDevice": "skipped",
+  "ilovecoollin": "stopped",
+  "package": {
+    "version": "1.0.9",
+    "packedSourcesMatch": 135,
+    "noCourseDataOrTlsPrivateKeys": true,
+    "noUpdateSigningPrivateKey": true,
+    "schoolDriveConfigurationMatched": true,
+    "schoolProjectId": "pcps-mypad",
+    "installer": {
+      "name": "MyPad-PCPS-Setup-1.0.9-x64.exe",
+      "bytes": 145089799,
+      "sha256": "2e31a1ac28efcac3df19f5db2149773685267c907331e55b13f94b1502a21ffb"
+    }
+  },
+  "isolatedSmoke": {
+    "version": "1.0.9",
+    "passed": true,
+    "syntheticIdentity": true,
+    "realStudentLogin": false,
+    "productionDataTouched": false,
+    "installedViaNsis": false,
+    "packagedExecutable": true,
+    "security": {
+      "packaged": true,
+      "contextIsolation": true,
+      "sandbox": true,
+      "nodeIntegration": false,
+      "encryptionRoundtrip": true
+    },
+    "httpsAuthorityPreserved": true,
+    "reports": [
+      {
+        "round": 1,
+        "studentDashboard": 2,
+        "homeReload": true,
+        "courseReload": true,
+        "originalCourseAndMembershipUnchanged": true,
+        "attachmentBytesUnchanged": true,
+        "sessionAndOwnerPreserved": true,
+        "httpsHealthWithOwnCa": true
+      },
+      {
+        "round": 2,
+        "studentDashboard": 2,
+        "homeReload": true,
+        "courseReload": true,
+        "originalCourseAndMembershipUnchanged": true,
+        "attachmentBytesUnchanged": true,
+        "sessionAndOwnerPreserved": true,
+        "httpsHealthWithOwnCa": true
+      }
+    ]
+  },
+  "slides": {
+    "count": 43,
+    "themes": [
+      "blue",
+      "forest"
+    ],
+    "desktop": true,
+    "mobile": true
+  },
+  "gallery": {
+    "solid": 42,
+    "gradient": 18,
+    "texture": 18,
+    "photo": 20,
+    "art": 12,
+    "total": 110
+  },
+  "summary": "199 項自動測試通過。以隔離的模擬師生身分驗證 110 款背景的儲存、學生重新載入與同步，另核對舊照片及插畫識別碼。安裝包校驗比對 135 個來源檔。封裝程式使用獨立資料啟動兩次，課程、名單、附件、登入狀態與 HTTPS 憑證均保留。兩套 43 頁簡報通過桌面與窄螢幕檢查。未在使用中的授課電腦覆蓋安裝或重做真人登入。"
+}
