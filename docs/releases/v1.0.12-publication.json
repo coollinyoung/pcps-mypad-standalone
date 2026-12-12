@@ -1,0 +1,170 @@
+{
+  "schema": 1,
+  "date": "2026-12-13",
+  "tag": "v1.0.12",
+  "commit": "4015adde452cc6fadccf2266e9303f97cfddbe26",
+  "release": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.12",
+  "assets": [
+    {
+      "name": "MyPad-Update.json",
+      "bytes": 470,
+      "sha256": "ead306b2892c18abd92d3aed51bef91e82696ccefeb5b310e65ac463749a1575",
+      "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.12/MyPad-Update.json"
+    },
+    {
+      "name": "MyPad-PCPS-Setup-1.0.12-x64.exe",
+      "bytes": 145095552,
+      "sha256": "bfa8f127a08eae35a535ff950219cbf6af6a4277af163a18f5b64d5eac6a2699",
+      "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.12/MyPad-PCPS-Setup-1.0.12-x64.exe"
+    },
+    {
+      "name": "MyPad-PCPS-IT-Deployment-1.0.12.zip",
+      "bytes": 145223563,
+      "sha256": "b9e7c2d4fbf8667fd5bd93d2018e5080d4613ca6816bf08c82833539a1ec2813",
+      "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.12/MyPad-PCPS-IT-Deployment-1.0.12.zip"
+    },
+    {
+      "name": "MyPad-PCPS-Guide-1.0.12.zip",
+      "bytes": 5947214,
+      "sha256": "da48907cb50ff5c360bb99633825d6154999296019437da3b88f8b1a52468861",
+      "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.12/MyPad-PCPS-Guide-1.0.12.zip"
+    },
+    {
+      "name": "MyPad-PCPS-Install-Slides-Blue-1.0.12.zip",
+      "bytes": 3192942,
+      "sha256": "a4b6258dc03dd9aec7c0f5091bbd3a701a6bd7f703af301ae194ce68c12b43a4",
+      "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.12/MyPad-PCPS-Install-Slides-Blue-1.0.12.zip"
+    },
+    {
+      "name": "MyPad-PCPS-Install-Slides-Forest-1.0.12.zip",
+      "bytes": 3193048,
+      "sha256": "df97094f7235244c0c31b455ca8fcb7bbe7ffe079b9a0b3b757e1b751856abef",
+      "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.12/MyPad-PCPS-Install-Slides-Forest-1.0.12.zip"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "bytes": 596,
+      "sha256": "fedf9c2e81b74a3dd63c942f589ef49ce4fd3bf8a0a1c587d6473d19e1ac589a",
+      "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.12/SHA256SUMS.txt"
+    }
+  ],
+  "verifiedBy": "Anonymous GitHub Release downloads checked against local SHA-256 and file sizes",
+  "tests": {
+    "passed": 204,
+    "failed": 0
+  },
+  "update": {
+    "priorVersion": "1.0.11",
+    "phases": [
+      "checking",
+      "available",
+      "downloading",
+      "verifying",
+      "ready"
+    ],
+    "latestChannel": true,
+    "signed": true,
+    "hashVerified": true,
+    "cacheReload": true,
+    "currentRecognized": true
+  },
+  "latest": true,
+  "prerelease": false,
+  "offlineGuide": {
+    "name": "MyPad-PCPS-Guide-1.0.12.zip",
+    "entries": 121,
+    "comparedToGit": [
+      "docs/AI-HANDOFF-PROMPT.md",
+      "docs/AI-HANDOFF.md",
+      "docs/FINAL-DELIVERY-v1.0.12.md",
+      "docs/releases/v1.0.12-validation.json",
+      "docs/releases/v1.0.12.md",
+      "docs/index.html",
+      "docs/installation/content.js"
+    ]
+  },
+  "slides": {
+    "themes": [
+      "blue",
+      "forest"
+    ],
+    "slidesPerTheme": 44,
+    "desktop": true,
+    "mobile": true,
+    "offline": true,
+    "bothContentFilesMatch": true
+  },
+  "pages": [
+    {
+      "url": "https://coollinyoung.github.io/pcps-mypad-standalone/",
+      "bytes": 6108,
+      "sha256": "5c56fc750838850405d83c4dc518e6b56447f3943e3d08f1503bac2fdafe775d"
+    },
+    {
+      "url": "https://coollinyoung.github.io/pcps-mypad-standalone/installation/",
+      "bytes": 9938,
+      "sha256": "74fe9c240713271c95ea8df87a467ad2aa30140aeec3820b882fadaa24e3ed2a"
+    },
+    {
+      "url": "https://coollinyoung.github.io/pcps-mypad-standalone/installation/content.js",
+      "bytes": 35410,
+      "sha256": "b7532f6406ddfb62e953fafbace5a51c820503d322d2c5cd043c22d02d08e720"
+    },
+    {
+      "url": "https://coollinyoung.github.io/pcps-mypad-standalone/installation/blue.html",
+      "bytes": 3068,
+      "sha256": "f8c7f705414538d84ce5c73bc8ebe731788169a382add4686a0f69e1988c852a"
+    },
+    {
+      "url": "https://coollinyoung.github.io/pcps-mypad-standalone/installation/forest.html",
+      "bytes": 3068,
+      "sha256": "332ced6a8f79475282ebf7d0ba57450dbe73807752253d278a74359eb4e217fd"
+    }
+  ],
+  "raw": [
+    {
+      "url": "https://raw.githubusercontent.com/coollinyoung/pcps-mypad-standalone/main/README.md",
+      "bytes": 6811,
+      "sha256": "bac5f6df6178bd113093bae71cd56848e5b96e7ebf7c67d6b379ba7574e160a8"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/coollinyoung/pcps-mypad-standalone/main/docs/AI-HANDOFF-PROMPT.md",
+      "bytes": 12797,
+      "sha256": "3aeb4d982559e78636e670f1a21abbb4755c957af45857933fa194c43b95b94c"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/coollinyoung/pcps-mypad-standalone/main/docs/AI-HANDOFF.md",
+      "bytes": 35583,
+      "sha256": "6ea699d1170a6805369de6cc8e9d524185f7ffd71629e538fbffcda76ff8f288"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/coollinyoung/pcps-mypad-standalone/main/docs/FINAL-DELIVERY-v1.0.12.md",
+      "bytes": 6605,
+      "sha256": "b873bba9535090e042ed90575f6e64f7f44571b3643f3095e7a7d97591da96e1"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/coollinyoung/pcps-mypad-standalone/main/docs/releases/v1.0.12-validation.json",
+      "bytes": 1868,
+      "sha256": "08bdf2b9fd1cbfa38438bbf96bad4d0eee04d51bc4c4dee14fb9dfce88809687"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/coollinyoung/pcps-mypad-standalone/main/docs/releases/v1.0.12.md",
+      "bytes": 2514,
+      "sha256": "7b3e3607a444859872c333e801088d6fe1c2a763fdc837e3f258ce2ec03a84e9"
+    }
+  ],
+  "browser": {
+    "desktop": true,
+    "mobile": true,
+    "simulatedIdentity": true,
+    "whiteStrip": false,
+    "layoutShift": false,
+    "postRetainedOnReload": true,
+    "dismissibleErrors": true
+  },
+  "authenticode": false,
+  "installedViaNsis": false,
+  "realStudentCrossDevice": "skipped",
+  "ilovecoollin": "stopped",
+  "notes": "The receipt was created after public verification and is excluded from the release archive."
+}
