@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
+import { orderedVisiblePosts } from '../src/web/post-viewer.js';
 import * as C from '../src/web/bundle.js';
 import { shareSnapshot } from '../src/web/share-data.js';
 import { validateTeacherCourse, TEACHER_COURSE_FORMAT } from '../src/web/teacher-course.js';
@@ -71,6 +72,11 @@ test('teacher ZIP validation preserves valid widths and rejects custom CSS value
     board.postWidth = value;
     assert.equal(validateTeacherCourse(data).board.postWidth, value);
   }
+  board.boardLayout = 'wall';
+  assert.equal(validateTeacherCourse(data).board.boardLayout, 'wall');
+  board.boardLayout = 'invalid';
+  assert.throws(() => validateTeacherCourse(data));
+  delete board.boardLayout;
   board.boardFont = 'kai';
   assert.equal(validateTeacherCourse(data).board.boardFont, 'kai');
   board.boardFont = 'other';
@@ -109,4 +115,54 @@ test('the teacher font is shared, validated and carried by copies and courses', 
     assert.equal(C.buildCourseBoard(manifest, b, owner, id(), '舊課程', now).boardFont, 'default');
     assert.throws(() => C.buildCourseBoard({ ...manifest, boardFont: 'custom' }, b, owner, id(), '錯誤', now));
   }
+});
+
+test('layout is shared, revisioned and retained by copies, imports and older clients', () => {
+  const b = C.createBoard(owner, now);
+  C.joinBoard(b, pupil, now);
+  delete b.boardLayout;
+  const get = () => C.publicBoard(b, pupil).appearance.boardLayout;
+  const set = (boardLayout) => ({ ...request(b, 'standard'), boardLayout });
+  assert.equal(get(), 'columns');
+  assert.throws(() => C.setBoardAppearance(b, pupil, set('wall')), { code: 'FORBIDDEN' });
+  for (const invalid of ['custom', 0, null, ['wall'], '']) {
+    assert.throws(() => C.setBoardAppearance(b, owner, set(invalid)), { code: 'INVALID_INPUT' });
+  }
+  const stale = set('table');
+  const sections = structuredClone(b.sections);
+  for (const value of ['wall', 'table', 'timeline', 'columns']) {
+    const input = set(value);
+    assert.equal(C.setBoardAppearance(b, owner, input).changed, true);
+    assert.equal(get(), value);
+    assert.equal(C.setBoardAppearance(b, owner, input).changed, false);
+    assert.throws(() => C.setBoardAppearance(b, owner, { ...input, boardLayout: value === 'table' ? 'wall' : 'table' }),
+      { code: 'OPERATION_CONFLICT' });
+    assert.throws(() => C.setBoardAppearance(b, owner, stale), { code: 'APPEARANCE_CONFLICT' });
+    C.setBoardAppearance(b, owner, { ...request(b, 'wide'), title: '更名 ' + value });
+    assert.equal(get(), value);
+    const copy = C.cloneTeachingBoard(b, owner, { operationId: id(), baseVersion: b.version, title: '副本' }, now);
+    const manifest = C.courseSnapshot(b, owner).manifest;
+    assert.equal(copy.boardLayout, value);
+    assert.equal(C.buildCourseBoard(manifest, b, owner, id(), '匯入', now).boardLayout, value);
+    assert.equal(shareSnapshot(C.publicBoard(b, owner)).appearance.boardLayout, value);
+    delete manifest.boardLayout;
+    assert.equal(C.buildCourseBoard(manifest, b, owner, id(), '舊課程', now).boardLayout, 'columns');
+    assert.throws(() => C.buildCourseBoard({ ...manifest, boardLayout: 'bad' }, b, owner, id(), '錯誤', now));
+  }
+  assert.deepEqual(b.sections, sections);
+});
+
+test('timeline and viewer keep section order, omit hidden sections and never mutate post order', () => {
+  const board = { sections: [{id: 'a'}, {id: 'b'}], appearance: {boardLayout: 'timeline'}, posts: [
+    {id: 'late', sectionId: 'a', createdAt: '2026-12-12T12:00:00Z', pinned: true},
+    {id: 'unknown', sectionId: 'a'},
+    {id: 'hidden', sectionId: 'c'},
+    {id: 'next', sectionId: 'b', createdAt: '2026-01-01T00:00:00Z'},
+    {id: 'early', sectionId: 'a', createdAt: '2026-12-12T08:00:00+08:00'},
+  ]};
+  const original = structuredClone(board.posts);
+  assert.deepEqual(orderedVisiblePosts(board).map(p => p.id), ['early', 'late', 'unknown', 'next']);
+  board.appearance.boardLayout = 'columns';
+  assert.deepEqual(orderedVisiblePosts(board).map(p => p.id), ['late', 'unknown', 'early', 'next']);
+  assert.deepEqual(board.posts, original);
 });

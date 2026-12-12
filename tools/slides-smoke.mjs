@@ -20,7 +20,7 @@ try {
     await page.route(/^https?:/, (route) => route.abort()); // 驗證教學本身離線仍可讀。
     await page.goto(pathToFileURL(path.join(directory, theme + ".html")).href);
     const count = await page.locator(".slide").count();
-    assert.equal(count, 43);
+    assert.equal(count, 44);
     for (const width of [1440, 390]) {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
       for (let n = 1; n <= count; n++) {

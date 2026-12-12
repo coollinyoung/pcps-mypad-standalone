@@ -6,7 +6,7 @@
  */
 import { postVisibleAt } from './post-time.js';
 import { pinnedFirst } from './post-highlights.js';
-import { normalizeBackgroundTheme, normalizeBoardFont } from './backgrounds.js';
+import { normalizeBackgroundTheme, normalizeBoardLayout, normalizeBoardFont } from './backgrounds.js';
 import { zipSync, strToU8 } from 'fflate';
 
 export const escapeXML = (value) =>
@@ -83,6 +83,7 @@ export function shareSnapshot(board) {
             ? { theme: normalizeBackgroundTheme(board.appearance.theme) || { type: 'default' } }
             : {}),
           boardFont: normalizeBoardFont(board.appearance.boardFont) || 'default',
+          boardLayout: normalizeBoardLayout(board.appearance.boardLayout) || 'columns',
           postWidth: board.appearance.postWidth === 'standard' ? 'standard' : 'wide',
           revision: board.appearance.revision,
           background: board.appearance.background

@@ -707,3 +707,108 @@ test("browser: teacher schedules and reopens a post, student wall updates at bot
   assert.equal(call("getBoard", [], student).posts[0].body, "課程解答");
   assert.deepEqual(errors, []);
 });
+
+test("browser: all four layouts work and the menu stays on the right", async t => {
+  const { service, call, pageFor } = await browserFixture(t);
+  const page = await pageFor(teacher), url = service.localUrl + "?view=board";
+  for (const [sectionId,title] of [["share","自然觀察"],["share","第二組的紀錄"],["question","分享與討論"]]) {
+    call("submitPost", [{operationId: operation(),sectionId,title,body:"討論今天的課程內容，記錄你的觀察與發現。"}]);
+  }
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const $ = selector => page.locator(selector);
+  await page.goto(url);
+  await $('#section-share .card').first().waitFor();
+  const ids = () => $('#board .card').evaluateAll(nodes => nodes.map(n => n.dataset.postId));
+  const original = await ids();
+  assert.ok(original.length > 1);
+  const tab = name => $('[data-settings-page="' + name + '"]');
+  const select = async layout => {
+    await $('#boardLayout-' + layout).check();
+    await $('#board[data-layout="' + layout + '"]').waitFor();
+    await $('#appearanceStatus').filter({hasText: '已保存'}).waitFor();
+    assert.deepEqual((await ids()).sort(), [...original].sort());
+  };
+  await $('#menuButton').click();
+  for (const width of [1440, 1130, 768, 390]) {
+    await page.setViewportSize({width, height: 900});
+    const qr = await $('#classAccessLabel').evaluate(el => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const btn = el.closest('button');
+      return { lines: range.getClientRects().length, clipped: btn.scrollWidth > btn.clientWidth + 1 };
+    });
+    assert.deepEqual(qr, { lines: 1, clipped: false });
+    let prev;
+    for (const name of ['features','schedule','tools','classroom','account','appearance']) {
+      await tab(name).click();
+      const box = await $('#functionDrawer').boundingBox();
+      assert.ok(width - (box.x + box.width) <= width * .021);
+      if (prev) assert.deepEqual(box, prev);
+      prev = box;
+    }
+    const fits = await $('.drawer-body').evaluate(n => n.scrollWidth <= n.clientWidth + 1);
+    assert.ok(fits, 'appearance overflow ' + width);
+  }
+  await page.setViewportSize({width: 1440, height: 900});
+  for (const layout of ['wall','table','timeline','columns']) {
+    await select(layout);
+    if (layout === 'wall') assert.equal(await $('.wall-posts .wall-section-name').count(), original.length);
+    if (layout === 'table') {
+      assert.equal(await $('.card[role="row"]').count(), original.length);
+      assert.ok(await $('#section-share [role="table"]').isVisible());
+      assert.equal(await $('#section-share [role="columnheader"]').count(), 5);
+    }
+    if (layout === 'timeline') assert.equal(await $('.timeline-date').count(), original.length);
+    await $('#closeDrawer').click();
+    if (layout === 'timeline') {
+      await page.setViewportSize({width:390,height:844});
+      const step = await $('.timeline-entry').first().evaluate(el => el.getBoundingClientRect().width + 20);
+      await $('#boardScrollRight').click();
+      await page.waitForFunction(x => Math.abs(document.getElementById('board').scrollLeft - x) < 2, step);
+      await $('#boardScrollLeft').click();
+      await page.waitForFunction(() => document.getElementById('board').scrollLeft < 2);
+      await page.setViewportSize({width:1440,height:900});
+    }
+    await $('#board .card .post-open').first().click();
+    await $('#postViewer').waitFor();
+    assert.equal(await $('#postViewerCard .post-open:visible').count(), 0);
+    assert.ok(await $('#postViewerCard').evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+    await $('#closePostViewer').click();
+    await $('#menuButton').click();
+    await tab('appearance').click();
+  }
+  assert.deepEqual(await ids(), original);
+  await tab('tools').click();
+  await $('#sectionVisibilityButton').click();
+  await $('#manageSectionDialog').waitFor();
+  const panel = await $('#manageSectionDialog').boundingBox();
+  assert.ok(Math.abs(1440 - panel.x - panel.width - 1440 * .02) <= 1);
+  await page.keyboard.press('Escape');
+  await $('#manageSectionDialog').waitFor({state:'hidden'});
+  assert.deepEqual(errors, []);
+  await $('#section-share .column-menu summary').click();
+  await page.getByRole("button", { name: "隱藏欄位", exact: true }).click();
+  await $('#section-share').waitFor({state:'detached'});
+  await $('#menuButton').click();
+  await tab('appearance').click();
+  for (const layout of ['wall','timeline','table']) {
+    await $('#boardLayout-' + layout).check();
+    await $('#board[data-layout="' + layout + '"]').waitFor();
+    await $('#appearanceStatus').filter({hasText:'已保存'}).waitFor();
+    assert.equal(await $('#board .card').count(), 1);
+    assert.equal(await $('#board .card h3').first().innerText(), '分享與討論');
+  }
+  await page.reload();
+  await $('#board[data-layout="table"] #section-question .card').first().waitFor();
+  const learner = await pageFor(student);
+  await learner.goto(url);
+  await learner.locator('#board[data-layout="table"] #section-question .card').first().waitFor();
+  assert.equal(await learner.locator('#board .card').count(), 1);
+  await learner.locator('#menuButton').click();
+  assert.equal(await learner.locator('[data-settings-page="appearance"]').isHidden(), true);
+  assert.equal(call('getBoard', [], student).appearance.boardLayout, 'table');
+  assert.equal(service.store.board('').data.posts.length, original.length);
+  assert.deepEqual(errors, []);
+});

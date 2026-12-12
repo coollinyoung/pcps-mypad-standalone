@@ -4,7 +4,7 @@
  * 關閉時釋放媒體資源、還原焦點與捲動；在全螢幕看板內開啟時保留外層狀態。
  * 閱讀索引：README.md、docs/ARCHITECTURE.md；沿用 MyPad 共用資料規則，Windows 持久化見 src/server。
  */
-import { pinnedFirst } from './post-highlights.js';
+import { sectionPosts } from './board-layout.js';
 import { youtubeVideos, youtubeEmbedUrl } from './youtube.js';
 const postMedia = (post) => [...(post?.attachments || []), ...youtubeVideos(post)];
 export const previewKind = (asset) =>
@@ -18,7 +18,7 @@ export const previewKind = (asset) =>
  */
 export function orderedVisiblePosts(board) {
   return (board?.sections || []).flatMap((s) =>
-    pinnedFirst((board.posts || []).filter((p) => p.sectionId === s.id)),
+    sectionPosts(board.posts || [], s.id, board.appearance?.boardLayout),
   );
 }
 /**

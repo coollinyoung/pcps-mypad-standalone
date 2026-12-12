@@ -4,7 +4,7 @@
  * 只複製教學內容與設定；學生名單、投票紀錄、文字雲答案及抽籤歷史不沿用。這裡暫留的來源 fileId 不得直接對外發布。
  * 閱讀索引：README.md、docs/ARCHITECTURE.md；沿用 MyPad 共用資料規則，Windows 持久化見 src/server。
  */
-import { normalizeBoardFont } from "./backgrounds.js";
+import { normalizeBoardLayout, normalizeBoardFont } from "./backgrounds.js";
 import { cloneStickyNotes } from "./sticky-board.js";
 import {
   checkBoard,
@@ -71,6 +71,7 @@ export function cloneTeachingBoard(source, identity, raw, now) {
   next.appearanceRevision = 1;
   next.postWidth = boardPostWidth(source);
   next.boardFont = normalizeBoardFont(source.boardFont) || "default";
+  next.boardLayout = normalizeBoardLayout(source.boardLayout) || "columns";
   if (source.backgroundTheme)
     next.backgroundTheme = JSON.parse(JSON.stringify(source.backgroundTheme));
   // Preserve the teaching layout's group labels/restrictions, never student assignments.

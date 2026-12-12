@@ -495,6 +495,24 @@
                     placeholder="說明這個看板的用途或活動規則"
                   ></textarea>
                 </label>
+                <fieldset class="board-layout-choice" aria-describedby="boardLayoutHint">
+                  <legend>版面配置</legend>
+                  <div class="board-layout-options">
+                    <label><input id="boardLayout-columns" type="radio" name="boardLayout" value="columns" checked>
+                      <span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h7v16H3zM14 4h7v16h-7zM4 8h5m6 0h5"/></svg>欄位</span>
+                    </label>
+                    <label><input id="boardLayout-wall" type="radio" name="boardLayout" value="wall">
+                      <span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h7v6H3zM3 14h7v6H3zM14 4h7v10h-7zM14 18h7v2h-7z"/></svg>電子牆</span>
+                    </label>
+                    <label><input id="boardLayout-table" type="radio" name="boardLayout" value="table">
+                      <span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h20v16H2zM2 9h20M2 14h20M9 4v16"/></svg>表格</span>
+                    </label>
+                    <label><input id="boardLayout-timeline" type="radio" name="boardLayout" value="timeline">
+                      <span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M2 17h20M6 14v6m12-6v6M2 4h8v6H2zM14 6h8v4h-8z"/></svg>時間軸</span>
+                    </label>
+                  </div>
+                  <small id="boardLayoutHint"></small>
+                </fieldset>
                 <div class="post-width-setting">
                   <div>
                     <strong id="postWidthLabel">貼文寬度</strong>

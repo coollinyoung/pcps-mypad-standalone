@@ -193,7 +193,7 @@ export function setupSections({ context, api, id, apply, refresh, render, tell, 
       if (focusedSection)
         [...document.querySelectorAll('.column')]
           .find((c) => c.dataset.sectionId === focusedSection)
-          ?.querySelector('.column-drag-handle')
+          ?.querySelector('.column-drag-handle, .column-menu summary')
           ?.focus({ preventScroll: true });
       if (input.action === 'visibility') {
         const hidden = result.board.sectionVisibility.filter((s) => s.hidden).length;
@@ -235,7 +235,7 @@ export function setupSections({ context, api, id, apply, refresh, render, tell, 
     [order[at], order[to]] = [order[to], order[at]];
     commit({ action: 'reorder', order, baseRevision: b.sectionsRevision, operationId: id() });
   }
-  function decorate(head, col, section, index) {
+  function decorate(head, col, section, index, layout = 'columns') {
     if (!teacher()) return;
     col.dataset.sectionId = section.id;
     const grip = element('button', 'column-drag-handle', '⠿');
@@ -272,10 +272,12 @@ export function setupSections({ context, api, id, apply, refresh, render, tell, 
       actions.append(button);
     }
     menu.append(actions);
-    head.prepend(grip);
+    // 拖曳的落點依水平欄位計算。其他版面使用選單調整原欄位順序。
+    const draggable = layout === 'columns';
+    if (draggable) head.prepend(grip);
     head.append(menu);
     head.classList.add('column-header-editable');
-    head.addEventListener('pointerdown', (e) => startDrag(e, head, col, section));
+    if (draggable) head.addEventListener('pointerdown', (e) => startDrag(e, head, col, section));
   }
   function clearDrag() {
     cancelAnimationFrame(frame);

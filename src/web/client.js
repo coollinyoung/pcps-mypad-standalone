@@ -20,7 +20,7 @@ import {
   activityNow,
 } from "./activity-time.js";
 import { setupPeerReview } from "./peer-review-client.js";
-import { pinnedFirst } from "./post-highlights.js";
+import { sectionPosts, layoutCard, layoutSection, finishLayout } from "./board-layout.js";
 import { setupPostHighlights } from "./post-highlights-client.js";
 import { createContentTimestamps, formatContentTime } from "./content-time.js";
 import { setupGroups } from "./groups-client.js";
@@ -1095,6 +1095,7 @@ function render(force = false) {
   responseUI.capture();
   state.renderedVersion = b.version;
   state.renderedIdentity = state.identity.sub;
+  const layout = document.body.dataset.boardLayout || "columns";
   const selected = $("postSection").value,
     jump = $("sectionJump").value,
     savedBoardScroll = $("board").scrollLeft,
@@ -1128,13 +1129,13 @@ function render(force = false) {
     const col = el("section", "column");
     col.id = "section-" + s.id;
     col.dataset.sectionId = s.id;
-    const posts = pinnedFirst(b.posts.filter((p) => p.sectionId === s.id)),
+    const posts = sectionPosts(b.posts, s.id, layout),
       head = el("div", "column-header");
     head.append(
       el("h2", "", s.name),
       el("span", "count", String(posts.length)),
     );
-    sectionUI.decorate(head, col, s, index);
+    sectionUI.decorate(head, col, s, index, layout);
     copyUI.section(head, s);
     groupsUI.decorate(head, s);
     col.append(head);
@@ -1162,7 +1163,7 @@ function render(force = false) {
     const cards = el("div", "cards");
     cards.dataset.section = s.id;
     posts.forEach((p) => {
-      const card = el("article", "card");
+      const card = el(layout === "table" ? "div" : "article", "card");
       card.dataset.color = p.color || "ink";
       appendTimeBadge(card, p, el);
       if (p.isMine) {
@@ -1277,16 +1278,16 @@ function render(force = false) {
         });
         card.append(actions);
       }
-      postUI.decorate(card, p);
+      postUI.decorate(card, p, layout);
       highlightUI.decorate(card, p);
       copyUI.post(card, p);
       responseUI.decorate(card, p);
       postViewerUI.decorate(card, p);
-      cards.append(card);
+      cards.append(layoutCard(layout, card, s, p));
     });
     if (!posts.length)
       cards.append(el("div", "empty", "讓第一個想法，從你開始。"));
-    col.append(cards);
+    layoutSection(layout, col, cards, s);
     $("board").append(col);
     cards.scrollTop = scroll[s.id] || 0;
   });
@@ -1304,15 +1305,17 @@ function render(force = false) {
     $("board").append(slot);
   }
   $("board").scrollLeft = savedBoardScroll;
+  finishLayout($("board"), layout);
   if (
     state.revealSectionId &&
     b.sections.some((s) => s.id === state.revealSectionId)
   ) {
-    $("board").scrollTo({ left: $("board").scrollWidth, behavior: "instant" });
+    if (layout === "columns") $("board").scrollTo({ left: $("board").scrollWidth, behavior: "instant" });
     const heading = document
       .getElementById("section-" + state.revealSectionId)
       ?.querySelector("h2");
     if (heading) {
+      if (layout !== "columns") heading.scrollIntoView({ block: "nearest", inline: "start" });
       heading.tabIndex = -1;
       heading.focus({ preventScroll: true });
     }
@@ -2757,6 +2760,12 @@ const shareUI = setupSharing({
 const appearanceUI = setupAppearance({
   tell,
   refreshScroll: boardScroll.refresh,
+  // 外觀草稿立即預覽。同步資料時若已畫好同一版面，不需重建卡片。
+  refreshLayout: () => queueMicrotask(() => {
+    const board = $("board");
+    if (!board.hidden && state.board && document.body.dataset.boardLayout &&
+        board.dataset.layout !== document.body.dataset.boardLayout) render(true);
+  }),
   api,
   id,
   store,

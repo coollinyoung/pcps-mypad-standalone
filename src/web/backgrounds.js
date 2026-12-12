@@ -6,6 +6,12 @@
  */
 import { ART_BACKGROUNDS } from './background-art.js';
 
+// 僅儲存已知版面代號。沒有版面設定的舊看板保留原有欄位排列。
+export const BOARD_LAYOUTS = ['columns', 'wall', 'table', 'timeline'];
+export function normalizeBoardLayout(value) {
+  return BOARD_LAYOUTS.includes(value) ? value : null;
+}
+
 // 看板只保存字型代號，實際顯示由本機字型與 CSS 候補順序決定。
 export const BOARD_FONTS = ['default', 'hei', 'ming', 'kai'];
 export function normalizeBoardFont(value) {

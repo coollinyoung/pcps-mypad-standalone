@@ -105,7 +105,7 @@ export function setupPostMovement({ context, api, id, apply, refresh, render, te
         (c) => c.dataset.postId === p.id,
       );
       card?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
-      card?.querySelector('.post-drag-handle')?.focus({ preventScroll: true });
+      card?.querySelector('.post-drag-handle, .post-menu summary')?.focus({ preventScroll: true });
       card?.classList.add('post-move-saved');
       setTimeout(() => card?.classList.remove('post-move-saved'), 1500);
       tell('貼文位置已儲存；內容、審核狀態與投票不變。');
@@ -148,27 +148,31 @@ export function setupPostMovement({ context, api, id, apply, refresh, render, te
       target = sections[at + direction];
     if (target) commit(p, plan(p, target.id));
   }
-  function decorate(card, p) {
+  function decorate(card, p, layout = 'columns') {
     card.dataset.postId = p.id;
     card.dataset.pinned = String(p.pinned === true);
     if (!canMove(p)) return;
-    const grip = element('button', 'post-drag-handle post-move-control', '⠿');
-    grip.type = 'button';
-    grip.disabled = busy;
-    grip.setAttribute('aria-label', '移動貼文：' + p.title);
-    grip.title = '拖曳排序或移至其他欄；方向鍵移動，Enter 開啟選單';
-    grip.onkeydown = (e) => {
-      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
-        e.preventDefault();
-        if (e.key === 'ArrowUp' || e.key === 'ArrowDown') step(p, e.key === 'ArrowUp' ? -1 : 1);
-        else adjacent(p, e.key === 'ArrowLeft' ? -1 : 1);
-      }
-    };
-    grip.onclick = (e) => {
-      if (e.detail === 0) open(p);
-    };
-    card.prepend(grip);
-    card.classList.add('post-movable');
+    let grip;
+    if (layout === 'columns') {
+      grip = element('button', 'post-drag-handle post-move-control', '⠿');
+      grip.type = 'button';
+      grip.disabled = busy;
+      grip.setAttribute('aria-label', '移動貼文：' + p.title);
+      grip.title = '拖曳排序或移至其他欄；方向鍵移動，Enter 開啟選單';
+      grip.onkeydown = (e) => {
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+          e.preventDefault();
+          if (e.key === 'ArrowUp' || e.key === 'ArrowDown') step(p, e.key === 'ArrowUp' ? -1 : 1);
+          else adjacent(p, e.key === 'ArrowLeft' ? -1 : 1);
+        }
+      };
+      grip.onclick = (e) => {
+        if (e.detail === 0) open(p);
+      };
+      card.prepend(grip);
+      card.classList.add('post-movable');
+      card.addEventListener('pointerdown', (e) => start(e, card, p));
+    }
     let menu = card.querySelector('.post-menu'),
       actions = card.querySelector('.post-menu-actions');
     if (!menu) {
@@ -177,15 +181,17 @@ export function setupPostMovement({ context, api, id, apply, refresh, render, te
       summary.setAttribute('aria-label', '貼文選單：' + p.title);
       actions = element('div', 'post-menu-actions');
       menu.append(summary, actions);
-      grip.after(menu);
+      if (grip) grip.after(menu);
+      else card.prepend(menu);
     }
     const posts = visiblePosts(p.sectionId, p.pinned),
       at = posts.findIndex((x) => x.id === p.id);
-    for (const [text, fn, unavailable] of [
+    const moves = layout === 'timeline' ? [] : [
       ['向上移動', () => step(p, -1), at === 0],
       ['向下移動', () => step(p, 1), at === posts.length - 1],
-      ['移動貼文…', () => open(p), false],
-    ]) {
+    ];
+    moves.push(['移動貼文…', () => open(p), false]);
+    for (const [text, fn, unavailable] of moves) {
       const button = element('button', 'post-move-control', text);
       button.type = 'button';
       button.dataset.unavailable = String(unavailable);
@@ -196,7 +202,6 @@ export function setupPostMovement({ context, api, id, apply, refresh, render, te
       };
       actions.append(button);
     }
-    card.addEventListener('pointerdown', (e) => start(e, card, p));
   }
   function clearMarks() {
     document

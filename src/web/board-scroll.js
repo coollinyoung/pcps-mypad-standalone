@@ -54,11 +54,14 @@ export function setupBoardScroll({ board, dock, track, spacer, previous, next })
     },
     { passive: true },
   );
-  const step = () =>
-    Math.min(
-      board.clientWidth,
-      (board.querySelector('.column')?.getBoundingClientRect().width || 320) + 24,
-    );
+  const step = () => {
+    // 時間軸的每一欄含多張貼文，左右鍵一次前進一張。
+    const entry = board.querySelector('.timeline-entry');
+    const item = entry || board.querySelector('.column');
+    const width = item?.getBoundingClientRect().width || 320;
+    const gap = entry ? 20 * width / (entry.offsetWidth || width) : 24;
+    return Math.min(board.clientWidth, width + gap);
+  };
   previous.onclick = () => {
     board.scrollLeft -= step();
   };
