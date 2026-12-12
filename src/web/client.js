@@ -60,6 +60,7 @@ import { setupSections } from "./section-client.js";
 import { setupPostMovement } from "./post-move-client.js";
 import { setupResponses } from "./responses-client.js";
 import { createBoardPolling } from "./board-polling.js";
+import { createBoardMessage } from "./board-message.js";
 import { setupCopying } from "./copy-client.js";
 import { setupBoardCopies } from "./board-copy-client.js";
 import { backgroundPhotos } from "./background-photos.js";
@@ -171,14 +172,7 @@ async function sendAPI(name, ...args) {
     throw result.error || { message: "連線中斷，請保留草稿重試。" };
   return result.value;
 }
-/**
- * tell：顯示主要操作訊息，區分一般提示與錯誤。
- */
-function tell(message, error = false) {
-  $("message").hidden = !message;
-  $("message").textContent = message || "";
-  $("message").classList.toggle("error", error);
-}
+const tell = createBoardMessage($("boardFeedback"));
 /**
  * handle：統一處理 RPC 錯誤，包含登入失效時的畫面與身分清理。
  */
@@ -2234,7 +2228,7 @@ $("copyCodeButton").onclick = async () => {
     await navigator.clipboard.writeText(state.board.joinCode);
     tell("已複製班級代碼。");
   } catch {
-    tell("班級代碼：" + state.board.joinCode);
+    tell("班級代碼：" + state.board.joinCode, false, { needsAction: true });
   }
 };
 document.addEventListener("keydown", (e) => {
