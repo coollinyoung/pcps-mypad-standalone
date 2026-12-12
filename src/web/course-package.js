@@ -17,7 +17,7 @@ import {
   fail,
   fileMetadata,
 } from "./core.js";
-import { normalizeBackgroundTheme, normalizeBoardFont } from "./backgrounds.js";
+import { normalizeBackgroundTheme, normalizeBoardLayout, normalizeBoardFont } from "./backgrounds.js";
 import { FEATURE_KEYS } from "./feature-settings.js";
 import { stickySize, validStickyRect, STICKY_COLORS } from "./sticky-layout.js";
 
@@ -73,6 +73,7 @@ export function courseSnapshot(board, identity) {
     sections,
     postWidth: boardPostWidth(board),
     boardFont: normalizeBoardFont(board.boardFont) || "default",
+    boardLayout: normalizeBoardLayout(board.boardLayout) || "columns",
     backgroundTheme: normalizeBackgroundTheme(board.backgroundTheme) || {
       type: bg ? "upload" : "default",
     },
@@ -196,6 +197,7 @@ export function validateCourse(raw) {
         return key;
       };
     if (raw.boardFont !== undefined && !normalizeBoardFont(raw.boardFont)) bad();
+    if (raw.boardLayout !== undefined && !normalizeBoardLayout(raw.boardLayout)) bad();
     if (raw.postWidth !== undefined && !["standard", "wide"].includes(raw.postWidth)) bad();
     const theme = field("背景樣式", () => {
       const theme = normalizeBackgroundTheme(raw.backgroundTheme);
@@ -287,6 +289,7 @@ export function validateCourse(raw) {
       sections,
       postWidth: boardPostWidth(raw),
       boardFont: normalizeBoardFont(raw.boardFont) || "default",
+      boardLayout: normalizeBoardLayout(raw.boardLayout) || "columns",
       backgroundTheme: theme,
       background,
       moderationRequired: bool(raw.moderationRequired),
@@ -407,6 +410,7 @@ export function buildCourseBoard(
   b.interactions = m.interactions;
   b.postWidth = m.postWidth;
   b.boardFont = m.boardFont;
+  b.boardLayout = m.boardLayout;
   b.backgroundTheme = m.backgroundTheme;
   b.appearanceRevision = 1;
   b.backgroundId = m.background

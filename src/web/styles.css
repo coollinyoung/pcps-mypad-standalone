@@ -209,15 +209,15 @@ textarea {
 body[data-post-width="standard"] {
   --post-width: min(230px, 83vw);
 }
-body[data-post-width="standard"] .column .card {
+body[data-post-width="standard"] :is(.column, .wall-posts) .card {
   min-width: 0;
   padding: 14px 12px;
 }
 body[data-post-width="standard"] .column .cards {
   grid-template-columns: minmax(0, 1fr);
 }
-body[data-post-width="standard"] .column .card-actions,
-body[data-post-width="standard"] .column .response-bar {
+body[data-post-width="standard"] :is(.column, .wall-posts) .card-actions,
+body[data-post-width="standard"] :is(.column, .wall-posts) .response-bar {
   flex-wrap: wrap;
 }
 .column {
@@ -254,6 +254,228 @@ body[data-post-width="standard"] .column .response-bar {
   overflow: auto;
   padding: 2px;
 }
+/* 不同版面沿用原本的欄位工具與已授權的貼文。 */
+.board .section-tools .column-header {
+  padding: 10px 12px;
+  min-height: 54px;
+  gap: 7px;
+  margin: 0;
+  cursor: default;
+}
+.section-tools h2 { min-width: 0; flex: 1; }
+.section-tools .add {
+  flex: 0 0 32px;
+  height: 32px;
+  padding: 0;
+  margin: 0;
+  color: #145a57;
+  background: #fffef2;
+  font-size: 1.3rem;
+  border-radius: 9px;
+}
+.section-tools .add:hover { background: #deefeb; }
+.section-tools .scheduled-posts { margin: 8px 0 0; }
+.board[data-layout="wall"] .section-tools { position: relative; }
+.board[data-layout] .column .section-tools:has(details[open]) { z-index: 4; }
+.board:has(.section-tools .column-menu[open]) { padding-bottom: 300px; }
+
+/* 電子牆的貼文以可用寬度自動分欄，整張卡片一起換欄。 */
+.board[data-layout="wall"] {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.board[data-layout="wall"] .add-column-slot { flex-basis: 130px; }
+.board[data-layout="wall"] .add-column-button { min-height: 54px; }
+.wall-posts {
+  flex: 0 0 100%;
+  min-width: 0;
+  column-width: var(--post-width, 340px);
+  column-gap: 18px;
+  zoom: var(--board-zoom, 1);
+  padding-top: 6px;
+}
+.wall-posts .card {
+  display: flow-root;
+  break-inside: avoid;
+  margin: 0 0 18px;
+}
+.wall-section-name {
+  display: flow-root;
+  line-height: 30px;
+  font-weight: 600;
+  font-size: .8rem;
+  margin-bottom: 8px;
+  opacity: .8;
+  overflow-wrap: anywhere;
+}
+.wall-posts .card:has(.post-menu[open]) {
+  position: relative;
+  z-index: 3;
+  min-height: 338px;
+}
+
+/* 表格每篇一列，每個區段共用相同欄寬與看板的水平捲軸。 */
+.board[data-layout="table"] {
+  flex-direction: column;
+  gap: 32px;
+}
+.board[data-layout="table"] .column {
+  --cell-size: var(--post-width, 340px);
+  width: max(100%, 450px + 3 * var(--cell-size));
+}
+.board[data-layout="table"] .section-tools {
+  position: sticky;
+  left: 0;
+  width: min(370px, 88vw);
+  margin-bottom: 12px;
+  z-index: 2;
+}
+.board[data-layout="table"] .cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  padding: 0;
+  max-height: none;
+  overflow: visible;
+}
+.board .board-table-row {
+  display: grid;
+  grid-template-columns: 182px repeat(3, minmax(var(--cell-size), 1fr)) minmax(268px, 1fr);
+  border-radius: 10px;
+}
+.board .cards .board-table-row.card { padding: 0; }
+.board .board-table-row:has(.post-menu[open]) { z-index: 3; }
+.board[data-layout="table"]:has(.post-menu[open]) { padding-bottom: 290px; }
+.board-table-head {
+  color: #f7fffd;
+  background: #173f40;
+  font-size: .9rem;
+  font-weight: 600;
+}
+.board .board-table-cell {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding: 13px 15px;
+}
+.board .board-table-cell + .board-table-cell { border-left: 1px solid #889a9c55; }
+.board-table-cell .card-meta { margin-top: 0; flex-direction: column; }
+.board-table-cell .card-meta + .card-meta { margin-top: 10px; }
+.board-table-cell .post-responses { margin: 0; padding: 0; border: 0; }
+.board-table-cell > :first-child { margin-top: 0; }
+.board-table-cell > :last-child { margin-bottom: 0; }
+.cell-empty { opacity: .5; }
+.board[data-layout="table"] .add-column-slot { flex: 0 0 auto; width: 180px; }
+
+/* 時間軸依欄位向右延伸，卡片的日期節點在同一條線上。 */
+.board[data-layout="timeline"] {
+  align-items: flex-end;
+  gap: 0;
+  --rail: #286465;
+}
+.board[data-layout="timeline"] .column {
+  display: flex;
+  align-items: flex-end;
+  width: max-content;
+  position: relative;
+  gap: 20px;
+  padding: 0 20px 0 0;
+}
+.board[data-layout="timeline"] .column::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 44px;
+  border-top: 3px dashed var(--rail);
+  filter: drop-shadow(0 1px 1px white);
+}
+.board[data-layout="timeline"] .section-tools {
+  position: relative;
+  width: min(235px, 80vw);
+  margin-bottom: 18px;
+  align-self: flex-end;
+}
+.board[data-layout="timeline"] .column-header { background: #fff5d4; }
+.board[data-layout="timeline"] .cards {
+  display: flex;
+  align-items: flex-end;
+  gap: 20px;
+  max-height: none;
+  padding: 0;
+  overflow: visible;
+}
+.timeline-entry {
+  width: var(--post-width, min(340px, 84vw));
+  position: relative;
+  padding-bottom: 70px;
+}
+.board[data-layout="timeline"] .cards:has(.empty) { display: none; }
+.timeline-entry::after {
+  content: "";
+  position: absolute;
+  box-sizing: border-box;
+  bottom: 37px;
+  left: calc(50% - 8px);
+  border: 4px solid white;
+  background: var(--rail);
+  box-shadow: 0 0 0 1px var(--rail);
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+}
+.timeline-entry .card {
+  max-height: max(300px, 58vh / var(--board-zoom, 1));
+  overflow: auto;
+}
+.timeline-date {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: .8rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: #204e4e;
+  background: #fffefa;
+}
+.board[data-layout="timeline"] .add-column-slot {
+  align-self: flex-end;
+  margin-bottom: 12px;
+}
+@media (max-width: 680px) {
+  /* 小螢幕將欄名放到時間軸上方，第一張卡片就能完整進入畫面。 */
+  .board[data-layout="timeline"] { align-items: flex-start; }
+  .board[data-layout="timeline"] .column {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .board[data-layout="timeline"] .section-tools {
+    align-self: flex-start;
+    width: var(--post-width, min(340px, 84vw));
+    margin: 0;
+  }
+  .board[data-layout="timeline"] .column::before { display: none; }
+  .board[data-layout="timeline"] .cards {
+    align-items: flex-start;
+    position: relative;
+  }
+  .board[data-layout="timeline"] .cards::before {
+    content: "";
+    position: absolute;
+    inset: 45px -20px auto 0;
+    border-top: 3px dashed var(--rail);
+  }
+  .timeline-entry { padding: 68px 0 0; }
+  .timeline-entry::after { top: 38px; bottom: auto; }
+  .timeline-date { top: 0; bottom: auto; }
+  .board[data-layout="timeline"] .add-column-slot { align-self: flex-start; }
+  .board .board-table-row {
+    grid-template-columns: 124px repeat(3, minmax(var(--cell-size), 1fr)) minmax(268px, 1fr);
+  }
+  .board .board-table-cell { padding: 12px 10px; }
+}
+
 .card {
   background: #202b29;
   color: #fffdf4;
@@ -2947,26 +3169,26 @@ body[data-board-font] :is(.hero-copy, #board, #embedContent, #postViewerCard, #p
 .board-font-options input[value="default"] + span {
   --board-font: "Microsoft JhengHei", system-ui, sans-serif;
 }
-.board-fonts {
+:is(.board-fonts, .board-layout-choice) {
   padding: 0;
   border: 0;
   margin: 0 0 18px;
   min-width: 0;
 }
-.board-fonts legend {
+:is(.board-fonts, .board-layout-choice) legend {
   font-weight: 700;
   margin: 0 0 10px;
   padding: 0;
 }
-.board-font-options {
+:is(.board-font-options, .board-layout-options) {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
 }
-.board-font-options label {
+:is(.board-font-options, .board-layout-options) label {
   position: relative;
 }
-.board-font-options input {
+:is(.board-font-options, .board-layout-options) input {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -2975,7 +3197,7 @@ body[data-board-font] :is(.hero-copy, #board, #embedContent, #postViewerCard, #p
   opacity: 0;
   cursor: pointer;
 }
-.board-font-options span {
+:is(.board-font-options, .board-layout-options) span {
   display: grid;
   justify-items: center;
   gap: 4px;
@@ -2990,27 +3212,29 @@ body[data-board-font] :is(.hero-copy, #board, #embedContent, #postViewerCard, #p
   font-size: 1.4rem;
   line-height: 1.25;
 }
-.board-font-options input:hover + span {
+:is(.board-font-options, .board-layout-options) input:hover + span {
   border-color: var(--teal);
 }
-.board-font-options input:checked + span {
+:is(.board-font-options, .board-layout-options) input:checked + span {
   border-color: var(--teal);
   color: #10595e;
   background: #e3f3f0;
   box-shadow: inset 0 0 0 1px var(--teal);
   font-weight: 700;
 }
-.board-font-options input:focus-visible + span {
+:is(.board-font-options, .board-layout-options) input:focus-visible + span {
   outline: 3px solid #4085cb;
   outline-offset: 2px;
 }
-.board-fonts small {
+:is(.board-fonts, .board-layout-choice) small {
   display: block;
   margin-top: 7px;
   color: #526277;
   font-size: 0.8rem;
   line-height: 1.5;
 }
+.board-layout-options span { white-space: nowrap; }
+.board-layout-options svg { pointer-events: none; }
 .appearance-feedback {
   box-shadow: 0 -10px #f3f5f8;
   position: sticky;
@@ -4768,7 +4992,7 @@ body.sticky-viewing {
 .function-drawer {
   inset: 0;
   margin: auto;
-  width: min(1040px, 96vw);
+  width: min(900px, 96vw);
   height: min(860px, 94dvh);
   max-height: 94dvh;
   border: 1px solid #dce2e9;
@@ -4805,7 +5029,7 @@ body.sticky-viewing {
 }
 .settings-shell {
   display: grid;
-  grid-template-columns: 190px minmax(0, 1fr);
+  grid-template-columns: max(204px, 12.75rem) minmax(0, 1fr);
   min-height: 0;
   flex: 1;
 }
@@ -4858,7 +5082,7 @@ body.sticky-viewing {
   font-weight: 500;
   position: relative;
 }
-.settings-nav button span {
+.settings-nav button span[aria-hidden="true"] {
   font-size: 1.2rem;
   width: 22px;
   text-align: center;
@@ -5020,11 +5244,37 @@ body.sticky-viewing {
     transform: translateY(0);
   }
 }
-/* 在桌機保留至少一欄供老師直接比對寬度。 */
-@media (min-width: 1120px) {
-  .function-drawer:has([data-settings-panel="appearance"]:not([hidden])) {
-    width: min(900px, 98vw - 392px);
+/* 同一組設定共用右側定位，切換分類時保留相同的預覽範圍。 */
+.settings-nav #classAccessButton {
+  gap: 8px;
+  padding-inline: 10px;
+}
+#classAccessLabel {
+  white-space: nowrap;
+  line-height: 1.45;
+}
+@media (min-width: 681px) {
+  .function-drawer,
+  #shareDialog,
+  #manageSectionDialog,
+  #sectionDialog,
+  #sectionArchiveDialog,
+  #groupsDialog,
+  #coTeachersDialog,
+  #courseDialog,
+  #peerReviewDialog,
+  #teacherCourseDialog,
+  #presentationDialog,
+  #teacherDriveDialog,
+  #softwareUpdateDialog,
+  #accountLinksDialog {
     margin-right: 2vw;
+    margin-left: auto;
+  }
+}
+@media (min-width: 1120px) {
+  .function-drawer {
+    width: min(900px, 98vw - 392px);
   }
 }
 @media (max-width: 680px) {

@@ -111,10 +111,12 @@ body.post-viewing {
 .card {
   position: relative;
 }
-.card > h3 {
+.card > h3,
+.board-table-cell > h3 {
   cursor: pointer;
 }
-.card > .post-open {
+.card > .post-open,
+.board-table-cell > .post-open {
   float: right;
   margin: 0 0 7px 6px;
   padding: 4px;
@@ -125,12 +127,14 @@ body.post-viewing {
   font-size: 1.3rem;
   opacity: 0.7;
 }
-.card > .post-open:hover {
+.card > .post-open:hover,
+.board-table-cell > .post-open:hover {
   opacity: 1;
   background: #8882;
 }
 /* 窄欄的拖曳、放大與選單按鈕共用一列，標題保有整行寬度。 */
-body[data-post-width="standard"] .column .card:has(> .post-menu, > .post-drag-handle) > h3 {
+body[data-post-width="standard"] :is(.column, .wall-posts) .card:has(> .post-menu, > .post-drag-handle) > h3,
+.board-table-cell > h3 {
   clear: both;
   text-wrap: balance;
 }
@@ -392,17 +396,19 @@ dialog.post-viewer {
   min-height: 100%;
   padding: 24px;
 }
-.post-viewer-card .card > h3 {
+.post-viewer-card :is(.card, .board-table-cell) > h3 {
   padding: 0;
   font-size: 1.4rem;
   cursor: text;
   user-select: text;
 }
-.post-viewer-card .card > p {
+.post-viewer-card :is(.card, .board-table-cell) > p {
   font-size: 1rem;
   line-height: 1.8;
 }
-.post-viewer-card .card > .post-open,
+.post-viewer-card .board-table-cell { display: contents; }
+.post-viewer-card .cell-empty,
+.post-viewer-card .post-open,
 .post-viewer-card .post-drag-handle,
 .post-viewer-card .post-menu,
 .post-viewer-card .card-attachment,
@@ -425,10 +431,10 @@ dialog.post-viewer {
 .post-viewer-text .post-viewer-card > .card {
   padding: 40px;
 }
-.post-viewer-text .post-viewer-card .card > h3 {
+.post-viewer-text .post-viewer-card :is(.card, .board-table-cell) > h3 {
   font-size: clamp(1.5rem, 3vw, 2.2rem);
 }
-.post-viewer-text .post-viewer-card .card > p {
+.post-viewer-text .post-viewer-card :is(.card, .board-table-cell) > p {
   font-size: 1.2rem;
 }
 @media (max-width: 760px) {

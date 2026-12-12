@@ -1,8 +1,16 @@
 # 板橋國小 MyPad｜Windows 安裝指南
 
-## v1.0.10 正式版｜背景預覽不再變暗
+## v1.0.11 正式版｜四種版面配置、班級 QR 碼與右側設定
 
-**[最終交付清單](FINAL-DELIVERY-v1.0.10.md)** · [下載 Windows 安裝程式](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.10/MyPad-PCPS-Setup-1.0.10-x64.exe) · [正式 Release](https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.10)
+**[最終交付清單](FINAL-DELIVERY-v1.0.11.md)** · [下載 Windows 安裝程式](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.11/MyPad-PCPS-Setup-1.0.11-x64.exe) · [正式 Release](https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.11)
+
+按右上角齒輪，選「看板外觀」→「版面配置」。點選版面即可預覽，等「已保存」出現，全班就會套用同一種版面。
+
+「欄位」可拖曳整理貼文。「電子牆」把各欄貼文排在一起，卡片會標示欄名。「表格」依欄位分組，每篇貼文一列。「時間軸」依欄位展開，各欄按建立時間從左向右排列。
+
+「班級 QR 碼」維持單行。電腦上的設定面板固定在右側，手機小螢幕改用全螢幕，可左右滑動上方分類。
+
+原有看板預設沿用欄位版面。切換版面不會改寫貼文順序，也不會公開隱藏欄位或未到發布時間的貼文。
 
 在「看板外觀」點選背景時，設定視窗不再用遮罩或陰影壓暗看板。視窗旁看到的顏色和亮度，關閉後保持一致。
 
@@ -12,7 +20,7 @@
 
 切換分類只會瀏覽，點選縮圖才會套用並自動儲存，全班同步。滑鼠停留可看名稱。也可在「純色」自訂顏色、在「自訂」上傳圖片，或按「恢復預設背景」。
 
-[110 款背景圖庫教學](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/BACKGROUND-GALLERY.md) · [簡報操作示範](https://coollinyoung.github.io/pcps-mypad-standalone/installation/blue.html#42)
+[110 款背景圖庫教學](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/BACKGROUND-GALLERY.md) · [簡報操作示範](https://coollinyoung.github.io/pcps-mypad-standalone/installation/blue.html#43)
 
 老師新增或編輯自己的貼文時，展開主題下方的「顯示時間」，依臺北時間設定「開始顯示」和「停止顯示」。開始留白就立即顯示，停止留白就持續顯示。
 
@@ -36,7 +44,7 @@
 
 舊版若顯示「無法確認安裝範圍」，請下載新版 EXE，完全關閉 MyPad 後覆蓋安裝一次，不先解除安裝、不勾選重設。這是舊版更新程式本身的限制，僅發布新版檔案無法修好正在執行的舊程式。
 
-本機版 v1.0.28 與板橋國小版 v1.0.10 同步提供這次修正，請使用原本安裝的版本，不跨產品覆蓋安裝。
+本機版 v1.0.29 與板橋國小版 v1.0.11 同步提供這次修正，請使用原本安裝的版本，不跨產品覆蓋安裝。
 
 ## 已保留的下載進度修正
 
@@ -44,9 +52,9 @@
 
 舊版如已顯示「下載已校驗」，請在下課後按「結束授課並更新」。無法線上更新時，下載本版 EXE，結束 MyPad 後覆蓋安裝；不先移除、不勾重設。[完整更新與復原步驟](ONLINE-UPDATE.md)。
 
-## 學校版 v1.0.10
+## 學校版 v1.0.11
 
-目前程式版本為 v1.0.10 正式版。下載入口見 [最終交付清單](FINAL-DELIVERY-v1.0.10.md)，實際驗收範圍見 [VALIDATION](VALIDATION.md)。
+目前程式版本為 v1.0.11 正式版。下載入口見 [最終交付清單](FINAL-DELIVERY-v1.0.11.md)，實際驗收範圍見 [VALIDATION](VALIDATION.md)。
 
 本版採校方專案 pcps-mypad，由 mypad@pcps.ntpc.edu.tw 管理；維持原新北登入資格，不另加校籍白名單。與原本機版分開安裝，資料目錄、更新來源與 HTTPS 埠皆獨立。
 
@@ -60,7 +68,7 @@
 
 教師需確認一次 Windows 憑證信任，學生每台裝置也需信任老師的公開憑證。請先閱讀 [HTTPS 操作與派送說明](HTTPS.md)。一般更新保留原 HTTPS 憑證；只有重設或換機後需重新派送信任。歷史 v1.0.2 已完成本台教師 Windows 信任與新北真人 HTTPS 登入；本次未重新真人驗收，學生裝置、手機信任、第二台實體 Windows 與全校派送仍未驗收。
 
-版本與公開下載以 [Release](https://github.com/coollinyoung/pcps-mypad-standalone/releases) 與 [交付清單](FINAL-DELIVERY-v1.0.10.md) 為準。
+版本與公開下載以 [Release](https://github.com/coollinyoung/pcps-mypad-standalone/releases) 與 [交付清單](FINAL-DELIVERY-v1.0.11.md) 為準。
 
 正式安裝包內建校方統一的 Drive 桌面設定；校方維護者完成一次設定後，一般教師只需本人授權。校方用戶端歷史教師授權、教材匯入與 Drive ZIP 獨立還原已有驗收紀錄，本次未重新實測。新北登入不變；Google 僅作教師選用的教材與備份。先從親師生平台進入 Google 服務 → 用新北帳號進 MyPad → 首次在首頁按「授權我的 Google Drive」並允許。詳細[教師 Drive 步驟](TEACHER-GOOGLE-DRIVE.md)與[驗收結果](VALIDATION.md)。
 
@@ -72,7 +80,7 @@
 
 本版不是原 mypad-standalone 的覆蓋升級。原版先匯出課程 ZIP 或整機 ZIP；在學校版主動匯入後重新以新北帳號登入，Drive 另授權學校用戶端。不要複製原 AppData、權杖或 TLS 私鑰。學校版後續更新使用自己的「軟體更新」。詳見 [線上更新與復原](ONLINE-UPDATE.md)。
 
-1. 從 [Release](https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.10) 下載 MyPad-PCPS-Setup-1.0.10-x64.exe 與 SHA256SUMS.txt，核對 SHA-256。
+1. 從 [Release](https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.11) 下載 MyPad-PCPS-Setup-1.0.11-x64.exe 與 SHA256SUMS.txt，核對 SHA-256。
 2. 執行安裝或由資訊組[統一派送](SCHOOL-DEPLOYMENT.md)。程式包含 Node.js、Electron、SQLite 與 PDF 資源，不需開發工具。
 3. 點桌面捷徑，到「HTTPS 連線」核對公開憑證指紋，按「信任此電腦的 HTTPS 憑證」，由本人完成 Windows 確認，再按「使用新北帳號建立教學空間」。
 4. 本人在 `https://openid.ntpc.edu.tw/` 完成教師帳號登入及資料授權。程式收到官方簽署的教師職稱後建立第一個空間。
@@ -156,7 +164,7 @@ Google/Firebase 登入及 Classroom 匯入不提供；已匯入本機的附件�
 
 ## 教學與驗收
 
-[雙配色 HTML 簡報](https://coollinyoung.github.io/pcps-mypad-standalone/installation/)可公開觀看；[完整離線包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.10/MyPad-PCPS-Guide-1.0.10.zip)解壓縮後雙擊 index.html。官方帳號驗證及下載仍需網路。
+[雙配色 HTML 簡報](https://coollinyoung.github.io/pcps-mypad-standalone/installation/)可公開觀看；[完整離線包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.11/MyPad-PCPS-Guide-1.0.11.zip)解壓縮後雙擊 index.html。官方帳號驗證及下載仍需網路。
 
 本版學生真人跨裝置驗收依使用者要求略過；校內投入課堂前，請用自己的師生帳號檢查加入、投稿、重新整理及附件，參閱[驗證範圍](VALIDATION.md)。
 

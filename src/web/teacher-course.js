@@ -1,7 +1,7 @@
 /** 教師課程轉移格式：只攜帶單一看板資料，不攜帶整機設定或登入授權。 */
 import { validDisplayWindow } from './post-time.js';
 import { fail, fileMetadata } from "./core.js";
-import { normalizeBackgroundTheme, normalizeBoardFont } from "./backgrounds.js";
+import { normalizeBackgroundTheme, normalizeBoardLayout, normalizeBoardFont } from "./backgrounds.js";
 import { COURSE_MAX_BYTES } from "./course-package.js";
 
 export const TEACHER_COURSE_FORMAT = "mypad-teacher-course";
@@ -31,6 +31,7 @@ const FIELDS = [
   "appearanceRevision",
   "postWidth",
   "boardFont",
+  "boardLayout",
   "postingRevision",
   "wordClouds",
   "lottery",
@@ -186,6 +187,7 @@ export function validateTeacherCourse(raw) {
   if (new Set(board.members.map((m) => m.sub)).size !== board.members.length)
     invalid();
   if (board.boardFont !== undefined && !normalizeBoardFont(board.boardFont)) invalid();
+  if (board.boardLayout !== undefined && !normalizeBoardLayout(board.boardLayout)) invalid();
   if (board.postWidth !== undefined && !["standard", "wide"].includes(board.postWidth))
     invalid();
   if (board.backgroundTheme && !normalizeBackgroundTheme(board.backgroundTheme))

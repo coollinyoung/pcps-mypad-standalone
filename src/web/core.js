@@ -12,7 +12,7 @@ import { highlightRevision } from "./post-highlights.js";
 import { FEATURE_KEYS, FEATURE_NAMES } from "./feature-settings.js";
 import { normalizeStickyDraft, stickyPreview } from "./sticky-layout.js";
 import { isPhoto, MAX_ALBUM_ITEMS, MAX_POST_BYTES } from "./photo-album.js";
-import { normalizeBackgroundTheme, normalizeBoardFont } from "./backgrounds.js";
+import { normalizeBackgroundTheme, normalizeBoardLayout, normalizeBoardFont } from "./backgrounds.js";
 import { reactionView, storedReaction, validReaction } from "./reactions.js";
 import { sectionGroupAllowed } from "./group-access.js";
 export class AppError extends Error {
@@ -71,6 +71,7 @@ export function publicAppearance(b) {
     revision: appearanceRevision(b),
     postWidth: boardPostWidth(b),
     boardFont: normalizeBoardFont(b.boardFont) || "default",
+    boardLayout: normalizeBoardLayout(b.boardLayout) || "columns",
     background: a ? publicAsset(a) : null,
     ...(b.backgroundTheme
       ? {
@@ -135,6 +136,10 @@ export function setBoardAppearance(b, identity, input) {
     fail("INVALID_INPUT", "請選擇看板提供的中文字型。");
   const currentFont = normalizeBoardFont(b.boardFont) || "default";
   const boardFont = input.boardFont ?? currentFont;
+  if (input.boardLayout !== undefined && !normalizeBoardLayout(input.boardLayout))
+    fail("INVALID_INPUT", "請選擇看板提供的版面配置。");
+  const currentLayout = normalizeBoardLayout(b.boardLayout) || "columns";
+  const boardLayout = input.boardLayout ?? currentLayout;
   const currentWidth = boardPostWidth(b);
   const postWidth = input.postWidth ?? currentWidth;
   // Omitted themes remain compatible with old upload clients and their saved retry receipts.
@@ -156,6 +161,7 @@ export function setBoardAppearance(b, identity, input) {
       ...(theme ? { backgroundTheme: theme } : {}),
       ...(input.postWidth !== undefined ? { postWidth } : {}),
       ...(input.boardFont !== undefined ? { boardFont } : {}),
+      ...(input.boardLayout !== undefined ? { boardLayout } : {}),
     }),
     receipt = (b.appearanceOperations || []).find(
       (r) => r.id === input.operationId,
@@ -186,6 +192,7 @@ export function setBoardAppearance(b, identity, input) {
     b.description === description &&
     postWidth === currentWidth &&
     boardFont === currentFont &&
+    boardLayout === currentLayout &&
     (b.backgroundId || null) === backgroundId &&
     JSON.stringify(before) === JSON.stringify(after)
   )
@@ -195,6 +202,7 @@ export function setBoardAppearance(b, identity, input) {
   b.backgroundId = backgroundId;
   b.postWidth = postWidth;
   b.boardFont = boardFont;
+  b.boardLayout = boardLayout;
   b.appearanceRevision = appearanceRevision(b) + 1;
   b.version++;
   if (theme) b.backgroundTheme = theme;
@@ -423,6 +431,7 @@ export function createBoard(owner, now) {
     version: 1,
     postWidth: "standard",
     boardFont: "default",
+    boardLayout: "columns",
     title: "我的班級共學牆",
     description: "分享觀察、提出問題，一起留下學習紀錄。",
     ownerSub: owner.sub,

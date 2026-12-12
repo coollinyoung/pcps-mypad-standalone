@@ -4,14 +4,14 @@
  * 保存使用外觀專用版號，遇到其他教師同時修改會保留草稿並要求重新核對。更名後伺服器會更新 SQLite 看板索引。
  * 閱讀索引：README.md、docs/ARCHITECTURE.md；沿用 MyPad 共用資料規則，Windows 持久化見 src/server。
  */
-import { BOARD_FONTS, normalizeBoardFont, appearanceTheme, backgroundStyle, backgroundName, backgroundHeadingStyle } from './backgrounds.js';
+import { BOARD_LAYOUTS, normalizeBoardLayout, BOARD_FONTS, normalizeBoardFont, appearanceTheme, backgroundStyle, backgroundName, backgroundHeadingStyle } from './backgrounds.js';
 import { setupBackgroundPicker } from './background-picker.js';
 /**
  * setupAppearance — 即時套用外觀，合併連續修改後依序儲存；背景檔完成上傳後才提交引用。
  * 相依介面由主控制器注入；註冊事件後回傳同步／重置方法，讓登入切換與資料刷新能統一管理這個功能。
  */
 export function setupAppearance({
-  context, api, id, store, apply, refresh, handle, tell = () => {}, photos = {}, refreshScroll = () => {},
+  context, api, id, store, apply, refresh, handle, tell = () => {}, photos = {}, refreshScroll = () => {}, refreshLayout = () => {},
 }) {
   const $ = (name) => document.getElementById(name),
     form = $('appearanceForm');
@@ -49,6 +49,7 @@ export function setupAppearance({
       backgroundTheme: appearanceTheme(b.appearance),
       postWidth: b.appearance?.postWidth || 'wide',
       boardFont: normalizeBoardFont(b.appearance?.boardFont) || 'default',
+      boardLayout: normalizeBoardLayout(b.appearance?.boardLayout) || 'columns',
       baseRevision: b.appearance?.revision || 1,
       operationId: id(),
       dirty: false,
@@ -68,6 +69,8 @@ export function setupAppearance({
     $('postWidthWide').checked = wide;
     const font = draft.boardFont || context().board?.appearance?.boardFont || 'default';
     for (const value of BOARD_FONTS) $('boardFont-' + value).checked = value === font;
+    const layout = normalizeBoardLayout(draft.boardLayout || context().board?.appearance?.boardLayout) || 'columns';
+    for (const value of BOARD_LAYOUTS) $('boardLayout-' + value).checked = value === layout;
   }
   function preview() {
     const theme = draftTheme(),
@@ -112,6 +115,7 @@ export function setupAppearance({
     draft.backgroundTheme = draftTheme();
     draft.postWidth = $('postWidthWide').checked ? 'wide' : 'standard';
     draft.boardFont = BOARD_FONTS.find((v) => $('boardFont-' + v).checked) || 'default';
+    draft.boardLayout = BOARD_LAYOUTS.find((v) => $('boardLayout-' + v).checked) || 'columns';
     draft.dirty = true;
     draft.auto = true;
     draft.failed = false;
@@ -151,6 +155,18 @@ export function setupAppearance({
     const width = (local && draft.postWidth) || board.appearance?.postWidth || 'wide';
     const font = normalizeBoardFont((local && draft.boardFont) || board.appearance?.boardFont) || 'default';
     const data = document.body.dataset;
+    const layout = normalizeBoardLayout((local && draft.boardLayout) || board.appearance?.boardLayout) || 'columns';
+    if (data.boardLayout !== layout) {
+      data.boardLayout = layout;
+      $('boardLayoutHint').textContent = {
+        columns: '各欄獨立捲動，拖曳貼文即可調整順序。',
+        wall: '把各欄的貼文排在同一面牆上，卡片會標示所屬欄位。',
+        table: '每篇貼文占一列，依欄位分組，可左右捲動查看附件與留言。',
+        timeline: '各欄依序展開，貼文依建立時間由左至右排列（臺北時間）。',
+      }[layout];
+      $('postWidthHint').textContent = layout === 'table' ? '調整表格中主題、附件與內容的寬度。' : '字級不變，全班同步。';
+      refreshLayout();
+    }
     if (data.postWidth !== width || data.boardFont !== font) {
       data.postWidth = width;
       data.boardFont = font;
@@ -309,6 +325,7 @@ export function setupAppearance({
     },
   });
   for (const value of BOARD_FONTS) $('boardFont-' + value).onchange = () => changed();
+  for (const value of BOARD_LAYOUTS) $('boardLayout-' + value).onchange = () => changed();
   $('postWidthStandard').onchange = () => changed();
   $('postWidthWide').onchange = () => changed();
   for (const input of [$('appearanceName'), $('appearanceDescription')]) {
@@ -387,11 +404,12 @@ export function setupAppearance({
   };
   // 傳送中的內容與最新選擇分開。斷線重試沿用完全相同的要求，不能把新值套到舊操作識別碼。
   function snapshot() {
-    const { operationId, baseRevision, title, description, backgroundId, backgroundTheme, postWidth, boardFont } = draft;
+    const { operationId, baseRevision, title, description, backgroundId, backgroundTheme, postWidth, boardFont, boardLayout } = draft;
     return {
       operationId, baseRevision, title, description, backgroundId,
       ...(postWidth ? { postWidth } : {}),
       ...(boardFont ? { boardFont } : {}),
+      ...(boardLayout ? { boardLayout } : {}),
       ...(backgroundTheme ? { backgroundTheme } : {}),
     };
   }
@@ -494,6 +512,7 @@ export function setupAppearance({
       cancelTimer();
       delete document.body.dataset.postWidth;
       delete document.body.dataset.boardFont;
+      delete document.body.dataset.boardLayout;
       generation++;
       busy = saving = composing = false;
       sub = null;

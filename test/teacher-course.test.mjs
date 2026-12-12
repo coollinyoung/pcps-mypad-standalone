@@ -110,6 +110,7 @@ function richCourse(t) {
     },
   ]);
   const row = store.board("");
+  row.data.boardLayout = "timeline";
   row.data.backgroundId = bg.id;
   row.data.backgroundTheme = { type: "upload" };
   row.data.coTeachers = [{ sub: other.sub, name: other.name }];
@@ -292,6 +293,7 @@ test("real ZIP across independent SQLite stores preserves course history/assets 
     d = destination(t),
     destinationBefore = JSON.stringify(d.store.board(""));
   const a = await archiveFor(f);
+  assert.equal(a.manifest.board.boardLayout, "timeline");
   assert.equal(a.manifest.board.posts[0].comments[0].body, "保留的留言");
   assert.equal(a.manifest.board.posts[0].likes.length, 1);
   assert.equal(a.manifest.board.wordClouds[0].answers[0].words.length, 2);
@@ -352,6 +354,12 @@ test("real ZIP across independent SQLite stores preserves course history/assets 
     "student",
   );
   assert.equal(reopened.board(saved.id).data.ownerSub, second.sub);
+  assert.equal(reopened.board(saved.id).data.boardLayout, "timeline");
+  assert.equal(
+    service.call(saved.id, "getBoard", [], student, "http://localhost:43110")
+      .appearance.boardLayout,
+    "timeline",
+  );
   assert.equal(JSON.stringify(reopened.board("")), destinationBefore);
 });
 
