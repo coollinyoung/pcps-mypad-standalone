@@ -1,0 +1,193 @@
+{
+  "schema": 1,
+  "date": "2026-12-12",
+  "tag": "v1.0.10",
+  "commit": "669638d0a8e0eeeff146312bdb65bea1eeb945d4",
+  "release": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.10",
+  "assets": [
+    {
+      "name": "MyPad-Update.json",
+      "bytes": 470,
+      "sha256": "153dac8a96d7e0a3a44315e6da52ccf9b71fbd23f2a4c45b5ace3bdddf75e966",
+      "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.10/MyPad-Update.json"
+    },
+    {
+      "name": "MyPad-PCPS-Setup-1.0.10-x64.exe",
+      "bytes": 145089611,
+      "sha256": "d708e7995518ee2527d9c3cc83f303bb091f3da7ae01e7de3445d5f9d3444f5b",
+      "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.10/MyPad-PCPS-Setup-1.0.10-x64.exe"
+    },
+    {
+      "name": "MyPad-PCPS-IT-Deployment-1.0.10.zip",
+      "bytes": 145213272,
+      "sha256": "4c5d267aa41b10162c088648985dd26287662d7b3a4c163dd38d4c2bcd0f8b1e",
+      "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.10/MyPad-PCPS-IT-Deployment-1.0.10.zip"
+    },
+    {
+      "name": "MyPad-PCPS-Guide-1.0.10.zip",
+      "bytes": 5888498,
+      "sha256": "c54901d2570c9e033e855f96915ee60c2746c84bb41226bce6ee3f3e33914554",
+      "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.10/MyPad-PCPS-Guide-1.0.10.zip"
+    },
+    {
+      "name": "MyPad-PCPS-Install-Slides-Blue-1.0.10.zip",
+      "bytes": 3153895,
+      "sha256": "13659a6a672c85eb764c5b5c599f58fbf65db9831e29946b80bc2aa4abeffe28",
+      "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.10/MyPad-PCPS-Install-Slides-Blue-1.0.10.zip"
+    },
+    {
+      "name": "MyPad-PCPS-Install-Slides-Forest-1.0.10.zip",
+      "bytes": 3153997,
+      "sha256": "4a5255600fc5d2d25500070053fb8253b93b75239c6c0c4dea00776a0e8367b3",
+      "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.10/MyPad-PCPS-Install-Slides-Forest-1.0.10.zip"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "bytes": 596,
+      "sha256": "b6ad506a434ea843ce81c90a3249f2c6021257fb86e14ceb26b90c9bd2c526c9",
+      "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.10/SHA256SUMS.txt"
+    }
+  ],
+  "verifiedBy": "Anonymous GitHub Release downloads checked against local SHA-256 and file sizes",
+  "tests": {
+    "realStudentCrossDevice": "skipped",
+    "ilovecoollin": "stopped",
+    "windowsInstallerExecutedOnTeacherPC": false
+  },
+  "update": {
+    "priorVersion": "1.0.9",
+    "phases": [
+      "checking",
+      "available",
+      "downloading",
+      "verifying",
+      "ready"
+    ],
+    "latestChannel": true,
+    "signed": true,
+    "hashVerified": true,
+    "cacheReload": true,
+    "currentRecognized": true
+  },
+  "offlineGuide": {
+    "name": "MyPad-PCPS-Guide-1.0.10.zip",
+    "entries": 111,
+    "checkedAgainstGit": [
+      "AI-HANDOFF-PROMPT.md",
+      "AI-HANDOFF.md",
+      "SECTION-VISIBILITY.md",
+      "POST-TIME.md",
+      "BACKGROUND-GALLERY.md",
+      "FINAL-DELIVERY-v1.0.10.md"
+    ]
+  },
+  "preview": {
+    "browser": "Chrome",
+    "mode": "isolated local service",
+    "viewport": [
+      1440,
+      970
+    ],
+    "samples": [
+      {
+        "choice": "solid0",
+        "open": [
+          249,
+          251,
+          251
+        ],
+        "closed": [
+          249,
+          251,
+          251
+        ],
+        "pixels": 12240,
+        "diff": 0
+      },
+      {
+        "choice": "solid2",
+        "open": [
+          59,
+          65,
+          73
+        ],
+        "closed": [
+          59,
+          65,
+          73
+        ],
+        "pixels": 12240,
+        "diff": 0
+      },
+      {
+        "choice": "gradient1",
+        "open": [
+          196,
+          231,
+          241
+        ],
+        "closed": [
+          196,
+          231,
+          241
+        ],
+        "pixels": 12240,
+        "diff": 0
+      },
+      {
+        "choice": "texture2",
+        "open": [
+          237,
+          232,
+          221
+        ],
+        "closed": [
+          237,
+          232,
+          221
+        ],
+        "pixels": 12240,
+        "diff": 0
+      },
+      {
+        "choice": "photo4",
+        "open": [
+          213,
+          227,
+          231
+        ],
+        "closed": [
+          213,
+          227,
+          231
+        ],
+        "pixels": 12240,
+        "diff": 0
+      },
+      {
+        "choice": "art0",
+        "open": [
+          202,
+          225,
+          221
+        ],
+        "closed": [
+          202,
+          225,
+          221
+        ],
+        "pixels": 12240,
+        "diff": 0
+      }
+    ]
+  },
+  "gallery": {
+    "total": 110,
+    "uniqueEmbeddedPhotosVerified": 20,
+    "publishedSlideImageDecoded": true,
+    "publishedSlides": [
+      "https://coollinyoung.github.io/pcps-mypad-standalone/installation/blue.html#42",
+      "https://coollinyoung.github.io/pcps-mypad-standalone/installation/forest.html#42"
+    ]
+  }
+}
