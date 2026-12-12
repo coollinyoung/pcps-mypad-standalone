@@ -1,10 +1,16 @@
 # 板橋國小 MyPad
 
-## v1.0.12 正式版｜移除看板白色訊息列
+## v1.0.13 正式版｜地圖貼文與街道門牌
+
+在「看板外觀」的「版面配置」選「地圖」。放大到街區可看到路名、學校與地標。點空白處或拖放彩色圖釘，選附近地名，或按「查附近門牌」選地址。
+
+選名稱會保留原落點。請用公共地標練習，避免分享住家位置。「街道」會連線載入附近圖資，按「查附近門牌」才會把約略座標送到 Photon。關閉「街道」仍可用內建地圖及自訂名稱。
+
+[地圖貼文教學](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/MAP.md) · [霧藍版第 44 頁](https://coollinyoung.github.io/pcps-mypad-standalone/installation/blue.html#44) · [墨綠版第 44 頁](https://coollinyoung.github.io/pcps-mypad-standalone/installation/forest.html#44)
 
 變更設定、發布貼文、留言或按讚時，看板上方不再出現白色長條，貼文位置也不會被往下推。一般結果仍可用螢幕閱讀器聽取。操作失敗或需要手動處理時，請查看左下角的提示。按「×」即可關閉。
 
-**[最終交付清單](docs/FINAL-DELIVERY-v1.0.12.md)** · [下載 Windows 安裝程式](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.12/MyPad-PCPS-Setup-1.0.12-x64.exe) · [正式 Release](https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.12)
+**[最終交付清單](docs/FINAL-DELIVERY-v1.0.13.md)** · [下載 Windows 安裝程式](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.13/MyPad-PCPS-Setup-1.0.13-x64.exe) · [正式 Release](https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.13)
 
 [四種版面教學](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/BOARD-LAYOUTS.md) · [簡報示範](https://coollinyoung.github.io/pcps-mypad-standalone/installation/blue.html#43)
 
@@ -45,12 +51,12 @@
 ## 安裝、教學與維護
 
 - [安裝說明](docs/INSTALL.md)／[線上更新與復原](docs/ONLINE-UPDATE.md)
-- [安裝教學與雙配色簡報](https://coollinyoung.github.io/pcps-mypad-standalone/installation/)／[完整離線包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.12/MyPad-PCPS-Guide-1.0.12.zip)
+- [安裝教學與雙配色簡報](https://coollinyoung.github.io/pcps-mypad-standalone/installation/)／[完整離線包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.13/MyPad-PCPS-Guide-1.0.13.zip)
 - [學生首頁與加入課程](docs/STUDENT-HOME.md)／[HTTPS 信任](docs/HTTPS.md)
 - [資訊組派送](docs/SCHOOL-DEPLOYMENT.md)／[課程 ZIP 轉移](docs/TEACHER-COURSE-TRANSFER.md)
 - [教師 Drive](docs/TEACHER-GOOGLE-DRIVE.md)／[課程簡報與課後下載](docs/COURSE-PRESENTATIONS.md)
-- [本版驗證](docs/releases/v1.0.12-validation.json)／[歷史驗收與限制](docs/VALIDATION.md)
-- [驗收紀錄](docs/VALIDATION.md)／[完整 測試學生操作](docs/TEST-STUDENTS.md)
+- [本版驗證](docs/releases/v1.0.13-validation.json)／[歷史驗收與限制](docs/VALIDATION.md)
+- ／
 
 一般安裝、同版重裝與更新保留課程、附件、登入設定及 HTTPS 憑證；更新前自動備份，備份失敗停止更新，不在上課中強制重啟。只有明確重設或解除安裝才清除本產品內部資料；外部 ZIP／Drive 備份不刪除。
 

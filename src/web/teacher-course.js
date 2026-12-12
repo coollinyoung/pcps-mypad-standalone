@@ -1,3 +1,4 @@
+import { validMapPin } from './map-pin.js';
 /** 教師課程轉移格式：只攜帶單一看板資料，不攜帶整機設定或登入授權。 */
 import { validDisplayWindow } from './post-time.js';
 import { fail, fileMetadata } from "./core.js";
@@ -194,7 +195,7 @@ export function validateTeacherCourse(raw) {
     invalid();
   for (const p of board.posts) {
     if (
-      !validDisplayWindow(p.displayWindow) ||
+      !validMapPin(p.mapPin) || !validDisplayWindow(p.displayWindow) ||
       !text(p.title, 200) ||
       !text(p.body, 100000) ||
       !text(p.authorSub, 255) ||

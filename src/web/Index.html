@@ -509,6 +509,9 @@
                     <label><input id="boardLayout-timeline" type="radio" name="boardLayout" value="timeline">
                       <span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M2 17h20M6 14v6m12-6v6M2 4h8v6H2zM14 6h8v4h-8z"/></svg>時間軸</span>
                     </label>
+                    <label><input id="boardLayout-map" type="radio" name="boardLayout" value="map">
+                      <span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M19 10c0 5-7 12-7 12S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>地圖</span>
+                    </label>
                   </div>
                   <small id="boardLayoutHint"></small>
                 </fieldset>
@@ -839,6 +842,7 @@
             autocomplete="off"
           />
           <p id="editNotice" class="edit-notice" hidden></p>
+          <div id="mapPinField" class="map-pin-field"></div>
           <details id="postTimePanel" class="post-time" hidden>
             <summary>顯示時間<span id="postTimeLabel"></span></summary>
             <div class="post-time-inputs">

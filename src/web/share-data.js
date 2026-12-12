@@ -106,6 +106,7 @@ export function shareSnapshot(board) {
       .map((p) => ({
         id: p.id,
         sectionId: p.sectionId,
+        ...(p.mapPin ? { mapPin: { ...p.mapPin } } : {}),
         ...(p.displayWindow ? { displayWindow: { ...p.displayWindow } } : {}),
         title: p.title,
         body: p.body,

@@ -162,6 +162,7 @@ export function setupAppearance({
         columns: '各欄獨立捲動，拖曳貼文即可調整順序。',
         wall: '把各欄的貼文排在同一面牆上，卡片會標示所屬欄位。',
         table: '每篇貼文占一列，依欄位分組，可左右捲動查看附件與留言。',
+        map: '點地圖或拖曳圖釘，選擇附近地名。點選已發布的圖釘即可閱讀貼文。',
         timeline: '各欄依序展開，貼文依建立時間由左至右排列（臺北時間）。',
       }[layout];
       $('postWidthHint').textContent = layout === 'table' ? '調整表格中主題、附件與內容的寬度。' : '字級不變，全班同步。';

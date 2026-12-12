@@ -1,3 +1,4 @@
+import { setupPinEditor, setupBoardMap } from './map-client.js';
 /**
  * 【繁體中文註解版】瀏覽器主控制器：把各功能接到實際畫面
  * Index.html 提供固定元素 ID，本檔以 state 保存目前登入、看板快照、草稿與操作狀態，再把相依函式注入各 setup… 模組。
@@ -267,6 +268,7 @@ function saveDraft() {
   store.set(
     draftKey(),
     JSON.stringify({
+      mapPin: pinEditor.read(),
       postTime: postTime.draft(),
       title: $("postTitle").value,
       body: $("postBody").value,
@@ -344,6 +346,7 @@ function publishState() {
     !$("postTitle").value.trim() ||
     !validPoll ||
     (!$("postBody").value.trim() &&
+      !pinEditor.read() &&
       !state.attachments.length &&
       !options &&
       !state.whiteboardEnabled);
@@ -647,6 +650,8 @@ function schedule() {
 /**
  * refresh：更新看板內容，處理讀取結果與登入／網路錯誤。
  */
+const pinEditor = setupPinEditor(changed);
+const boardMap = setupBoardMap();
 const postTime = setupPostTime(changed);
 const postClock = createPostClock(
   () => !homeUI.active && state.board,
@@ -745,6 +750,8 @@ async function toggleStudentView() {
   ["board", "boardTools", "ownerBar", "newPostButton", "lotteryButton"].forEach(
     (k) => ($(k).hidden = true),
   );
+  boardMap.detach(true);
+  pinEditor.close();
   $("board").replaceChildren();
   syncStudentView();
   menuUI.sync();
@@ -982,6 +989,8 @@ function renderDeletedBoard() {
     document.querySelectorAll("dialog[open]").forEach((d) => {
       if (!["boardsDialog", "boardDeleteDialog"].includes(d.id)) d.close();
     });
+    boardMap.detach(true);
+    pinEditor.close();
     $("board").replaceChildren();
     $("embedContent").replaceChildren();
     mediaCache.forEach((url) => URL.revokeObjectURL(url));
@@ -1089,6 +1098,7 @@ function render(force = false) {
   responseUI.capture();
   state.renderedVersion = b.version;
   state.renderedIdentity = state.identity.sub;
+  const mapEntries = [];
   const layout = document.body.dataset.boardLayout || "columns";
   const selected = $("postSection").value,
     jump = $("sectionJump").value,
@@ -1100,6 +1110,7 @@ function render(force = false) {
   imageObserver.disconnect();
   albumUI.resetCards();
   previewUI.reset();
+  boardMap.detach();
   $("board").replaceChildren();
   $("sectionJump").replaceChildren();
   $("postSection").replaceChildren();
@@ -1277,6 +1288,7 @@ function render(force = false) {
       copyUI.post(card, p);
       responseUI.decorate(card, p);
       postViewerUI.decorate(card, p);
+      if (layout === 'map') mapEntries.push({ post: p, card });
       cards.append(layoutCard(layout, card, s, p));
     });
     if (!posts.length)
@@ -1300,11 +1312,16 @@ function render(force = false) {
   }
   $("board").scrollLeft = savedBoardScroll;
   finishLayout($("board"), layout);
+  if (layout === 'map') {
+    const canAdd = !b.studentView && b.sections.some(s => mayPostToSection(b, s.id));
+    boardMap.mount($('board'), mapEntries, canAdd ? point => openEditor(null, null, point) : null);
+  }
   if (
     state.revealSectionId &&
     b.sections.some((s) => s.id === state.revealSectionId)
   ) {
     if (layout === "columns") $("board").scrollTo({ left: $("board").scrollWidth, behavior: "instant" });
+    boardMap.openSections();
     const heading = document
       .getElementById("section-" + state.revealSectionId)
       ?.querySelector("h2");
@@ -1419,7 +1436,7 @@ async function createSection(e) {
 /**
  * openEditor：為新貼文或既有貼文建立編輯草稿，保留版本資訊。
  */
-function openEditor(section, post) {
+function openEditor(section, post, point) {
   if (state.busy) return;
   if (!state.board?.sections.some((s) => mayPostToSection(state.board, s.id))) {
     tell("目前沒有可投稿的欄位，請確認活動時間或聯絡老師分組。", true);
@@ -1443,6 +1460,7 @@ function openEditor(section, post) {
     state.editorIdentity = target;
     disposeAttachments();
     $("postForm").reset();
+    pinEditor.fill(post?.mapPin);
     postTime.fill(state.board.role === 'teacher', post?.displayWindow);
     state.whiteboardEnabled = !!post?.whiteboardEnabled;
     state.stickyDraft = post?.whiteboardEnabled ? undefined : [];
@@ -1481,6 +1499,7 @@ function openEditor(section, post) {
         $("postTitle").value = d.title || "";
         $("postBody").value = d.body || "";
         $("postColor").value = d.color || "ink";
+        if ('mapPin' in d) pinEditor.fill(d.mapPin);
         if (d.postTime) postTime.fill(state.board.role === 'teacher', post?.displayWindow, d.postTime);
         state.operationId = d.operationId || state.operationId;
         state.editBaseRevision = d.baseRevision || state.editBaseRevision;
@@ -1498,6 +1517,7 @@ function openEditor(section, post) {
       }
     } catch {}
   }
+  if (point) pinEditor.startAt(point);
   if (section) $("postSection").value = section;
   else if (!mayPostToSection(state.board, $("postSection").value))
     $("postSection").value =
@@ -1811,6 +1831,7 @@ async function submit(e) {
     }
     hint("附件已保存，正在儲存貼文…");
     const input = {
+      mapPin: pinEditor.read(),
       ...(displayWindow !== undefined ? { displayWindow } : {}),
       operationId: state.operationId,
       postId: state.editingPostId,
@@ -1838,6 +1859,7 @@ async function submit(e) {
     state.editorIdentity = null;
     state.editingPostId = null;
     $("editorOverlay").hidden = true;
+    if (input.mapPin) boardMap.revealAfterSave(r.id);
     await refresh();
     if (displayWindow && !postVisibleAt({ displayWindow }, activityNow()))
       tell('已保存，請在該欄的「排程與已到期」查看。');
@@ -2076,7 +2098,7 @@ $("joinForm").onsubmit = async (e) => {
     btn.disabled = false;
   }
 };
-$("newPostButton").onclick = () => openEditor();
+$("newPostButton").onclick = () => { if (!boardMap.newPost()) openEditor(); };
 $("closeEditor").onclick = closeEditor;
 $("minimizeEditor").onclick = closeEditor;
 $("expandEditor").onclick = () => {
@@ -2204,10 +2226,12 @@ $("linkInput").onkeydown = (e) => {
 $("startCamera").onclick = startCamera;
 $("capturePhoto").onclick = capturePhoto;
 $("cameraFallback").onclick = () => $("cameraInput").click();
-$("sectionJump").onchange = () =>
+$("sectionJump").onchange = () => {
+  boardMap.openSections();
   document
     .getElementById("section-" + $("sectionJump").value)
     ?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "start" });
+};
 $("exportButton").onclick = async () => {
   try {
     const text = await api("exportBoard", state.token),

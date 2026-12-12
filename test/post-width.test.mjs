@@ -130,7 +130,7 @@ test('layout is shared, revisioned and retained by copies, imports and older cli
   }
   const stale = set('table');
   const sections = structuredClone(b.sections);
-  for (const value of ['wall', 'table', 'timeline', 'columns']) {
+  for (const value of ['wall', 'table', 'timeline', 'map', 'columns']) {
     const input = set(value);
     assert.equal(C.setBoardAppearance(b, owner, input).changed, true);
     assert.equal(get(), value);

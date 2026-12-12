@@ -7,7 +7,7 @@
 import { ART_BACKGROUNDS } from './background-art.js';
 
 // 僅儲存已知版面代號。沒有版面設定的舊看板保留原有欄位排列。
-export const BOARD_LAYOUTS = ['columns', 'wall', 'table', 'timeline'];
+export const BOARD_LAYOUTS = ['columns', 'wall', 'table', 'timeline', 'map'];
 export function normalizeBoardLayout(value) {
   return BOARD_LAYOUTS.includes(value) ? value : null;
 }

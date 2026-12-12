@@ -20,9 +20,9 @@ export function setupBoardScroll({ board, dock, track, spacer, previous, next })
     next.disabled = board.scrollLeft >= maximum() - 1;
   }
   function refresh() {
-    dock.hidden = board.hidden;
-    document.body.classList.toggle('has-board-scroll', !board.hidden);
-    if (board.hidden) return;
+    dock.hidden = board.hidden || board.dataset.layout === 'map';
+    document.body.classList.toggle('has-board-scroll', !dock.hidden);
+    if (dock.hidden) return;
     spacer.style.width = track.clientWidth + maximum() + 'px';
     followBoard();
     track.tabIndex = maximum() > 1 ? 0 : -1;

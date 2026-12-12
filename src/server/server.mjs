@@ -434,7 +434,7 @@ export async function startServer({
         attrs += ` data-${key}="${escape(req.query[key])}"`;
     res.setHeader(
       "Content-Security-Policy",
-      `default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob:; frame-src https://www.youtube-nocookie.com https://www.youtube.com; connect-src 'self' blob:; worker-src 'self' blob:; font-src 'self' data: blob:; object-src 'none'; base-uri 'self'`,
+      `default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob:; frame-src https://www.youtube-nocookie.com https://www.youtube.com; connect-src 'self' blob: https://tiles.openfreemap.org https://photon.komoot.io; worker-src 'self' blob:; font-src 'self' data: blob:; object-src 'none'; base-uri 'self'`,
     );
     res.type("html").send(html.replace("<body>", "<body" + attrs + ">"));
   });

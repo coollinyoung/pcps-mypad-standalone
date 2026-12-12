@@ -1,3 +1,4 @@
+import { validMapPin } from './map-pin.js';
 /**
  * 【繁體中文註解版】跨教師課程分享資料格式
  * 白名單輸出教學內容及附件描述，排除留言、表情、學生、組別、投票紀錄與文字雲答案。
@@ -85,6 +86,7 @@ export function courseSnapshot(board, identity) {
       .map((p) => ({
         title: p.title,
         body: p.body,
+        ...(p.mapPin ? { mapPin: { ...p.mapPin } } : {}),
         ...(p.displayWindow ? { displayWindow: { ...p.displayWindow } } : {}),
         section: board.sections.findIndex((s) => s.id === p.sectionId),
         pinned: p.pinned === true,
@@ -221,7 +223,7 @@ export function validateCourse(raw) {
       field("貼文 " + (i + 1), () => {
         if (
           !p ||
-          !validDisplayWindow(p.displayWindow) ||
+          !validMapPin(p.mapPin) || !validDisplayWindow(p.displayWindow) ||
           !Number.isInteger(p.section) ||
           !sections[p.section] ||
           !["published", "pending", "rejected"].includes(p.status) ||
@@ -248,6 +250,7 @@ export function validateCourse(raw) {
           pinned: p.pinned === undefined ? false : bool(p.pinned),
           recommended:
             p.recommended === undefined ? false : bool(p.recommended),
+          ...(p.mapPin ? { mapPin: { ...p.mapPin } } : {}),
           ...(p.displayWindow ? { displayWindow: { ...p.displayWindow } } : {}),
           title: text(p.title, 120, true),
           body: text(p.body, 10000),
@@ -368,6 +371,7 @@ export function buildCourseBoard(
         operationId: id,
         title: p.title,
         body: p.body,
+        ...(p.mapPin ? { mapPin: { ...p.mapPin } } : {}),
         ...(p.displayWindow ? { displayWindow: { ...p.displayWindow } } : {}),
         sectionId: b.sections[p.section].id,
         color: p.color,

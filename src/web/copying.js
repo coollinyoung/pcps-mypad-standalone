@@ -181,6 +181,7 @@ export function copyItem(b, identity, input, now) {
               120,
             ),
         body: source.body,
+        ...(source.mapPin ? { mapPin: { ...source.mapPin } } : {}),
         ...(source.displayWindow ? { displayWindow: { ...source.displayWindow } } : {}),
         sectionId: section?.id || source.sectionId,
         color: source.color || 'ink',
