@@ -1,6 +1,8 @@
 # 板橋國小 MyPad 驗收紀錄
 
-## 板橋國小 MyPad v1.0.11｜2026-12-12
+## 板橋國小 MyPad v1.0.12｜2026-12-13
+
+變更設定、發布貼文、留言或按讚時，看板上方不再出現白色長條，貼文位置也不會被往下推。一般結果仍可用螢幕閱讀器聽取。操作失敗或需要手動處理時，請查看左下角的提示。按「×」即可關閉。
 
 [四種版面教學](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/BOARD-LAYOUTS.md) · [簡報示範](https://coollinyoung.github.io/pcps-mypad-standalone/installation/blue.html#43)
 
@@ -36,15 +38,15 @@
 
 授課電腦的管理教師可在「軟體更新」檢查並下載，待下課後按「結束授課並更新」。安裝前會自動建立並檢查還原點，更新保留課程、附件、登入設定與 HTTPS 憑證。若舊版無法啟動更新，請完全關閉程式，以相同帳號覆蓋安裝同一產品的新版。切勿先解除安裝或選擇重設，這兩項會清除本機資料與內部備份。
 
-202 項自動測試通過。Chrome 已在 390、768、1130、1440 像素寬度檢查班級 QR 碼單行顯示與六個設定分類的定位。四種版面均可切換並放大閱讀，切回欄位後貼文順序不變。隔離師生帳號完成重新整理、隱藏欄位與權限檢查。課程 ZIP 匯入另一個獨立資料庫再重開，學生端仍顯示時間軸。封裝檔已比對 136 個來源檔。程式使用獨立資料啟動兩次，課程、名單、附件、登入狀態與 HTTPS 憑證均保留。兩套 44 頁簡報通過桌面與窄螢幕檢查。未在授課電腦覆蓋安裝或重做真人登入。
+204 項自動測試通過。Chrome 模擬桌面與手機，確認切換設定、發文後沒有白色長條，貼文位置不變，重新整理仍看得到新貼文。模擬剪貼簿失敗時可關閉提示。封裝檔已比對 137 個來源檔。以隔離資料啟動封裝程式兩次，課程、名單、附件、登入狀態與 HTTPS 憑證均保留。兩套 44 頁簡報均檢查桌面與窄螢幕。未在授課電腦覆蓋安裝或重做真人登入。
 
 學生真人跨裝置測試依要求略過。ilovecoollin 測試維持停止。
 
-[欄位操作說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/SECTION-VISIBILITY.md) · [最終交付清單](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.11.md) · [驗收報告](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.11-validation.json)
+[欄位操作說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/SECTION-VISIBILITY.md) · [最終交付清單](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.12.md) · [驗收報告](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.12-validation.json)
 
 「看板外觀」開啟時，.function-drawer 的 ::backdrop 須透明，視窗外側不得投影。保留其他設定頁的遮罩、原有關閉操作、背景識別碼及自動儲存。請用開關視窗前後同一區域的像素比對預覽效果。
 
-[正式發布後的下載與更新驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.11-publication.json)
+[正式發布後的下載與更新驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.12-publication.json)
 
 程式從 src/web/board-layout.js 產生各版面。boardLayout 僅接受 columns、wall、table、timeline，舊看板未指定時用 columns。時間軸以每欄建立時間排序顯示，缺少時間的貼文排在末尾。保留欄位、附件、排程與學生權限限制，並核對課程複製、ZIP 匯入與舊客戶端保存。
 

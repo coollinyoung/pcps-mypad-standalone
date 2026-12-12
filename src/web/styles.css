@@ -132,17 +132,34 @@ p {
   color: #655e43;
   font-size: 0.875rem;
 }
-#message {
-  margin: 0 32px 18px;
-  padding: 13px 17px;
-  background: white;
-  border-left: 4px solid var(--teal);
-  border-radius: 7px;
-  line-height: 1.6;
+/* 操作結果不占版面。錯誤與需手動處理的提示可在角落關閉。 */
+#boardFeedback:not(.sr-only) {
+  position: fixed;
+  bottom: calc(52px + 1rem); /* 留出底部捲動與縮放控制列 */
+  left: 1rem;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: min(24rem, calc(100% - 2rem));
+  padding: 0.5rem 0.5rem 0.5rem 1rem;
+  border-radius: 12px;
+  background: #163e3c;
+  color: white;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  box-shadow: 0 4px 16px #0002;
 }
-#message.error {
-  border-color: #b23b42;
-  color: #8b2832;
+#boardFeedback.error:not(.sr-only) {
+  background: #812c31;
+}
+#boardFeedback button {
+  flex: none;
+  background: transparent;
+  font-size: 1.25rem;
+  padding: 0;
+  width: 2.5rem;
+  height: 2.5rem;
 }
 .panel {
   background: #fffdf7;
@@ -908,8 +925,8 @@ summary {
   .ownerbar {
     padding: 14px 18px;
   }
-  #message {
-    margin: 0 18px 16px;
+  #boardFeedback:not(.sr-only) {
+    bottom: 10rem; /* 避開手機右下角的貼文按鈕 */
   }
   .notice,
   .footer {

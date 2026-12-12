@@ -196,7 +196,6 @@
         <p id="description">分享觀察、提出問題，一起留下學習紀錄。</p>
       </div>
     </section>
-    <div id="message" role="status" aria-live="polite" hidden></div>
     <section id="deletedBoardPanel" class="panel" hidden>
       <h2>這個看板已刪除</h2>
       <p id="deletedBoardMessage"></p>
@@ -2650,6 +2649,10 @@
         <button id="teacherDriveBackup" type="button" hidden>匯出完整 ZIP 到 Google Drive／MyPad</button><p id="teacherDriveBackupStatus" role="status"></p><div class="teacher-drive-actions"><a id="teacherDriveFolderLink" target="_blank" rel="noopener noreferrer" hidden>開啟 MyPad 資料夾 ↗</a><a id="teacherDriveBackupLink" target="_blank" rel="noopener noreferrer" hidden>開啟已驗證的 ZIP 備份 ↗</a></div>
       </section><p id="teacherDriveStatus" role="status" aria-live="polite"></p>
     </dialog>
+    <div id="boardFeedback" class="sr-only">
+      <span role="status" aria-atomic="true"></span>
+      <button type="button" aria-label="關閉提示" hidden>×</button>
+    </div>
     <script>
       /*MYPAD_CLIENT*/
     </script>

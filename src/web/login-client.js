@@ -132,7 +132,7 @@ export function setupLogin({
       if (request !== generation) return;
       destination = null;
       // location.assign 啟動導頁後仍可能停留片刻；保持鎖定，避免再次發起登入。
-      tell("已開啟新北市教育帳號登入頁，請完成驗證。");
+      tell("已開啟新北市教育帳號登入頁，請完成驗證。", false, { needsAction: true });
     } catch (e) {
       if (request === generation) {
         cancel();
@@ -166,6 +166,8 @@ export function setupLogin({
         show("idle");
         tell(
           "新北身分已驗證。請原教師在本機管理程式「舊帳號轉換」核對並確認，再以新北帳號重新登入。",
+          false,
+          { needsAction: true },
         );
         return;
       }
