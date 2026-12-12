@@ -155,7 +155,7 @@ export class Presentations {
     if (
       !Array.isArray(options.sections) ||
       !options.sections.length ||
-      options.sections.some((id) => !b.sections.some((s) => s.id === id))
+      options.sections.some((id) => !b.sections.some((s) => s.id === id && s.hidden !== true))
     )
       fail("PRESENTATION", "請至少選擇一個現有欄位。");
     if (

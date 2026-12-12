@@ -87,6 +87,7 @@ export function cloneTeachingBoard(source, identity, raw, now) {
     return {
       id,
       name: s.name,
+      ...(s.hidden === true ? { hidden: true } : {}),
       ...(s.postingGroupId ? { postingGroupId: s.postingGroupId } : {}),
     };
   });

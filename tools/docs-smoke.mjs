@@ -13,7 +13,7 @@ try {
   await page.goto(
     process.argv[2] || pathToFileURL(path.resolve("docs/index.html")).href,
   );
-  await page.locator("h1").filter({ hasText: "把課堂，" }).waitFor();
+  await page.locator("h1").filter({ hasText: "讓每個想法，" }).waitFor();
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 });
     const result = await page.evaluate(() => ({

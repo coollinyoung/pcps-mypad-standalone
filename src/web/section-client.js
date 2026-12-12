@@ -1,5 +1,5 @@
 /**
- * 【繁體中文註解版】欄位新增、更名、刪除與排序介面
+ * 【繁體中文註解版】欄位顯示、更名、刪除與排序介面
  * 管理欄位選單、確認視窗與拖曳位置，使用欄位版號避免多人同時排序互相覆蓋。
  * 欄位管理僅老師可操作；學生能看見欄位但不能藉拖曳觸發管理請求。
  * 閱讀索引：README.md、docs/ARCHITECTURE.md；沿用 MyPad 共用資料規則，Windows 持久化見 src/server。
@@ -24,11 +24,56 @@ export function setupSections({ context, api, id, apply, refresh, render, tell, 
     return e;
   };
   const labels = {
+    visibility: '欄位顯示設定',
     rename: '修改欄位名稱',
     delete: '刪除欄位',
     restore: '還原欄位',
     reorder: '儲存欄位順序',
   };
+  const visibilityList = $('sectionVisibilityList');
+  const allSections = () => context().board.sectionVisibility || context().board.sections;
+  function updateVisibilityCount() {
+    const boxes = [...visibilityList.querySelectorAll('input')];
+    const visible = boxes.filter((box) => box.checked).length;
+    $('visibleSectionCount').textContent = '顯示 ' + visible + ' / ' + boxes.length + ' 欄';
+  }
+  function changeVisibilityDraft() {
+    if (busy || edit?.action !== 'visibility') return;
+    edit.hiddenIds = [...visibilityList.querySelectorAll('input')]
+      .filter((box) => !box.checked).map((box) => box.value);
+    edit.operationId = id();
+    $('manageSectionError').textContent = '';
+    updateVisibilityCount();
+  }
+  visibilityList.onchange = changeVisibilityDraft;
+  for (const [key, checked] of [['showAllSections', true], ['hideAllSections', false]]) {
+    $(key).onclick = () => {
+      if (busy || edit?.action !== 'visibility') return;
+      for (const box of visibilityList.querySelectorAll('input')) box.checked = checked;
+      changeVisibilityDraft();
+    };
+  }
+  function visibilityInput(hideId) {
+    return {
+      action: 'visibility', baseRevision: context().board.sectionsRevision, operationId: id(),
+      hiddenIds: allSections().filter((s) => s.hidden || s.id === hideId).map((s) => s.id),
+    };
+  }
+  function openVisibility() {
+    if (teacher()) open('visibility', null, visibilityInput());
+  }
+  function fillVisibilityList() {
+    for (const section of allSections()) {
+      const row = element('label', 'visibility-row');
+      const box = element('input');
+      box.type = 'checkbox';
+      box.value = section.id;
+      box.checked = !edit.hiddenIds.includes(section.id);
+      row.append(box, element('span', '', section.name));
+      visibilityList.append(row);
+    }
+    updateVisibilityCount();
+  }
   function open(action, section, input) {
     if (!teacher() || busy || drag) return;
     edit = input || {
@@ -38,6 +83,9 @@ export function setupSections({ context, api, id, apply, refresh, render, tell, 
       baseRevision: context().board.sectionsRevision,
     };
     $('manageSectionTitle').textContent = labels[action];
+    $('sectionVisibilityPanel').hidden = action !== 'visibility';
+    visibilityList.replaceChildren();
+    if (action === 'visibility') fillVisibilityList();
     $('manageSectionNameField').hidden = !['rename', 'restore'].includes(action);
     $('manageSectionName').required = ['rename', 'restore'].includes(action);
     $('manageSectionName').value = section?.name || '';
@@ -64,7 +112,16 @@ export function setupSections({ context, api, id, apply, refresh, render, tell, 
     $('reloadSections').hidden = true;
     $('saveSectionChange').textContent =
       action === 'delete' ? '移動貼文並刪除欄位' : action === 'restore' ? '還原欄位' : '儲存';
+    if (action === 'visibility') {
+      $('manageSectionInfo').textContent =
+        '勾選要顯示的欄位。取消勾選後，老師與學生的看板都會隱藏該欄，貼文和附件會保留。';
+      $('saveSectionChange').textContent = '套用設定';
+    }
     dialog.showModal();
+    if (action === 'visibility') {
+      visibilityList.querySelector('input')?.focus();
+      return;
+    }
     (['rename', 'restore'].includes(action)
       ? $('manageSectionName')
       : $('cancelSectionChange')
@@ -90,6 +147,16 @@ export function setupSections({ context, api, id, apply, refresh, render, tell, 
     $('sectionArchiveDialog').showModal();
   }
   function sync() {
+    const button = $('sectionVisibilityButton');
+    const hidden = teacher() ? allSections().filter((s) => s.hidden).length : 0;
+    button.hidden = !teacher();
+    button.disabled = busy;
+    button.textContent = '欄位顯示設定' + (hidden ? '（隱藏 ' + hidden + ' 欄）' : '');
+    if (!teacher() && edit?.action === 'visibility') {
+      dialog.close();
+      edit = null;
+      visibilityList.replaceChildren();
+    }
     $('sectionArchiveButton').hidden = !teacher();
     $('sectionArchiveButton').textContent =
       '已刪欄位' +
@@ -128,6 +195,11 @@ export function setupSections({ context, api, id, apply, refresh, render, tell, 
           .find((c) => c.dataset.sectionId === focusedSection)
           ?.querySelector('.column-drag-handle')
           ?.focus({ preventScroll: true });
+      if (input.action === 'visibility') {
+        const hidden = result.board.sectionVisibility.filter((s) => s.hidden).length;
+        tell(hidden ? '已隱藏 ' + hidden + ' 欄，可從「看板工具」→「欄位顯示設定」重新顯示。' : '已顯示全部欄位。');
+        return;
+      }
       tell(
         input.action === 'delete'
           ? '欄位已刪除，作品已移至指定欄位。'
@@ -184,6 +256,7 @@ export function setupSections({ context, api, id, apply, refresh, render, tell, 
     const actions = element('div', 'column-menu-actions');
     for (const [text, action, disabled] of [
       ['修改名稱', () => open('rename', section), false],
+      ['隱藏欄位', () => commit(visibilityInput(section.id)), false],
       ['向左移動', () => move(section, -1), index === 0],
       ['向右移動', () => move(section, 1), index === context().board.sections.length - 1],
       ['刪除欄位', () => open('delete', section), context().board.sections.length === 1],
@@ -335,6 +408,7 @@ export function setupSections({ context, api, id, apply, refresh, render, tell, 
     await refresh();
     tell('已載入最新欄位，請重新選擇要進行的操作。');
   };
+  $('sectionVisibilityButton').onclick = openVisibility;
   $('sectionArchiveButton').onclick = archive;
   $('closeSectionArchive').onclick = () => $('sectionArchiveDialog').close();
   document.addEventListener('keydown', (e) => {
@@ -347,6 +421,17 @@ export function setupSections({ context, api, id, apply, refresh, render, tell, 
   return {
     decorate,
     sync,
+    renderEmpty() {
+      const note = element('div', 'sections-empty');
+      note.append(element('p', '', teacher() ? '所有欄位都已隱藏。' : '老師尚未開放欄位。'));
+      if (teacher()) {
+        const button = element('button', 'secondary', '欄位顯示設定');
+        button.type = 'button';
+        button.onclick = openVisibility;
+        note.append(button);
+      }
+      $('board').append(note);
+    },
     isDragging: () => !!drag,
     reset() {
       clearDrag();
@@ -354,6 +439,8 @@ export function setupSections({ context, api, id, apply, refresh, render, tell, 
       $('sectionArchiveDialog').close();
       edit = null;
       $('sectionArchiveButton').hidden = true;
+      $('sectionVisibilityButton').hidden = true;
+      visibilityList.replaceChildren();
     },
   };
 }

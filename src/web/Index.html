@@ -449,6 +449,7 @@
                 ><button id="menuAddSection" type="button" hidden>
                   <span aria-hidden="true">▥</span>增加欄位
                 </button>
+                <button id="sectionVisibilityButton" type="button" hidden>欄位顯示設定</button>
               </div>
               <label class="field drawer-jump"
                 >前往欄位<select
@@ -1660,6 +1661,14 @@
       <form id="manageSectionForm">
         <h2 id="manageSectionTitle">管理欄位</h2>
         <p id="manageSectionInfo" class="hint"></p>
+        <div id="sectionVisibilityPanel" hidden>
+          <div class="visibility-tools">
+            <strong id="visibleSectionCount" role="status"></strong>
+            <button type="button" class="quiet small" id="showAllSections">全部顯示</button>
+            <button type="button" class="quiet small" id="hideAllSections">全部隱藏</button>
+          </div>
+          <div id="sectionVisibilityList" role="group" aria-label="顯示的欄位"></div>
+        </div>
         <label id="manageSectionNameField" class="field"
           >欄位名稱<input
             id="manageSectionName"

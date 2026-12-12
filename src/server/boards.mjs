@@ -145,14 +145,7 @@ export class BoardService {
       canManage,
       role: canManage ? "teacher" : "student",
       createdAt: b.createdAt,
-      sectionCount: b.sections.length,
-      postCount: b.posts.filter(
-        (p) =>
-          !p.deletedAt &&
-          (canManage ||
-            p.status === "published" ||
-            p.authorSub === identity.sub),
-      ).length,
+      ...C.boardContentCounts(b, identity),
       appearance: C.publicAppearance(b),
       url: this.url(origin, row.id),
       revision: row.meta.revision || 1,

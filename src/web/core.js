@@ -243,6 +243,34 @@ export function assertCanPost(b, identity, now = Date.now(), timed = true) {
   if (timed && !isTeacher(b, identity))
     requireActivityTime(b, "posting", "", now);
 }
+/** 舊看板沒有 hidden 屬性，預設所有欄位可見。 */
+export function isSectionHidden(b, sectionId) {
+  return b.sections.some((s) => s.id === sectionId && s.hidden === true);
+}
+
+/** 只過濾上課畫面。備份、課程移轉及原始資料保留隱藏內容。 */
+function displayedBoard(b) {
+  const hidden = new Set(b.sections.filter((s) => s.hidden === true).map((s) => s.id));
+  if (!hidden.size) return b;
+  return {
+    ...b,
+    sections: b.sections.filter((s) => !hidden.has(s.id)),
+    posts: b.posts.filter((p) => !hidden.has(p.sectionId)),
+  };
+}
+
+/** 首頁數量與進入看板後可見的內容一致。 */
+export function boardContentCounts(board, identity) {
+  const b = displayedBoard(board);
+  const teacher = isTeacher(b, identity);
+  return {
+    sectionCount: b.sections.length,
+    postCount: b.posts.filter((p) =>
+      !p.deletedAt && (teacher || p.status === 'published' || p.authorSub === identity.sub),
+    ).length,
+  };
+}
+
 /**
  * assertCanPostInSection：在一般投稿資格之外，再核對目標欄位的學生分組限制。
  */
@@ -255,8 +283,8 @@ export function assertCanPostInSection(
   assertCanPost(b, identity, now);
   if (!isTeacher(b, identity))
     requireActivityTime(b, "posting", sectionId, now);
-  if (!b.sections.some((s) => s.id === sectionId))
-    fail("SECTION_NOT_FOUND", "目的欄位已不存在，請重新選擇。");
+  if (!b.sections.some((s) => s.id === sectionId && s.hidden !== true))
+    fail("SECTION_NOT_FOUND", "目的欄位已隱藏或不存在，請重新選擇。");
   if (!sectionGroupAllowed(b, identity, sectionId, isTeacher(b, identity)))
     fail(
       "GROUP_POST_FORBIDDEN",
@@ -282,6 +310,7 @@ export function canReadPost(b, identity, p) {
   requireMember(b, identity);
   return (
     !p.deletedAt &&
+    !isSectionHidden(b, p.sectionId) &&
     (isTeacher(b, identity) ||
       p.status === "published" ||
       p.authorSub === identity.sub)
@@ -574,8 +603,8 @@ function postContent(b, identity, input, postId) {
     fail("INVALID_ALBUM", "相片集至少需要 1 張照片。");
   if (attachments.reduce((sum, a) => sum + a.size, 0) > MAX_POST_BYTES)
     fail("FILE_SIZE", "每篇附件合計最多 1 GB。");
-  if (!b.sections.some((s) => s.id === input.sectionId))
-    fail("INVALID_INPUT", "分類不存在。");
+  if (!b.sections.some((s) => s.id === input.sectionId && s.hidden !== true))
+    fail("INVALID_INPUT", "欄位已隱藏或不存在。");
   const draft =
     input.whiteboardDraft === undefined
       ? {}
@@ -707,7 +736,7 @@ function authorPost(b, identity, input) {
   requireMember(b, identity);
   operation(input);
   const p = b.posts.find((p) => p.id === input.postId);
-  if (!p) fail("NOT_FOUND", "找不到這篇貼文。");
+  if (!p || isSectionHidden(b, p.sectionId)) fail("NOT_FOUND", "找不到這篇貼文。");
   if (p.authorSub !== identity.sub)
     fail("FORBIDDEN", "只有原貼文者可以編輯、刪除或還原這篇貼文。");
   if (!Number.isInteger(input.baseRevision) || input.baseRevision < 1)
@@ -912,7 +941,7 @@ export function movePost(b, identity, input) {
   )
     fail("INVALID_INPUT", "貼文移動設定不正確。");
   const p = b.posts.find((p) => p.id === postId);
-  if (!p) fail("NOT_FOUND", "找不到這篇貼文。");
+  if (!p || isSectionHidden(b, p.sectionId)) fail("NOT_FOUND", "找不到這篇貼文。");
   if (!isTeacher(b, identity) && p.authorSub !== identity.sub)
     fail("FORBIDDEN", "學生只能移動自己的貼文。");
   const signature = JSON.stringify({
@@ -939,7 +968,7 @@ export function movePost(b, identity, input) {
   if (postOrderRevision(b) !== baseOrderRevision)
     fail("POST_ORDER_CONFLICT", "貼文位置已更新，請載入最新看板後重新移動。");
   if (!b.sections.some((s) => s.id === targetSectionId))
-    fail("SECTION_NOT_FOUND", "目的欄位已不存在，請重新選擇。");
+    fail("SECTION_NOT_FOUND", "目的欄位已隱藏或不存在，請重新選擇。");
   if (beforePostId !== null) {
     const anchor = b.posts.find((p) => p.id === beforePostId);
     if (
@@ -1155,15 +1184,15 @@ export function sectionsRevision(b) {
   return Number.isInteger(b.sectionsRevision) ? b.sectionsRevision : 1;
 }
 /**
- * manageSection — 處理欄位名稱、刪除、還原與順序等教師操作；依欄位版號判斷是否有同時修改。
+ * manageSection — 處理欄位顯示、名稱、刪除、還原與順序等教師操作；依欄位版號判斷是否有同時修改。
  */
 export function manageSection(b, identity, input, now) {
   checkBoard(b);
   if (!isTeacher(b, identity)) fail("FORBIDDEN", "只有老師可以管理欄位。");
   operation(input);
-  const { action, sectionId, targetId, order, baseRevision } = input;
+  const { action, sectionId, targetId, order, hiddenIds, baseRevision } = input;
   if (
-    !["rename", "delete", "restore", "reorder"].includes(action) ||
+    !["rename", "delete", "restore", "reorder", "visibility"].includes(action) ||
     !Number.isInteger(baseRevision) ||
     baseRevision < 1
   )
@@ -1174,7 +1203,13 @@ export function manageSection(b, identity, input, now) {
     if (/[\x00-\x1f\x7f]/.test(name))
       fail("INVALID_INPUT", "欄位名稱不可包含換行或控制字元。");
   }
-  if (action === "reorder") {
+  if (action === "visibility") {
+    if (
+      !Array.isArray(hiddenIds) || hiddenIds.length > 50 ||
+      hiddenIds.some((id) => typeof id !== "string" || !id || id.length > 110) ||
+      new Set(hiddenIds).size !== hiddenIds.length
+    ) fail("INVALID_INPUT", "請重新選擇要隱藏的欄位。");
+  } else if (action === "reorder") {
     if (
       !Array.isArray(order) ||
       order.length > 50 ||
@@ -1190,7 +1225,8 @@ export function manageSection(b, identity, input, now) {
     fail("INVALID_INPUT", "請選擇貼文移往的欄位。");
   const signature = JSON.stringify({
     action,
-    sectionId: action === "reorder" ? undefined : sectionId,
+    sectionId: ["reorder", "visibility"].includes(action) ? undefined : sectionId,
+    hiddenIds: action === "visibility" ? hiddenIds : undefined,
     name,
     targetId: action === "delete" ? targetId : undefined,
     order: action === "reorder" ? order : undefined,
@@ -1221,19 +1257,33 @@ export function manageSection(b, identity, input, now) {
     )
       fail("SECTION_EXISTS", "已有相同名稱的欄位，請使用其他名稱。");
   }
-  if (action === "rename") {
+  if (action === "visibility") {
+    const hidden = new Set(hiddenIds);
+    if (hiddenIds.some((id) => !b.sections.some((s) => s.id === id)))
+      fail("SECTION_NOT_FOUND", "部分欄位已不存在，請載入最新欄位。");
+    if (b.sections.every((s) => (s.hidden === true) === hidden.has(s.id)))
+      return { changed: false };
+    for (const s of b.sections) {
+      if (hidden.has(s.id)) s.hidden = true;
+      else delete s.hidden;
+    }
+  } else if (action === "rename") {
     if (section.name === name) return { changed: false };
     section.name = name;
   } else if (action === "reorder") {
+    const visible = b.sections.filter((s) => s.hidden !== true);
     if (
-      order.length !== b.sections.length ||
+      order.length !== visible.length ||
       new Set(order).size !== order.length ||
-      order.some((id) => !b.sections.some((s) => s.id === id))
+      order.some((id) => !visible.some((s) => s.id === id))
     )
-      fail("INVALID_INPUT", "欄位順序必須包含每個現有欄位，且不可重複。");
-    if (order.every((id, i) => id === b.sections[i].id))
+      fail("INVALID_INPUT", "欄位順序必須包含每個顯示中的欄位，且不可重複。");
+    if (order.every((id, i) => id === visible[i].id))
       return { changed: false };
-    b.sections = order.map((id) => b.sections.find((s) => s.id === id));
+    // 只重排可見欄位，隱藏欄位保留原來的位置。
+    const sorted = order.map((id) => visible.find((s) => s.id === id));
+    let next = 0;
+    b.sections = b.sections.map((s) => s.hidden === true ? s : sorted[next++]);
   } else if (action === "delete") {
     if (b.sections.length <= 1) fail("LAST_SECTION", "至少須保留一個欄位。");
     if (targetId === sectionId || !b.sections.some((s) => s.id === targetId))
@@ -1260,6 +1310,7 @@ export function manageSection(b, identity, input, now) {
     b.sections.splice(Math.min(archived.previousIndex, b.sections.length), 0, {
       id: archived.id,
       name,
+      ...(archived.hidden === true ? { hidden: true } : {}),
       ...(archived.postingGroupId
         ? { postingGroupId: archived.postingGroupId }
         : {}),
@@ -1300,7 +1351,7 @@ export function castVote(b, identity, input) {
   requireMember(b, identity);
   operation(input);
   const p = b.posts.find((p) => p.id === input.postId);
-  if (!p || p.deletedAt || p.status !== "published")
+  if (!p || p.deletedAt || p.status !== "published" || isSectionHidden(b, p.sectionId))
     fail("POLL_UNAVAILABLE", "投票尚未發布或已移除，請重新整理看板。");
   if (!p.poll) fail("POLL_UNAVAILABLE", "這篇貼文沒有投票。");
   if (p.poll.revision !== input.pollRevision)
@@ -1367,8 +1418,14 @@ export function publicStudentBoard(b, identity) {
 /**
  * boardView — 完整資料到公開 DTO 的轉換點。學生只看已發布及自己的貼文；回收區只包含自己的內容；附件與互動透過各自的公開轉換函式。
  */
-function boardView(b, identity, owner) {
+function boardView(board, identity, owner) {
+  const b = displayedBoard(board);
   return {
+    ...(owner ? {
+      sectionVisibility: board.sections.map((s) => ({
+        id: s.id, name: s.name, hidden: s.hidden === true,
+      })),
+    } : {}),
     serverNow: new Date().toISOString(),
     schedules: publicSchedules(b, owner),
     appearance: publicAppearance(b),
@@ -1464,7 +1521,7 @@ function responsePost(b, identity, input) {
   requireMember(b, identity);
   operation(input);
   const p = b.posts.find((p) => p.id === input.postId);
-  if (!p || p.deletedAt || p.status !== "published")
+  if (!p || p.deletedAt || p.status !== "published" || isSectionHidden(b, p.sectionId))
     fail("RESPONSE_UNAVAILABLE", "這篇貼文尚未發布或已移除，請重新整理。");
   return p;
 }

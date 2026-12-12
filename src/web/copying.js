@@ -111,6 +111,7 @@ export function copyItem(b, identity, input, now) {
         b.sections.map((s) => s.name),
         80,
       ),
+      ...(source.hidden === true ? { hidden: true } : {}),
       ...(source.postingGroupId ? { postingGroupId: source.postingGroupId } : {}),
     };
     if ([...b.sections, ...(b.deletedSections || [])].some((s) => s.id === section.id))
