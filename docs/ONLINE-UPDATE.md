@@ -1,8 +1,8 @@
-# 線上更新與原機復原｜v1.0.13
+# 線上更新與原機復原｜v1.0.14
 
-在「看板外觀」的「版面配置」選「地圖」。放大到街區可看到路名、學校與地標。點空白處或拖放彩色圖釘，選附近地名，或按「查附近門牌」選地址。
+在「看板外觀」的「版面配置」選「地圖」。左側清單依欄位顯示貼文與縮圖。點清單會移到對應圖釘，點圖釘也會選取貼文。手機可從左下角展開清單。未設定地點的貼文集中在下方「未定位」區。
 
-選名稱會保留原落點。請用公共地標練習，避免分享住家位置。「街道」會連線載入附近圖資，按「查附近門牌」才會把約略座標送到 Photon。關閉「街道」仍可用內建地圖及自訂名稱。
+放大看路名、學校與地標。點空白處或拖放彩色圖釘選地點，選名稱會保留原落點。請用公共場所練習，避免分享住家位置。「街道」會連線載入圖資，按「查附近門牌」才會把約略座標送到 Photon。關閉「街道」仍可用內建地圖及自訂名稱。
 
 [地圖貼文教學](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/MAP.md) · [霧藍版第 44 頁](https://coollinyoung.github.io/pcps-mypad-standalone/installation/blue.html#44) · [墨綠版第 44 頁](https://coollinyoung.github.io/pcps-mypad-standalone/installation/forest.html#44)
 
@@ -10,7 +10,7 @@
 
 授課電腦的管理教師可在「軟體更新」檢查並下載，待下課後按「結束授課並更新」。安裝前會自動建立並檢查還原點，更新保留課程、附件、登入設定與 HTTPS 憑證。若舊版無法啟動更新，請完全關閉程式，以相同帳號覆蓋安裝同一產品的新版。切勿先解除安裝或選擇重設，這兩項會清除本機資料與內部備份。
 
-[新版欄位操作](SECTION-VISIBILITY.md) · [完整交付清單](FINAL-DELIVERY-v1.0.13.md) · [本版驗證](releases/v1.0.13-validation.json)
+[新版欄位操作](SECTION-VISIBILITY.md) · [完整交付清單](FINAL-DELIVERY-v1.0.14.md) · [本版驗證](releases/v1.0.14-validation.json)
 
 ## 教師操作
 

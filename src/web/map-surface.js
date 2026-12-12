@@ -3,7 +3,7 @@ import atlasBytes from './map-atlas.js';
 import { pinColors } from './map-pin.js';
 import { createStreets } from './map-streets.js';
 import tileLicenses from './map-licenses.js';
-import { clamp, projection, scaleAt, wrap, readPlaces, nearbyPlaces } from './map-geo.js';
+import { clamp, latitude, mapY, worldSize, projection, scaleAt, wrap, readPlaces, nearbyPlaces } from './map-geo.js';
 
 let cached;
 function atlas() {
@@ -20,8 +20,8 @@ function shapePath(s) {
   const path = new Path2D();
   for (const ring of s.rings) {
     for (let i = 0; i < ring.length; i += 2) {
-      if (i === 0) path.moveTo(ring[i], ring[i + 1]);
-      else path.lineTo(ring[i], ring[i + 1]);
+      if (i === 0) path.moveTo(ring[i], mapY(ring[i + 1]));
+      else path.lineTo(ring[i], mapY(ring[i + 1]));
     }
     path.closePath();
   }
@@ -29,17 +29,15 @@ function shapePath(s) {
   return path;
 }
 
-function draw(ctx, w, h, geo, zoom) {
+function draw(ctx, w, h, geo, zoom, neutral) {
   const { unit, dx, dy, size } = geo;
   const { shapes, names } = atlas();
+  const top = -geo.location(0, 0).lat, bottom = -geo.location(0, h).lat;
   ctx.clearRect(0, 0, w, h);
   ctx.save();
-  ctx.beginPath();
-  ctx.rect((w - size) / 2, 0, size, h);
-  ctx.clip();
-  ctx.fillStyle = '#f7f6eb';
-  for (const shift of [-size, 0, size]) {
-    const origin = dx + shift;
+  ctx.fillStyle = neutral ? '#f8f8f8' : '#f7f6eb';
+  // 寬螢幕在換日線接續繪圖，不為重複的陸地複製貼文或資料。
+  for (let origin = dx - Math.round(dx / size) * size; origin < w + size / 2; origin += size) {
     if (origin + size / 2 < 0 || origin - size / 2 > w) continue;
     ctx.save();
     ctx.translate(origin, dy);
@@ -50,8 +48,8 @@ function draw(ctx, w, h, geo, zoom) {
       if (
         s.left * unit + origin > w ||
         s.right * unit + origin < 0 ||
-        s.top * unit + dy > h ||
-        s.bottom * unit + dy < 0
+        s.top > bottom ||
+        s.bottom < top
       )
         continue;
       if ((s.right - s.left) * unit < 0.35 && (s.bottom - s.top) * unit < 0.35) continue;
@@ -61,7 +59,7 @@ function draw(ctx, w, h, geo, zoom) {
         ctx.stroke(shapePath(s));
         continue;
       }
-      ctx.strokeStyle = s.local ? '#a9bbb1' : '#a2b8b1';
+      ctx.strokeStyle = neutral ? '#e4e4e4' : s.local ? '#a9bbb1' : '#a2b8b1';
       ctx.lineWidth = (s.local ? 0.7 : 0.88) / unit;
       ctx.fill(shapePath(s), 'evenodd');
       ctx.stroke(s.path);
@@ -73,8 +71,12 @@ function draw(ctx, w, h, geo, zoom) {
   ctx.textBaseline = 'middle';
   ctx.lineJoin = 'round';
   function labelAt(label, lng, lat, city, sea = false) {
-    const [x, y] = geo.point(lng, lat);
-    if (x < 0 || x > w || y < 8 || y > h - 8) return;
+    const [left, y] = geo.point(lng, lat);
+    if (y < 8 || y > h - 8) return;
+    for (let x = left - Math.floor(left / size) * size; x < w; x += size)
+      drawLabel(label, x, y, city, sea);
+  }
+  function drawLabel(label, x, y, city, sea) {
     const font = sea ? 13 : city ? 12 : zoom > 1 ? 15 : 13;
     const cy = y + (city ? 11 : 0),
       rw = (label.length * font) / 2 + 5;
@@ -87,8 +89,8 @@ function draw(ctx, w, h, geo, zoom) {
     occupied.push({ x, cy, rw });
     ctx.font = (city || sea ? '500 ' : '650 ') + font + 'px "Microsoft JhengHei",system-ui,sans-serif';
     ctx.lineWidth = 3;
-    ctx.strokeStyle = sea ? '#cde5ed' : '#fffff2e6';
-    ctx.fillStyle = sea ? '#487d97' : city ? '#485d63' : '#374f54';
+    ctx.strokeStyle = neutral ? (sea ? '#cdcdcd' : '#fafafad9') : sea ? '#cde5ed' : '#fffff2e6';
+    ctx.fillStyle = neutral ? (sea ? '#747474' : '#575757') : sea ? '#487d97' : city ? '#485d63' : '#374f54';
     if (city) {
       ctx.beginPath();
       ctx.arc(x, y, 2.6, 0, Math.PI * 2);
@@ -106,7 +108,7 @@ function draw(ctx, w, h, geo, zoom) {
       ['北 冰 洋', 70, 80],
     ])
       labelAt(...args, false, true);
-  const detail = zoom + Math.log2(Math.max(360, Math.min(w, h * 2.25)) / 950) + 0.75;
+  const detail = zoom + Math.log2(Math.max(360, geo.size / 2 ** zoom) / 950) + 1.15;
   for (const place of names) {
     if (place.level > detail) break;
     if (!place.city && zoom >= 6) continue;
@@ -181,7 +183,7 @@ export function createMap({
     button('map-shortcut', '臺灣', () =>
       focus(
         { lat: 23.75, lng: 120.95 },
-        Math.log2((Math.min((h * 0.73) / 4.05, w / 4.5) * 360) / Math.min(w, h * 2.25)),
+        Math.log2((Math.min((h * 0.73) / 4.45, (w - inset) / 4.5) * 360) / worldSize(w - inset, h)),
       ),
     ),
     button('map-shortcut', '世界', () => focus(initial, 0)),
@@ -233,7 +235,8 @@ export function createMap({
   center.setAttribute('aria-label', center.title);
   center.tabIndex = -1;
   if (editing) root.append(center);
-  let w = 0,
+  let inset = 0,
+    w = 0,
     h = 0,
     geo,
     frame = 0,
@@ -283,9 +286,9 @@ export function createMap({
   }
   function render() {
     frame = 0;
-    if (!w || !h) return;
+    if (w <= inset || !h || !geo) return;
     if (dirty) {
-      draw(ctx, w, h, geo, view.zoom);
+      draw(ctx, w, h, geo, view.zoom, !editing);
       streets.paint(ctx, geo, w, h);
       const ruler = scaleAt(view.lat, geo.unit);
       scale.replaceChildren(make('span', '', ruler.text));
@@ -300,10 +303,10 @@ export function createMap({
     positionBubble();
   }
   function schedule(redraw = true) {
-    if (redraw) {
+    if (redraw && w > inset && h) {
       view.lng = wrap(view.lng);
       view.lat = clamp(view.lat, -89.9, 89.9);
-      geo = projection(w, h, view);
+      geo = projection(w, h, view, inset);
       dirty = true;
     }
     if (!frame) frame = requestAnimationFrame(render);
@@ -316,9 +319,9 @@ export function createMap({
     canvas.width = Math.round(w * ratio);
     canvas.height = Math.round(h * ratio);
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    if (reveal && w && h) {
-      const [x, y] = projection(w, h, view).point(reveal.lng, reveal.lat);
-      if (x < 20 || x > w - 20 || y < 100 || y > h - 80) focus(reveal);
+    if (reveal && w > inset && h) {
+      const [x, y] = projection(w, h, view, inset).point(reveal.lng, reveal.lat);
+      if (x < inset + 20 || x > w - 20 || y < 100 || y > h - 80) focus(reveal);
       reveal = null;
     }
     schedule();
@@ -331,20 +334,20 @@ export function createMap({
     search.value = place.label || '';
     schedule();
   }
-  function zoomTo(z, x = w / 2, y = h / 2) {
+  function zoomTo(z, x = (w + inset) / 2, y = h / 2) {
     if (!geo) return;
     const before = geo.location(x, y);
     view.zoom = clamp(z, 0, Number(range.max));
-    const after = projection(w, h, view).location(x, y);
+    const after = projection(w, h, view, inset).location(x, y);
     view.lng += before.lng - after.lng;
-    view.lat += before.lat - after.lat;
+    view.lat = latitude(mapY(view.lat) + mapY(before.lat) - mapY(after.lat));
     schedule();
   }
   range.oninput = () => zoomTo(Number(range.value));
   function pick(x, y) {
     if (!onPoint || !geo) return;
     const { lat, lng } = geo.location(x, y);
-    if (Math.abs(lat) > 90 || Math.abs(x - w / 2) > geo.size / 2) return;
+    if (Math.abs(lat) > 90 || x < inset) return;
     offer({ lat: +lat.toFixed(6), lng: +lng.toFixed(6) });
   }
   // 以落點作為氣泡錨點。第一次顯示時只挪動視野，保留原始座標和縮放。
@@ -361,6 +364,7 @@ export function createMap({
     onDismiss,
     fit = false,
     placing = false,
+    sectionId,
     dropColor = 'coral';
   const bubbleObserver = new ResizeObserver(() => {
     if (target) {
@@ -370,33 +374,42 @@ export function createMap({
   });
   function positionBubble() {
     if (!target || !geo || !w || !h) return;
-    let [x, y] = geo.point(target.lng, target.lat);
+    const floating = target instanceof HTMLElement;
+    let [x, y] = floating ? [0, 0] : geo.point(target.lng, target.lat);
+    if (floating) {
+      const rect = target.getBoundingClientRect();
+      const frame = canvas.getBoundingClientRect();
+      x = rect.left + rect.width / 2 - frame.left;
+      y = rect.bottom - frame.top;
+      const strip = target.parentElement.getBoundingClientRect();
+      if (x < strip.left - frame.left || x > strip.right - frame.left) return dismiss();
+    }
     const width = bubble.offsetWidth,
       height = bubble.offsetHeight;
-    if (fit && height) {
+    if (fit && height && !floating) {
       fit = false;
-      const tx = clamp(x, width / 2 + 10, w - width / 2 - 10);
-      const topGap = w > 740 && h - height >= 215 ? 78 : 10;
-      const ty = clamp(y, height + 54 + topGap, h - 80);
+      const tx = clamp(x, inset + width / 2 + 10, w - width / 2 - 10);
+      const topGap = editing ? 10 : Math.min(111, Math.max(56, h - height - 145));
+      const ty = clamp(y, Math.min(h - 80, height + 54 + topGap), h - 80);
       if (Math.abs(tx - x) > 0.5 || Math.abs(ty - y) > 0.5) {
         view.lng -= (tx - x) / geo.unit;
-        view.lat += (ty - y) / geo.unit;
+        view.lat = latitude(mapY(view.lat) + (ty - y) / geo.unit);
         schedule();
         [x, y] = geo.point(target.lng, target.lat);
       }
     }
-    if (x < 0 || x > w || y < 0 || y > h + 30) {
+    if (x < inset || x > w || y < 0 || y > h + 30) {
       dismiss();
       return;
     }
     if (!pin.hidden) pin.style.transform = 'translate(' + x + 'px,' + y + 'px) translate(-50%,-100%)';
     // 世界全圖或高緯度可能沒有足夠空間平移。縮短可捲動區，讓圖釘仍可再次點擊。
     const above = y >= height + 60 || y - 60 >= h - y - 20;
-    const room = above ? y - 60 : h - y - 20;
+    const room = above ? y - (editing ? 60 : 110) : h - y - 20;
     bubble.style.setProperty('--pin-room', Math.max(60, Math.floor(room)) + 'px');
     const shown = bubble.offsetHeight;
-    const top = clamp(above ? y - shown - 54 : y + 14, 6, h - shown - 6);
-    const left = clamp(x - width / 2, 6, w - width - 6);
+    const top = clamp(above ? y - shown - 54 : y + 14, editing ? 6 : 56, h - shown - 6);
+    const left = clamp(x - width / 2, inset + 6, w - width - 6);
     bubble.style.left = left + 'px';
     bubble.style.top = top + 'px';
     pointer.style.left = clamp(x, left + 18, left + width - 18) + 'px';
@@ -448,14 +461,16 @@ export function createMap({
   setColor(dropColor);
   function endPlacement() {
     placing = false;
+    sectionId = undefined;
     prompt.hidden = true;
     root.classList.remove('is-placing');
     results.hidden = true;
     dismiss();
   }
-  function startPlacement() {
+  function startPlacement(section) {
     if (!onPoint) return;
     dismiss();
+    sectionId = section;
     placing = true;
     root.classList.add('is-placing');
     prompt.hidden = false;
@@ -465,8 +480,9 @@ export function createMap({
   prompt.append(
     make('strong', '', '選擇位置'),
     button('map-skip', '暫時略過', () => {
+      const section = sectionId;
       endPlacement();
-      onPoint();
+      onPoint(undefined, section);
     }),
     button('map-cancel', '取消', endPlacement),
   );
@@ -481,8 +497,9 @@ export function createMap({
     content.append(make('strong', 'map-question', '您在標記什麼？'));
     const { lat, lng } = point;
     const selectLabel = (label) => {
+      const section = sectionId;
       endPlacement();
-      onPoint({ lat, lng, label, color: dropColor });
+      onPoint({ lat, lng, label, color: dropColor }, section);
     };
     if (!editing) {
       const colors = make('div', 'map-place-colors');
@@ -629,7 +646,7 @@ export function createMap({
     handle.onclick = (e) => {
       if (e.detail === 0 && geo) {
         if (handle === pin && target) offer(target);
-        else pick(w / 2, h / 2);
+        else pick((w + inset) / 2, h / 2);
       }
     };
   }
@@ -651,7 +668,7 @@ export function createMap({
     for (const p of matches) {
       const b = button('map-result', p.label, () => {
         search.value = p.label;
-        const base = Math.log2(256 / Math.max(1, Math.min(w, h * 2.25)));
+        const base = Math.log2(256 / worldSize(w - inset, h));
         focus(
           p,
           p.city === 3
@@ -690,11 +707,11 @@ export function createMap({
   };
   canvas.onkeydown = (e) => {
     if (!geo) return;
-    if (e.key === 'Enter') pick(w / 2, h / 2);
+    if (e.key === 'Enter') pick((w + inset) / 2, h / 2);
     else if (['+', '=', '-'].includes(e.key)) zoomTo(view.zoom + (e.key === '-' ? -1 : 1));
     else if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
       view.lng += (((e.key === 'ArrowRight') - (e.key === 'ArrowLeft')) * 50) / geo.unit;
-      view.lat += (((e.key === 'ArrowUp') - (e.key === 'ArrowDown')) * 50) / geo.unit;
+      view.lat = latitude(mapY(view.lat) + ((e.key === 'ArrowUp') - (e.key === 'ArrowDown')) * 50 / geo.unit);
       schedule();
     } else return;
     e.preventDefault();
@@ -730,7 +747,7 @@ export function createMap({
     if (!moved && Math.hypot(cur.x - start.x, cur.y - start.y) <= 5) return;
     moved = true;
     view.lng -= (cur.x - prev.x) / geo.unit;
-    view.lat += (cur.y - prev.y) / geo.unit;
+    view.lat = latitude(mapY(view.lat) + (cur.y - prev.y) / geo.unit);
     schedule();
     if (prev.dist && cur.dist) zoomTo(view.zoom + Math.log2(cur.dist / prev.dist), cur.x, cur.y);
   };
@@ -747,6 +764,15 @@ export function createMap({
     root,
     view,
     focus,
+    inset(value) {
+      if (value === inset) return;
+      inset = value;
+      if (target) fit = true;
+      schedule();
+    },
+    reposition() {
+      if (target instanceof HTMLElement) schedule(false);
+    },
     select(id) {
       selected = id;
       schedule(false);

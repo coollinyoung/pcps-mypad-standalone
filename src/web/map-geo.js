@@ -1,4 +1,4 @@
-// 等距圓柱投影。儲存經緯度，與視窗寬高及當時的縮放無關。
+// 底圖、街道及圖釘共用 Web Mercator 投影，貼文仍使用原始經緯度。
 export const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
 export const wrap = (lng) => ((((lng + 180) % 360) + 360) % 360) - 180;
 
@@ -98,21 +98,39 @@ export function nearbyPlaces({ shapes, names }, point) {
   add(country, '國家或地區');
   return rows;
 }
-export function projection(width, height, view) {
-  const size = Math.min(width, height * 2.25) * Math.pow(2, view.zoom);
+// 85.0511 度以外沒有街道圖磚。接續切線，讓極區舊貼文也能定位且可逆。
+const radians = Math.PI / 180;
+const polar = Math.atan(Math.sinh(Math.PI)) / radians;
+const slope = Math.cosh(Math.PI);
+export function mapY(lat) {
+  return Math.abs(lat) <= polar
+    ? Math.asinh(Math.tan(lat * radians)) / radians
+    : Math.sign(lat) * (180 + (Math.abs(lat) - polar) * slope);
+}
+export function latitude(y) {
+  return Math.abs(y) <= 180
+    ? Math.atan(Math.sinh(y * radians)) / radians
+    : Math.sign(y) * (polar + (Math.abs(y) - 180) / slope);
+}
+export function worldSize(width, height) {
+  return Math.max(1, Math.min(width, height * 1.08));
+}
+export function projection(width, height, view, inset = 0) {
+  const center = (width + inset) / 2;
+  const size = worldSize(width - inset, height) * Math.pow(2, view.zoom);
   const unit = size / 360;
-  const dx = width / 2 - view.lng * unit,
-    dy = height / 2 + view.lat * unit;
+  const dx = center - view.lng * unit,
+    dy = height / 2 + mapY(view.lat) * unit;
   return {
     unit,
     dx,
     dy,
     size,
     point(lng, lat) {
-      return [width / 2 + wrap(lng - view.lng) * unit, dy - lat * unit];
+      return [center + wrap(lng - view.lng) * unit, dy - mapY(lat) * unit];
     },
     location(x, y) {
-      return { lng: wrap((x - dx) / unit), lat: (dy - y) / unit };
+      return { lng: wrap((x - dx) / unit), lat: latitude((dy - y) / unit) };
     },
   };
 }

@@ -1,0 +1,84 @@
+{
+  "version": "1.0.14",
+  "date": "2026-12-13",
+  "feature": "map-post-list",
+  "tests": {
+    "passed": 219,
+    "failed": 0
+  },
+  "browser": {
+    "groupedListAndThumbnail": true,
+    "markerAndListSync": true,
+    "sharedCoordinates": true,
+    "unplacedDock": true,
+    "studentPreviewReadOnly": true,
+    "viewportWidths": [
+      320,
+      390,
+      820,
+      1024,
+      2523
+    ],
+    "desktop": true,
+    "mobileWidth": 390,
+    "simulatedIdentity": true,
+    "openFreeMap": "live",
+    "addressRegression": "recorded Photon response",
+    "schoolRoadAndAddress": true,
+    "saveAndReload": true,
+    "cancelAndOfflineFallback": true
+  },
+  "package": {
+    "version": "1.0.14",
+    "packedSourcesMatch": 146,
+    "noCourseDataOrTlsPrivateKeys": true,
+    "noUpdateSigningPrivateKey": true,
+    "schoolDriveConfigurationMatched": true,
+    "installer": {
+      "name": "MyPad-PCPS-Setup-1.0.14-x64.exe",
+      "bytes": 147657689,
+      "sha256": "8502a73affda7ce6bdb437b1276d562f7ecdc5d41776d019be153c2e86b8b429"
+    }
+  },
+  "isolatedSmoke": {
+    "version": "1.0.14",
+    "passed": true,
+    "syntheticIdentity": true,
+    "realStudentLogin": false,
+    "productionDataTouched": false,
+    "installedViaNsis": false,
+    "packagedExecutable": true,
+    "security": {
+      "packaged": true,
+      "contextIsolation": true,
+      "sandbox": true,
+      "nodeIntegration": false,
+      "encryptionRoundtrip": true
+    },
+    "httpsAuthorityPreserved": true,
+    "reports": [
+      {
+        "round": 1,
+        "studentDashboard": 2,
+        "homeReload": true,
+        "courseReload": true,
+        "originalCourseAndMembershipUnchanged": true,
+        "attachmentBytesUnchanged": true,
+        "sessionAndOwnerPreserved": true,
+        "httpsHealthWithOwnCa": true
+      },
+      {
+        "round": 2,
+        "studentDashboard": 2,
+        "homeReload": true,
+        "courseReload": true,
+        "originalCourseAndMembershipUnchanged": true,
+        "attachmentBytesUnchanged": true,
+        "sessionAndOwnerPreserved": true,
+        "httpsHealthWithOwnCa": true
+      }
+    ]
+  },
+  "realStudentCrossDevice": "skipped",
+  "ilovecoollin": "stopped"
+}

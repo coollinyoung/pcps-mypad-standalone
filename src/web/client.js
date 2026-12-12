@@ -569,6 +569,9 @@ function stopCamera() {
  * resetLogin — 登出／登入過期時停止排程、關閉功能視窗並清除身分與媒體快取。已在途的請求還可能回來，因此其他回呼仍需做身分檢查。
  */
 function resetLogin() {
+  boardMap.detach(true);
+  pinEditor.close();
+  state.renderedVersion = null;
   homeUI.reset();
   viewAccess.reset();
   state.previewTeacher = false;
@@ -1154,7 +1157,9 @@ function render(force = false) {
       add.setAttribute("aria-label", "在「" + s.name + "」新增貼文");
       add.disabled = !!b.studentView || !mayPostToSection(b, s.id);
       add.title = b.studentView ? "學生檢視為唯讀" : "";
-      add.onclick = () => openEditor(s.id);
+      add.onclick = () => {
+        if (!boardMap.newPost(s.id)) openEditor(s.id);
+      };
       col.append(add);
     } else if (s.canPost === false)
       col.append(
@@ -1314,7 +1319,11 @@ function render(force = false) {
   finishLayout($("board"), layout);
   if (layout === 'map') {
     const canAdd = !b.studentView && b.sections.some(s => mayPostToSection(b, s.id));
-    boardMap.mount($('board'), mapEntries, canAdd ? point => openEditor(null, null, point) : null);
+    boardMap.mount(
+      $('board'), mapEntries,
+      canAdd ? (point, section) => openEditor(section, null, point) : null,
+      thumb => imageObserver.observe(thumb),
+    );
   }
   if (
     state.revealSectionId &&
@@ -1859,7 +1868,7 @@ async function submit(e) {
     state.editorIdentity = null;
     state.editingPostId = null;
     $("editorOverlay").hidden = true;
-    if (input.mapPin) boardMap.revealAfterSave(r.id);
+    boardMap.revealAfterSave(r.id);
     await refresh();
     if (displayWindow && !postVisibleAt({ displayWindow }, activityNow()))
       tell('已保存，請在該欄的「排程與已到期」查看。');

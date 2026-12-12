@@ -101,82 +101,171 @@ export function setupPinEditor(changed) {
   };
 }
 
-// 地圖佔滿看板。已定位貼文沿用原卡片與權限，點圖釘才展開。
-// 只有按「欄位」才顯示未定位貼文及教師原有的分組、排程管理功能。
+// 清單、圖釘與資訊卡共用這次看板實際傳回的貼文。未定位的貼文只排在畫面下緣。
+const unplacedInk = {
+  ink: '#222327', white: '#ffffff', rose: '#ef4e7e', amber: '#f59000',
+  mint: '#149e76', blue: '#228fdb', violet: '#9657dc',
+};
+
+function summaryRow(post, observeImage, select) {
+  const row = button('map-post-row', '', () => select(post.id, true));
+  const name = make('span', 'map-post-name');
+  const pin = post.mapPin;
+  if (pin) name.append(make('small', '', pin.label || coords(pin)));
+  name.append(make('strong', '', post.title));
+  if (post.status !== 'published')
+    name.append(make('small', 'map-review', post.status === 'pending' ? '等待老師審核' : '老師未核准'));
+  row.title = (pin ? (pin.label || coords(pin)) + ' · ' : '') + post.title;
+  row.setAttribute('aria-haspopup', 'dialog');
+  row.setAttribute('aria-expanded', 'false');
+  row.append(name);
+  const files = post.attachments || [];
+  const photo = files.find(a => /^image\/(png|jpeg|webp|gif)$/.test(a.mime) && a.size <= 5 * 1024 * 1024);
+  if (photo) {
+    const thumb = make('span', 'map-thumb');
+    thumb.attachmentData = { post, a: photo };
+    observeImage(thumb);
+    row.append(thumb);
+  } else if (files.length || post.links?.length) {
+    const ext = files[0]?.name?.split('.').pop() || '';
+    row.append(make('span', 'map-file', files.length ?
+      (/^[a-z0-9]{1,5}$/i.test(ext) ? ext.toUpperCase() : '附件') : '↗'));
+  }
+  return row;
+}
+
+// 手機保留看板切換、學生檢視及齒輪。次要操作沿用原按鈕與權限。
+function compactActions() {
+  const controls = document.querySelector('.topbar .header-view-controls');
+  if (!controls || !('showPopover' in HTMLElement.prototype)) return;
+  const items = document.querySelectorAll('.topbar :is(#demoSwitch,#newBoardButton,#copyBoardButton,#presentationButton)');
+  const menu = make('div', 'map-more-menu');
+  menu.popover = 'auto';
+  const more = button('map-more', '⋯');
+  more.setAttribute('aria-label', '更多看板操作');
+  more.popoverTargetElement = menu;
+  const slots = [];
+  for (const item of items) {
+    const slot = document.createComment(item.id);
+    item.before(slot);
+    slots.push([item, slot]);
+    menu.append(item);
+  }
+  menu.onclick = () => menu.hidePopover();
+  controls.before(more, menu);
+  return () => {
+    for (const [item, slot] of slots) slot.replaceWith(item);
+    menu.remove();
+    more.remove();
+  };
+}
+
 export function setupBoardMap() {
   const add = document.getElementById('newPostButton');
+  const heading = document.querySelector('.hero-copy');
+  const home = heading.parentElement;
   const anchor = document.createComment('原貼文按鈕位置');
   add.after(anchor);
-  let surface, panel, active, previous, pendingId, showSections;
-  let expanded = false,
-    offset = 0;
+  const compact = window.matchMedia('(max-width: 820px)');
+  let surface, panel, active, previous, pendingId, showSections, panelObserver;
+  let expanded, restoreActions, offset = 0;
+  function resizeList() {
+    restoreActions?.();
+    restoreActions = compact.matches ? compactActions() : null;
+    showSections(!compact.matches);
+  }
   function detach(reset = false) {
     if (surface) {
-      expanded = !panel.hidden;
-      offset = panel.scrollTop;
+      if (!panel.hidden) offset = panel.scrollTop;
       previous = surface.view;
+      compact.removeEventListener('change', resizeList);
+      restoreActions?.();
+      restoreActions = null;
       anchor.before(add);
+      home.prepend(heading);
+      panelObserver.disconnect();
       surface.destroy();
     }
-    surface = panel = showSections = null;
+    surface = panel = showSections = panelObserver = null;
     if (reset) {
       active = pendingId = null;
-      previous = undefined;
-      expanded = false;
+      previous = expanded = undefined;
       offset = 0;
     }
   }
-  function mount(board, entries, onPoint) {
-    const pins = [],
-      posts = new Map();
-    panel = make('div', 'map-sections');
-    panel.hidden = true;
-    const head = make('div', 'map-sections-head');
-    head.append(
-      make('strong', '', '欄位與未定位貼文'),
-      button('map-cancel', '關閉', () => showSections(false)),
-    );
-    panel.append(head, ...board.children);
-    for (const { post, card } of entries) {
-      if (!post.mapPin) continue;
-      const loc = post.mapPin;
-      const where = make('div', 'map-location');
-      where.append(pinIcon(loc.color), make('span', '', loc.label || coords(loc)));
-      card.querySelector('h3')?.after(where);
-      card.remove();
-      posts.set(post.id, { post, card });
-      pins.push({ id: post.id, pin: loc, title: post.title });
-    }
-    const count = entries.length - pins.length;
-    const toggle = button('map-sections-toggle', '欄位' + (count ? ' · 未定位 ' + count : ''), () =>
-      showSections(panel.hidden),
-    );
-    toggle.setAttribute('aria-label', '欄位與未定位貼文，共 ' + count + ' 篇未定位');
-    showSections = (open) => {
-      if (open) surface.endPlacement();
-      expanded = open;
-      panel.hidden = !open;
-      toggle.setAttribute('aria-expanded', String(open));
-      if (open) panel.scrollTop = offset;
-    };
-    function select(id) {
-      const item = posts.get(id);
-      if (!item) {
-        active = null;
-        return;
-      }
+  function mount(board, entries, onPoint, observeImage) {
+    const pins = [], posts = new Map();
+    panel = make('aside', 'map-sections');
+    panel.id = 'mapPostList';
+    panel.setAttribute('aria-label', '看板與分組貼文');
+    const toggle = button('map-sections-toggle', '', () => showSections(panel.hidden));
+    const icon = make('span', 'map-list-icon');
+    icon.setAttribute('aria-hidden', 'true');
+    toggle.append(icon);
+    toggle.setAttribute('aria-controls', panel.id);
+    const close = button('map-panel-close', '×', () => {
       showSections(false);
-      const { card, post } = item;
-      surface.show(post.mapPin, card, post.title, () => {
-        active = null;
-        surface.select(null);
-      });
+      toggle.focus({ preventScroll: true });
+    });
+    close.setAttribute('aria-label', '收合貼文清單');
+    const head = make('div', 'map-sections-head');
+    head.append(heading, close);
+    panel.append(head, ...board.children);
+    const dock = make('div', 'map-unplaced');
+    dock.setAttribute('role', 'group');
+    dock.setAttribute('aria-label', '未定位貼文');
+    const strip = make('div', 'map-unplaced-pins');
+    dock.append(make('span', 'map-unplaced-label', '未定位'), strip);
+
+    for (const { post, card } of entries) {
+      const row = summaryRow(post, observeImage, select);
+      card.replaceWith(row);
+      const loc = post.mapPin;
+      let marker;
+      if (loc) {
+        const where = make('div', 'map-location');
+        where.append(pinIcon(loc.color), make('span', '', loc.label || coords(loc)));
+        card.querySelector('h3')?.after(where);
+        pins.push({ id: post.id, pin: loc, title: post.title });
+      } else {
+        marker = button('map-loose-pin', '', () => select(post.id));
+        marker.title = '未定位 · ' + post.title;
+        marker.setAttribute('aria-label', marker.title);
+        marker.setAttribute('aria-pressed', 'false');
+        const drop = make('span', 'map-drop');
+        drop.style.setProperty('--pin', unplacedInk[post.color] || unplacedInk.ink);
+        if (post.color === 'white') drop.classList.add('map-paper-pin');
+        marker.append(drop);
+        strip.append(marker);
+      }
+      posts.set(post.id, { post, card, row, marker });
+    }
+
+    function select(id, fromList = false) {
+      const item = posts.get(id);
+      if (!item) return;
+      const { card, post, row, marker } = item;
+      surface.endPlacement();
+      if (compact.matches) showSections(false);
+      if (fromList && post.mapPin) surface.focus(post.mapPin);
+      if (!panel.hidden && !fromList) row.scrollIntoView({ block: 'nearest' });
+      if (marker) {
+        marker.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        marker.setAttribute('aria-pressed', 'true');
+      }
+      row.setAttribute('aria-expanded', 'true');
       active = id;
       surface.select(id);
+      surface.show(post.mapPin || marker, card, post.title, () => {
+        active = null;
+        row.setAttribute('aria-expanded', 'false');
+        marker?.setAttribute('aria-pressed', 'false');
+        surface.select(null);
+      });
     }
-    const reveal = pins.find((p) => p.id === pendingId);
+    const reveal = posts.get(pendingId);
     pendingId = null;
-    if (reveal) active = reveal.id;
+    if (reveal) active = reveal.post.id;
     if (!posts.has(active)) active = null;
     surface = createMap({
       view: previous,
@@ -184,37 +273,50 @@ export function setupBoardMap() {
       selected: active,
       onPoint,
       onSelect: select,
-      reveal: reveal?.pin,
+      reveal: reveal?.post.mapPin,
     });
-    const actions = make('div', 'map-board-actions');
-    actions.append(toggle, add);
     const root = surface.root;
-    root.append(actions, panel);
-    root.addEventListener(
-      'pointerdown',
-      (e) => {
-        if (!panel.hidden && !panel.contains(e.target) && !toggle.contains(e.target))
-          showSections(false);
-      },
-      true,
-    );
-    root.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !panel.hidden) {
+    root.append(panel, toggle, add);
+    if (strip.childElementCount) {
+      root.append(dock);
+      strip.addEventListener('scroll', surface.reposition);
+    }
+    showSections = (open) => {
+      if (open && compact.matches) surface.endPlacement();
+      if (!panel.hidden) offset = panel.scrollTop;
+      expanded = open;
+      panel.hidden = !open;
+      toggle.title = open ? '收合貼文清單' : '展開貼文清單';
+      toggle.setAttribute('aria-label', toggle.title);
+      toggle.setAttribute('aria-expanded', String(open));
+      if (open) panel.scrollTop = offset;
+      surface.inset(open && !compact.matches ? panel.offsetLeft + panel.offsetWidth : 0);
+    };
+    panelObserver = new ResizeObserver(() => {
+      if (!panel.hidden && !compact.matches) surface.inset(panel.offsetLeft + panel.offsetWidth);
+    });
+    panelObserver.observe(panel);
+    if (compact.matches) restoreActions = compactActions();
+    compact.addEventListener('change', resizeList);
+    root.addEventListener('pointerdown', (e) => {
+      if (compact.matches && !panel.hidden && !panel.contains(e.target) && !toggle.contains(e.target))
         showSections(false);
-        toggle.focus();
-      }
+    }, true);
+    root.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !e.defaultPrevented && !panel.hidden) close.click();
     });
     board.append(root);
+    panel.hidden = true;
+    showSections(expanded ?? !compact.matches);
     if (active) select(active);
-    else showSections(expanded);
   }
   return {
     mount,
     detach,
-    newPost() {
+    newPost(section) {
       if (!surface) return false;
-      showSections(false);
-      surface.startPlacement();
+      if (compact.matches) showSections(false);
+      surface.startPlacement(section);
       return true;
     },
     openSections() {

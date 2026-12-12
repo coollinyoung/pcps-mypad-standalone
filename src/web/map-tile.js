@@ -1,7 +1,7 @@
-// OpenMapTiles 使用 Web Mercator。先把圖磚頂點轉回經緯度，才能與看板圖釘、村里界和比例尺對齊。
+// 圖磚底圖直接使用 Web Mercator 空間；道路距離、地名與門牌保留實際經緯度。
 import { VectorTile } from '@mapbox/vector-tile';
 import { PbfReader } from 'pbf';
-import { clamp, wrap } from './map-geo.js';
+import { clamp, wrap, mapY } from './map-geo.js';
 import { metres, usableName } from './map-address.js';
 
 const rad = Math.PI / 180;
@@ -180,7 +180,7 @@ export function decodeTile(bytes, { x, y, z }) {
       const path = pathFor(key);
       for (const line of f.loadGeometry()) {
         for (let j = 0; j < line.length; j++) {
-          const [u, v] = coord(line[j]);
+          const u = line[j].x * side, v = line[j].y * side;
           if (j) path.lineTo(u, v);
           else path.moveTo(u, v);
         }
@@ -188,7 +188,7 @@ export function decodeTile(bytes, { x, y, z }) {
       }
     }
   }
-  return { west, top, width: 360 / n, height: top - north(y + 1, n), shapes, roads, places, numbers };
+  return { west, top, width: 360 / n, height: 360 / n, shapes, roads, places, numbers };
 }
 
 // 量至道路線段的最短距離；門牌數字不與相鄰道路自行拼接。
@@ -351,9 +351,9 @@ export function drawStreetTiles(ctx, tiles, geo, w, h) {
         const a = r.line[i - 1],
           b = r.line[i],
           dx = (b[0] - a[0]) * unit,
-          dy = (b[1] - a[1]) * unit;
+          dy = (mapY(tile.top - a[1]) - mapY(tile.top - b[1])) * unit;
         const ax = x + a[0] * unit,
-          ay = y + a[1] * unit;
+          ay = y + (mapY(tile.top) - mapY(tile.top - a[1])) * unit;
         if (
           Math.max(ax, ax + dx) < 0 ||
           Math.max(ay, ay + dy) < 0 ||
