@@ -90,6 +90,11 @@ test("browser: background, font, text and width apply instantly and sync without
   assert.ok(await learner.locator('[data-settings-page="appearance"]').isHidden());
   await learner.locator("#closeDrawer").click();
   await open();
+  const preview = await page.locator("#functionDrawer").evaluate((drawer) => ({
+    overlay: getComputedStyle(drawer, "::backdrop").backgroundColor,
+    shadow: getComputedStyle(drawer).boxShadow,
+  }));
+  assert.deepEqual(preview, { overlay: "rgba(0, 0, 0, 0)", shadow: "none" });
   await page.locator("#postWidthWide").check();
   assert.equal(await width(page), 340);
   assert.equal(await font(), standardFont);
