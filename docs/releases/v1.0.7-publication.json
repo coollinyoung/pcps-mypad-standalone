@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "date": "2026-12-12",
+  "tag": "v1.0.7",
+  "commit": "c472aa0998017912ce790b0b966e82bf55f39812",
+  "release": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.7",
+  "assets": [
+    {
+      "name": "MyPad-Update.json",
+      "bytes": 466,
+      "sha256": "4d46cbdd5ec891d60d0301ff4adddf103654aab07d36eb5ee556eee0e6a0624c",
+      "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.7/MyPad-Update.json"
+    },
+    {
+      "name": "MyPad-PCPS-Setup-1.0.7-x64.exe",
+      "bytes": 143923155,
+      "sha256": "9e86ea6e10e8e95aa919a9bd15b4aa529c8b37c31acef4aabc83b6cd720e36cd",
+      "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.7/MyPad-PCPS-Setup-1.0.7-x64.exe"
+    },
+    {
+      "name": "MyPad-PCPS-IT-Deployment-1.0.7.zip",
+      "bytes": 144036872,
+      "sha256": "5a65209481272d7a0ab1b5d3f273871bd4d09540ccb4c263ee937c1b62582422",
+      "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.7/MyPad-PCPS-IT-Deployment-1.0.7.zip"
+    },
+    {
+      "name": "MyPad-PCPS-Guide-1.0.7.zip",
+      "bytes": 5551944,
+      "sha256": "48079ccda62f5bda6454de249610161d961849369b980f7f62890d38b3b71a18",
+      "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.7/MyPad-PCPS-Guide-1.0.7.zip"
+    },
+    {
+      "name": "MyPad-PCPS-Install-Slides-Blue-1.0.7.zip",
+      "bytes": 2845299,
+      "sha256": "803a3d92cf24acf639f700634c1c049d182d7b1901c5dcce5109cfc429355cbc",
+      "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.7/MyPad-PCPS-Install-Slides-Blue-1.0.7.zip"
+    },
+    {
+      "name": "MyPad-PCPS-Install-Slides-Forest-1.0.7.zip",
+      "bytes": 2845397,
+      "sha256": "46a43ff203be294da784efc5d34c8bf016c4373ae40a27e00e513fe051ba72d6",
+      "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.7/MyPad-PCPS-Install-Slides-Forest-1.0.7.zip"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "bytes": 591,
+      "sha256": "966d39b721a1f2b6add19d36e69c41c239703d28f505bbeb0deb69267e1b5add",
+      "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.7/SHA256SUMS.txt"
+    }
+  ],
+  "verifiedBy": "Anonymous GitHub Release downloads checked against local SHA-256 and file sizes",
+  "tests": {
+    "realStudentCrossDevice": "skipped",
+    "ilovecoollin": "stopped",
+    "windowsInstallerExecutedOnTeacherPC": false
+  },
+  "update": {
+    "priorVersion": "1.0.6",
+    "phases": [
+      "checking",
+      "available",
+      "downloading",
+      "verifying",
+      "ready"
+    ],
+    "latestChannel": true,
+    "signed": true,
+    "hashVerified": true,
+    "cacheReload": true,
+    "currentRecognized": true
+  },
+  "offlineGuide": {
+    "name": "MyPad-PCPS-Guide-1.0.7.zip",
+    "entries": 96,
+    "checkedAgainstGit": [
+      "AI-HANDOFF-PROMPT.md",
+      "AI-HANDOFF.md",
+      "SECTION-VISIBILITY.md",
+      "FINAL-DELIVERY-v1.0.7.md"
+    ]
+  }
+}
