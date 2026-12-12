@@ -61,7 +61,7 @@ export function courseSnapshot(board, identity) {
       references.push({ key, assetId: asset.id });
       return key;
     };
-  const sections = board.sections.map((s) => ({ name: s.name })),
+  const sections = board.sections.map((s) => ({ name: s.name, ...(s.hidden === true ? { hidden: true } : {}) })),
     bg = backgroundAsset(board);
   const manifest = {
     format: COURSE_FORMAT,
@@ -156,7 +156,7 @@ export function validateCourse(raw) {
       if (utf8Bytes > 3000000) bad();
     }
     const sections = field("欄位", () =>
-      list(raw.sections, 50).map((s) => ({ name: text(s?.name, 80, true) })),
+      list(raw.sections, 50).map((s) => ({ name: text(s?.name, 80, true), ...(s?.hidden === true ? { hidden: true } : {}) })),
     );
     if (!sections.length) bad();
     const files = field("附件清單", () => list(raw.files, 2000)).map((f, i) =>
@@ -386,6 +386,10 @@ export function buildCourseBoard(
     r.post.status = p.status;
     delete r.post.stickyDraftSignature;
   }
+  // 先在記憶體重建貼文，整份看板保存前再套用欄位顯示設定。
+  m.sections.forEach((s, i) => {
+    if (s.hidden === true) b.sections[i].hidden = true;
+  });
   b.locked = !m.interactions.posting;
   b.moderationRequired = m.moderationRequired;
   b.interactions = m.interactions;

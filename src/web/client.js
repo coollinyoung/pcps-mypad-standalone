@@ -1059,7 +1059,7 @@ function render(force = false) {
     !!b.studentView || !b.sections.some((s) => mayPostToSection(b, s.id));
   $("newPostButton").title = b.sections.some((s) => s.canPost !== false)
     ? ""
-    : "目前沒有可投稿的欄位，請聯絡老師分組";
+    : "目前沒有可投稿的欄位";
   $("lotteryButton").hidden = b.role !== "teacher";
   $("lotteryButton").disabled = b.settings?.lottery === false;
   renderReviewMode();
@@ -1088,6 +1088,8 @@ function render(force = false) {
   $("board").replaceChildren();
   $("sectionJump").replaceChildren();
   $("postSection").replaceChildren();
+  $("sectionJump").disabled = !b.sections.length;
+  if (!b.sections.length) sectionUI.renderEmpty();
   b.sections.forEach((s, index) => {
     const option = () => {
       const o = el("option", "", s.name);
@@ -1298,12 +1300,12 @@ function render(force = false) {
   if (b.sections.some((s) => s.id === selected))
     $("postSection").value = selected;
   else if (!$("editorOverlay").hidden) {
-    const missing = el("option", "", "原欄位已刪除，請選擇分享位置");
+    const missing = el("option", "", "原欄位已隱藏或刪除，請選擇分享位置");
     missing.value = "";
     missing.disabled = true;
     $("postSection").prepend(missing);
     $("postSection").value = "";
-    hint("原本的欄位已刪除，草稿已保留，請重新選擇「分享至」。");
+    hint("原本的欄位已隱藏或刪除，草稿已保留，請重新選擇「分享至」。");
     publishState();
   }
   if (b.sections.some((s) => s.id === jump)) $("sectionJump").value = jump;

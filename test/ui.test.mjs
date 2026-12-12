@@ -53,6 +53,57 @@ async function browserFixture(t) {
   }
   return { service, call, browser, pageFor };
 }
+
+test("browser: teachers hide and restore sections across refreshes, students see only open ones", async (t) => {
+  const { service, call, pageFor } = await browserFixture(t);
+  const page = await pageFor(teacher);
+  const learner = await pageFor(student);
+  const errors = [];
+  call("submitPost", [{
+    operationId: operation(), sectionId: "share", title: "課堂提示", body: "完整保留的貼文",
+  }]);
+  for (const tab of [page, learner]) {
+    tab.on("pageerror", (e) => errors.push(e.message));
+    await tab.goto(service.localUrl + "?view=board");
+    await tab.locator("#section-share .card").waitFor();
+  }
+  await page.locator("#section-share .column-menu summary").click();
+  await page.getByRole("button", { name: "隱藏欄位", exact: true }).click();
+  await page.locator("#section-share").waitFor({ state: "detached" });
+  await learner.locator("#section-share").waitFor({ state: "detached" });
+  for (const tab of [page, learner]) {
+    await tab.reload();
+    await tab.locator("#section-notice").waitFor();
+    assert.equal(await tab.locator("#board .column").count(), 2);
+    assert.equal(await tab.locator("#sectionJump option[value=share], #postSection option[value=share]").count(), 0);
+  }
+  await learner.locator("#menuButton").click();
+  await learner.locator('[data-settings-page="tools"]').click();
+  assert.equal(await learner.locator("#sectionVisibilityButton").isVisible(), false);
+  await learner.locator("#closeDrawer").click();
+  await page.locator("#menuButton").click();
+  await page.locator('[data-settings-page="tools"]').click();
+  await page.locator("#sectionVisibilityButton").click();
+  assert.equal(await page.locator("#sectionVisibilityList input[value=share]").isChecked(), false);
+  await page.locator("#hideAllSections").click();
+  await page.locator("#saveSectionChange").click();
+  await page.locator(".sections-empty button").waitFor();
+  await learner.reload();
+  await learner.locator(".sections-empty").waitFor();
+  assert.equal(await learner.locator("#newPostButton").isDisabled(), true);
+  assert.equal(await learner.locator(".sections-empty button").count(), 0);
+  await page.locator(".sections-empty button").click();
+  await page.locator("#showAllSections").click();
+  await page.locator("#sectionVisibilityList input[value=notice]").uncheck();
+  await page.locator("#saveSectionChange").click();
+  await page.locator("#section-share .card").waitFor();
+  await learner.locator("#section-share .card").waitFor();
+  await learner.reload();
+  await learner.getByRole("heading", { name: "課堂提示" }).waitFor();
+  assert.equal(await learner.locator("#section-notice").count(), 0);
+  assert.equal(await learner.locator("#board .column").count(), 2);
+  assert.deepEqual(errors, []);
+});
 test("browser: teacher home, selected board, post composer, saved text and refresh", async (t) => {
   const { service, call, pageFor } = await browserFixture(t),
     page = await pageFor(teacher),

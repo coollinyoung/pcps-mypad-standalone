@@ -216,6 +216,7 @@ export function setupMenu({
     'peerReviewButton',
     'menuNewPost',
     'menuAddSection',
+    'sectionVisibilityButton',
     'lotteryButton',
     'trashButton',
     'sectionArchiveButton',

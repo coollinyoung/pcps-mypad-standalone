@@ -1,0 +1,64 @@
+{
+  "version": "1.0.7",
+  "date": "2026-12-12",
+  "feature": "section-visibility",
+  "tests": {
+    "passed": 186,
+    "failed": 0
+  },
+  "realStudentCrossDevice": "skipped",
+  "ilovecoollin": "stopped",
+  "summary": "186 項自動測試通過。以隔離的教師、學生模擬身分在瀏覽器驗證隱藏、同步、重整、再顯示及附件存取。安裝包校驗比對 132 個程式來源檔。封裝程式以獨立資料啟動兩次，課程、名單、附件位元組、登入狀態與 HTTPS 憑證均保留。兩套 40 頁簡報已檢查桌面與窄螢幕。未在使用中的授課電腦覆蓋安裝或重做真人登入。",
+  "package": {
+    "version": "1.0.7",
+    "packedSourcesMatch": 132,
+    "noCourseDataOrTlsPrivateKeys": true,
+    "noUpdateSigningPrivateKey": true,
+    "schoolDriveConfigurationMatched": true,
+    "schoolProjectId": "pcps-mypad",
+    "installer": {
+      "name": "MyPad-PCPS-Setup-1.0.7-x64.exe",
+      "bytes": 143923155,
+      "sha256": "9e86ea6e10e8e95aa919a9bd15b4aa529c8b37c31acef4aabc83b6cd720e36cd"
+    }
+  },
+  "isolatedSmoke": {
+    "version": "1.0.7",
+    "passed": true,
+    "syntheticIdentity": true,
+    "realStudentLogin": false,
+    "productionDataTouched": false,
+    "installedViaNsis": false,
+    "packagedExecutable": true,
+    "security": {
+      "packaged": true,
+      "contextIsolation": true,
+      "sandbox": true,
+      "nodeIntegration": false,
+      "encryptionRoundtrip": true
+    },
+    "httpsAuthorityPreserved": true,
+    "reports": [
+      {
+        "round": 1,
+        "studentDashboard": 2,
+        "homeReload": true,
+        "courseReload": true,
+        "originalCourseAndMembershipUnchanged": true,
+        "attachmentBytesUnchanged": true,
+        "sessionAndOwnerPreserved": true,
+        "httpsHealthWithOwnCa": true
+      },
+      {
+        "round": 2,
+        "studentDashboard": 2,
+        "homeReload": true,
+        "courseReload": true,
+        "originalCourseAndMembershipUnchanged": true,
+        "attachmentBytesUnchanged": true,
+        "sessionAndOwnerPreserved": true,
+        "httpsHealthWithOwnCa": true
+      }
+    ]
+  }
+}

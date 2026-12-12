@@ -1728,6 +1728,64 @@ summary {
   color: #264f43;
   font-weight: 700;
 }
+.visibility-tools,
+.visibility-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.visibility-tools {
+  flex-wrap: wrap;
+  margin: 18px 0 10px;
+}
+#visibleSectionCount {
+  margin-right: auto;
+  font-size: 0.875rem;
+}
+#sectionVisibilityList {
+  max-height: 40vh;
+  overflow-y: auto;
+  border: 1px solid #d9e2dd;
+  border-radius: 12px;
+}
+.visibility-row {
+  min-height: 48px;
+  padding: 10px 14px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.visibility-row + .visibility-row {
+  border-top: 1px solid #e6ece8;
+}
+.visibility-row:hover,
+.visibility-row:focus-within {
+  background: #eef6f3;
+}
+.visibility-row input {
+  flex: none;
+  width: 19px;
+  height: 19px;
+  accent-color: var(--teal);
+  margin: 0;
+  cursor: pointer;
+}
+.visibility-row input:not(:checked) + span {
+  color: #626d68;
+}
+.sections-empty {
+  flex: 0 0 auto;
+  max-width: 100%;
+  padding: 20px 24px;
+  color: #26352f;
+  background: #fffefaed;
+  border-radius: 16px;
+}
+.sections-empty p {
+  margin: 0;
+}
+.sections-empty button {
+  margin-top: 14px;
+}
 #manageSectionForm {
   margin: 0;
 }

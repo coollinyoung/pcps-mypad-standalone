@@ -26,7 +26,7 @@ const visiblePost = (b, id) =>
       p.id === id &&
       !p.deletedAt &&
       p.status === 'published' &&
-      b.sections.some((s) => s.id === p.sectionId),
+      b.sections.some((s) => s.id === p.sectionId && s.hidden !== true),
   );
 const mine = (task, identity) => task.memberKeys.includes(studentKey(identity));
 const text = (value, max, required = false) => {
@@ -68,6 +68,8 @@ export function peerReviewState(board, identity) {
   requireMember(board, identity);
   const teacher = isTeacher(board, identity),
     enabled = boardSettings(board).peerReview;
+  const hiddenSections = new Set(board.sections.filter((s) => s.hidden === true).map((s) => s.id));
+  const hiddenPosts = new Set(board.posts.filter((p) => hiddenSections.has(p.sectionId)).map((p) => p.id));
   const project = (a, t, assigned) => {
     const post = visiblePost(board, t.postId);
     return {
@@ -98,7 +100,9 @@ export function peerReviewState(board, identity) {
     boardVersion: board.version,
     activities: activities(board)
       .map((a) => {
-        const own = a.tasks.filter((t) => teacher || mine(t, identity));
+        const own = a.tasks.filter((t) =>
+          teacher || (mine(t, identity) && !hiddenPosts.has(t.postId)),
+        );
         const received =
           teacher || !a.shareWithAuthor
             ? []
