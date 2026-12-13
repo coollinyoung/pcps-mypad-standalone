@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "date": "2026-12-13",
+  "repository": "https://github.com/coollinyoung/pcps-mypad-standalone",
+  "version": "1.0.15",
+  "documentationRevision": 1,
+  "materialsCommit": "a743e7af83943cd9cc97d568d5942b671bd896f2",
+  "originalPublication": "docs/releases/v1.0.15-publication.json",
+  "verification": "每個列出的新附件均以匿名方式重新下載並核對長度和 SHA-256。解壓公開 ZIP，逐位元組核對 Git 中的提示詞、工作交接手冊、版面及地圖說明。既有附件的識別碼、名稱、大小及 GitHub 提供的摘要均未更動。",
+  "latest": "v1.0.15",
+  "releases": [
+    {
+      "tag": "v1.0.15",
+      "release": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.15",
+      "previousAssetsRetained": 7,
+      "totalAssets": 9,
+      "assets": [
+        {
+          "name": "MyPad-PCPS-Guide-1.0.15.docs.1.zip",
+          "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.15/MyPad-PCPS-Guide-1.0.15.docs.1.zip",
+          "bytes": 6324645,
+          "sha256": "6d3c4c10df6f66d7cff1f234ff9fdbe394bf56e62a636dea48fc089ca6502577"
+        },
+        {
+          "name": "MyPad-PCPS-Guide-1.0.15.docs.1.sha256.txt",
+          "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.15/MyPad-PCPS-Guide-1.0.15.docs.1.sha256.txt",
+          "bytes": 101,
+          "sha256": "0485e350e7ca8b52955d91c799df2835b037a7a488e1bb5dbd65de2f4ec9c260"
+        }
+      ]
+    }
+  ],
+  "archiveVerification": {
+    "archive": "MyPad-PCPS-Guide-1.0.15.docs.1.zip",
+    "bytes": 6324645,
+    "sha256": "6d3c4c10df6f66d7cff1f234ff9fdbe394bf56e62a636dea48fc089ca6502577",
+    "entries": 139,
+    "handOffSHA256": {
+      "BOARD-LAYOUTS.md": "0402fd5cac0766f0a3dd5f44a348f307b0ceb0700ab71ad52d67a5ec14c81747",
+      "MAP.md": "4658e6c92bf771a8e235f339ea518a91a05ca1966416119d3591b06f54e3406a",
+      "releases/v1.0.15-publication.json": "573abd6cdd927380f4f92bdf316abc774bead511eabeea7a1d5e68abd2930d49",
+      "FINAL-DELIVERY-v1.0.15.md": "149cd94d76cf62cd616bd0b20c537c177510e6d164b3f878b17c91e54399981d"
+    },
+    "manifestEntries": 0,
+    "sourceMatches": 135,
+    "adjustedLocalLinks": 3,
+    "generated": [
+      "開始閱讀.txt"
+    ],
+    "slidesPerTheme": 46,
+    "promptSections": 13,
+    "requiredReading": 22,
+    "originalPromptURLsPreserved": true
+  },
+  "offlineSlides": {
+    "themes": [
+      "blue",
+      "forest"
+    ],
+    "slidesPerTheme": 46,
+    "viewportWidths": [
+      1440,
+      390
+    ],
+    "checkedPages": "1–46",
+    "mapPage": 44,
+    "aiPage": 45,
+    "scriptErrors": 0
+  },
+  "scope": {
+    "applicationCodeChanged": false,
+    "installerReissued": false,
+    "updatesChanged": false,
+    "productionDeployment": false,
+    "courseDataChanged": false,
+    "paidModelTest": false,
+    "externalChatSignIn": false,
+    "studentCrossDevice": "skipped",
+    "ilovecoollin": "stopped"
+  }
+}
