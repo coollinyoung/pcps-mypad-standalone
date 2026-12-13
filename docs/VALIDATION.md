@@ -1,6 +1,19 @@
 # 板橋國小 MyPad 驗收紀錄
 
-## 板橋國小 MyPad v1.0.15｜2026-12-13
+## 板橋國小 MyPad v1.0.15 · 文件修訂 1｜2026-12-13
+
+**文件修訂 1**　本次只更新交接文件、教學與離線包，無須重新安裝或部署。原網址、登入設定、權限、課程與附件維持不變。
+
+[完整離線說明包（文件修訂 1）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.15/MyPad-PCPS-Guide-1.0.15.docs.1.zip) · [獨立 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.15/MyPad-PCPS-Guide-1.0.15.docs.1.sha256.txt) · [文件下載驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.15-docs-1-publication.json)
+
+[原程式發布驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.15-publication.json)記錄當時的測試和附件。此包收錄原驗收紀錄，本次離線包的公開回讀結果另存於 GitHub，以免將檔案本身的雜湊放回包內。
+
+原發布的 7 個附件均已匿名下載並核對大小及 SHA-256。從 v1.0.14 偵測到 v1.0.15，經 checking → available → downloading → verifying → ready，已驗證簽章、雜湊、快取重讀及最新版不重複提示。ready 代表已備妥，未在正式授課電腦安裝或重新登入。原完整離線包 138 項，資訊組派送包 36 項。
+
+原安裝檔 `MyPad-PCPS-Setup-1.0.15-x64.exe` 共 147677529 bytes，SHA-256 為 `cbde670719877ca7ed46b0c1688eae927cd641ac6fb2384a9f5defb2f078698e`。更新清單有獨立簽章，Windows EXE 未加 Authenticode 簽章。
+
+本次文件核對不重跑原程式測試。模型回覆採模擬資料，未驗收付費模型或真人 ChatGPT、Gemini 帳號串接。學生真人跨裝置測試維持略過，ilovecoollin 測試維持停止。
+
 
 開啟「設定」→「看板工具」→「AI 助教」。先選「匯入」→「載入範例」→「預覽貼文」。每批可編輯 1 至 20 篇，調整欄位、顏色、排程、圖釘與連結，再按「確認發布」。
 
@@ -16,11 +29,11 @@
 
 變更設定、發布貼文、留言或按讚時，看板上方不再出現白色長條，貼文位置也不會被往下推。一般結果仍可用螢幕閱讀器聽取。操作失敗或需要手動處理時，請查看左下角的提示。按「×」即可關閉。
 
-[四種版面教學](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/BOARD-LAYOUTS.md) · [簡報示範](https://coollinyoung.github.io/pcps-mypad-standalone/installation/blue.html#43)
+[五種版面教學](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/BOARD-LAYOUTS.md) · [簡報示範](https://coollinyoung.github.io/pcps-mypad-standalone/installation/blue.html#43)
 
 按右上角齒輪，選「看板外觀」→「版面配置」。點選版面即可預覽，等「已保存」出現，全班就會套用同一種版面。
 
-「欄位」可拖曳整理貼文。「電子牆」把各欄貼文排在一起，卡片會標示欄名。「表格」依欄位分組，每篇貼文一列。「時間軸」依欄位展開，各欄按建立時間從左向右排列。
+「欄位」可拖曳整理貼文。「電子牆」把各欄貼文排在一起，卡片會標示欄名。「表格」依欄位分組，每篇貼文一列。「時間軸」依欄位展開，各欄按建立時間從左向右排列。「地圖」依地點呈現貼文，未設定座標的貼文保留在「未定位」區。
 
 「班級 QR 碼」維持單行。電腦上的設定面板固定在右側，手機小螢幕改用全螢幕，可左右滑動上方分類。
 
@@ -60,7 +73,7 @@
 
 [正式發布後的下載與更新驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.15-publication.json)
 
-程式從 src/web/board-layout.js 產生各版面。boardLayout 僅接受 columns、wall、table、timeline，舊看板未指定時用 columns。時間軸以每欄建立時間排序顯示，缺少時間的貼文排在末尾。保留欄位、附件、排程與學生權限限制，並核對課程複製、ZIP 匯入與舊客戶端保存。
+程式從 src/web/board-layout.js 產生各版面。版面設定 `boardLayout` 支援五種值，分別是欄位 `columns`、電子牆 `wall`、表格 `table`、時間軸 `timeline` 和地圖 `map`。舊看板未指定時沿用 `columns`。時間軸以各欄內的貼文建立時間排序顯示，缺少時間的貼文排在末尾。保留欄位、附件、排程與學生權限限制，並核對課程複製、ZIP 匯入與舊客戶端保存。
 
 ## 先前版本紀錄
 
