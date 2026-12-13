@@ -1,8 +1,8 @@
 /* 純本機的教學內容；不讀取帳號、金鑰或看板資料。兩套樣式共用此檔。 */
 const RELEASE =
-  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.16";
+  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.17";
 const DOWNLOAD =
-  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.16/";
+  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.17/";
 const GUIDE = "https://coollinyoung.github.io/pcps-mypad-standalone/installation/";
 
 const external = (href, text, cls = "") =>
@@ -28,7 +28,7 @@ const SLIDES = [
     "讓每個想法，<br><em>在課堂相遇。</em>",
     "",
     split(
-      `<p class="eyebrow">PCPS MyPad / Windows 11</p><h1>讓每個想法，<br><em>在課堂相遇。</em></h1><p class="intro">從安裝到第一堂共學課。<br>板橋國小專用，新北教育帳號登入。</p>${qr}<span class="edition">v1.0.16 正式版　／　2026.12.13</span>`,
+      `<p class="eyebrow">PCPS MyPad / Windows 11</p><h1>讓每個想法，<br><em>在課堂相遇。</em></h1><p class="intro">從安裝到第一堂共學課。<br>板橋國小專用，新北教育帳號登入。</p>${qr}<span class="edition">v1.0.17 正式版　／　2026.12.14</span>`,
       `<div class="cover-art" aria-label="共學牆版型示意"><p class="label">MY TEACHING SPACE</p><div class="mini-title">今天，我們一起探索。</div><div class="mini-board"><div class="mini-column">觀察與提問<div class="mini-post">一個問題，<br>打開新的世界。<small>留下你的第一個想法</small></div></div><div class="mini-column">我們的發現<div class="mini-post">讓不同觀點<br>彼此連結。<small>傾聽・回應・一起學習</small></div></div></div><div class="stamp">Windows 電腦安裝<br>學生用瀏覽器加入</div></div>`,
     ),
     { cover: true },
@@ -57,13 +57,13 @@ const SLIDES = [
   section(
     "安裝",
     "01　下載同一版本的安裝程式",
-    "v1.0.16 正式版；更新保留課程與設定",
+    "v1.0.17 正式版；更新保留課程與設定",
     split(
       steps([
         ["開啟 Release", "下載 Windows x64 EXE 與 SHA256SUMS.txt。"],
         [
           "核對版本與校驗碼",
-          "檔名含 1.0.16；資訊組可協助核對 SHA-256。",
+          "檔名含 1.0.17；資訊組可協助核對 SHA-256。",
         ],
         ["執行安裝", "一般安裝保留資料；更新前自動備份，不要先解除安裝。"],
       ]),
@@ -93,7 +93,7 @@ const SLIDES = [
     "首次做一次；重新啟動與一般更新沿用原憑證",
     split(
       steps([
-        ["開啟桌面「HTTPS 連線」", "確認版本為 v1.0.16，查看公開憑證指紋。"],
+        ["開啟桌面「HTTPS 連線」", "確認版本為 v1.0.17，查看公開憑證指紋。"],
         ["本人確認信任", "按「信任此電腦的 HTTPS 憑證」，核對 Windows 提示後確認。"],
         ["開啟看板", "顯示已信任後，使用 HTTPS 網址，確認瀏覽器沒有憑證警告。"],
       ]),
@@ -421,26 +421,29 @@ const SLIDES = [
   ),
   section(
     "教師 Google Drive",
-    "教師選用 Drive，登入仍用新北",
-    "v1.0.16 正式版；一般教師不用填 OAuth 設定",
+    "在桌面授權 Google Drive",
+    "先用新北教師帳號建立教學空間，再選擇存放備份的 Google 帳號。",
     split(
       steps([
-        ["先登入親師生平台與 Google", "再用新北帳號進 MyPad；首次按首頁「授權我的 Google Drive」並允許。"],
-        ["新增貼文 → Drive 教材", "按「在 Google 選取教材」，選完回到 MyPad。"],
-        ["加入這篇貼文 → 發布", "教材保存為本機副本；學生不需授權 Google。"],
-      ]) + note("一般檔案上限 100 MB；原生文件轉 PDF 上限 10 MB。"),
-      shot("teacher-drive-import.png", "實際介面；合成帳號與測試教材"),
+        ["開啟「資料與備份」", "在 Windows 管理視窗按「授權 Google Drive」。"],
+        ["到 Google 頁面確認", "選擇帳號並允許。選錯時可回到 MyPad 取消後重試。"],
+        ["回到桌面核對信箱", "顯示「已連接」即可備份。換帳號請按「重新授權 Google Drive」。"],
+      ]) + note("要在貼文加入教材，按「Drive 教材」選檔，再按「加入這篇貼文」。"),
+      shot("drive-authorize.png", "桌面管理視窗的授權入口"),
     ),
   ),
   section(
     "教師 Google Drive",
-    "完整 ZIP，自動存到 Drive／MyPad",
-    "本機擁有者可用；包含全部課程，請先確認 Google 帳號",
-    steps([
-      ["按「匯出完整 ZIP 到 Google Drive／MyPad」", "自動在您授權的 Drive 建立並重用 MyPad 資料夾，每次新增 ZIP。"],
-      ["等待校驗完成", "雲端大小及 SHA-256 一致才顯示成功；中斷不算完成。"],
-      ["換機時下載 ZIP，再匯入備份", "先保留目的端資料；新北登入及 Drive 授權需重新完成。"],
-    ]),
+    "匯出與還原完整備份 ZIP",
+    "備份包含全部看板。還原前請先結束授課，核對帳號與檔名。",
+    split(
+      steps([
+        ["匯出到「我的雲端硬碟 → MyPad」", "按「匯出備份 ZIP 到 Google Drive」。等大小與 SHA-256 核對完成。"],
+        ["挑選要匯入的 ZIP", "按「從 Google Drive 匯入備份 ZIP」。找不到舊檔時，可按「在 Google Drive 選取其他 ZIP」。"],
+        ["按「匯入並檢查」", "確認後會取代全部看板並另存原資料。取消會保留現況。"],
+      ]) + note("依臺灣日期編號，例如 MyPad-20261214-1.zip、MyPad-20261214-2.zip。隔天從 -1 開始。"),
+      shot("drive-backup.png", "備份清單與檔案檢查（示範帳號）"),
+    ),
   ),
   section(
     "看板外觀",
@@ -694,12 +697,12 @@ const SLIDES = [
     split(
       '<div class="actions">' +
         external(
-          DOWNLOAD + "MyPad-PCPS-Setup-1.0.16-x64.exe",
+          DOWNLOAD + "MyPad-PCPS-Setup-1.0.17-x64.exe",
           "Windows 安裝程式 ↓",
           "button",
         ) +
         external(
-          DOWNLOAD + "MyPad-PCPS-Guide-1.0.16.zip",
+          DOWNLOAD + "MyPad-PCPS-Guide-1.0.17.zip",
           "完整離線指南 ↓",
           "button secondary",
         ) +

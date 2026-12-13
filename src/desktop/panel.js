@@ -1,6 +1,9 @@
 /* 原生視窗只提供受限 IPC；不收取密碼、Google JSON 或 Firebase 設定。 */
 const $ = (id) => document.getElementById(id);
 let state;
+const drivePanel = window.desktop.driveStatus
+  ? setupDesktopDrive($, window.desktop, () => $("openBoard").click(), () => tell(""))
+  : null;
 let updateSequence = -1, updateActionPending = false;
 function tell(message, error = false) {
   $("message").textContent = message;
@@ -8,6 +11,7 @@ function tell(message, error = false) {
 }
 function selectPanel(id) {
   document.querySelectorAll(".panel").forEach((p) => (p.hidden = p.id !== id));
+  drivePanel?.select(id === "storage");
   document
     .querySelectorAll("[data-panel]")
     .forEach((b) => b.classList.toggle("selected", b.dataset.panel === id));
@@ -174,6 +178,7 @@ $("backup").onclick = () =>
     );
   });
 async function storageRun(button, fn) {
+  drivePanel?.storageBusy(true);
   for (const id of ["backup", "restore", "restoreFolder"])
     $(id).disabled = true;
   try {
@@ -181,6 +186,7 @@ async function storageRun(button, fn) {
   } finally {
     for (const id of ["backup", "restore", "restoreFolder"])
       $(id).disabled = false;
+    drivePanel?.storageBusy(false);
   }
 }
 window.desktop.onBackupProgress((message) => tell(message));

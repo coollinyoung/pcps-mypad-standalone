@@ -25,14 +25,15 @@ let tlsManager, refreshHttps, ensureHttpsTrust, tlsRefreshTimer;
 let openUpdates = () => { throw Error("桌面更新頁尚未就緒，請稍後再試。"); };
 const managementOnly = process.argv.includes("--manage");
 let backupBusy = false;
-function backupJob(input) {
+function backupJob(input, report) {
   return new Promise((resolve, reject) => {
     const worker = new Worker(path.join(__dirname, "backup-worker.mjs"), {
       workerData: input,
     });
     let settled = false;
     worker.on("message", (message) => {
-      if (message.progress && window && !window.isDestroyed())
+      if (message.progress && report) report(message.progress);
+      else if (message.progress && window && !window.isDestroyed())
         window.webContents.send("backup-progress", message.progress);
       if (message.error) {
         settled = true;
@@ -124,7 +125,10 @@ if (!app.requestSingleInstanceLock()) {
           customData && app.commandLine.getSwitchValue("test-fixed-port") ? Number(app.commandLine.getSwitchValue("test-fixed-port")) : process.argv.includes("--test-random-port") ? 0 : 43120,
         dist: path.join(app.getAppPath(), "dist"),
         vault,
-        driveOptions: loadDriveClient(app.isPackaged ? process.resourcesPath : path.join(app.getAppPath(), "resources")),
+        driveOptions: {
+          ...loadDriveClient(app.isPackaged ? process.resourcesPath : path.join(app.getAppPath(), "resources")),
+          restoreBackup: (input) => restoreBackup(false, input),
+        },
         tls,
         openUpdates: () => openUpdates(),
       });
@@ -202,7 +206,7 @@ if (!app.requestSingleInstanceLock()) {
           event.senderFrame.url !== pathToFileURL(panel).href
         )
           throw Error("無法執行這個本機操作");
-        if (backupBusy && !["state", "copy", "open-help", "contact-maker"].includes(name))
+        if (backupBusy && !["state", "copy", "open-help", "contact-maker", "drive-status", "drive-cancel"].includes(name))
           throw Error("備份或還原正在進行，請等待完成。");
         if ((service?.drive.jobs.size || service?.drive.starting.size || service?.drive.imports.size) && ["restore", "restore-folder", "confirm-migration"].includes(name))
           throw Error("Drive 備份或教材匯入正在進行，請完成後再還原或轉換帳號。");
@@ -423,6 +427,20 @@ if (!app.requestSingleInstanceLock()) {
         throw Error("內容過長");
       clipboard.writeText(value);
     });
+    const { DesktopDrive } = await import("../server/desktop-drive.mjs");
+    const drive = new DesktopDrive(service.drive, (url) => shell.openExternal(url));
+    handler("drive-status", () => {
+      if (!service || app.isQuitting) throw Error("MyPad 即將重新啟動。");
+      const result = drive.status();
+      return { ...result, busy: result.busy || backupBusy };
+    });
+    handler("drive-authorize", (email) => drive.authorize(email));
+    handler("drive-cancel", () => drive.cancel());
+    handler("drive-pick", (email) => drive.authorize(email, true));
+    handler("drive-list", (email, pageToken) => drive.list(email, pageToken));
+    handler("drive-backup", (email) => drive.backup(email));
+    handler("drive-restore", (email, fileId, checksum) => drive.restore(email, fileId, checksum));
+    handler("drive-folder", (email) => drive.openFolder(email));
     handler("backup", async () => {
       backupBusy = true;
       try {
@@ -446,26 +464,40 @@ if (!app.requestSingleInstanceLock()) {
         backupBusy = false;
       }
     });
-    async function restoreBackup(folder = false) {
+    async function restoreBackup(folder = false, drive = null) {
+      if (backupBusy || !service || app.isQuitting || !window || window.isDestroyed())
+        throw Object.assign(Error("管理視窗忙碌中，請稍後再試。"), { code: "DRIVE_BUSY" });
       backupBusy = true;
-      let prepared;
-      const { discardStage, preserveLocalConfiguration, activateBackup } =
-        await import("../server/backup-archive.mjs");
+      let prepared, drained = false, discardStage;
       try {
-        const result = await dialog.showOpenDialog(window, {
-          title: folder ? "選擇舊版備份資料夾" : "匯入備份 ZIP",
-          properties: [folder ? "openDirectory" : "openFile"],
-          ...(folder
-            ? {}
-            : { filters: [{ name: "MyPad 完整備份", extensions: ["zip"] }] }),
-        });
-        if (result.canceled) return null;
-        const source = result.filePaths[0];
+        const archive = await import("../server/backup-archive.mjs");
+        const { preserveLocalConfiguration, activateBackup } = archive;
+        discardStage = archive.discardStage;
+        let source = drive?.source;
+        if (!drive) {
+          const result = await dialog.showOpenDialog(window, {
+            title: folder ? "選擇舊版備份資料夾" : "匯入備份 ZIP",
+            properties: [folder ? "openDirectory" : "openFile"],
+            ...(folder
+              ? {}
+              : { filters: [{ name: "MyPad 完整備份", extensions: ["zip"] }] }),
+          });
+          if (result.canceled) return null;
+          source = result.filePaths[0];
+        }
         prepared = await backupJob({
           action: folder ? "folder" : "import",
           source,
           parent: path.dirname(directory),
-        });
+        }, drive?.report);
+        if (drive) {
+          drive.discard();
+          drive.check();
+          drive.report("檢查通過。請在 MyPad 管理視窗確認還原，或按取消保留現況。");
+          if (window.isMinimized()) window.restore();
+          window.show();
+          window.focus();
+        }
         const answer = await dialog.showMessageBox(window, {
           type: "warning",
           buttons: ["取消", "還原並重新啟動"],
@@ -473,9 +505,13 @@ if (!app.requestSingleInstanceLock()) {
           cancelId: 0,
           title: "還原 MyPad 備份",
           message: "要以備份取代目前所有看板嗎？",
-          detail: `備份包含 ${prepared.boards} 個看板、${prepared.posts} 篇貼文、${prepared.files} 份附件／背景。\n目前資料會另存保留，取消不會改動任何資料。\n帳號綁定會隨備份還原；登入狀態不會移植。新北帳號可直接重新登入；尚未轉換的舊帳號請由本機「舊帳號轉換」核對身分。\n請先請學生停止操作。`,
+          detail: (drive ? "Google Drive／" + drive.file.name + "\n" : "") + `備份包含 ${prepared.boards} 個看板、${prepared.posts} 篇貼文、${prepared.files} 份附件／背景。\n目前資料會另存保留，取消不會改動任何資料。\n帳號綁定會隨備份還原；登入狀態不會移植。新北帳號可直接重新登入；尚未轉換的舊帳號請由本機「舊帳號轉換」核對身分。\n請先請學生停止操作。`,
         });
         if (answer.response !== 1) return null;
+        drive?.check();
+        await service.prepareUpdate();
+        drained = true;
+        drive?.check();
         const localSettings = Object.fromEntries(
           ["shareOrigin"].map((key) => [key, service.store.setting(key)]),
         );
@@ -514,8 +550,9 @@ if (!app.requestSingleInstanceLock()) {
         app.relaunch();
         app.exit(0);
       } finally {
-        if (prepared) discardStage(prepared.stage, path.dirname(directory));
+        if (drained) service?.cancelUpdate();
         backupBusy = false;
+        if (prepared) discardStage(prepared.stage, path.dirname(directory));
       }
     }
     handler("restore", () => restoreBackup());

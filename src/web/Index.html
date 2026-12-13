@@ -161,6 +161,13 @@
           <div><h2 id="homeDriveSetupTitle">啟用您的 Google 教材與備份</h2><p id="homeDriveSetupHint">先在親師生平台登入並開通 Google 服務，再按一次授權。老師不需 Google Cloud 設定；之後沿用有效授權，匯出自動存入您的 Drive／MyPad。</p></div>
           <button id="homeDriveAuthorize" type="button">授權我的 Google Drive</button>
         </section>
+        <section id="homeDriveBackups" class="home-drive-setup" aria-label="Google Drive 完整教材備份" hidden>
+          <div><h2>Google Drive／MyPad</h2><p id="homeDriveAccount"></p><p id="homeDriveHint"></p></div>
+          <div class="teacher-drive-actions">
+            <button id="homeDriveImport" type="button" class="secondary">從 Google Drive 匯入備份 ZIP</button>
+            <button id="homeDriveExport" type="button" class="secondary">匯出備份 ZIP 到 Google Drive</button>
+          </div>
+        </section>
         <div class="home-toolbar">
           <label class="home-search"
             ><span aria-hidden="true">⌕</span
@@ -2646,12 +2653,36 @@
       <section><h3>目前連接的 Google 帳號</h3><p id="teacherDriveAccount">尚未連接</p><p id="teacherDriveLocalHint" class="hint"></p>
         <div class="teacher-drive-actions"><button id="teacherDriveConnect" type="button">連接 Google Drive</button><button id="teacherDriveDisconnect" class="secondary" type="button" hidden>移除本機連接</button></div>
       </section>
-      <section><h3>從 Drive 匯入教材</h3><p id="teacherDriveImportHint" class="hint"></p><p class="hint">一般檔案每份最多 100 MB；Google 文件匯出 PDF 受 Google 10 MB 限制。匯入後為本機副本，學生不用授權 Google。</p>
+      <section id="teacherDriveBackups" hidden>
+        <h3>完整教材備份 ZIP</h3>
+        <p id="teacherDriveBackupHint" class="hint"></p>
+        <div class="teacher-drive-actions">
+          <button id="teacherDriveImport" type="button" aria-controls="teacherDriveChooser" aria-expanded="false">從 Google Drive 匯入備份 ZIP</button>
+          <button id="teacherDriveBackup" type="button" class="secondary">匯出備份 ZIP 到 Google Drive</button>
+        </div>
+        <p id="teacherDriveRestoreStatus" role="status"></p>
+        <fieldset id="teacherDriveChooser" hidden>
+          <legend>選擇要還原的完整備份</legend>
+          <p class="hint">只選自己保管的 MyPad 完整 ZIP。檢查後須在管理視窗確認才會取代全部看板，原資料會另存保留。</p>
+          <div id="teacherDriveSelectedBackups"></div>
+          <p id="teacherDriveListStatus" role="status"></p>
+          <div id="teacherDriveBackupFiles"></div>
+          <div class="teacher-drive-actions">
+            <button id="teacherDriveMore" type="button" class="secondary" hidden>更多備份</button>
+            <button id="teacherDriveReload" type="button" class="secondary">重新整理</button>
+            <button id="teacherDriveBackupPicker" type="button" class="secondary">在 Google Drive 選取其他 ZIP</button>
+          </div>
+        </fieldset>
+        <p id="teacherDriveBackupStatus" role="status"></p>
+        <div class="teacher-drive-actions">
+          <a id="teacherDriveFolderLink" target="_blank" rel="noopener noreferrer" hidden>開啟 MyPad 資料夾 ↗</a>
+          <a id="teacherDriveBackupLink" target="_blank" rel="noopener noreferrer" hidden>開啟已驗證的 ZIP 備份 ↗</a>
+        </div>
+      </section>
+      <section><h3>從 Drive 匯入貼文教材</h3><p id="teacherDriveImportHint" class="hint"></p><p class="hint">一般檔案每份最多 100 MB；Google 文件匯出 PDF 受 Google 10 MB 限制。匯入後為本機副本，學生不用授權 Google。</p>
         <div class="teacher-drive-actions"><button id="teacherDrivePick" type="button">在 Google 選取教材</button><button id="teacherDriveRefresh" class="secondary" type="button">重新整理選取結果</button></div><div id="teacherDriveFiles"></div>
       </section>
-      <section><h3>匯出到 Google Drive／MyPad</h3><p class="hint">僅本機教學空間擁有者可用。自動建立並重用您 Drive 裡的 MyPad 資料夾，保存全部看板、貼文、互動及附件；不包含登入憑證。每次建立新的 ZIP，不覆寫舊備份。</p>
-        <button id="teacherDriveBackup" type="button" hidden>匯出完整 ZIP 到 Google Drive／MyPad</button><p id="teacherDriveBackupStatus" role="status"></p><div class="teacher-drive-actions"><a id="teacherDriveFolderLink" target="_blank" rel="noopener noreferrer" hidden>開啟 MyPad 資料夾 ↗</a><a id="teacherDriveBackupLink" target="_blank" rel="noopener noreferrer" hidden>開啟已驗證的 ZIP 備份 ↗</a></div>
-      </section><p id="teacherDriveStatus" role="status" aria-live="polite"></p>
+      <p id="teacherDriveStatus" role="status" aria-live="polite"></p>
     </dialog>
     <div id="boardFeedback" class="sr-only">
       <span role="status" aria-atomic="true"></span>

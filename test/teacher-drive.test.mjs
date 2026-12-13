@@ -14,6 +14,7 @@ import {
   temporary,
 } from "./helpers.mjs";
 import { Authentication } from "../src/server/auth.mjs";
+import { DesktopDrive } from "../src/server/desktop-drive.mjs";
 import { TeacherDrive, DRIVE_SCOPE } from "../src/server/teacher-drive.mjs";
 import { hash, randomId, Store } from "../src/server/database.mjs";
 import {
@@ -463,6 +464,11 @@ test("Exports create an owned MyPad folder once, reuse it after restart, and rec
   assert.equal(result.status, "done", result.message);
   assert.equal(h.folders.length, 1);
   assert.equal(h.uploads.length, 2);
+  // 此替身刻意不立即將上傳結果加入搜尋索引，重新啟動後仍應接續編號。
+  const first = h.uploads[0].name, second = h.uploads[1].name;
+  assert.match(first, /^MyPad-\d{8}-1\.zip$/);
+  if (second.slice(0, 14) === first.slice(0, 14))
+    assert.equal(second, first.replace("-1.zip", "-2.zip"));
   assert.ok(
     h.uploads.every(
       (u) => u.parents.length === 1 && u.parents[0] === "mypad_folder",
@@ -912,4 +918,232 @@ test("A closed and reopened SQLite database keeps NTPC courses and sealed Drive 
     await drive.close();
     store.close();
   }
+});
+
+test("Taipei day starts at -1, counts across restarts and paginates past gaps without overwriting", async (t) => {
+  const names = [],
+    h = harness(t, {
+      fetcher: async (url) => {
+        const u = new URL(url);
+        if (!u.searchParams.get("q")?.includes("name contains")) return;
+        assert.match(u.searchParams.get("q"), /'my_folder' in parents/);
+        const today = names.filter((name) =>
+          u.searchParams.get("q").includes(name.slice(0, 14)),
+        );
+        return response(
+          u.searchParams.has("pageToken")
+            ? { files: today.slice(1).map((name) => ({ name })) }
+            : {
+                files: today.slice(0, 1).map((name) => ({ name })),
+                nextPageToken: "more",
+              },
+        );
+      },
+    });
+  h.connect();
+  const name = (date, drive = h.drive) =>
+    drive.nextBackupName(
+      h.token,
+      teacher,
+      drive.grant(teacher.sub),
+      { id: "my_folder" },
+      date,
+    );
+  const morning = "2026-12-12T16:00:00Z";
+  for (const number of [1, 2, 3]) {
+    const current = await name(morning);
+    assert.equal(current, "MyPad-20261213-" + number + ".zip");
+    names.push(current);
+  }
+  names.push(
+    "MyPad-20261213-12.zip",
+    "MyPad-20261213-99.zip.txt",
+    "MyPad-20261213-15-2.zip",
+  );
+  const reloaded = new TeacherDrive(h.store, h.boards, h.auth, vault, {
+    clientId,
+    fetcher: h.drive.fetcher,
+  });
+  t.after(() => reloaded.close());
+  assert.equal(
+    await name("2026-12-13T15:59:59Z", reloaded),
+    "MyPad-20261213-13.zip",
+  );
+  assert.equal(
+    await name("2026-12-13T16:00:00Z", reloaded),
+    "MyPad-20261214-1.zip",
+  );
+});
+
+test("Drive folder must be private and named MyPad; both editions can reuse an accessible backup folder", async (t) => {
+  const otherRole = folderRecord().appProperties.mypadRole.startsWith("pcps-")
+    ? "mypad-standalone-exports-v1"
+    : "pcps-mypad-standalone-exports-v1";
+  const h = harness(t);
+  h.connect();
+  h.folders.push(
+    folderRecord("renamed", { name: "別的資料夾" }),
+    folderRecord("public", { shared: true }),
+    folderRecord("existing", { appProperties: { mypadRole: otherRole } }),
+  );
+  const folder = await h.drive.exportFolder(
+    h.token,
+    teacher,
+    h.drive.grant(teacher.sub),
+  );
+  assert.equal(folder.id, "existing");
+  assert.match(
+    new URL(h.calls.at(-1).url).searchParams.get("q"),
+    /'root' in parents/,
+  );
+});
+
+test("Drive ZIP restore requires the local owner, a marked or explicitly picked file and verified bytes", async (t) => {
+  let contents = Buffer.from("mock archive"),
+    calls = 0;
+  const meta = {
+    id: "managed",
+    name: "MyPad-完整備份-舊版.zip",
+    mimeType: "application/zip",
+    ownedByMe: true,
+    size: String(contents.length),
+    sha256Checksum: hash(contents),
+    appProperties: { mypadBackup: "1" },
+  };
+  const h = harness(t, {
+    fetcher: async (url) => {
+      const u = new URL(url);
+      if (u.pathname === "/drive/v3/files")
+        return response({
+          files: [
+            meta,
+            { ...meta, id: "hidden", trashed: true },
+            { ...meta, id: "notmine", ownedByMe: false },
+            { ...meta, id: "unmarked", appProperties: {} },
+            { ...meta, id: "blocked", capabilities: { canDownload: false } },
+            { ...meta, id: "notzip", name: "notes.txt" },
+          ],
+          nextPageToken: "page_2",
+        });
+      if (u.searchParams.get("alt") === "media") return response(contents);
+      if (u.pathname.endsWith("/managed")) return response(meta);
+      return response({ ...meta, id: "unmarked", appProperties: {} });
+    },
+  });
+  h.connect();
+  h.drive.restoreBackup = async () => {
+    calls++;
+  };
+  const before = h.store.board("");
+  const picked = { fileId: "managed", checksum: meta.sha256Checksum };
+  assert.throws(
+    () => h.drive.startRestore(h.studentToken, true, picked),
+    /擁有者/,
+  );
+  assert.throws(() => h.drive.startRestore(h.token, false, picked), /教師電腦/);
+  await assert.rejects(h.drive.listBackups(h.token, false), /教師電腦/);
+  assert.throws(
+    () => h.drive.startRestore(h.token, true, { fileId: "../other" }),
+    /選擇/,
+  );
+  assert.equal(h.calls.length, 0);
+  const list = await h.drive.listBackups(h.token, true);
+  assert.deepEqual(
+    list.files.map((f) => f.fileId),
+    ["managed"],
+  );
+  assert.equal(list.nextPageToken, "page_2");
+  const restore = async (input) => {
+    h.drive.startRestore(h.token, true, input);
+    assert.throws(() => h.drive.startRestore(h.token, true, input), /正在處理/);
+    await h.drive.restoreTask;
+    assert.equal(h.drive.imports.size, 0);
+    return h.drive.status(h.token, true).restore;
+  };
+  assert.equal(
+    (await restore({ ...picked, fileId: "unmarked" })).status,
+    "error",
+  );
+  assert.equal((await restore({ ...picked, checksum: "bad" })).status, "error");
+  assert.equal(h.calls.filter((c) => c.url.includes("alt=media")).length, 0);
+  for (const bytes of [
+    Buffer.from("mock ARCHIVE"),
+    Buffer.from("small"),
+    Buffer.alloc(123),
+  ]) {
+    contents = bytes;
+    assert.equal((await restore(picked)).status, "error");
+  }
+  assert.equal(calls, 0);
+  contents = Buffer.from("mock archive");
+  assert.equal((await restore(picked)).status, "cancelled");
+  assert.equal(calls, 1);
+  assert.equal(h.drive.status(h.token, false).restore, null);
+  assert.deepEqual(h.store.board(""), before);
+});
+
+test("Switching Drive accounts during a restore stops before desktop confirmation", async (t) => {
+  const input = { fileId: "archive", checksum: hash(content) };
+  let calls = 0;
+  const h = harness(t, {
+    fetcher: async (url) => {
+      if (url.includes("alt=media")) {
+        h.drive.disconnect(h.token);
+        return response(content);
+      }
+      return response({
+        id: input.fileId,
+        name: "MyPad-20261213-1.zip",
+        mimeType: "application/zip",
+        ownedByMe: true,
+        size: String(content.length),
+        sha256Checksum: input.checksum,
+        appProperties: { mypadBackup: "1" },
+      });
+    },
+  });
+  h.connect();
+  h.drive.restoreBackup = async () => {
+    calls++;
+  };
+  h.drive.startRestore(h.token, true, input);
+  await h.drive.restoreTask;
+  assert.equal(calls, 0);
+  assert.equal(h.drive.restore.status, "error");
+  assert.equal(h.drive.status(h.token, true).restore, null);
+  assert.equal(h.drive.imports.size, 0);
+});
+
+test("Windows Drive uses the installed owner and the existing grant, never an IPC or web identity", async (t) => {
+  const h = harness(t);
+  const panel = new DesktopDrive(h.drive, () => {});
+  h.connect();
+  assert.deepEqual(panel.status(), { setup: "migration" });
+  assert.throws(() => panel.list(h.account.emailAddress), /新北教師/);
+  h.store.setSetting("identityLinks", { owner: { sub: teacher.sub, provider: "ntpc" } });
+  assert.equal(panel.status().email, h.account.emailAddress);
+  assert.equal(panel.status().ownerName, teacher.name);
+  assert.equal(JSON.stringify(panel.status()).includes("MOCK_"), false);
+  assert.throws(() => h.drive.status({ sessionKey: panel.sessionKey }, true));
+  assert.throws(() => panel.list("changed@example.test"), /帳號已變更/);
+  assert.equal(h.calls.length, 0);
+  h.store.setSetting("owner", null);
+  assert.deepEqual(panel.status(), { setup: "login" });
+  await assert.rejects(panel.authorize(""), /新北教師/);
+});
+
+test("Windows Drive cancellation is isolated and a failed browser launch keeps the existing grant", async (t) => {
+  const h = harness(t);
+  h.store.setSetting("identityLinks", { owner: { sub: teacher.sub, provider: "ntpc" } });
+  h.connect();
+  const panel = new DesktopDrive(h.drive, () => { throw Error("blocked"); });
+  await h.drive.begin(h.token, { local: true });
+  panel.cancel();
+  assert.equal(h.drive.status(h.token, true).pending.status, "waiting");
+  assert.equal(panel.status().pending, null);
+  await assert.rejects(panel.authorize(h.account.emailAddress), /無法開啟 Google 授權頁/);
+  assert.equal(panel.status().pending, null);
+  assert.equal(panel.status().email, h.account.emailAddress);
+  assert.equal(h.drive.pending.size, 0);
+  assert.equal(h.calls.length, 0);
 });

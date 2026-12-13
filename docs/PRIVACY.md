@@ -1,8 +1,8 @@
 # 本機版資料與隱私說明
 
-適用板橋國小版 v1.0.0。完整[公開隱私權政策](https://coollinyoung.github.io/pcps-mypad-standalone/privacy.html)說明教師 Drive 的用途、權杖保存、撤銷與聯絡方式。
+適用 板橋國小 MyPad v1.0.17。完整[公開隱私權政策](https://coollinyoung.github.io/pcps-mypad-standalone/privacy.html)說明教師 Drive 的用途、權杖保存、撤銷與聯絡方式。
 
-Google Drive 是教師主動授權的選用服務。只在點擊匯入時下載所選教材、點擊完整備份時上傳全部課程 ZIP 至該教師的 Drive／MyPad；登入後不自動上傳。帳號經 Google API 確認才顯示，權杖用 Windows safeStorage 保存並排除於 ZIP。詳見[資料流與限制](TEACHER-GOOGLE-DRIVE.md)。
+Google Drive 是教師主動授權的選用服務。登入後不會自動上傳。選取教材後可下載本機副本。按「匯出備份 ZIP 到 Google Drive」會把全部課程的私人備份存至 Drive 的 MyPad 資料夾。按「從 Google Drive 匯入備份 ZIP」可查閱已授權的備份清單，選擇「匯入並檢查」才會下載該檔案並要求還原確認。桌面管理視窗可使用本機擁有者的授權。請保護 Windows 帳戶並在離席時鎖定螢幕。帳號經 Google API 確認才顯示，權杖用 Windows safeStorage 保存並排除於 ZIP。詳見[資料流與限制](TEACHER-GOOGLE-DRIVE.md)。
 
 ## 資料保存
 

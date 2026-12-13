@@ -16,7 +16,7 @@ export function availableBytes(directory) {
   const stat = fs.statfsSync(directory);
   return stat.bavail * stat.bsize;
 }
-function ensureSpace(directory, bytes) {
+export function ensureSpace(directory, bytes) {
   if (
     !Number.isSafeInteger(bytes) ||
     bytes < 0 ||

@@ -6312,6 +6312,18 @@ body.sticky-viewing {
 @media(max-width:700px){.home-drive-setup{align-items:stretch;flex-direction:column;padding:18px}}
 .teacher-drive-file{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:12px 0;overflow-wrap:anywhere}
 .teacher-drive-file button{flex-shrink:0}
+#homeDriveBackups{flex-wrap:wrap;gap:14px;padding:16px 20px}
+#homeDriveBackups button{flex:1 1 auto}
+#homeDriveAccount,.teacher-drive-dialog p{overflow-wrap:anywhere}
+#teacherDriveChooser{min-width:0;margin:16px 0 0;border:1px solid #a6bfbb;border-radius:14px;padding:12px}
+#teacherDriveChooser legend{padding:0 6px;font-weight:700}
+#teacherDriveBackupFiles{max-height:32vh;overflow:auto;margin-bottom:12px}
+#teacherDriveChooser .teacher-drive-file{border-top:1px solid #ccd5d3}
+#teacherDriveChooser small{display:block;margin-top:4px}
+#teacherDriveChooser .teacher-drive-actions{gap:6px}
+#teacherDriveBackups .teacher-drive-actions button{flex:1 1 auto}
+#teacherDriveBackups p:empty{display:none}
+@media(max-width:600px){#homeDriveBackups button,#teacherDriveBackups button{width:100%;white-space:normal}}
 #accountEmail{max-width:420px;overflow-wrap:anywhere}
 @media(max-width:600px){.teacher-drive-file{align-items:stretch;flex-direction:column}.teacher-drive-dialog{padding:18px}}
 /* 課程簡報操作保留觸控間距；QR 與封面依手機寬度縮小，不擠壓既有頁首。 */

@@ -380,3 +380,38 @@ button:disabled {
 }
 
 #updateProgress { width: min(100%, 480px); height: 14px; margin: 0 0 18px; accent-color: #285eac; }
+
+/* 桌面管理視窗的 Drive 備份。最小視窗與長檔名下仍能換行。 */
+#storage, #driveCard, #driveChooser { min-width: 0; }
+#driveCard { overflow-wrap: anywhere; }
+.drive-header, .drive-file, #driveCard .row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.drive-header h2 { margin: 0; }
+#driveBadge {
+  padding: 2px 10px;
+  border-radius: 16px;
+  background: #edf1f6;
+  color: #485b76;
+  font-size: 13px;
+}
+#driveBadge.connected { color: #0d6551; background: #e1f5ed; }
+#driveCard p { margin: 10px 0 14px; }
+#driveCard #driveAccount { color: #263f63; }
+#driveCard #driveHint, #driveChooser p, .drive-file small { font-size: 13px; color: #526985; }
+#driveCard #driveHint { margin-bottom: 0; }
+#driveCard #driveStatus { color: #174781; margin-bottom: 0; }
+#driveCard #driveStatus.error { color: #982d29; }
+#driveCard p:empty { display: none; }
+#driveCard .subtle { font-size: 14px; color: #18579c; }
+#driveAuthorize.secondary { order: 1; font-size: 14px; }
+#driveChooser { margin: 18px 0 0; padding: 12px 16px 16px; border: 1px solid #cdd9e9; border-radius: 12px; }
+#driveChooser legend { padding: 0 6px; font-weight: 650; }
+#driveFiles { max-height: 32vh; overflow: auto; margin-bottom: 12px; }
+.drive-file { padding: 12px 0; border-top: 1px solid #e0e7f0; }
+.drive-file > div { flex: 1 1 180px; min-width: 0; }
+.drive-file small { display: block; }
+#driveChooser button { padding: 8px 12px; font-size: 14px; }

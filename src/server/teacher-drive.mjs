@@ -5,11 +5,18 @@
  * 權杖僅經 Windows safeStorage 加密存入 records；完整備份會移除整張 records 表。
  */
 import http from "node:http";
+import { DesktopDrive } from "./desktop-drive.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { Worker } from "node:worker_threads";
 import { randomId, hash, md5, fileHash } from "./database.mjs";
+import {
+  backupFields,
+  backupDatePrefix,
+  backupInfo,
+  downloadBackup,
+} from "./drive-backups.mjs";
 import { discardStage } from "./backup-archive.mjs";
 import { requireTeacher, MAX_FILE_BYTES, fail } from "../web/core.js";
 
@@ -18,16 +25,22 @@ const API = "https://www.googleapis.com/drive/v3/";
 const FOLDER_MIME = "application/vnd.google-apps.folder";
 const FOLDER_ROLE = "pcps-mypad-standalone-exports-v1";
 const FOLDER_FIELDS =
-  "id,name,mimeType,ownedByMe,trashed,appProperties,capabilities(canAddChildren)";
+  "id,name,mimeType,ownedByMe,shared,trashed,appProperties,capabilities(canAddChildren)";
+const folderRoles = [
+  "mypad-standalone-exports-v1",
+  "pcps-mypad-standalone-exports-v1",
+];
 const idPattern = /^[A-Za-z0-9_-]{1,200}$/;
 const assetPattern = /^[a-f0-9]{64}$/;
 const key = (sub) => hash(sub);
+const sessionKey = (token) =>
+  token instanceof DesktopDrive ? token.sessionKey : hash(token);
 const cleanName = (name) =>
   String(name || "Drive 教材")
     .replace(/[\x00-\x1f]/g, "")
     .slice(0, 150);
 const html = (text) =>
-  `<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="referrer" content="no-referrer"><title>MyPad Drive 授權</title><main style="font:20px/1.8 system-ui;max-width:680px;margin:15vh auto;padding:30px"><h1>MyPad Google Drive</h1><p>${text}</p><p>請關閉這個分頁，回到原本的 MyPad 看板。</p></main></html>`;
+  `<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="referrer" content="no-referrer"><title>MyPad Drive 授權</title><main style="font:20px/1.8 system-ui;max-width:680px;margin:15vh auto;padding:30px"><h1>MyPad Google Drive</h1><p>${text}</p><p>請關閉這個分頁，回到 MyPad。</p></main></html>`;
 
 /** 壓縮與逐檔校驗在工作執行緒執行，學生的本機教學服務可繼續回應。 */
 function exportInWorker(directory, destination, progress) {
@@ -87,6 +100,7 @@ export class TeacherDrive {
       clientSecret = "",
       fetcher = fetch,
       exporter = exportInWorker,
+      restoreBackup,
     } = {},
   ) {
     Object.assign(this, {
@@ -98,7 +112,9 @@ export class TeacherDrive {
       clientSecret,
       fetcher,
       exporter,
+      restoreBackup,
     });
+    this.shutdown = new AbortController();
     // 身分顯示與 Drive 面板共用目前用戶端的判斷；升級換用戶端後，
     // 舊授權記錄仍保留，但重新授權前不能把舊 Google 帳號顯示為已連接。
     this.auth.driveAccount = (sub) => this.account(sub);
@@ -120,7 +136,11 @@ export class TeacherDrive {
   }
   teacher(token, boardId = null, ownerOnly = false) {
     if (this.closed) fail("DRIVE_CLOSED", "程式正在關閉，請稍後重新開啟。");
-    const identity = this.auth.session(token).identity;
+    // 僅主程序建立的實例可走本機管理通道，JSON 與 IPC 傳入的純物件仍須通過網頁登入。
+    const identity =
+      token instanceof DesktopDrive
+        ? token.ownerFor(this)
+        : this.auth.session(token).identity;
     if (ownerOnly) {
       if (this.store.setting("owner")?.sub !== identity.sub)
         fail("FORBIDDEN", "整機備份僅供本機教學空間擁有者使用。");
@@ -172,9 +192,12 @@ export class TeacherDrive {
   }
   status(token, local = false) {
     const who = this.teacher(token),
-      account = this.account(who.sub);
+      grant = this.readableGrant(who.sub),
+      account = grant
+        ? { name: grant.profile.name, email: grant.profile.email }
+        : null;
     const pending = [...this.pending.values()].find(
-      (p) => p.sub === who.sub && p.sessionHash === hash(token),
+      (p) => p.sub === who.sub && p.sessionHash === sessionKey(token),
     );
     const backup = this.store.record("teacher-drive-backup", key(who.sub));
     // Windows 關機或中斷後不能永遠顯示「正在備份」，也不能把未校驗的上傳視為成功。
@@ -197,9 +220,31 @@ export class TeacherDrive {
       selected:
         this.store.record("teacher-drive-selection", key(who.sub)) || [],
       pending: pending
-        ? { status: pending.status, message: pending.message || "" }
+        ? {
+            status: pending.status,
+            message: pending.message || "",
+            ...(local &&
+            pending.backup &&
+            pending.connectionId === grant?.connectionId
+              ? { backup: pending.backup }
+              : {}),
+          }
         : null,
-      backup: backup || null,
+      backup:
+        account && (!backup?.email || backup.email === account.email)
+          ? backup || null
+          : null,
+      canRestore: !!(
+        local &&
+        this.restoreBackup &&
+        this.store.setting("owner")?.sub === who.sub
+      ),
+      restore:
+        local &&
+        this.restore?.sub === who.sub &&
+        this.restore.connectionId === grant?.connectionId
+          ? { status: this.restore.status, message: this.restore.message }
+          : null,
     };
   }
   async tokenRequest(params) {
@@ -261,7 +306,7 @@ export class TeacherDrive {
     }
     return this.refreshing.get(sub);
   }
-  async request(grant, resource, { max, ...options } = {}) {
+  async request(grant, resource, { signal, ...options } = {}) {
     // 只允許固定 Google API；不跟隨轉址，避免把 Bearer 送到任意主機。
     const url = new URL(resource, API);
     if (
@@ -283,7 +328,7 @@ export class TeacherDrive {
           ...options.headers,
           Authorization: "Bearer " + grant.accessToken,
         },
-        signal: AbortSignal.timeout(60000),
+        signal: signal || AbortSignal.timeout(60000),
       });
     } catch {
       fail("DRIVE_NETWORK", "Drive 連線中斷，請稍後重試；原教材仍保留。");
@@ -315,6 +360,7 @@ export class TeacherDrive {
     const who = this.teacher(token);
     if (!local)
       fail("DRIVE_LOCAL", "請在安裝 MyPad 的老師電腦操作 Google Drive 授權。");
+    if (pick === "backup") this.restoreOwner(token, local);
     if (!this.enabled())
       fail(
         "DRIVE_CONFIG",
@@ -338,7 +384,7 @@ export class TeacherDrive {
     const pending = {
       id,
       sub: who.sub,
-      sessionHash: hash(token),
+      sessionHash: sessionKey(token),
       status: "waiting",
       used: false,
       pick,
@@ -402,8 +448,8 @@ export class TeacherDrive {
         )
           fail("DRIVE_IDENTITY", "Google 未提供可確認的 Drive 帳號。");
         // Google 已登入也必須走授權；不讀瀏覽器 cookie、不拼接新北帳號猜測 Email。
-        this.teacher(token);
         if (
+          this.teacher(token).sub !== who.sub ||
           !this.pending.has(id) ||
           this.closed ||
           pending.until < Date.now() ||
@@ -442,16 +488,48 @@ export class TeacherDrive {
         ];
         if (ids.length > 10 || ids.some((x) => !idPattern.test(x)))
           fail("DRIVE_SELECTION", "一次最多選取 10 個教材檔案。");
+        if (pick === "backup") {
+          if (
+            ids.length !== 1 ||
+            previous?.profile.accountId !== profile.accountId
+          )
+            fail(
+              "DRIVE_SELECTION",
+              "請用目前連接的 Google 帳號選取一份 MyPad 完整備份 ZIP。",
+            );
+          const meta = await json(
+            await this.request(
+              grant,
+              "files/" + ids[0] + "?fields=" + backupFields,
+            ),
+          );
+          if (
+            this.restoreOwner(token, true).sub !== who.sub ||
+            !this.pending.has(id) ||
+            pending.status !== "processing" ||
+            this.grant(who.sub)?.connectionId !== previous.connectionId
+          )
+            fail("DRIVE_CHANGED", "連接的帳號已變更，請重新選取。");
+          pending.backup = backupInfo(meta, true);
+          if (!pending.backup || pending.backup.fileId !== ids[0])
+            fail("DRIVE_SELECTION", "請選擇自己擁有、可下載的完整備份 ZIP。");
+          pending.connectionId = grant.connectionId;
+        }
         this.save(who.sub, grant);
-        this.store.put(
-          "teacher-drive-selection",
-          key(who.sub),
-          ids.map((fileId) => ({ fileId })),
-        );
+        // 完整備份只供本次還原使用，不會列在下一篇貼文的附件選單。
+        if (pick !== "backup")
+          this.store.put(
+            "teacher-drive-selection",
+            key(who.sub),
+            ids.map((fileId) => ({ fileId })),
+          );
         pending.status = "done";
-        pending.message = pick
-          ? "已選取教材，請回 MyPad 匯入。"
-          : "Google Drive 已連接。";
+        pending.message =
+          pick === "backup"
+            ? "已選取 ZIP，請回 MyPad 檢查備份。"
+            : pick
+              ? "已選取教材，請回 MyPad 匯入。"
+              : "Google Drive 已連接。";
         reply(200, pending.message);
       } catch (e) {
         pending.status = "error";
@@ -505,7 +583,12 @@ export class TeacherDrive {
       ...(hint && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(hint)
         ? { login_hint: hint }
         : {}),
-      ...(pick ? { trigger_onepick: "true", allow_multiple: "true" } : {}),
+      ...(pick
+        ? {
+            trigger_onepick: "true",
+            allow_multiple: pick === "backup" ? "false" : "true",
+          }
+        : {}),
     });
     return { url: "https://accounts.google.com/o/oauth2/v2/auth?" + query };
   }
@@ -535,7 +618,7 @@ export class TeacherDrive {
       const f = await json(
         await this.request(
           grant,
-          `files/${encodeURIComponent(item.fileId)}?fields=id,name,mimeType,size,md5Checksum,trashed,capabilities(canDownload)&supportsAllDrives=true`,
+          `files/${encodeURIComponent(item.fileId)}?fields=${backupFields}&supportsAllDrives=true`,
         ),
       );
       files.push({
@@ -544,6 +627,7 @@ export class TeacherDrive {
         mime: f.mimeType,
         size: Number(f.size || 0),
         allowed:
+          f.appProperties?.mypadBackup !== "1" &&
           !f.trashed &&
           f.capabilities?.canDownload !== false &&
           ![
@@ -557,7 +641,7 @@ export class TeacherDrive {
   }
   async importMaterial(token, boardId, input) {
     const identity = this.teacher(token, boardId);
-    if (this.imports.has(identity.sub))
+    if (this.restore?.status === "running" || this.imports.has(identity.sub))
       fail("DRIVE_BUSY", "正在匯入教材，請等待完成。");
     this.imports.add(identity.sub);
     try {
@@ -583,9 +667,11 @@ export class TeacherDrive {
     const meta = await json(
       await this.request(
         grant,
-        `files/${input.fileId}?fields=id,name,mimeType,size,md5Checksum,trashed,capabilities(canDownload)&supportsAllDrives=true`,
+        `files/${input.fileId}?fields=${backupFields}&supportsAllDrives=true`,
       ),
     );
+    if (meta.appProperties?.mypadBackup === "1")
+      fail("DRIVE_SELECTION", "完整備份含私人資料，不能加入貼文。");
     if (meta.trashed || meta.capabilities?.canDownload === false)
       fail("DRIVE_ACCESS", "這份教材無法下載。");
     const native = /^application\/vnd\.google-apps\./.test(meta.mimeType);
@@ -644,8 +730,149 @@ export class TeacherDrive {
       ),
     );
   }
+  restoreOwner(token, local) {
+    const who = this.teacher(token, null, true);
+    if (!local || !this.restoreBackup)
+      fail(
+        "DRIVE_LOCAL",
+        "請在安裝 MyPad 的教師電腦開啟桌面程式，再匯入完整備份。",
+      );
+    return who;
+  }
+  async listBackups(token, local, pageToken = "") {
+    const who = this.restoreOwner(token, local);
+    if (typeof pageToken !== "string" || pageToken.length > 4096)
+      fail("INVALID_INPUT", "請重新載入備份清單。");
+    const grant = await this.access(who.sub);
+    this.assertCurrent(token, who.sub, grant.connectionId, null, true);
+    // 同時列出舊版存在根目錄的備份，不建立資料夾或改動任何 Drive 檔案。
+    const params = new URLSearchParams({
+      q: "trashed = false and 'me' in owners and appProperties has { key='mypadBackup' and value='1' }",
+      spaces: "drive",
+      fields: "nextPageToken,incompleteSearch,files(" + backupFields + ")",
+      orderBy: "createdTime desc",
+      pageSize: "50",
+      ...(pageToken ? { pageToken } : {}),
+    });
+    const result = await json(await this.request(grant, "files?" + params));
+    this.assertCurrent(token, who.sub, grant.connectionId, null, true);
+    if (!Array.isArray(result.files) || result.incompleteSearch)
+      fail("DRIVE_RESPONSE", "無法完整讀取備份清單，請重新整理。");
+    return {
+      files: result.files.map((f) => backupInfo(f)).filter(Boolean),
+      nextPageToken: result.nextPageToken || "",
+    };
+  }
+  startRestore(token, local, input) {
+    const who = this.restoreOwner(token, local);
+    if (typeof input?.fileId !== "string" || !idPattern.test(input.fileId))
+      fail("INVALID_INPUT", "請先選擇要匯入的備份。");
+    if (
+      this.restore?.status === "running" ||
+      this.jobs.size ||
+      this.starting.size ||
+      this.imports.size
+    )
+      fail("DRIVE_BUSY", "正在處理其他備份或教材，請稍後重試。");
+    const connectionId = this.grant(who.sub)?.connectionId;
+    if (!connectionId) fail("DRIVE_RECONNECT", "請先連接 Google Drive。");
+    const check = () =>
+      this.assertCurrent(token, who.sub, connectionId, null, true);
+    const job = {
+      sub: who.sub,
+      connectionId,
+      status: "running",
+      message: "正在核對備份資訊…",
+    };
+    this.restore = job;
+    const report = (message) => {
+      job.message = message;
+    };
+    const run = async () => {
+      const parent = path.dirname(this.store.directory);
+      const stage = fs.mkdtempSync(path.join(parent, ".mypad-drive-import-"));
+      const source = path.join(stage, "backup.zip");
+      let discarded = false;
+      const discard = () => {
+        if (!discarded) discardStage(stage, parent);
+        discarded = true;
+      };
+      try {
+        this.downloadingBackup = true;
+        this.imports.add(who.sub);
+        const grant = await this.access(who.sub);
+        check();
+        const request = (resource, options) =>
+          this.request(grant, resource, options);
+        const meta = await json(
+          await request("files/" + input.fileId + "?fields=" + backupFields),
+        );
+        check();
+        const picked = [...this.pending.values()].some(
+          (p) =>
+            p.sessionHash === sessionKey(token) &&
+            p.connectionId === connectionId &&
+            p.status === "done" &&
+            p.backup?.fileId === input.fileId &&
+            p.backup.checksum === input.checksum,
+        );
+        const file = backupInfo(meta, picked);
+        if (
+          !file ||
+          file.fileId !== input.fileId ||
+          file.checksum !== input.checksum
+        )
+          fail(
+            "DRIVE_SELECTION",
+            "檔案已變更或不是可用的備份，請重新選取自己擁有的 MyPad ZIP。",
+          );
+        await downloadBackup({
+          file,
+          stage,
+          source,
+          request,
+          check,
+          report,
+          signal: this.shutdown.signal,
+        });
+        check();
+        this.downloadingBackup = false;
+        this.imports.delete(who.sub);
+        report("正在檢查 ZIP 與附件，請稍候…");
+        // 桌面端使用原有隔離驗證與確認視窗。此時不佔用 HTTP 或下載鎖，避免還原關機等待自己。
+        const result = await this.restoreBackup({
+          source,
+          file,
+          check,
+          discard,
+          report,
+        });
+        job.status = result ? "done" : "cancelled";
+        report(
+          result
+            ? "備份還原完成，請重新開啟 MyPad。"
+            : "已取消還原，原有資料未變更。",
+        );
+      } finally {
+        this.downloadingBackup = false;
+        this.imports.delete(who.sub);
+        discard();
+      }
+    };
+    this.restoreTask = run().catch((error) => {
+      job.status = "error";
+      report(
+        String(error.code).startsWith("DRIVE_")
+          ? error.message
+          : "備份匯入未完成。請確認選擇 MyPad 完整備份 ZIP、磁碟空間及網路連線。",
+      );
+    });
+    return { status: job.status, message: job.message };
+  }
   async startBackup(token, operationId) {
     const who = this.teacher(token, null, true);
+    if (this.restore?.status === "running")
+      fail("DRIVE_BUSY", "正在還原備份，請稍後重試。");
     if (!assetPattern.test(operationId || ""))
       fail("INVALID_INPUT", "備份識別碼不正確。");
     const old = this.store.record("teacher-drive-backup", key(who.sub));
@@ -653,6 +880,7 @@ export class TeacherDrive {
     if (this.starting.has(who.sub))
       fail("DRIVE_BUSY", "正在準備備份，請稍候。");
     if (old?.operationId === operationId && old.status === "done") return old;
+    this.restore = null;
     this.starting.add(who.sub);
     let grant;
     try {
@@ -662,6 +890,7 @@ export class TeacherDrive {
       this.starting.delete(who.sub);
     }
     const job = {
+      email: grant.profile.email,
       operationId,
       status: "running",
       message: "正在建立完整 ZIP 備份…",
@@ -691,12 +920,23 @@ export class TeacherDrive {
       const task = (async () => {
         const valid = (f) =>
           idPattern.test(f?.id || "") &&
+          f.name === "MyPad" &&
+          f.shared !== true &&
           f.mimeType === FOLDER_MIME &&
           !f.trashed &&
           f.ownedByMe === true &&
           f.capabilities?.canAddChildren === true &&
-          f.appProperties?.mypadRole === FOLDER_ROLE;
-        const query = `trashed = false and mimeType = '${FOLDER_MIME}' and 'me' in owners and appProperties has { key='mypadRole' and value='${FOLDER_ROLE}' }`;
+          folderRoles.includes(f.appProperties?.mypadRole);
+        const roles = folderRoles.map(
+          (role) =>
+            "appProperties has { key='mypadRole' and value='" + role + "' }",
+        );
+        const query =
+          "trashed = false and name = 'MyPad' and 'root' in parents and mimeType = '" +
+          FOLDER_MIME +
+          "' and 'me' in owners and (" +
+          roles.join(" or ") +
+          ")";
         let next;
         for (let page = 0; page < 10; page++) {
           this.assertCurrent(token, who.sub, grant.connectionId, null, true);
@@ -755,15 +995,51 @@ export class TeacherDrive {
     this.assertCurrent(token, who.sub, grant.connectionId, null, true);
     return folder;
   }
+  async nextBackupName(token, who, grant, folder, startedAt) {
+    const base = backupDatePrefix(new Date(startedAt));
+    const match = new RegExp("^" + base + "(?:-([0-9]+))?\\.zip$", "i");
+    // 剛上傳的 ZIP 可能尚未被 Drive 搜尋索引收錄，沿用同資料夾最後驗證成功的序號當下限。
+    const last = this.store.record("teacher-drive-sequence", key(folder.id));
+    let next = "",
+      highest = Number(match.exec(last || "")?.[1] || 0);
+    // Drive 允許同名檔，從已存在的最大序號往後排，不以項目總數或本機計數器猜測。
+    do {
+      this.assertCurrent(token, who.sub, grant.connectionId, null, true);
+      const params = new URLSearchParams({
+        q:
+          "trashed = false and 'me' in owners and '" +
+          folder.id +
+          "' in parents and name contains '" +
+          base +
+          "'",
+        spaces: "drive",
+        fields: "nextPageToken,incompleteSearch,files(name,trashed)",
+        pageSize: "1000",
+        ...(next ? { pageToken: next } : {}),
+      });
+      const result = await json(await this.request(grant, "files?" + params));
+      this.assertCurrent(token, who.sub, grant.connectionId, null, true);
+      if (
+        !Array.isArray(result.files) ||
+        result.incompleteSearch ||
+        (next && result.nextPageToken === next)
+      )
+        fail("DRIVE_RESPONSE", "無法確認今天的備份編號，請稍後重試。");
+      for (const file of result.files) {
+        const parts = !file.trashed && match.exec(file.name);
+        if (parts) highest = Math.max(highest, Number(parts[1] || 0));
+      }
+      next = result.nextPageToken;
+    } while (next);
+    if (!Number.isSafeInteger(highest + 1))
+      fail("DRIVE_RESPONSE", "備份編號超出範圍。");
+    return base + "-" + (highest + 1) + ".zip";
+  }
   async backup(token, who, grant, job, report) {
     const connectionId = grant.connectionId;
     const parent = path.dirname(this.store.directory),
       stage = fs.mkdtempSync(path.join(parent, ".mypad-drive-"));
-    const filename =
-      "MyPad-完整備份-" +
-      new Date().toISOString().replace(/[:.]/g, "-") +
-      ".zip";
-    const file = path.join(stage, filename);
+    const file = path.join(stage, "backup.zip");
     try {
       const snapshot = await this.exporter(this.store.directory, file, report);
       this.assertCurrent(token, who.sub, grant.connectionId, null, true);
@@ -774,6 +1050,14 @@ export class TeacherDrive {
       grant = await this.access(who.sub);
       this.assertCurrent(token, who.sub, connectionId, null, true);
       const folder = await this.exportFolder(token, who, grant);
+      const filename = await this.nextBackupName(
+        token,
+        who,
+        grant,
+        folder,
+        job.startedAt,
+      );
+      job.filename = filename;
       job.folder = {
         id: folder.id,
         name: folder.name,
@@ -863,6 +1147,8 @@ export class TeacherDrive {
         !verified.parents.includes(folder.id)
       )
         fail("DRIVE_FOLDER", "備份未保存到預期的 MyPad 資料夾，尚未確認成功。");
+      if (verified.name && verified.name !== filename)
+        fail("DRIVE_INTEGRITY", "雲端備份檔名不符，請重新檢查。");
       if (Number(verified.size) !== length)
         fail("DRIVE_INTEGRITY", "雲端備份大小不一致，尚未確認成功。");
       if (!actualHash) {
@@ -894,7 +1180,12 @@ export class TeacherDrive {
       job.status = "done";
       job.fileId = final.id;
       job.url = "https://drive.google.com/file/d/" + final.id + "/view";
-      job.email = grant.profile.email;
+      this.store.put(
+        "teacher-drive-sequence",
+        key(folder.id),
+        filename,
+        48 * 60 * 60 * 1000,
+      );
       job.sha256 = expected;
       job.bytes = length;
       job.summary = {
@@ -905,6 +1196,8 @@ export class TeacherDrive {
       report(
         "ZIP 已保存到 Google Drive／" +
           folder.name +
+          "／" +
+          filename +
           "，雲端大小及 SHA-256 核對一致。",
       );
     } finally {
@@ -913,6 +1206,8 @@ export class TeacherDrive {
   }
   async close() {
     this.closed = true;
+    this.shutdown.abort();
+    if (this.downloadingBackup) await this.restoreTask;
     for (const p of this.pending.values()) this.stop(p);
     await Promise.allSettled([
       ...this.jobs.values(),

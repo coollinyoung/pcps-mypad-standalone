@@ -144,6 +144,35 @@
           <h1>資料留在您的電腦</h1>
           <p class="lead">SQLite 保存課程，附件與背景保存為本機檔案。</p>
         </header>
+        <article class="card" id="driveCard" aria-labelledby="driveTitle">
+          <div class="drive-header">
+            <h2 id="driveTitle">Google Drive 備份</h2>
+            <span id="driveBadge">讀取中</span>
+          </div>
+          <p id="driveAccount"></p>
+          <div class="row">
+            <button id="driveSetup" class="primary" hidden>新北教師登入 ↗</button>
+            <button id="driveAuthorize" class="primary" disabled>授權 Google Drive ↗</button>
+            <button id="driveCancel" class="secondary" hidden>取消授權流程</button>
+            <button id="driveImport" class="primary" aria-controls="driveChooser" aria-expanded="false" hidden>從 Google Drive 匯入備份 ZIP</button>
+            <button id="driveExport" class="secondary" hidden>匯出備份 ZIP 到 Google Drive</button>
+          </div>
+          <p id="driveHint">完整備份會存入「我的雲端硬碟 → MyPad」，依臺灣日期從 -1 開始編號，每次新增一份。</p>
+          <p id="driveStatus" role="status" aria-live="polite"></p>
+          <button id="driveFolder" class="subtle" hidden>開啟 MyPad 資料夾 ↗</button>
+          <fieldset id="driveChooser" hidden>
+            <legend>選擇要還原的完整備份</legend>
+            <p>檢查通過後會再次詢問。確認還原會取代全部看板，原資料會另存保留。</p>
+            <div id="drivePicked"></div>
+            <p id="driveListStatus" role="status"></p>
+            <div id="driveFiles"></div>
+            <div class="row">
+              <button id="driveMore" class="secondary" hidden>更多備份</button>
+              <button id="driveReload" class="secondary">重新整理</button>
+              <button id="drivePick" class="secondary">在 Google Drive 選取其他 ZIP ↗</button>
+            </div>
+          </fieldset>
+        </article>
         <article class="card">
           <h2>資料位置</h2>
           <code id="dataDirectory"></code>
@@ -196,6 +225,7 @@
       </section>
       <p id="message" class="message" role="status" aria-live="polite"></p>
     </main>
+    <script src="panel-drive.js"></script>
     <script src="panel.js"></script>
   </body>
 </html>

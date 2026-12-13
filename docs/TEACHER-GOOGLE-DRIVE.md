@@ -1,13 +1,15 @@
 # 教師 Google Drive 教材與 ZIP 備份
 
-2026-12-10；適用板橋國小版 v1.0.0。校方專案已完成教師真人授權、Google 文件轉 PDF、一般 PDF 匯入及 Drive ZIP 備份下載還原驗收，詳見 [VALIDATION](VALIDATION.md)。
+適用 板橋國小 MyPad v1.0.17（2026-12-14）。[Google Drive 操作說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/TEACHER-GOOGLE-DRIVE.md) · [霧藍版第 28–29 頁](https://coollinyoung.github.io/pcps-mypad-standalone/installation/blue.html#28) · [墨綠版第 28–29 頁](https://coollinyoung.github.io/pcps-mypad-standalone/installation/forest.html#28)
+
+以下為歷史驗收，與本次模擬授權測試分開記錄。2026-12-10 適用板橋國小版 v1.0.0。校方專案已完成教師真人授權、Google 文件轉 PDF、一般 PDF 匯入及 Drive ZIP 備份下載還原驗收，詳見 [VALIDATION](VALIDATION.md)。
 
 ## 教師免填設定的使用方式
 
 MyPad 仍以新北教育帳號登入，課程與教材保存在教師電腦。Google Drive 是教師可以另外連接的教材與備份功能，不代替 MyPad 登入。老師不用建立 Google Cloud 專案、下載 JSON、設定 Firebase、GitHub 或 DNS；維護者事先完成桌面 OAuth 用戶端與對外發布設定，隨 Windows 安裝包提供。
 
 1. 先在親師生平台登入並開通／進入 Google 服務，確認瀏覽器已登入自己的教育 Google 帳號。
-2. 在**安裝 MyPad 的教師電腦**，用新北帳號登入「我的看板」，首次按首頁的「授權我的 Google Drive」。
+2. 在**安裝 MyPad 的教師電腦**，用新北帳號登入「我的看板」，首次可按首頁的「授權我的 Google Drive」，也可以在 Windows 管理視窗的「資料與備份」按「授權 Google Drive」。
 3. Google 官方頁面由本人確認帳號及允許；完成後關閉該分頁，回到 MyPad。程式以已驗證的 Email 提示 Google 使用既有帳號，不強制再選帳號；實際顯示仍由 Google 決定。
 4. 面板與頁首會顯示 Google 回傳的姓名、完整 Email，請確認是要存放教材與備份的帳號。
 
@@ -26,18 +28,31 @@ MyPad 仍以新北教育帳號登入，課程與教材保存在教師電腦。Go
 
 匯入的是本機副本。之後 Drive 原檔更改不會自動更新教材；需要更新時重新選取並匯入。學生憑課程權限閱讀本機附件，不必連接 Google。移除 Drive 連接不會刪除已匯入附件。
 
-## 完整 ZIP 備份到 Google Drive
+## Google Drive 完整教材備份 ZIP
 
-1. 本機教學空間擁有者開啟「Google Drive 教材與備份」。
-2. 確認上方 Google 帳號，按「匯出完整 ZIP 到 Google Drive／MyPad」。
-3. MyPad 自動在這個 Google 帳號的「我的雲端硬碟」建立 **MyPad** 資料夾，後續重用；保持程式開啟，等待快照、壓縮、上傳及校驗完成。
-4. 顯示「雲端大小及 SHA-256 核對一致」後，可按「開啟已驗證的 ZIP 備份」或「開啟 MyPad 資料夾」。
+### 從 Windows 管理視窗授權
 
-目的地依實際授權的 Google 帳號決定，不是發布者的 Drive。程式只重用自己標記、屬於該教師且可寫入的資料夾；不誤用別人分享的同名資料夾。若已有手動建立、尚未授權給 MyPad 的同名資料夾，可能另建一個，避免要求整個 Drive 的廣泛權限。先前保存在根目錄的備份不自動搬移或刪除。此處是完整空間 ZIP 備份；原有「課程分享包」下載與原生管理程式的本機 ZIP 匯出仍可照常使用。
+1. 在教師電腦開啟 MyPad 的「資料與備份」，找到最上方的「Google Drive 備份」。若尚未建立教學空間，請先按「新北教師登入」完成首次登入。舊帳號請先完成轉換。
+2. 按「授權 Google Drive」，在預設瀏覽器的 Google 官方頁面確認帳號並允許。若關閉授權分頁或選錯帳號，可回到管理視窗按「取消授權流程」再重試。
+3. 回到「資料與備份」，確認顯示「已連接」和正確的 Google 信箱，就可以直接按「從 Google Drive 匯入備份 ZIP」或「匯出備份 ZIP 到 Google Drive」。要換帳號請按「重新授權 Google Drive」。
 
-每次建立新的 ZIP，不覆寫舊備份。備份包含本機全部看板、貼文、留言、表情、名單、附件、背景及穩定身分對應，不是只有目前課程。協同教師不能備份整個教學空間。若只想分享教材，使用原有課程分享包。
+Windows 管理視窗與本機教學空間擁有者的「我的看板」及「Google Drive 教材與備份」共用有效的授權。先前已連接就不必重複授權。桌面管理視窗可直接操作完整備份，使用共用電腦時請保護自己的 Windows 帳戶。
 
-ZIP 不含 MyPad session、Google 存取或更新權杖。換機時從 Drive 下載 ZIP，再從 MyPad 原生管理程式「資料與備份」匯入。原資料另存後才還原；在新電腦以新北帳號登入，需要 Drive 時再授權一次。
+### 匯出
+
+1. 按「匯出備份 ZIP 到 Google Drive」，保持 MyPad 開啟。
+2. 備份會存入「我的雲端硬碟 → MyPad」。檔名按臺灣日期編號，例如 2026 年 12 月 13 日依序為 `MyPad-20261213-1.zip`、`MyPad-20261213-2.zip`、`MyPad-20261213-3.zip`。新的一天從 `-1` 開始。每次新增檔案，不覆寫舊檔。
+3. 顯示「雲端大小及 SHA-256 核對一致」後，桌面可按「開啟 MyPad 資料夾」。在看板也可按「開啟已驗證的 ZIP 備份」。
+
+程式會重用該帳號根目錄下由 MyPad 標記、可寫入且未共用的 MyPad 資料夾。兩版沿用各自的 Google 授權，只能看見已獲授權的檔案。若既有同名資料夾未授權給目前版本、已改名或已共用，會另外建立私人的 MyPad 資料夾。原有備份不會自動移動或刪除。
+
+### 匯入
+
+1. 按「從 Google Drive 匯入備份 ZIP」。清單依建立時間由新到舊排列，可核對檔名、時間和大小。若是自行上傳的完整備份或找不到舊檔，按「在 Google Drive 選取其他 ZIP」，用目前的帳號選擇自己擁有的完整備份。
+2. 按「匯入並檢查」。MyPad 會下載至暫存區，核對檔案大小、校驗值、ZIP 結構、資料庫及附件。檢查通過後會顯示桌面確認視窗。此時仍可按「取消」，保留原有資料。
+3. 先請學生停止操作，核對看板、貼文及附件數量，再按「還原並重新啟動」。這會**取代全部看板**，目前資料會另存保留。重新啟動後請重新登入，需要使用 Drive 時再授權。
+
+完整 ZIP 內含全部課程、貼文、留言、表情、名單、附件、背景與帳號對應，不含登入工作階段或 Google 權杖。授權 Google Drive 不會取得整機備份權限。協同教師請用單一課程的分享或匯入功能，請勿將完整備份作為貼文附件。電腦上已有完整 ZIP 時，也可從管理程式「資料與備份」直接匯入。
 
 中斷、空間不足、授權失效或校驗不符均不顯示成功。關閉程式中斷的工作，重開後可重試。Google 端若已產生檔案但回覆失敗，該檔案可能仍存在，不能把它當成已驗證備份。
 
@@ -64,6 +79,8 @@ Google 未提供 SHA-256 時，程式會讀回雲端 ZIP 串流核對，因此�
 登入與授權是兩件事：親師生平台協助取得 Google 工作階段，MyPad 仍需自己的 Drive 授權。不得把新北 OpenID 當成 Google 存取權杖，也不能省略首次本人同意。參閱 [Google 登入與授權說明](https://developers.google.com/identity/oauth2/web/guides/migration-to-gis)及[正式發布資格](https://developers.google.com/identity/protocols/oauth2/production-readiness/overview)。
 
 ## 新專案移轉與驗收
+
+桌面授權與完整備份可在建置後執行 `node tools/desktop-drive-smoke.mjs` 驗證。這項測試使用隔離的 Windows 管理視窗、暫存資料庫和模擬的 Google 回應，檢查取消與重試、切換帳號時拒絕授權、同日兩份 ZIP、選取舊檔、取消及確認還原。這項測試未使用真人 Google 帳號。
 
 新北身分與課程權限不變。原版 Google 授權不能轉成學校版授權，教師需本人重新允許。drive.file 是每個用戶端各自取得的檔案權限；舊教材須重新選取，或先下載備份再匯入。原版公開分享從原版停止，不承諾新用戶端能直接撤銷。
 

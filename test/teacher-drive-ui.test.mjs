@@ -7,13 +7,27 @@ import { chromium } from "playwright";
 import { startServer } from "../src/server/server.mjs";
 import { hash, randomId, md5 } from "../src/server/database.mjs";
 import { temporary, vault, teacher, student } from "./helpers.mjs";
+import {
+  prepareBackupZip,
+  discardStage,
+} from "../src/server/backup-archive.mjs";
 import { DRIVE_SCOPE } from "../src/server/teacher-drive.mjs";
 
 test("browser: NTPC identity, Drive consent/picker, imported post, backup, reload and student access", async (t) => {
   const material = Buffer.from("Drive 教材測試副本：學生不需要 Google 授權。"),
     uploaded = [],
     folders = [];
-  let backupParents;
+  let backupParents, uploadedMeta;
+  const checks = [];
+  const zipInfo = () => ({
+    ...uploadedMeta,
+    id: "zip_backup",
+    ownedByMe: true,
+    trashed: false,
+    createdTime: "2026-12-13T01:02:03Z",
+    size: String(Buffer.concat(uploaded).length),
+    sha256Checksum: hash(Buffer.concat(uploaded)),
+  });
   const reply = (body, headers = {}) =>
     new Response(Buffer.isBuffer(body) ? body : JSON.stringify(body), {
       headers,
@@ -46,11 +60,17 @@ test("browser: NTPC identity, Drive consent/picker, imported post, backup, reloa
         folders.push(folder);
         return reply(folder);
       }
+      if (u.searchParams.get("q").includes("mypadBackup"))
+        return reply({ files: uploadedMeta ? [zipInfo()] : [] });
+      if (u.searchParams.get("q").includes("name contains"))
+        return reply({ files: uploadedMeta ? [uploadedMeta] : [] });
       return reply({ files: folders });
     }
     if (u.pathname === "/upload/drive/v3/files") {
       if (options.method === "POST") {
-        backupParents = JSON.parse(options.body).parents;
+        uploadedMeta = JSON.parse(options.body);
+        backupParents = uploadedMeta.parents;
+        uploaded.length = 0;
         return reply(
           {},
           {
@@ -62,13 +82,23 @@ test("browser: NTPC identity, Drive consent/picker, imported post, backup, reloa
       uploaded.push(Buffer.from(options.body));
       return reply({ id: "zip_backup" });
     }
-    if (u.pathname.endsWith("/zip_backup"))
-      return reply({
-        id: "zip_backup",
-        size: String(Buffer.concat(uploaded).length),
-        sha256Checksum: hash(Buffer.concat(uploaded)),
-        parents: backupParents,
-      });
+    if (
+      u.pathname.endsWith("/zip_backup") ||
+      u.pathname.endsWith("/picked_zip")
+    ) {
+      if (u.searchParams.get("alt") === "media")
+        return reply(Buffer.concat(uploaded));
+      return reply(
+        u.pathname.endsWith("/zip_backup")
+          ? zipInfo()
+          : {
+              ...zipInfo(),
+              name: "舊教材.zip",
+              id: "picked_zip",
+              appProperties: {},
+            },
+      );
+    }
     if (u.searchParams.get("alt") === "media") return reply(material);
     if (u.pathname.endsWith("/lesson"))
       return reply({
@@ -87,7 +117,19 @@ test("browser: NTPC identity, Drive consent/picker, imported post, backup, reloa
     port: 0,
     host: "127.0.0.1",
     vault,
-    driveOptions: { clientId: "fake-ui.apps.googleusercontent.com", fetcher },
+    driveOptions: {
+      clientId: "fake-ui.apps.googleusercontent.com",
+      fetcher,
+      async restoreBackup({ source, file, check, discard }) {
+        const parent = path.dirname(source);
+        const staged = await prepareBackupZip(source, parent);
+        check();
+        checks.push([file.fileId, staged.posts, staged.files]);
+        discardStage(staged.stage, parent);
+        discard(); // 模擬教師在桌面看過摘要後按取消。
+        return null;
+      },
+    },
   });
   const browser = await chromium.launch({ channel: "chrome", headless: true });
   t.after(async () => {
@@ -146,7 +188,12 @@ test("browser: NTPC identity, Drive consent/picker, imported post, backup, reloa
       state: u.searchParams.get("state"),
       code: "fake-code",
       ...(u.searchParams.has("trigger_onepick")
-        ? { picked_file_ids: "lesson" }
+        ? {
+            picked_file_ids:
+              u.searchParams.get("allow_multiple") === "false"
+                ? "picked_zip"
+                : "lesson",
+          }
         : {}),
     });
     await route.fulfill({
@@ -166,6 +213,7 @@ test("browser: NTPC identity, Drive consent/picker, imported post, backup, reloa
   await page.locator("#homeTeacherDrive:not([hidden])").waitFor();
   assert.equal(await page.locator("#accountName").innerText(), "新北登入老師");
   await page.locator("#homeDriveSetup:not([hidden])").waitFor();
+  assert.equal(await page.locator("#homeDriveBackups").isVisible(), false);
   await fakeConsent("#homeDriveAuthorize");
   await page.waitForFunction(() =>
     document
@@ -181,6 +229,8 @@ test("browser: NTPC identity, Drive consent/picker, imported post, backup, reloa
     /drive@example.test/,
   );
   fs.mkdirSync("artifacts", { recursive: true });
+  assert.ok(await page.locator("#teacherDriveImport").isEnabled());
+  assert.ok(await page.locator("#teacherDriveBackup").isEnabled());
   await page.screenshot({ path: "artifacts/teacher-drive-connected-ui.png" });
   await page.locator("#teacherDriveClose").click();
   assert.equal(await page.locator("#homeDriveSetup").isVisible(), false);
@@ -188,6 +238,12 @@ test("browser: NTPC identity, Drive consent/picker, imported post, backup, reloa
   await page.locator("#homeTeacherDrive:not([hidden])").waitFor();
   await page.waitForTimeout(400);
   assert.equal(await page.locator("#homeDriveSetup").isVisible(), false);
+  await page.locator("#homeDriveImport").waitFor();
+  assert.ok(await page.locator("#homeDriveExport").isVisible());
+  await page.locator("#homeDriveImport").click();
+  await page.getByText("尚未找到 MyPad 自動備份", { exact: false }).waitFor();
+  assert.equal(folders.length, 0);
+  await page.locator("#teacherDriveClose").click();
   assert.equal(c.pages().length, 1); // 重整不另開 Google 授權視窗。
   await page.goto(service.localUrl + "?view=board");
   await page.locator("#newPostButton").click();
@@ -235,12 +291,58 @@ test("browser: NTPC identity, Drive consent/picker, imported post, backup, reloa
     /SHA-256/,
   );
   await page.screenshot({ path: "artifacts/teacher-drive-backup-ui.png" });
+  assert.match(uploadedMeta.name, /^MyPad-\d{8}-1\.zip$/);
+  await page.locator("#teacherDriveImport").click();
+  await page.locator("#teacherDriveBackupFiles button").waitFor();
+  assert.ok(
+    (await page.locator("#teacherDriveBackupFiles").innerText()).includes(
+      uploadedMeta.name,
+    ),
+  );
+  await page.screenshot({ path: "artifacts/teacher-drive-restore-ui.png" });
+  await page.locator("#teacherDriveBackupFiles button").click();
+  const waitCancelled = () =>
+    page.waitForFunction(() =>
+      document
+        .querySelector("#teacherDriveRestoreStatus")
+        .textContent.includes("已取消還原"),
+    );
+  await waitCancelled();
+  assert.deepEqual(checks, [["zip_backup", 2, 1]]);
+  await page.locator("#teacherDriveImport").click();
+  await fakeConsent("#teacherDriveBackupPicker");
+  await page.getByText("舊教材.zip", { exact: false }).waitFor();
+  await page.locator("#teacherDriveSelectedBackups button").click();
+  await waitCancelled();
+  assert.deepEqual(checks.at(-1), ["picked_zip", 2, 1]);
+  assert.deepEqual(service.store.board(""), board);
+  // 再由首頁執行第二次匯出，兩個入口共用同一個日期編號和私人資料夾。
+  const firstName = uploadedMeta.name;
+  await page.locator("#teacherDriveClose").click();
+  await page.goto(service.localUrl + "?view=home");
+  await page.locator("#homeDriveExport").waitFor();
+  await page.screenshot({ path: "artifacts/teacher-drive-home-ui.png" });
+  await page.locator("#homeDriveExport").click();
+  await page.waitForFunction((first) => {
+    const text = document.querySelector(
+      "#teacherDriveBackupStatus",
+    ).textContent;
+    return text.includes("SHA-256") && !text.includes(first);
+  }, firstName);
+  if (uploadedMeta.name.slice(0, 14) === firstName.slice(0, 14)) {
+    assert.equal(uploadedMeta.name, firstName.replace("-1.zip", "-2.zip"));
+  } else {
+    assert.match(uploadedMeta.name, /^MyPad-\d{8}-1\.zip$/);
+  }
+  assert.equal(folders.length, 1);
+  assert.deepEqual(backupParents, ["my_drive_folder"]);
   await page.locator("#teacherDriveDisconnect").click();
   await page.waitForFunction(
     () =>
       document.querySelector("#teacherDriveAccount").textContent ===
       "尚未連接 Google Drive",
   );
+  assert.equal(await page.locator("#teacherDriveBackups").isVisible(), false);
   await page.waitForFunction(
     () =>
       !document
@@ -248,7 +350,8 @@ test("browser: NTPC identity, Drive consent/picker, imported post, backup, reloa
         .textContent.includes("drive@example.test"),
   );
   await page.locator("#teacherDriveClose").click();
-  await page.reload();
+  assert.equal(await page.locator("#homeDriveBackups").isVisible(), false);
+  await page.goto(service.localUrl + "?view=board");
   await page
     .getByRole("heading", { name: "匯入的 Drive 教材", exact: true })
     .waitFor();
@@ -258,6 +361,7 @@ test("browser: NTPC identity, Drive consent/picker, imported post, backup, reloa
   await sp.locator("#homeGrid .home-card").first().waitFor();
   assert.equal(await sp.locator("#homeTeacherDrive").isVisible(), false);
   assert.equal(await sp.locator("#homeDriveSetup").isVisible(), false);
+  assert.equal(await sp.locator("#homeDriveBackups").isVisible(), false);
   await sp.goto(service.localUrl + "?view=board");
   await sp
     .getByRole("heading", { name: "匯入的 Drive 教材", exact: true })

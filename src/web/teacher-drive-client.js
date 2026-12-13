@@ -31,6 +31,19 @@ export function setupTeacherDrive({
     const show =
       !$("teacherHome").hidden && !$("homeTeacherDrive").hidden && !r.connected;
     $("homeDriveSetup").hidden = !show;
+    $("homeDriveBackups").hidden =
+      $("teacherHome").hidden || $("homeTeacherDrive").hidden || !r.connected;
+    $("homeDriveAccount").textContent = r.account?.email || "";
+    $("homeDriveHint").textContent = !r.canBackup
+      ? "僅教學空間擁有者可匯入或匯出全部看板。"
+      : !r.canRestore
+        ? "請在安裝 MyPad 的教師電腦還原。"
+        : "";
+    $("homeDriveImport").disabled = !r.canRestore;
+    $("homeDriveImport").title = r.canRestore
+      ? ""
+      : "請在安裝 MyPad 的教師電腦還原";
+    $("homeDriveExport").disabled = !r.canBackup;
     $("homeDriveAuthorize").disabled = !r.available || !r.local;
     $("homeDriveSetupHint").textContent = !r.available
       ? "此安裝包尚未啟用教師 Drive，請資訊組或維護者提供更新。老師不必建立 Google Cloud 專案。"
@@ -43,7 +56,7 @@ export function setupTeacherDrive({
   async function syncHome(teacher) {
     const run = ++homeGeneration,
       token = context().token;
-    $("homeDriveSetup").hidden = true;
+    $("homeDriveBackups").hidden = $("homeDriveSetup").hidden = true;
     if (!teacher || !token) return;
     try {
       const r = await api("getTeacherDrive", token);
@@ -53,6 +66,120 @@ export function setupTeacherDrive({
       /* Google 連線不可阻止教師進入原課程。 */
     }
   }
+  let listGeneration = 0,
+    restoring = false;
+  function closeChooser() {
+    listGeneration++;
+    $("teacherDriveChooser").hidden = true;
+    $("teacherDriveImport").setAttribute("aria-expanded", "false");
+    $("teacherDriveSelectedBackups").replaceChildren();
+    $("teacherDriveBackupFiles").replaceChildren();
+  }
+  function syncBackupButtons(r) {
+    const busy =
+      pending ||
+      restoring ||
+      r.restore?.status === "running" ||
+      r.backup?.status === "running";
+    $("teacherDriveBackups").hidden = !r.connected || composer;
+    $("teacherDriveBackup").disabled = !r.canBackup || busy;
+    $("teacherDriveImport").disabled = $("teacherDriveChooser").disabled =
+      !r.canRestore || busy;
+    $("teacherDriveBackupHint").textContent = !r.canBackup
+      ? "完整備份包含全部看板，僅限本機教學空間擁有者操作。單一課程請使用「教師課程 ZIP」。"
+      : !r.canRestore
+        ? "請在安裝 MyPad 的教師電腦開啟桌面程式，才能從 Drive 還原。"
+        : "全部看板、貼文與附件會備份到雲端硬碟的 MyPad 資料夾。檔名依臺灣日期從 -1 開始編號，不覆寫舊檔。";
+    $("teacherDriveRestoreStatus").textContent = r.restore?.message || "";
+  }
+  function backupRow(file) {
+    const row = document.createElement("div"),
+      label = document.createElement("span"),
+      detail = document.createElement("small"),
+      button = document.createElement("button");
+    row.className = "teacher-drive-file";
+    label.textContent = file.name;
+    const date = new Date(file.createdTime);
+    const time = Number.isNaN(date.getTime())
+      ? ""
+      : date.toLocaleString("zh-TW", {
+          timeZone: "Asia/Taipei",
+          hour12: false,
+        }) + "（臺灣） · ";
+    detail.textContent = time + file.size.toLocaleString("zh-TW") + " 位元組";
+    label.append(detail);
+    button.type = "button";
+    button.textContent = "匯入並檢查";
+    button.onclick = async () => {
+      if (restoring || !snapshot?.canRestore || !dialog.open) return;
+      const token = context().token,
+        epoch = generation;
+      restoring = true;
+      syncBackupButtons(snapshot);
+      try {
+        const result = await api("restoreTeacherDrive", token, {
+          fileId: file.fileId,
+          checksum: file.checksum,
+        });
+        if (epoch !== generation || token !== context().token) return;
+        closeChooser();
+        snapshot.restore = result;
+      } catch (e) {
+        if (epoch === generation) message(e.message || "無法匯入備份。");
+      } finally {
+        if (epoch === generation) {
+          restoring = false;
+          syncBackupButtons(snapshot);
+          void refresh();
+        }
+      }
+    };
+    row.append(label, button);
+    return row;
+  }
+  function showPickedBackup() {
+    const selected = $("teacherDriveSelectedBackups");
+    selected.replaceChildren();
+    if (snapshot.pending?.backup)
+      selected.append(
+        "在 Google Drive 選取的 ZIP",
+        backupRow(snapshot.pending.backup),
+      );
+  }
+  async function showBackups(pageToken = "") {
+    if (!snapshot?.canRestore) return;
+    const run = ++listGeneration,
+      token = context().token;
+    const list = $("teacherDriveBackupFiles"),
+      status = $("teacherDriveListStatus"),
+      more = $("teacherDriveMore");
+    if (!pageToken) {
+      list.replaceChildren();
+      showPickedBackup();
+    }
+    $("teacherDriveChooser").hidden = false;
+    $("teacherDriveImport").setAttribute("aria-expanded", "true");
+    more.hidden = true;
+    status.textContent = "正在讀取 Google Drive 備份…";
+    try {
+      const result = await api("listTeacherDriveBackups", token, pageToken);
+      if (run !== listGeneration || token !== context().token) return;
+      for (const file of result.files) list.append(backupRow(file));
+      more.hidden = !result.nextPageToken;
+      more.onclick = () => showBackups(result.nextPageToken);
+      status.textContent =
+        list.childElementCount || result.nextPageToken
+          ? "MyPad 備份（最新在前）"
+          : "尚未找到 MyPad 自動備份。也可在 Google Drive 選取其他完整 ZIP。";
+    } catch (e) {
+      if (run === listGeneration)
+        status.textContent = e.message || "讀取失敗，請重試。";
+    }
+  }
+  $("teacherDriveImport").onclick = () =>
+    $("teacherDriveChooser").hidden ? showBackups() : closeChooser();
+  $("teacherDriveReload").onclick = () => showBackups();
+  $("teacherDriveBackupPicker").onclick = () => authorize("backup");
   async function loadFiles(token, epoch) {
     const files = await api("listTeacherDriveSelection", token);
     if (epoch !== generation || context().token !== token) return;
@@ -116,18 +243,34 @@ export function setupTeacherDrive({
       $("teacherDriveConnect").disabled = $("teacherDrivePick").disabled =
         !r.available || !r.local || pending;
       $("teacherDriveDisconnect").hidden = !r.connected;
-      $("teacherDriveBackup").hidden = !r.canBackup;
-      $("teacherDriveBackup").disabled =
-        !r.connected || r.backup?.status === "running" || pending;
+      if (!r.connected || before?.account?.email !== r.account?.email)
+        closeChooser();
+      syncBackupButtons(r);
+      if (
+        r.backup?.status === "done" &&
+        before?.backup?.status === "running" &&
+        !$("teacherDriveChooser").hidden
+      )
+        void showBackups();
       $("teacherDriveLocalHint").textContent = !r.available
         ? "此安裝包尚未內建 Drive 設定，請聯絡維護者更新。老師不需要填寫 JSON。"
         : !r.local
           ? "Google 授權請在安裝 MyPad 的老師電腦操作；學生可直接讀取已匯入的本機教材。"
           : r.connected
-            ? "已保存這個 Google 帳號的授權；有效期間不用重新允許。匯出會存到此帳號的 MyPad 資料夾。"
+            ? "已保存這個 Google 帳號的授權，有效期間不用重新允許。"
             : "先登入親師生平台並開通 Google 服務，再按一次連接及允許。老師不需 Google Cloud 設定。";
-      if (r.pending?.status === "error") message(r.pending.message);
-      if (r.pending?.status === "done" && before?.pending?.status !== "done") {
+      if (
+        !$("teacherDriveChooser").hidden &&
+        r.pending?.backup?.fileId !== before?.pending?.backup?.fileId
+      )
+        showPickedBackup();
+      if (r.pending?.status === "error" && before?.pending?.status !== "error")
+        message(r.pending.message);
+      if (
+        before &&
+        r.pending?.status === "done" &&
+        before.pending?.status !== "done"
+      ) {
         message(r.pending.message);
         files = true;
       }
@@ -149,9 +292,17 @@ export function setupTeacherDrive({
         if (session && epoch === generation && token === context().token)
           onIdentity(session.identity);
       }
-      if (files && r.connected && r.selected.length)
+      if (epoch !== generation || token !== context().token) return;
+      if (
+        files &&
+        r.connected &&
+        r.selected.length &&
+        (composer || (before && !r.pending?.backup))
+      )
         await loadFiles(token, epoch);
-      else if (!r.connected) $("teacherDriveFiles").replaceChildren();
+      else if (!r.connected || !r.selected.length)
+        $("teacherDriveFiles").replaceChildren();
+      return r;
     } catch (e) {
       if (epoch === generation) message(e.message || "無法取得 Drive 狀態");
     } finally {
@@ -177,7 +328,13 @@ export function setupTeacherDrive({
       const result = await api(
         "beginTeacherDrive",
         token,
-        pick ? "pick" : switchAccount ? "switch" : "connect",
+        pick === "backup"
+          ? "backup"
+          : pick
+            ? "pick"
+            : switchAccount
+              ? "switch"
+              : "connect",
       );
       if (epoch !== generation || token !== context().token) {
         popup.close();
@@ -192,7 +349,7 @@ export function setupTeacherDrive({
       popup.location.replace(url.href);
       message(
         "請在 Google 分頁完成授權" +
-          (pick ? "並選取教材" : "") +
+          (pick === "backup" ? "並選取備份 ZIP" : pick ? "並選取教材" : "") +
           "，再回到這個面板。",
       );
     } catch (e) {
@@ -207,7 +364,14 @@ export function setupTeacherDrive({
     generation++;
     clearTimeout(timer);
     snapshot = null;
+    restoring = false;
     composer = fromComposer;
+    closeChooser();
+    $("teacherDriveBackups").hidden = true;
+    $("teacherDriveAccount").textContent = "正在讀取帳號…";
+    $("teacherDriveLocalHint").textContent = "";
+    $("teacherDriveDisconnect").hidden = true;
+    $("teacherDriveConnect").disabled = true;
     $("functionDrawer").close();
     $("teacherDriveFiles").replaceChildren();
     message("");
@@ -215,8 +379,22 @@ export function setupTeacherDrive({
       ? "在 Google 選取教材後，按「加入這篇貼文」。Google 文件、試算表及簡報會匯入 PDF 副本。"
       : "要匯入教材，請開啟新增／編輯貼文，再按「Drive 教材」。";
     dialog.showModal();
-    void refresh(true);
+    return refresh(true);
   }
+  async function homeAction(button) {
+    const email = $("homeDriveAccount").textContent;
+    const opening = open(),
+      epoch = generation;
+    const current = await opening;
+    if (epoch !== generation || !current || !dialog.open) return;
+    if (!current.connected || current.account.email !== email) {
+      message("連接的帳號已變更，請確認後重新操作。");
+      return;
+    }
+    $(button).click();
+  }
+  $("homeDriveImport").onclick = () => homeAction("teacherDriveImport");
+  $("homeDriveExport").onclick = () => homeAction("teacherDriveBackup");
   $("teacherDriveConnect").onclick = () =>
     authorize(false, !!snapshot?.connected);
   $("homeDriveAuthorize").onclick = () => {
@@ -230,6 +408,7 @@ export function setupTeacherDrive({
   $("teacherDriveRefresh").onclick = () => refresh(true);
   $("teacherDriveClose").onclick = () => dialog.close();
   dialog.addEventListener("close", () => {
+    closeChooser();
     generation++;
     clearTimeout(timer);
   });
@@ -245,11 +424,16 @@ export function setupTeacherDrive({
   $("teacherDriveBackup").onclick = async () => {
     // 使用者從面板主動點擊才上傳；不會在登入、連接或背景輪詢時自動傳送課程資料。
     const token = context().token;
+    const epoch = generation;
     $("teacherDriveBackup").disabled = true;
     try {
-      await api("backupTeacherDrive", token, id());
+      const result = await api("backupTeacherDrive", token, id());
+      if (epoch !== generation || token !== context().token) return;
+      snapshot.backup = result;
+      syncBackupButtons(snapshot);
       await refresh();
     } catch (e) {
+      if (epoch !== generation) return;
       message(e.message);
       $("teacherDriveBackup").disabled = false;
     }
@@ -260,7 +444,7 @@ export function setupTeacherDrive({
     reset() {
       generation++;
       homeGeneration++;
-      $("homeDriveSetup").hidden = true;
+      $("homeDriveBackups").hidden = $("homeDriveSetup").hidden = true;
       clearTimeout(timer);
       dialog.close();
       snapshot = null;

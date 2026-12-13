@@ -268,13 +268,17 @@ export async function startServer({
       else if (name === "beginTeacherDrive")
         value = await drive.begin(args[0], {
           local: localDrive,
-          pick: args[1] === "pick",
+          pick: args[1] === "backup" ? "backup" : args[1] === "pick",
           switchAccount: args[1] === "switch",
         });
       else if (name === "listTeacherDriveSelection")
         value = await drive.selected(args[0]);
       else if (name === "importTeacherDriveMaterial")
         value = await drive.importMaterial(args[0], boardId, args[1]);
+      else if (name === "listTeacherDriveBackups")
+        value = await drive.listBackups(args[0], localDrive, args[1]);
+      else if (name === "restoreTeacherDrive")
+        value = drive.startRestore(args[0], localDrive, args[1]);
       else if (name === "backupTeacherDrive")
         value = await drive.startBackup(args[0], args[1]);
       else if (name === "disconnectTeacherDrive")
