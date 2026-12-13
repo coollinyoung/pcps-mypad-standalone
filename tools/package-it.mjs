@@ -17,6 +17,8 @@ const files = [
   ["src/desktop/help.html", "先讀我.html"],
   ["README.md", "README.md"],
   ["COPYRIGHT.md", "COPYRIGHT.md"],
+  ["docs/AI-ASSISTANT.md", "docs/AI-ASSISTANT.md"],
+  ["tools/mypad-mcp.mjs", "tools/mypad-mcp.mjs"],
   ["docs/BOARD-LAYOUTS.md", "docs/BOARD-LAYOUTS.md"],
   ["docs/BACKGROUND-GALLERY.md", "docs/BACKGROUND-GALLERY.md"],
   ["docs/POST-TIME.md", "docs/POST-TIME.md"],

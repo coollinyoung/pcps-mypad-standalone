@@ -1,6 +1,12 @@
 # 板橋國小 MyPad 驗收紀錄
 
-## 板橋國小 MyPad v1.0.14｜2026-12-13
+## 板橋國小 MyPad v1.0.15｜2026-12-13
+
+開啟「設定」→「看板工具」→「AI 助教」。先選「匯入」→「載入範例」→「預覽貼文」。每批可編輯 1 至 20 篇，調整欄位、顏色、排程、圖釘與連結，再按「確認發布」。
+
+使用 ChatGPT 或 Gemini 網頁可先複製提示詞，再匯入 JSON。直接生成需自備模型 API 金鑰，可能產生費用。請勿輸入學生個資。外部串接預設先送審，看板金鑰限七天，可隨時撤銷，請勿貼入 AI 對話。
+
+[AI 助教與 API 教學](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/AI-ASSISTANT.md) · [藍色版第 45 頁](https://coollinyoung.github.io/pcps-mypad-standalone/installation/blue.html#45) · [綠色版第 45 頁](https://coollinyoung.github.io/pcps-mypad-standalone/installation/forest.html#45)
 
 在「看板外觀」的「版面配置」選「地圖」。左側清單依欄位顯示貼文與縮圖。點清單會移到對應圖釘，點圖釘也會選取貼文。手機可從左下角展開清單。未設定地點的貼文集中在下方「未定位」區。
 
@@ -44,15 +50,15 @@
 
 授課電腦的管理教師可在「軟體更新」檢查並下載，待下課後按「結束授課並更新」。安裝前會自動建立並檢查還原點，更新保留課程、附件、登入設定與 HTTPS 憑證。若舊版無法啟動更新，請完全關閉程式，以相同帳號覆蓋安裝同一產品的新版。切勿先解除安裝或選擇重設，這兩項會清除本機資料與內部備份。
 
-219 項自動測試通過。已用模擬身分測試清單與縮圖、共用座標、圖釘與清單雙向選取、未定位區、學生預覽及 320 至 2523 像素版面。Chrome 桌面與 390 像素窄螢幕以模擬身分測試選點、道路、學校、門牌、發文、重整及斷線。使用即時街道圖與先前取得的 Photon 回應。封裝核對 146 個檔案。隔離啟動兩次後，課程、名單、附件、登入狀態與 HTTPS 憑證均保留。未在授課電腦覆蓋安裝或重做真人登入。
+228 項自動測試通過。以模擬教師在 Chrome 桌面與 390 像素窄螢幕驗證範例匯入、編輯、發布、整批撤回、API 送審、圖釘與排程，以及撤銷金鑰。模型回覆使用模擬資料，未使用付費模型或外部聊天帳號。封裝核對 151 個檔案。隔離啟動兩次後，課程、名單、附件、登入狀態與 HTTPS 憑證均保留。未在授課電腦覆蓋安裝或重做真人登入。
 
 學生真人跨裝置測試依要求略過。ilovecoollin 測試維持停止。
 
-[欄位操作說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/SECTION-VISIBILITY.md) · [最終交付清單](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.14.md) · [驗收報告](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.14-validation.json)
+[欄位操作說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/SECTION-VISIBILITY.md) · [最終交付清單](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.15.md) · [驗收報告](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.15-validation.json)
 
 「看板外觀」開啟時，.function-drawer 的 ::backdrop 須透明，視窗外側不得投影。保留其他設定頁的遮罩、原有關閉操作、背景識別碼及自動儲存。請用開關視窗前後同一區域的像素比對預覽效果。
 
-[正式發布後的下載與更新驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.14-publication.json)
+[正式發布後的下載與更新驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.15-publication.json)
 
 程式從 src/web/board-layout.js 產生各版面。boardLayout 僅接受 columns、wall、table、timeline，舊看板未指定時用 columns。時間軸以每欄建立時間排序顯示，缺少時間的貼文排在末尾。保留欄位、附件、排程與學生權限限制，並核對課程複製、ZIP 匯入與舊客戶端保存。
 

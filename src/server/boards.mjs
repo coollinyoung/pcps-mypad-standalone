@@ -273,6 +273,23 @@ export class BoardService {
         posts: [],
         sections: [],
       };
+    if (name === "aiAssistant") {
+      C.requireTeacher(b, identity);
+      if (input?.action === "generate") return true;
+      const version = b.version;
+      const endpoint = new URL("/api/ai", origin);
+      endpoint.hostname = "127.0.0.1";
+      const result = C.teacherAi(b, identity, input, {
+        id: row.id, endpoint: endpoint.href, hash, random: randomId,
+        // 具效期的授權和登入紀錄一樣，不可隨完整備份還原到其他電腦。
+        get: (k) => this.store.record("ai-grant", k),
+        set: (k, v) => v
+          ? this.store.put("ai-grant", k, v, v.expires - Date.now())
+          : this.store.remove("ai-grant", k),
+      });
+      if (version !== b.version) this.store.saveBoard(row);
+      return result;
+    }
     const save = () => this.store.saveBoard(row),
       view = () => this.view(row, identity);
     // 先檢查成員資格與貼文可見性，再允許 HTTP 層讀取公開預覽。

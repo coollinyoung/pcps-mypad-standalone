@@ -4,6 +4,7 @@
  * 設定修改須等待 RPC 確認並同步新版本。關閉互動功能保留既有內容，不等於刪除資料。
  * 閱讀索引：README.md、docs/ARCHITECTURE.md；沿用 MyPad 共用資料規則，Windows 持久化見 src/server。
  */
+import { createAiAssistant } from './ai-client.js';
 import { mayPostToSection } from './group-access.js';
 import { showAccountIdentity } from './account-identity-client.js';
 import { FEATURES, FEATURE_GROUPS, FEATURE_NAMES } from './feature-settings.js';
@@ -27,6 +28,7 @@ export function setupMenu({
   const $ = (name) => document.getElementById(name),
     dialog = $('functionDrawer'),
     launcher = $('menuButton');
+  const assistant = createAiAssistant({ context, api, refresh, id });
   const names = FEATURE_NAMES;
   const list = $('featureSettingsList');
   for (const [group, label] of Object.entries(FEATURE_GROUPS)) {
@@ -93,6 +95,8 @@ export function setupMenu({
     $('menuSettings').hidden = !teacher;
     $('ownerBar').hidden = !teacher;
     $('menuAddSection').hidden = !teacher;
+    $('aiAssistantButton').hidden = !teacher;
+    if (!teacher) assistant.reset();
     $('menuNewPost').disabled =
       !!board?.studentView ||
       !board ||
@@ -220,6 +224,7 @@ export function setupMenu({
     'peerReviewButton',
     'menuNewPost',
     'menuAddSection',
+    'aiAssistantButton',
     'sectionVisibilityButton',
     'lotteryButton',
     'trashButton',
@@ -242,10 +247,12 @@ export function setupMenu({
   $('sectionJump').addEventListener('change', close);
   $('menuNewPost').onclick = newPost;
   $('menuAddSection').onclick = addSection;
+  $('aiAssistantButton').onclick = assistant.open;
   $('settingRetry').onclick = commit;
   return {
     sync,
     reset() {
+      assistant.reset();
       generation++;
       busy = false;
       pending = null;

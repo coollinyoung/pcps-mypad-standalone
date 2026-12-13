@@ -1,0 +1,72 @@
+{
+  "version": "1.0.15",
+  "date": "2026-12-13",
+  "feature": "ai-assistant",
+  "tests": {
+    "passed": 228,
+    "failed": 0
+  },
+  "browser": {
+    "desktop": true,
+    "mobileWidth": 390,
+    "simulatedIdentity": true,
+    "previewEditPublishUndo": true,
+    "apiDraftAndRevoke": true,
+    "scheduleAndMapPin": true,
+    "modelResponses": "mocked",
+    "externalChatAccounts": false
+  },
+  "package": {
+    "version": "1.0.15",
+    "packedSourcesMatch": 151,
+    "noCourseDataOrTlsPrivateKeys": true,
+    "noUpdateSigningPrivateKey": true,
+    "schoolDriveConfigurationMatched": true,
+    "installer": {
+      "name": "MyPad-PCPS-Setup-1.0.15-x64.exe",
+      "bytes": 147677529,
+      "sha256": "cbde670719877ca7ed46b0c1688eae927cd641ac6fb2384a9f5defb2f078698e"
+    }
+  },
+  "isolatedSmoke": {
+    "version": "1.0.15",
+    "passed": true,
+    "syntheticIdentity": true,
+    "realStudentLogin": false,
+    "productionDataTouched": false,
+    "installedViaNsis": false,
+    "packagedExecutable": true,
+    "security": {
+      "packaged": true,
+      "contextIsolation": true,
+      "sandbox": true,
+      "nodeIntegration": false,
+      "encryptionRoundtrip": true
+    },
+    "httpsAuthorityPreserved": true,
+    "reports": [
+      {
+        "round": 1,
+        "studentDashboard": 2,
+        "homeReload": true,
+        "courseReload": true,
+        "originalCourseAndMembershipUnchanged": true,
+        "attachmentBytesUnchanged": true,
+        "sessionAndOwnerPreserved": true,
+        "httpsHealthWithOwnCa": true
+      },
+      {
+        "round": 2,
+        "studentDashboard": 2,
+        "homeReload": true,
+        "courseReload": true,
+        "originalCourseAndMembershipUnchanged": true,
+        "attachmentBytesUnchanged": true,
+        "sessionAndOwnerPreserved": true,
+        "httpsHealthWithOwnCa": true
+      }
+    ]
+  },
+  "realStudentCrossDevice": "skipped",
+  "ilovecoollin": "stopped"
+}

@@ -5,6 +5,8 @@
  * 閱讀索引：README.md、docs/ARCHITECTURE.md；沿用 MyPad 共用資料規則，Windows 持久化見 src/server。
  */
 export * from './core.js';
+export * from './ai-posts.js';
+export * from './ai-provider.js';
 export * from './activity-schedule.js';
 export * from './sticky-board.js';
 export { configuredEntry } from '../hosted-entry/routing.js';

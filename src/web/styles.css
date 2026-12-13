@@ -6795,3 +6795,55 @@ body:not(.teacher-home):has(> #board[data-layout="map"]:not([hidden])) {
   #board .map-unplaced { bottom:68px; }
   #board .map-bubble { max-height:min(var(--pin-room,100%),calc(100% - 125px)); }
 }
+
+/* 教師助教與現有設定同側開啟，長篇預覽只捲動內容區。 */
+#aiDialog {
+  position: fixed; inset: 12px 12px 12px auto; margin: 0; padding: 0;
+  width: min(560px, 100% - 24px); max-width: none; height: calc(100dvh - 24px); max-height: none;
+  color: #203c40; background: #fff; border: 0; border-radius: 20px; box-shadow: 0 15px 55px #11373d40;
+  font: 1rem/1.55 "Microsoft JhengHei", system-ui, sans-serif; text-align: left;
+}
+#aiDialog[open] { display: flex; flex-direction: column; }
+#aiDialog [hidden] { display: none !important; }
+#aiDialog::backdrop { background: #15383c18; }
+#aiDialog .ai-top, #aiDialog .ai-line, #aiDialog .ai-tags { display:flex; align-items:center; gap:10px; }
+#aiDialog .ai-top { padding: 20px 22px 12px; }
+#aiDialog .ai-top > div:nth-child(2) { min-width:0; }
+#aiDialog .ai-logo { background: #d8f3ea; color: #14695e; border-radius: 15px; font-size: 1.65rem; padding: 3px 12px; }
+#aiDialog h2, #aiDialog h3 { font-size: 1.23rem; margin: 0; }
+#aiDialog #aiClose { font-size: 1.4rem; margin-left: auto; padding: 4px 13px; }
+#aiDialog #aiBoard { color: #5b7375; font-size: .86rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#aiDialog nav { display:flex; flex-wrap:wrap; padding: 0 17px; border-bottom:1px solid #dbe6e5; }
+#aiDialog nav button { background:none; padding: 10px 9px; color:#566667; font-size:.91rem; border-radius:0; border-bottom:3px solid transparent; }
+#aiDialog nav button[aria-pressed=true] { color:#116b65; border-color:#137870; }
+#aiScroll { flex:1; min-height:0; overflow:auto; padding:20px 24px; overscroll-behavior:contain; }
+#aiDialog .ai-line { align-items:center; justify-content:space-between; flex-wrap: wrap; }
+#aiDialog .ai-line label { flex:1 1 12rem; min-width:0; }
+#aiDialog .ai-tags { flex-wrap:wrap; margin-bottom:18px; gap:7px; }
+#aiDialog .ai-tags button { border-radius: 20px; }
+#aiDialog label { font-size:.94rem; font-weight:700; display:block; margin:0 0 15px; }
+#aiDialog input, #aiDialog textarea, #aiDialog select {
+  display:block; box-sizing:border-box; width:100%; min-width:0; max-width:100%; background:#f7f9f9;
+  color:#233f40; font:400 1rem/1.5 "Microsoft JhengHei",system-ui,sans-serif;
+  padding:10px; border-radius:10px; border:1px solid #cddbd9; margin:5px 0 0;
+}
+#aiDialog textarea { resize: vertical; }
+#aiDialog summary { cursor:pointer; font-size:.92rem; font-weight:700; margin-bottom:10px; }
+#aiDialog p { font-size:.92rem; color:#53696c; margin:10px 0 15px; }
+#aiDialog article, #aiDialog .ai-aside { padding:16px; border-radius:15px; border:1px solid #dae7e4; margin:15px 0; overflow-wrap:anywhere; }
+#aiDialog .ai-aside { background:#f0f8f6; border:0; }
+#aiDialog article .ai-line:first-child { margin-bottom:10px; }
+#aiDialog article button + button { margin-left:8px; }
+#aiDialog #aiStatus:not(:empty) { background:#e7f5ef; padding:10px 22px; font-size:.94rem; overflow-wrap:anywhere; }
+#aiDialog #aiStatus.ai-error { background:#ffefde; color:#873d19; }
+#aiDialog #aiBar { background:white; padding:14px 22px; border-top:1px solid #dbe6e5; }
+#aiDialog #aiPublish, #aiDialog #aiGenerate { width:100%; }
+#aiDialog #aiOnce { margin-top:18px; }
+@media (max-width:550px) {
+  #aiDialog { inset:0; width:100%; height:100dvh; border-radius:0; }
+  #aiDialog .ai-top, #aiScroll { padding:14px; }
+  #aiDialog nav { padding:0 8px; }
+  #aiDialog nav button { padding:9px 5px; font-size:.84rem; }
+  #aiDialog .ai-line { gap:4px; }
+  #aiDialog article { padding:12px; }
+}
