@@ -1,8 +1,18 @@
 # 板橋國小 MyPad
 
-## v1.0.17 正式版｜Google Drive 桌面授權與 ZIP 備份
+## v1.0.18 正式版｜AI 助教建立欄位與貼文
 
-**[最終交付清單](docs/FINAL-DELIVERY-v1.0.17.md)** · [下載 Windows 安裝程式](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.17/MyPad-PCPS-Setup-1.0.17-x64.exe) · [正式 Release](https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.17)
+在「設定」→「看板工具」→「AI 助教」選「欄位與貼文」，輸入欄位數、貼文總篇數及教學需求。也可選「只建欄位」或「只寫貼文」。
+
+免金鑰練習可選「匯入」→「欄位與貼文範例」→「預覽貼文」。先改欄名、調整貼文歸屬，再按「確認發布」或「確認建立」。
+
+同名可見欄位會沿用，隱藏欄位受保護。每批最多 20 篇，每個看板合計最多 50 欄。復原時貼文移至回收桶，只封存本批新建且未被修改、沒有其他貼文的欄位。
+
+[AI 助教操作與 API 串接](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/AI-ASSISTANT.md) · [藍色示範](https://coollinyoung.github.io/pcps-mypad-standalone/installation/blue.html#45) · [綠色示範](https://coollinyoung.github.io/pcps-mypad-standalone/installation/forest.html#45)
+
+### Google Drive 桌面授權與 ZIP 備份
+
+**[最終交付清單](docs/FINAL-DELIVERY-v1.0.18.md)** · [下載 Windows 安裝程式](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.18/MyPad-PCPS-Setup-1.0.18-x64.exe) · [正式 Release](https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.18)
 
 在 Windows 管理視窗開啟「資料與備份」，按「授權 Google Drive」。完成後核對信箱，可直接匯出或匯入完整備份 ZIP。桌面與「我的看板」共用有效授權。
 
@@ -16,7 +26,7 @@
 
 ## AI 助教與批次發文
 
-開啟「設定」→「看板工具」→「AI 助教」。先選「匯入」→「載入範例」→「預覽貼文」。每批可編輯 1 至 20 篇，調整欄位、顏色、排程、圖釘與連結，再按「確認發布」。
+在「設定」→「看板工具」→「AI 助教」選「欄位與貼文」，輸入欄位數、貼文總篇數及教學需求。也可選「只建欄位」或「只寫貼文」。免金鑰練習可選「匯入」→「欄位與貼文範例」→「預覽貼文」。先改欄名、調整貼文歸屬，再按「確認發布」或「確認建立」。
 
 使用 ChatGPT 或 Gemini 網頁可先複製提示詞，再匯入 JSON。直接生成需自備模型 API 金鑰，可能產生費用。請勿輸入學生個資。外部串接預設先送審，看板金鑰限七天，可隨時撤銷，請勿貼入 AI 對話。
 
@@ -69,12 +79,12 @@
 ## 安裝、教學與維護
 
 - [安裝說明](docs/INSTALL.md)／[線上更新與復原](docs/ONLINE-UPDATE.md)
-- [安裝教學與雙配色簡報](https://coollinyoung.github.io/pcps-mypad-standalone/installation/)／[完整離線說明包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.17/MyPad-PCPS-Guide-1.0.17.zip) · [SHA-256 校驗碼](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.17/SHA256SUMS.txt) · [公開下載與更新驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.17-publication.json)
+- [安裝教學與雙配色簡報](https://coollinyoung.github.io/pcps-mypad-standalone/installation/)／[完整離線說明包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.18/MyPad-PCPS-Guide-1.0.18.zip) · [SHA-256 校驗碼](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.18/SHA256SUMS.txt) · [公開下載與更新驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.18-publication.json)
 - [學生首頁與加入課程](docs/STUDENT-HOME.md)／[HTTPS 信任](docs/HTTPS.md)
 - [資訊組派送](docs/SCHOOL-DEPLOYMENT.md)／[課程 ZIP 轉移](docs/TEACHER-COURSE-TRANSFER.md)
 - [教師 Drive](docs/TEACHER-GOOGLE-DRIVE.md)／[課程簡報與課後下載](docs/COURSE-PRESENTATIONS.md)
-- [本版驗證](docs/releases/v1.0.17-validation.json)／[歷史驗收與限制](docs/VALIDATION.md)
-- [驗收紀錄](docs/VALIDATION.md)／[完整 測試學生操作](docs/TEST-STUDENTS.md)
+- [本版驗證](docs/releases/v1.0.18-validation.json)／[歷史驗收與限制](docs/VALIDATION.md)
+- ／
 
 一般安裝、同版重裝與更新保留課程、附件、登入設定及 HTTPS 憑證；更新前自動備份，備份失敗停止更新，不在上課中強制重啟。只有明確重設或解除安裝才清除本產品內部資料；外部 ZIP／Drive 備份不刪除。
 

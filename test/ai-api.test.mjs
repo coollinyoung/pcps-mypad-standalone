@@ -3,6 +3,20 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { handle, httpBridge, send } from '../tools/mypad-mcp.mjs';
 
+test('MCP · create_posts 可同時送審新欄名和對應貼文', async () => {
+  const list = await handle({ jsonrpc: '2.0', id: 1, method: 'tools/list' });
+  const schema = list.result.tools.find((t) => t.name === 'create_posts').inputSchema;
+  assert.equal(schema.properties.sections.items.type, 'string');
+  assert.equal(schema.properties.posts.items.properties.section.type, 'string');
+  const args = { sections: ['課程'], posts: [{ title: '觀察', body: '問題', section: '課程' }] };
+  const requestId = 'plan-example-001';
+  const r = await handle({
+    jsonrpc: '2.0', id: 2, method: 'tools/call',
+    params: { name: 'create_posts', arguments: { requestId, ...args } },
+  }, async (v) => v);
+  assert.deepEqual(r.result, { action: 'create_posts', args, requestId });
+});
+
 test('MCP · 工具白名單與 HTTP 獨立授權', async (t) => {
   const secret = 'X'.repeat(44);
   const bridge = httpBridge(secret, async (req) => ({ content: [{ type: 'text', text: req.action }] }));
@@ -99,6 +113,18 @@ test('AI · 真實 HTTP、SQLite、stdio MCP，教師審核，學生與已撤銷
   assert.equal(service.store.board('').data.posts.length, 0);
   rpc({ action: 'publish', requestId: randomId(), posts: d.posts, draftId: d.id });
   assert.equal(service.store.board('').data.posts.length, 1);
+  const plan = {
+    action: 'create_posts', requestId: randomId(),
+    args: { sections: ['走讀任務'], posts: [{ title: '觀察', body: '看見了什麼？', section: '走讀任務' }] },
+  };
+  const response = await send(endpoint, key, plan);
+  assert.equal(JSON.parse(response.content[0].text).status, 'awaiting_review');
+  const draft = rpc({ action: 'status' }).drafts[0];
+  assert.ok(!service.store.board('').data.sections.some(s => s.name === '走讀任務'));
+  rpc({ action: 'publish', requestId: randomId(), sections: draft.sections, posts: draft.posts, draftId: draft.id });
+  const saved = service.store.board('').data;
+  assert.equal(saved.sections.at(-1).name, '走讀任務');
+  assert.equal(saved.posts.at(-1).sectionId, saved.sections.at(-1).id);
   rpc({ action: 'revoke' });
   assert.equal((await send(endpoint, key, { action: 'list_boards' })).isError, true);
   const localFetch = globalThis.fetch,

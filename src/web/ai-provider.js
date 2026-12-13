@@ -1,7 +1,7 @@
-// 只傳老師填寫的主題和篇數。金鑰只用於這次請求，不進入看板、網址或紀錄。
+// 只傳老師填寫的主題與數量。金鑰只用於這次請求，不進入看板、網址或紀錄。
 import { aiError, buildAiPrompt, parseAiText, models } from './ai-format.js';
-export function aiProviderRequest({ provider, key, model, topic, count }) {
-  const input = buildAiPrompt(topic, count);
+export function aiProviderRequest({ provider, key, model, topic, count, sectionCount }) {
+  const input = buildAiPrompt(topic, count, sectionCount);
   if (
     !['gemini', 'openai'].includes(provider) ||
     typeof key !== 'string' ||

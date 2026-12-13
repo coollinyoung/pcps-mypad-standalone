@@ -1,5 +1,35 @@
 # 板橋國小 MyPad 驗收紀錄
 
+## 板橋國小 MyPad v1.0.18｜AI 助教建立欄位與貼文（2026-12-14）
+
+在「設定」→「看板工具」→「AI 助教」選「欄位與貼文」，輸入欄位數、貼文總篇數及教學需求。也可選「只建欄位」或「只寫貼文」。
+
+免金鑰練習可選「匯入」→「欄位與貼文範例」→「預覽貼文」。先改欄名、調整貼文歸屬，再按「確認發布」或「確認建立」。
+
+同名可見欄位會沿用，隱藏欄位受保護。每批最多 20 篇，每個看板合計最多 50 欄。復原時貼文移至回收桶，只封存本批新建且未被修改、沒有其他貼文的欄位。
+
+[AI 助教操作與 API 串接](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/AI-ASSISTANT.md) · [藍色示範](https://coollinyoung.github.io/pcps-mypad-standalone/installation/blue.html#45) · [綠色示範](https://coollinyoung.github.io/pcps-mypad-standalone/installation/forest.html#45)
+
+請在下課後從「軟體更新」檢查並下載，確認後執行更新。也可用同一 Windows 帳號覆蓋安裝同一版本系列。保留課程、貼文、附件、登入設定及憑證。請勿解除安裝或選擇重設。
+
+[最終交付清單](FINAL-DELIVERY-v1.0.18.md) · [離線說明包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.18/MyPad-PCPS-Guide-1.0.18.zip)
+
+### 本版驗收
+
+241 項自動化測試全部通過。AI 助教支援建立空欄、批次建立欄位與貼文及沿用原有欄位。已驗證預覽與欄位分配、同名欄位沿用、隱藏欄位保護、送審與直接發布權限、批次操作與撤回保護。外部模型使用模擬回應。
+
+已解出正式安裝檔並核對 154 個程式檔、更新公鑰與 Drive 設定。隔離資料先以 v1.0.17 開啟，再以 v1.0.18 連續啟動兩次，課程、貼文、名單、附件、登入狀態、擁有者與 HTTPS 憑證皆保留。未在老師的電腦上執行覆蓋安裝。
+
+學生真人跨裝置測試維持略過，ilovecoollin 測試維持停止。未使用真人 ChatGPT、Gemini 帳號或付費模型。Windows 安裝檔未加 Authenticode 簽章，線上更新清單另有數位簽章。
+
+安裝檔 MyPad-PCPS-Setup-1.0.18-x64.exe 共 147694874 bytes，SHA-256 為 4a2f9dd7110eb45f1aec2cbc9d04ea8e17765a7e4b582e39a24709c9a421870c。
+
+公開下載與更新通道的實測結果另存於 GitHub，避免將離線包本身的校驗碼寫回同一份 ZIP。
+https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.18-validation.json
+https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.18-publication.json
+
+## 歷史紀錄
+
 ## 板橋國小 MyPad v1.0.17｜Google Drive 桌面授權與 ZIP 備份（2026-12-14）
 
 在 Windows 管理視窗開啟「資料與備份」，按「授權 Google Drive」。完成後核對信箱，可直接匯出或匯入完整備份 ZIP。桌面與「我的看板」共用有效授權。
@@ -31,8 +61,6 @@
 公開驗收涵蓋 7 個附件的匿名下載、檔案大小及 SHA-256，以及 v1.0.16 檢查 v1.0.17、更新清單驗簽、下載至 ready、快取重讀與新版辨識。ready 表示安裝檔已備妥。發布提交與實際結果請核對 GitHub 的 docs/releases/v1.0.17-publication.json。
 
 雙配色 HTML 簡報各 46 頁，已確認桌面與手機寬度、離線瀏覽、導覽與切換配色。離線包收錄建置驗收。發布後的下載紀錄另存於 GitHub，避免把 ZIP 的校驗碼寫回同一個 ZIP。
-
-## 歷史紀錄
 
 以下版本、檔案與驗收結果僅適用於各自的發布日期與版次。
 

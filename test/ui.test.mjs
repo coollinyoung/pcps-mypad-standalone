@@ -54,6 +54,53 @@ async function browserFixture(t) {
   return { service, call, browser, pageFor };
 }
 
+test("browser: AI 助教預覽、改欄名、改投欄位、確認發布與撤回", async (t) => {
+  const { service, pageFor } = await browserFixture(t);
+  const page = await pageFor(teacher);
+  const board = () => service.store.board("").data;
+  const original = board().sections.length;
+  const $ = (selector) => page.locator(selector);
+  await page.goto(service.localUrl + "?view=board");
+  await $("#menuButton").click();
+  await $('[data-settings-page="tools"]').click();
+  await $("#aiAssistantButton").click();
+  await $('#aiScope [data-kind="sections"]').click();
+  assert.ok(await $("#aiCount").isHidden());
+  await $("#aiTopic").fill("河流課程");
+  await $("#aiPrompt").click();
+  assert.match(await $("#aiPromptText").inputValue(), /只建立欄位/);
+  await $('#aiScope [data-kind="both"]').click();
+  await $("#aiPrompt").click();
+  assert.match(await $("#aiPromptText").inputValue(), /"sections"/);
+  await $('#aiDialog [data-tab="import"]').click();
+  await $("#aiPlanExample").click();
+  await $("#aiRead").click();
+  await $("#aiPublish").waitFor();
+  assert.equal(board().sections.length, original);
+  assert.equal(board().posts.length, 0);
+  await page.setViewportSize({ width: 375, height: 810 });
+  assert.ok(await $("#aiScroll").evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+  await $("#aiSectionRows input").first().fill("五年級河川調查");
+  const target = $("#aiCards article").first().locator("select").first();
+  assert.match(await target.locator("option:checked").textContent(), /五年級河川調查/);
+  await target.selectOption("notice");
+  await $("#aiSectionRows button").first().click();
+  await $("#aiAddSection").click();
+  await $("#aiSectionRows input").last().fill("發表成果");
+  await $("#aiPublish").click();
+  await $("#aiStatus").filter({ hasText: "已建立 3 欄" }).waitFor();
+  await $("#aiSection option").filter({ hasText: "發表成果" }).waitFor({state:"attached"});
+  assert.equal(board().sections.length, original + 3);
+  assert.deepEqual(board().posts.map(p => p.sectionId),
+    ["notice", board().sections[original].id, board().sections[original + 1].id]);
+  await $('#aiDialog [data-tab="history"]').click();
+  page.once("dialog", d => d.accept());
+  await $("#aiLog button").first().click();
+  await $("#aiStatus").filter({ hasText: "已撤回" }).waitFor();
+  assert.equal(board().sections.length, original);
+  assert.ok(board().posts.every(p => p.deletedAt));
+});
+
 test("browser: background, font, text and width apply instantly and sync without a save button", async (t) => {
   const { service, call, pageFor } = await browserFixture(t);
   const page = await pageFor(teacher);

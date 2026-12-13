@@ -1,6 +1,15 @@
 // 全部寫入都在該看板的鎖或 SQLite 交易中進行。失敗時呼叫端不保存任何變更。
-import { addSection, deletePost, isOwner, requireTeacher, submitPost, updatePost } from './core.js';
-import { aiError, aiPosts, checkKeys } from './ai-format.js';
+import {
+  addSection,
+  deletePost,
+  isOwner,
+  manageSection,
+  requireTeacher,
+  sectionsRevision,
+  submitPost,
+  updatePost,
+} from './core.js';
+import { aiBatch, aiError, aiPosts, checkKeys } from './ai-format.js';
 export const aiGrantName = (id) => 'MYPAD_AI_V1_' + (id || 'main');
 const denied = () => aiError('授權無效或已到期，請由看板擁有者重新授權。', 'AI_DENIED');
 function active(g) {
@@ -49,10 +58,15 @@ function untouched(p) {
     !p.recommended
   );
 }
-function publish(b, who, items, batchId, source, now, signature) {
-  const posts = aiPosts(items, visible(b));
+function publish(b, who, batch, batchId, source, now, signature) {
   // 先在副本跑完所有原生規則，最後才將結果交給保存層。
   const next = JSON.parse(JSON.stringify(b));
+  const sections = batch.sections.map((name, i) => {
+    const r = addSection(next, who, { name, operationId: 'ai-s-' + batchId + '-' + i });
+    if (!r.changed) aiError('這批欄位已經建立，請重新整理。');
+    return { id: r.section.id, name };
+  });
+  const posts = batch.posts.length ? aiPosts(batch.posts, visible(next)) : [];
   const created = posts.map((p, i) => {
     const r = submitPost(next, who, { ...asInput(p), operationId: 'ai-' + batchId + '-' + i }, now);
     if (!r.changed) aiError('這批貼文已經發布，請重新整理。');
@@ -65,7 +79,7 @@ function publish(b, who, items, batchId, source, now, signature) {
     who,
     batchId,
     source ? 'api' : 'publish',
-    { status: 'published', batchId, posts: created },
+    { status: 'published', batchId, posts: created, ...(sections.length ? { sections } : {}) },
     now,
     signature,
   );
@@ -81,7 +95,8 @@ export function teacherAi(b, who, input, env) {
     return {
       owner,
       endpoint: owner ? env.endpoint : '',
-      grant: active(grant) && grant.sub === who.sub ? { mode: grant.mode, expires: grant.expires } : null,
+      grant:
+        active(grant) && grant.sub === who.sub ? { mode: grant.mode, expires: grant.expires } : null,
       drafts: owner ? b.aiInbox || [] : [],
       history: (b.aiHistory || [])
         .filter((h) => h.sub === who.sub)
@@ -90,7 +105,8 @@ export function teacherAi(b, who, input, env) {
           id: h.id,
           type: h.type,
           at: h.now,
-          count: h.result.posts?.length || h.result.count || 1,
+          count: h.result.posts?.length ?? h.result.count ?? 1,
+          sectionCount: h.result.sections?.length ?? h.result.sectionCount ?? 0,
           undone: !!h.undone,
         })),
     };
@@ -123,10 +139,13 @@ export function teacherAi(b, who, input, env) {
       if (!owner || !b.aiInbox?.some((d) => d.id === input.draftId))
         aiError('找不到這份草稿，請重新整理收件匣。');
     }
-    const result =
-      action === 'publish'
-        ? publish(b, who, input.posts, id, null, now, signature)
-        : record(b, who, id, 'discard', { status: 'discarded' }, now, signature);
+    let result;
+    if (action === 'publish') {
+      const batch = aiBatch({ sections: input.sections, posts: input.posts }, b.sections);
+      result = publish(b, who, batch, id, null, now, signature);
+    } else {
+      result = record(b, who, id, 'discard', { status: 'discarded' }, now, signature);
+    }
     if (input.draftId) b.aiInbox = b.aiInbox.filter((d) => d.id !== input.draftId);
     return result;
   }
@@ -142,6 +161,33 @@ export function teacherAi(b, who, input, env) {
         aiError('已有貼文變動或收到互動，請逐篇確認，整批未撤回。');
       deletePost(next, who, { postId: p.id, baseRevision: p.revision, operationId: env.random() }, now);
     }
+    // 只封存本批新增且未被沿用的欄位。原有同名欄位永遠不在收據中。
+    const added = event.result.sections || [];
+    if (added.length) {
+      const ids = new Set(added.map((s) => s.id));
+      const own = new Set(event.result.posts.map((p) => p.id));
+      const remaining = next.sections.filter((s) => !ids.has(s.id));
+      const target = remaining.find((s) => !s.hidden) || remaining[0];
+      if (!target || next.posts.some((p) => ids.has(p.sectionId) && !own.has(p.id)))
+        aiError('新增的欄位已被使用或沒有其他欄位可保留，整批未撤回。');
+      for (const { id: sectionId, name } of added) {
+        const section = next.sections.find((s) => s.id === sectionId);
+        if (!section || section.name !== name || section.hidden || section.postingGroupId)
+          aiError('新增的欄位已有變動，整批未撤回。');
+        manageSection(
+          next,
+          who,
+          {
+            action: 'delete',
+            sectionId,
+            targetId: target.id,
+            baseRevision: sectionsRevision(next),
+            operationId: env.random(),
+          },
+          now,
+        );
+      }
+    }
     next.aiHistory.find((h) => h.id === event.id).undone = true;
     Object.assign(b, next);
     return record(
@@ -149,7 +195,7 @@ export function teacherAi(b, who, input, env) {
       who,
       id,
       'undo',
-      { status: 'withdrawn', count: event.result.posts.length },
+      { status: 'withdrawn', count: event.result.posts.length, sectionCount: added.length },
       now,
       signature,
     );
@@ -173,23 +219,33 @@ export function externalAi(b, grant, input, hash) {
   if (previous) return previous;
   const now = new Date().toISOString();
   if (action === 'create_posts' || action === 'create_post') {
-    if (action === 'create_posts') checkKeys(args, ['posts']);
-    const items = aiPosts(action === 'create_posts' ? args.posts : [args], sections);
-    if (grant.mode === 'direct') return publish(b, who, items, id, grant.source, now, signature);
+    if (action === 'create_posts') checkKeys(args, ['posts', 'sections']);
+    const batch = aiBatch(action === 'create_posts' ? args : [args], sections);
+    if (
+      batch.sections.length + b.sections.length > 50 ||
+      b.sections.some((s) => s.hidden && batch.sections.includes(s.name))
+    )
+      aiError('無法新增這批欄位，請核對欄名與數量。');
+    if (grant.mode === 'direct') return publish(b, who, batch, id, grant.source, now, signature);
     if (b.aiInbox?.some((d) => d.id === id)) aiError('這份草稿已經送達。');
     if (b.aiInbox?.length >= 8) aiError('收件匣已滿，請先處理待審草稿。');
-    b.aiInbox = [...(b.aiInbox || []), { id, at: now, posts: items }];
+    b.aiInbox = [...(b.aiInbox || []), { id, at: now, ...batch }];
     return record(
       b,
       who,
       id,
       'draft',
-      { status: 'awaiting_review', draftId: id, count: items.length },
+      {
+        status: 'awaiting_review',
+        draftId: id,
+        count: batch.posts.length,
+        sectionCount: batch.sections.length,
+      },
       now,
       signature,
     );
   }
-  if (grant.mode !== 'direct') aiError('審稿金鑰只可傳送新貼文草稿。', 'AI_DENIED');
+  if (grant.mode !== 'direct') aiError('送審金鑰請用 create_posts 提交欄位或貼文草稿。', 'AI_DENIED');
   if (action === 'create_section') {
     checkKeys(args, ['name']);
     const { section } = addSection(b, who, { name: args.name, operationId: 'ai-' + id });

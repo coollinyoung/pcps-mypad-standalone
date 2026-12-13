@@ -74,8 +74,26 @@ export const tools = [
   tool('create_post', '建立一篇教學貼文。送出前先核對授權模式及教師意願。', post),
   tool(
     'create_posts',
-    '一次建立多篇教學貼文，最多 20 篇。',
-    object({ posts: { type: 'array', items: post, minItems: 1, maxItems: 20 } }, ['posts']),
+    '按順序建立欄位與最多 20 篇貼文。同名可見欄位會沿用。每篇以 section 指定欄名或用既有 sectionId。只建欄時傳 posts: []。draft 需教師審核，direct 立即發布。',
+    object(
+      {
+        sections: {
+          type: 'array',
+          items: { type: 'string', minLength: 1, maxLength: 80 },
+          uniqueItems: true,
+          maxItems: 50,
+        },
+        posts: {
+          type: 'array',
+          maxItems: 20,
+          items: {
+            ...object({ ...fields, section: str }, ['title', 'body']),
+            anyOf: [{ required: ['section'] }, { required: ['sectionId'] }],
+          },
+        },
+      },
+      ['posts'],
+    ),
   ),
   tool('create_section', '直接發布模式下新增欄位。', object({ name: str }, ['name'])),
   tool(

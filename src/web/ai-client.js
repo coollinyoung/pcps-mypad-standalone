@@ -1,5 +1,5 @@
 // 只在教師打開工具時建立工作區。所有外部文字用 value/textContent 顯示。
-import { aiColors, aiPosts, buildAiPrompt, models, parseAiText } from './ai-format.js';
+import { aiBatch, aiColors, buildAiPrompt, models, parseAiText } from './ai-format.js';
 import { pinColors } from './map-pin.js';
 
 const shell = `
@@ -13,30 +13,38 @@ const shell = `
 </nav>
 <div id="aiStatus" role="status" aria-live="polite"></div>
 <div id="aiScroll">
+ <div id="aiScope" role="group" aria-label="生成內容">
+  <button data-kind="both">欄位與貼文</button>
+  <button data-kind="sections">只建欄位</button>
+  <button data-kind="posts">只寫貼文</button>
+ </div>
  <div id="aiTarget"><label>預設發布欄位<select id="aiSection"></select></label></div>
  <section data-pane="compose">
-  <div class="ai-line"><label>生成服務<select id="aiProvider"><option value="gemini">Google Gemini</option><option value="openai">OpenAI</option></select></label>
-   <label>篇數<input id="aiCount" type="number" min="1" max="20" value="3"></label></div>
-  <label>想和學生探討什麼？<textarea id="aiTopic" rows="5" maxlength="4000" placeholder="例如，為國小五年級設計三篇淡水河環境觀察任務，每篇提出一個問題。"></textarea></label>
+  <div class="ai-line" id="aiNumbers">
+   <label>欄位數<input id="aiSectionCount" type="number" min="1" max="50" value="3"></label>
+   <label>貼文總篇數<input id="aiCount" type="number" min="1" max="20" value="3"></label>
+  </div>
+  <label>想和學生探討什麼？<textarea id="aiTopic" rows="4" maxlength="4000" placeholder="例如，規劃淡水河生態課程，分成課前觀察、小組討論、學習回顧，每欄設計一個任務。"></textarea></label>
   <div class="ai-tags">
    <button class="secondary small" data-topic="為國小五年級設計河川生態觀察任務，從生活經驗引導到小組討論。">課堂引導</button>
    <button class="secondary small" data-topic="設計臺灣古蹟地圖走讀，每篇選一處古蹟，附上地圖圖釘、地名、正確經緯度和觀察問題。">地圖走讀</button>
    <button class="secondary small" data-topic="出不同情境的網路識讀練習，每篇都有情境和開放式提問，不要直接給答案。">分組練習</button>
   </div>
+  <label>生成服務<select id="aiProvider"><option value="gemini">Google Gemini</option><option value="openai">OpenAI</option></select></label>
   <label>服務 API 金鑰<input id="aiSecret" type="password" autocomplete="off" placeholder="僅用於本次生成"></label>
   <details><summary>指定模型</summary><label>模型名稱<input id="aiModel" maxlength="90"></label></details>
-  <p>只會傳送教學需求與篇數。請勿輸入學生個資。使用模型 API 可能產生費用，生成內容需經您確認。</p>
+  <p>只傳送教學需求、欄位數和篇數。請勿輸入學生個資。模型 API 可能產生費用，預覽後由您確認發布。</p>
   <button id="aiGenerate">✦　生成並預覽</button>
   <div class="ai-aside"><strong>使用網頁版 ChatGPT 或 Gemini？</strong><p>複製提示詞交給 AI，再到「匯入」貼上回覆。這個方式不需要金鑰。</p>
   <button class="secondary" id="aiPrompt">複製提示詞</button><textarea id="aiPromptText" readonly hidden aria-label="提示詞"></textarea></div>
  </section>
  <section data-pane="import" hidden>
   <label>貼上 AI 產生的 JSON<textarea id="aiJson" spellcheck="false" rows="11" maxlength="64000" placeholder='{"posts":[{"title":"課前觀察","body":"你看到哪些變化？"}]}'></textarea></label>
-  <p>每批最多 20 篇。未指定欄位的貼文會使用上方選項。</p>
-  <div class="ai-tags"><button id="aiRead">預覽貼文</button><button class="secondary" id="aiExample">載入範例</button></div>
+  <p>可一次建立欄位與最多 20 篇貼文。沿用同名的可見欄位，未指定位置的貼文會放在上方預設欄位。</p>
+  <div class="ai-tags"><button id="aiRead">預覽貼文</button><button class="secondary" id="aiPlanExample">欄位與貼文範例</button><button class="secondary" id="aiExample">載入範例</button></div>
  </section>
  <section data-pane="inbox" hidden><h3>待審草稿</h3><p>外部 AI 送來的草稿只有您可以在此審核。請先確認內容與位置。</p><div id="aiDrafts"></div></section>
- <section data-pane="history" hidden><h3>我的操作紀錄</h3><p>每批新增的貼文可整批移至回收區。已有修改或互動時，請改為逐篇確認。</p><div id="aiLog"></div></section>
+ <section data-pane="history" hidden><h3>我的操作紀錄</h3><p>整批撤回會將貼文移至回收區，並封存這批新增的欄位。既有欄位會保留。已有修改或互動時，請逐項確認。</p><div id="aiLog"></div></section>
  <section data-pane="access" hidden>
   <h3>授權外部 AI</h3>
   <p>金鑰只適用於這個看板，效期 7 天。可取得看板標題與可見欄位名稱，無法讀取貼文或學生名單。</p>
@@ -49,7 +57,12 @@ const shell = `
  </section>
  <section data-pane="preview" hidden>
   <div class="ai-line"><h3 id="aiSummary"></h3><button id="aiBack" class="secondary small">返回</button></div>
-  <p>可直接修改草稿，或移除不需要的貼文。請核對事實、連結與地圖位置，時間以台北為準。</p>
+  <div id="aiPlan" class="ai-aside">
+   <div class="ai-line"><strong>新增欄位</strong><button class="secondary small" id="aiAddSection">＋ 加入欄位</button></div>
+   <p id="aiPlanHint"></p>
+   <div id="aiSectionRows"></div>
+  </div>
+  <p id="aiPostHint">可調整每篇的欄位及內容。請核對事實、連結與地圖位置，時間以台北為準。</p>
   <div id="aiCards"></div>
  </section>
 </div>
@@ -134,7 +147,12 @@ function renderCard(p, sections, remove) {
   const pin = p.mapPin,
     loc = line(more);
   const lat = field(loc, '緯度', 'input', pin?.lat, { type: 'number', step: 'any', min: -90, max: 90 });
-  const lng = field(loc, '經度', 'input', pin?.lng, { type: 'number', step: 'any', min: -180, max: 180 });
+  const lng = field(loc, '經度', 'input', pin?.lng, {
+    type: 'number',
+    step: 'any',
+    min: -180,
+    max: 180,
+  });
   const labels = line(more);
   const place = field(labels, '地名', 'input', pin?.label, { maxLength: 60 });
   const dot = select(
@@ -146,6 +164,7 @@ function renderCard(p, sections, remove) {
   const links = field(more, '連結（每行一個）', 'textarea', p.links.join('\n'), { rows: 2 });
   return {
     card,
+    section,
     read: () => ({
       title: title.value,
       body: body.value,
@@ -187,10 +206,20 @@ export function createAiAssistant({ context, api, refresh, id }) {
     const $ = (name) => dialog.querySelector('#ai' + name);
     const alive = () =>
       current === dialog && context().token === token && context().board?.role === 'teacher';
-    const sections = board.sections.filter((s) => !s.hidden);
+    const allSections = () => context().board.sectionVisibility || context().board.sections;
+    const visible = () => allSections().filter((s) => !s.hidden);
+    function updateTargets() {
+      const previous = $('Section').value;
+      const sections = visible();
+      $('Section').replaceChildren(...sections.map((s) => new Option(s.name, s.id)));
+      if (sections.some((s) => s.id === previous)) $('Section').value = previous;
+      if (!sections.length) $('Section').add(new Option('目前無可見欄位，請先建立欄位', ''));
+    }
     let tab = '',
       origin = '',
+      kind = 'both',
       cards = [],
+      planned = [],
       draftId = null,
       requestId = '',
       busy = false,
@@ -221,7 +250,7 @@ export function createAiAssistant({ context, api, refresh, id }) {
           work(),
           new Promise((_, reject) => {
             timer = setTimeout(
-              () => reject(Error('等待逾時。若剛才送出貼文，請先查閱紀錄再重試。')),
+              () => reject(Error('等待逾時。若剛才已確認發布，請先查閱紀錄再重試。')),
               90000,
             );
           }),
@@ -249,6 +278,35 @@ export function createAiAssistant({ context, api, refresh, id }) {
         note('已選取，請按 Ctrl+C 複製。');
       }
     };
+    const updateScope = () => {
+      $('Scope').hidden = tab !== 'compose';
+      for (const b of $('Scope').querySelectorAll('button'))
+        b.setAttribute('aria-pressed', String(b.dataset.kind === kind));
+      $('Target').hidden = tab !== 'import' && !(tab === 'compose' && kind === 'posts');
+      $('SectionCount').closest('label').hidden = kind === 'posts';
+      $('Count').closest('label').hidden = kind === 'sections';
+      $('Topic').placeholder = {
+        both: '例如，規劃淡水河生態課程，分成課前觀察、小組討論、學習回顧，每欄設計一個任務。',
+        sections: '例如，依照河川踏查的學習步驟，設計簡短易懂的欄位名稱。',
+        posts: '例如，為國小五年級設計淡水河環境觀察任務，每篇提出一個問題。',
+      }[kind];
+      $('PromptText').hidden = true;
+    };
+    for (const b of $('Scope').querySelectorAll('button'))
+      b.onclick = () => {
+        kind = b.dataset.kind;
+        updateScope();
+        note();
+      };
+    const generation = () => {
+      const topic = $('Topic').value.trim();
+      const sectionCount = kind === 'posts' ? 0 : $('SectionCount').valueAsNumber;
+      const count = kind === 'sections' ? 0 : $('Count').valueAsNumber;
+      if ((kind !== 'posts' && sectionCount < 1) || (kind !== 'sections' && count < 1))
+        throw Error('欄位數和貼文篇數請至少填 1。');
+      const prompt = buildAiPrompt(topic, count, sectionCount);
+      return { topic, sectionCount, count, prompt };
+    };
     const show = (name) => {
       tab = name;
       note();
@@ -264,34 +322,104 @@ export function createAiAssistant({ context, api, refresh, id }) {
       for (const item of dialog.querySelectorAll('[data-tab]')) {
         item.setAttribute('aria-pressed', String(item.dataset.tab === name));
       }
-      for (const item of dialog.querySelectorAll('[data-pane]')) item.hidden = item.dataset.pane !== name;
-      $('Target').hidden = !['compose', 'import'].includes(name);
+      for (const item of dialog.querySelectorAll('[data-pane]'))
+        item.hidden = item.dataset.pane !== name;
+      updateScope();
+      if (name === 'compose' || name === 'import') updateTargets();
       $('Bar').hidden = name !== 'preview';
       $('Scroll').scrollTop = 0;
     };
+    const totals = (n, p) => [n && n + ' 欄', p && p + ' 篇'].filter(Boolean).join('、');
     const count = () => {
       cards.forEach((item, i) => {
         item.card.querySelector('strong').textContent = '貼文 ' + (i + 1);
       });
-      $('Summary').textContent = '預覽與編輯 · ' + cards.length + ' 篇';
-      $('Publish').textContent = '確認發布 ' + cards.length + ' 篇';
+      const summary = totals(planned.length, cards.length);
+      $('Summary').textContent = '預覽與編輯 · ' + summary;
+      $('Publish').textContent = (cards.length ? '確認發布 ' : '確認建立 ') + summary;
+      $('PostHint').hidden = !cards.length;
+      for (const [i, p] of planned.entries()) {
+        p.input.setAttribute('aria-label', '新欄位 ' + (i + 1));
+        const used = cards.filter((c) => c.section.value === p.id).length;
+        p.usage.textContent = used + ' 篇';
+      }
+    };
+    function confirmBatch() {
+      const names = planned.map((p) => p.input.value.trim());
+      const posts = cards.map((c) => {
+        const { sectionId, ...post } = c.read();
+        const i = planned.findIndex((s) => s.id === sectionId);
+        return i < 0 ? { ...post, sectionId } : { ...post, section: names[i] };
+      });
+      const batch = aiBatch({ sections: names, posts }, allSections());
+      if (batch.sections.length !== names.length)
+        throw Error('新欄名已存在，請更名或將貼文改放既有欄位，再移除這個新欄。');
+      return batch;
+    }
+    let serial = 0;
+    function addRow(name) {
+      const row = line($('SectionRows'));
+      const input = field(row, '', 'input', name, { maxLength: 80, placeholder: '輸入新欄位名稱' });
+      const usage = el('span');
+      const s = { id: 'new:' + ++serial, input, usage };
+      planned.push(s);
+      input.oninput = () => {
+        for (const c of cards) {
+          const opt = [...c.section.options].find((o) => o.value === s.id);
+          opt.textContent = '新增 · ' + (input.value.trim() || '未命名');
+        }
+      };
+      row.append(
+        usage,
+        button('移除欄位', () => {
+          if (!cards.length && planned.length === 1) return note('請至少保留一個欄位。', true);
+          if (cards.some((c) => c.section.value === s.id))
+            return note('請先把這一欄的貼文移至其他欄位，或移除相關貼文。', true);
+          for (const c of cards) [...c.section.options].find((o) => o.value === s.id).remove();
+          planned = planned.filter((p) => p !== s);
+          row.remove();
+          note();
+          count();
+        }),
+      );
+      for (const c of cards) c.section.add(new Option('新增 · 未命名', s.id));
+      return input;
+    }
+    $('AddSection').onclick = () => {
+      if (planned.length + allSections().length >= 50) return note('每個看板最多 50 個欄位。', true);
+      note();
+      addRow('').focus();
+      count();
     };
     function preview(items, source = null) {
-      if (!sections.length) throw Error('目前沒有可見欄位，請先在看板工具新增或顯示欄位。');
-      const data = aiPosts(items, sections, $('Section').value);
+      const fallback = tab === 'import' || (tab === 'compose' && kind === 'posts');
+      const data = aiBatch(items, allSections(), fallback ? $('Section').value : undefined);
       origin = tab;
       draftId = source;
       requestId = id();
-      cards = data.map((p) => {
-        const item = renderCard(p, sections, () => {
-          if (cards.length === 1) {
-            note('至少保留一篇。若不發布，請按返回。', true);
+      cards = [];
+      planned = [];
+      $('SectionRows').replaceChildren();
+      data.sections.forEach(addRow);
+      const reused = (items.sections?.length || 0) - planned.length;
+      $('PlanHint').textContent =
+        (reused ? '沿用 ' + reused + ' 個同名欄位。' : '') +
+        '新欄會依序加在看板末端。改名時，貼文會跟著更新。';
+      const sections = visible().concat(
+        planned.map((s) => ({ id: s.id, name: '新增 · ' + s.input.value })),
+      );
+      cards = data.posts.map((p) => {
+        const sectionId = p.sectionId ?? planned.find((s) => s.input.value === p.section).id;
+        const item = renderCard({ ...p, sectionId }, sections, () => {
+          if (cards.length === 1 && !planned.length) {
+            note('至少保留一個新欄位或一篇貼文。若不發布，請按返回。', true);
             return;
           }
           item.card.remove();
           cards = cards.filter((c) => c !== item);
           count();
         });
+        item.section.onchange = count;
         return item;
       });
       $('Cards').replaceChildren(...cards.map((c) => c.card));
@@ -320,17 +448,24 @@ export function createAiAssistant({ context, api, refresh, id }) {
       $('Log').replaceChildren();
       if (!drafts.length) $('Drafts').append(el('p', '目前沒有待審草稿。'));
       for (const d of drafts)
-        entry($('Drafts'), d.posts[0].title + ' · ' + d.posts.length + ' 篇', dateLabel(d.at), [
-          button('預覽', () => run('', async () => preview(d.posts, d.id))),
-          button('捨棄', () => {
-            if (confirm('確定捨棄這份待審草稿？'))
-              run('處理中…', async () => {
-                await rpc('discard', { draftId: d.id, requestId: id() });
-                await reload();
-                note('已捨棄草稿。');
-              });
-          }),
-        ]);
+        entry(
+          $('Drafts'),
+          (d.posts[0]?.title || d.sections?.[0]) + ' · ' + totals(d.sections?.length, d.posts.length),
+          dateLabel(d.at),
+          [
+            button('預覽', () =>
+              run('', async () => preview({ sections: d.sections, posts: d.posts }, d.id)),
+            ),
+            button('捨棄', () => {
+              if (confirm('確定捨棄這份待審草稿？'))
+                run('處理中…', async () => {
+                  await rpc('discard', { draftId: d.id, requestId: id() });
+                  await reload();
+                  note('已捨棄草稿。');
+                });
+            }),
+          ],
+        );
       if (!history.length) $('Log').append(el('p', '尚無操作紀錄。'));
       const messages = {
         publish: '教師發布',
@@ -346,17 +481,26 @@ export function createAiAssistant({ context, api, refresh, id }) {
       for (const h of history)
         entry(
           $('Log'),
-          messages[h.type] + ' · ' + h.count + ' 筆' + (h.undone ? '（已撤回）' : ''),
+          messages[h.type] +
+            ' · ' +
+            (h.sectionCount ? totals(h.sectionCount, h.count) : h.count + ' 筆') +
+            (h.undone ? '（已撤回）' : ''),
           dateLabel(h.at),
           !h.undone && ['publish', 'api'].includes(h.type)
             ? [
                 button('整批撤回', () => {
-                  if (confirm('要將這批貼文移至我的回收區嗎？'))
+                  if (
+                    confirm(
+                      h.sectionCount
+                        ? '要撤回這批新增的欄位與貼文嗎？欄位會封存，貼文會移至回收區，既有欄位會保留。'
+                        : '要將這批貼文移至我的回收區嗎？',
+                    )
+                  )
                     run('撤回中…', async () => {
                       await rpc('undo', { batchId: h.id, requestId: id() });
                       await refresh();
                       await reload();
-                      note('這批貼文已移至回收區。');
+                      note(h.sectionCount ? '已撤回這批新增的內容。' : '這批貼文已移至回收區。');
                     });
                 }),
               ]
@@ -377,7 +521,6 @@ export function createAiAssistant({ context, api, refresh, id }) {
       b.onclick = () => navigate(b.dataset.tab);
     }
     $('Board').textContent = board.title;
-    for (const s of sections) $('Section').add(new Option(s.name, s.id));
     for (const b of dialog.querySelectorAll('[data-topic]'))
       b.onclick = () => {
         $('Topic').value = b.dataset.topic;
@@ -389,11 +532,41 @@ export function createAiAssistant({ context, api, refresh, id }) {
     $('Provider').onchange();
     $('Prompt').onclick = async () => {
       try {
-        $('PromptText').value = buildAiPrompt($('Topic').value, $('Count').valueAsNumber);
+        $('PromptText').value = generation().prompt;
         await copy($('PromptText'), '提示詞已複製。取得回覆後請選「匯入」。');
       } catch (e) {
         note(e.message, true);
       }
+    };
+    $('PlanExample').onclick = () => {
+      if ($('Json').value.trim() && !confirm('使用範例取代輸入內容？')) return;
+      $('Json').value = JSON.stringify(
+        {
+          sections: ['河岸觀察', '小組討論', '行動提案'],
+          posts: [
+            {
+              section: '河岸觀察',
+              title: '找一條河',
+              body: '河岸上有哪些生物？畫下你觀察到的樣子。',
+              color: 'mint',
+            },
+            {
+              section: '小組討論',
+              title: '河川與生活',
+              body: '哪一項人類活動對這條河影響最大？為什麼？',
+              color: 'blue',
+            },
+            {
+              section: '行動提案',
+              title: '從今天開始',
+              body: '提出一件全班這週能做到的護河行動。',
+              color: 'amber',
+            },
+          ],
+        },
+        null,
+        2,
+      );
     };
     $('Example').onclick = () => {
       if ($('Json').value.trim() && !confirm('使用範例取代輸入內容？')) return;
@@ -421,35 +594,41 @@ export function createAiAssistant({ context, api, refresh, id }) {
     $('Generate').onclick = () =>
       run('正在生成草稿，關閉視窗不會發布…', async () => {
         if (!window.isSecureContext) throw Error('請使用老師電腦的本機網址或 HTTPS。');
-        const count = $('Count').valueAsNumber,
-          topic = $('Topic').value.trim();
-        buildAiPrompt(topic, count);
+        const { topic, count, sectionCount } = generation();
         const key = $('Secret').value.trim();
         if (!key) throw Error('請輸入服務 API 金鑰，或使用下方的「複製提示詞」。');
         $('Secret').value = '';
-        const posts = await rpc('generate', {
+        const batch = await rpc('generate', {
           key,
           topic,
           count,
+          sectionCount,
           provider: $('Provider').value,
           model: $('Model').value.trim(),
         });
-        preview(posts);
-        if (count !== cards.length) note('模型回傳了 ' + cards.length + ' 篇，請確認篇數。');
+        preview(batch);
+        if (count !== cards.length || sectionCount !== (batch.sections?.length || 0))
+          note('模型回覆的數量與要求不同，請核對欄位及篇數。');
       });
     $('Publish').onclick = () =>
       run('正在確認保存…', async () => {
-        const posts = aiPosts(
-          cards.map((c) => c.read()),
-          sections,
-        );
-        await rpc('publish', { posts, draftId, requestId });
+        const batch = confirmBatch();
+        const result = await rpc('publish', { ...batch, draftId, requestId });
         $('Json').value = '';
         $('Cards').replaceChildren();
+        $('SectionRows').replaceChildren();
         cards = [];
+        planned = [];
         show('compose');
-        note('已發布 ' + posts.length + ' 篇，指定時間的貼文將依排程顯示。可在紀錄中撤回。');
+        const message = [
+          result.sections?.length && '已建立 ' + result.sections.length + ' 欄',
+          result.posts.length && '已發布 ' + result.posts.length + ' 篇',
+        ]
+          .filter(Boolean)
+          .join('，');
+        note(message + '。可在紀錄中撤回。');
         await refresh();
+        if (alive()) updateTargets();
       });
     $('Back').onclick = () => navigate(origin);
     $('Issue').onclick = () => {

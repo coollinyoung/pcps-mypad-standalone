@@ -6830,6 +6830,22 @@ body:not(.teacher-home):has(> #board[data-layout="map"]:not([hidden])) {
 #aiDialog .ai-line label { flex:1 1 12rem; min-width:0; }
 #aiDialog .ai-tags { flex-wrap:wrap; margin-bottom:18px; gap:7px; }
 #aiDialog .ai-tags button { border-radius: 20px; }
+#aiDialog #aiScope {
+  display:grid; grid-template-columns:1.24fr 1fr 1fr; gap:4px;
+  padding:4px; background:#edf3f3; border-radius:14px; margin-bottom:18px;
+}
+#aiDialog #aiScope button {
+  min-width:0; padding:10px 3px; font-size:clamp(.78rem,3.7vw,.95rem);
+  border:0; border-radius:11px; color:#36585a; background:transparent;
+}
+#aiDialog #aiScope button[aria-pressed=true] { color:white; background:#126e69; }
+#aiDialog #aiNumbers label { flex:1 1 0; }
+#aiDialog #aiSectionRows .ai-line { flex-wrap:nowrap; margin-top:8px; gap:8px; }
+#aiDialog #aiSectionRows label { flex:1; margin:0; }
+#aiDialog #aiSectionRows input { margin:0; background:#fff; }
+#aiDialog #aiSectionRows span { color:#406865; font-size:.88rem; white-space:nowrap; }
+#aiDialog #aiSectionRows button { padding:7px; font-size:.84rem; }
+#aiDialog #aiPlanHint { margin:7px 0 12px; }
 #aiDialog label { font-size:.94rem; font-weight:700; display:block; margin:0 0 15px; }
 #aiDialog input, #aiDialog textarea, #aiDialog select {
   display:block; box-sizing:border-box; width:100%; min-width:0; max-width:100%; background:#f7f9f9;

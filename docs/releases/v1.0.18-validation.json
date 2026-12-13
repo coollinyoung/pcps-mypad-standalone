@@ -1,0 +1,87 @@
+{
+  "date": "2026-12-14",
+  "version": "1.0.18",
+  "feature": "AI 助教建立欄位與貼文",
+  "realStudentCrossDevice": "skipped",
+  "ilovecoollin": "stopped",
+  "paidModelCalls": false,
+  "realModelAccounts": false,
+  "publicationReceipt": "https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.18-publication.json",
+  "tests": {
+    "passed": 241,
+    "failed": 0
+  },
+  "automatedTests": {
+    "passed": 241,
+    "failed": 0
+  },
+  "packaged": {
+    "version": "1.0.18",
+    "packedSourcesMatch": 154,
+    "noCourseDataOrTlsPrivateKeys": true,
+    "noUpdateSigningPrivateKey": true,
+    "schoolDriveConfigurationMatched": true,
+    "schoolProjectId": "pcps-mypad",
+    "installer": {
+      "name": "MyPad-PCPS-Setup-1.0.18-x64.exe",
+      "bytes": 147694874,
+      "sha256": "4a2f9dd7110eb45f1aec2cbc9d04ea8e17765a7e4b582e39a24709c9a421870c"
+    }
+  },
+  "isolatedUpgrade": {
+    "version": "1.0.18",
+    "passed": true,
+    "syntheticIdentity": true,
+    "realStudentLogin": false,
+    "productionDataTouched": false,
+    "installedViaNsis": false,
+    "packagedExecutable": true,
+    "security": {
+      "packaged": true,
+      "contextIsolation": true,
+      "sandbox": true,
+      "nodeIntegration": false,
+      "encryptionRoundtrip": true
+    },
+    "httpsAuthorityPreserved": true,
+    "reports": [
+      {
+        "version": "1.0.17",
+        "round": 1,
+        "studentDashboard": 2,
+        "homeReload": true,
+        "courseReload": true,
+        "originalCourseAndMembershipUnchanged": true,
+        "attachmentBytesUnchanged": true,
+        "sessionAndOwnerPreserved": true,
+        "httpsHealthWithOwnCa": true
+      },
+      {
+        "version": "1.0.18",
+        "round": 2,
+        "studentDashboard": 2,
+        "homeReload": true,
+        "courseReload": true,
+        "originalCourseAndMembershipUnchanged": true,
+        "attachmentBytesUnchanged": true,
+        "sessionAndOwnerPreserved": true,
+        "httpsHealthWithOwnCa": true
+      },
+      {
+        "version": "1.0.18",
+        "round": 3,
+        "studentDashboard": 2,
+        "homeReload": true,
+        "courseReload": true,
+        "originalCourseAndMembershipUnchanged": true,
+        "attachmentBytesUnchanged": true,
+        "sessionAndOwnerPreserved": true,
+        "httpsHealthWithOwnCa": true
+      }
+    ]
+  },
+  "authenticode": false,
+  "updaterManifestSigned": true,
+  "slidesPerTheme": 46,
+  "aiAssistant": "AI 助教支援建立空欄、批次建立欄位與貼文及沿用原有欄位。已驗證預覽與欄位分配、同名欄位沿用、隱藏欄位保護、送審與直接發布權限、批次操作與撤回保護。外部模型使用模擬回應。"
+}

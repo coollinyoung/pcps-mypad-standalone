@@ -1,8 +1,8 @@
 /* 純本機的教學內容；不讀取帳號、金鑰或看板資料。兩套樣式共用此檔。 */
 const RELEASE =
-  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.17";
+  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.18";
 const DOWNLOAD =
-  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.17/";
+  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.18/";
 const GUIDE = "https://coollinyoung.github.io/pcps-mypad-standalone/installation/";
 
 const external = (href, text, cls = "") =>
@@ -28,7 +28,7 @@ const SLIDES = [
     "讓每個想法，<br><em>在課堂相遇。</em>",
     "",
     split(
-      `<p class="eyebrow">PCPS MyPad / Windows 11</p><h1>讓每個想法，<br><em>在課堂相遇。</em></h1><p class="intro">從安裝到第一堂共學課。<br>板橋國小專用，新北教育帳號登入。</p>${qr}<span class="edition">v1.0.17 正式版　／　2026.12.14</span>`,
+      `<p class="eyebrow">PCPS MyPad / Windows 11</p><h1>讓每個想法，<br><em>在課堂相遇。</em></h1><p class="intro">從安裝到第一堂共學課。<br>板橋國小專用，新北教育帳號登入。</p>${qr}<span class="edition">v1.0.18 正式版　／　2026.12.14</span>`,
       `<div class="cover-art" aria-label="共學牆版型示意"><p class="label">MY TEACHING SPACE</p><div class="mini-title">今天，我們一起探索。</div><div class="mini-board"><div class="mini-column">觀察與提問<div class="mini-post">一個問題，<br>打開新的世界。<small>留下你的第一個想法</small></div></div><div class="mini-column">我們的發現<div class="mini-post">讓不同觀點<br>彼此連結。<small>傾聽・回應・一起學習</small></div></div></div><div class="stamp">Windows 電腦安裝<br>學生用瀏覽器加入</div></div>`,
     ),
     { cover: true },
@@ -57,13 +57,13 @@ const SLIDES = [
   section(
     "安裝",
     "01　下載同一版本的安裝程式",
-    "v1.0.17 正式版；更新保留課程與設定",
+    "v1.0.18 正式版；更新保留課程與設定",
     split(
       steps([
         ["開啟 Release", "下載 Windows x64 EXE 與 SHA256SUMS.txt。"],
         [
           "核對版本與校驗碼",
-          "檔名含 1.0.17；資訊組可協助核對 SHA-256。",
+          "檔名含 1.0.18；資訊組可協助核對 SHA-256。",
         ],
         ["執行安裝", "一般安裝保留資料；更新前自動備份，不要先解除安裝。"],
       ]),
@@ -93,7 +93,7 @@ const SLIDES = [
     "首次做一次；重新啟動與一般更新沿用原憑證",
     split(
       steps([
-        ["開啟桌面「HTTPS 連線」", "確認版本為 v1.0.17，查看公開憑證指紋。"],
+        ["開啟桌面「HTTPS 連線」", "確認版本為 v1.0.18，查看公開憑證指紋。"],
         ["本人確認信任", "按「信任此電腦的 HTTPS 憑證」，核對 Windows 提示後確認。"],
         ["開啟看板", "顯示已信任後，使用 HTTPS 網址，確認瀏覽器沒有憑證警告。"],
       ]),
@@ -670,24 +670,24 @@ const SLIDES = [
   ),
   section(
     "AI 助教",
-    "用 AI 助教預覽並發布貼文",
-    "先用範例練習，再匯入 ChatGPT 或 Gemini 產生的 JSON",
+    "用 AI 建立欄位與貼文",
+    "選「欄位與貼文」、「只建欄位」或「只寫貼文」",
     split(
       steps([
   [
     "開啟 AI 助教",
-    "在「設定」的「看板工具」開啟助教，選「匯入」並按「載入範例」"
+    "在「設定」→「看板工具」開啟助教，匯入不含個資的「欄位與貼文範例」"
   ],
   [
     "預覽與編輯",
-    "按「預覽貼文」，逐篇核對內容、欄位、圖釘與發布時間"
+    "按「預覽貼文」，試改新欄名或移動貼文，核對各欄篇數"
   ],
   [
     "確認發布",
-    "每批最多 20 篇。若尚未收到互動或修改，可從「紀錄」整批撤回"
+    "同名可見欄位會沿用。只建空欄時按「確認建立」"
   ]
 ]),
-      shot("ai-preview.png", "預覽兩篇貼文並編輯臺北車站活動"),
+      shot("ai-preview.png", "AI 助教預覽新欄位與貼文歸屬"),
     ),
   ),
   section(
@@ -697,12 +697,12 @@ const SLIDES = [
     split(
       '<div class="actions">' +
         external(
-          DOWNLOAD + "MyPad-PCPS-Setup-1.0.17-x64.exe",
+          DOWNLOAD + "MyPad-PCPS-Setup-1.0.18-x64.exe",
           "Windows 安裝程式 ↓",
           "button",
         ) +
         external(
-          DOWNLOAD + "MyPad-PCPS-Guide-1.0.17.zip",
+          DOWNLOAD + "MyPad-PCPS-Guide-1.0.18.zip",
           "完整離線指南 ↓",
           "button secondary",
         ) +
