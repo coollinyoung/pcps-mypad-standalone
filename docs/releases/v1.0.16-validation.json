@@ -1,0 +1,187 @@
+{
+  "version": "1.0.16",
+  "date": "2026-12-13",
+  "feature": "settings-menu-alignment",
+  "tests": {
+    "passed": 228,
+    "failed": 0
+  },
+  "browser": {
+    "simulatedIdentity": true,
+    "measurements": [
+      {
+        "width": 1440,
+        "height": 1060,
+        "rootFont": 16,
+        "count": 10,
+        "iconSpread": 0,
+        "labelSpread": 0,
+        "clipped": false
+      },
+      {
+        "width": 1366,
+        "height": 550,
+        "rootFont": 16,
+        "count": 10,
+        "iconSpread": 0,
+        "labelSpread": 0,
+        "clipped": false
+      },
+      {
+        "width": 1024,
+        "height": 768,
+        "rootFont": 20,
+        "count": 10,
+        "iconSpread": 0,
+        "labelSpread": 0,
+        "clipped": false
+      },
+      {
+        "width": 1280,
+        "height": 680,
+        "rootFont": 24,
+        "count": 10,
+        "iconSpread": 0,
+        "labelSpread": 0,
+        "clipped": false
+      },
+      {
+        "width": 768,
+        "height": 900,
+        "rootFont": 16,
+        "count": 10,
+        "iconSpread": 0,
+        "labelSpread": 0,
+        "clipped": false
+      },
+      {
+        "width": 681,
+        "height": 650,
+        "rootFont": 16,
+        "count": 10,
+        "iconSpread": 0,
+        "labelSpread": 0,
+        "clipped": false
+      },
+      {
+        "width": 680,
+        "height": 650,
+        "rootFont": 16,
+        "count": 10,
+        "iconSpread": 0,
+        "labelSpread": null,
+        "clipped": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "rootFont": 16,
+        "count": 10,
+        "iconSpread": 0,
+        "labelSpread": null,
+        "clipped": false
+      }
+    ]
+  },
+  "package": {
+    "version": "1.0.16",
+    "packedSourcesMatch": 151,
+    "noCourseDataOrTlsPrivateKeys": true,
+    "noUpdateSigningPrivateKey": true,
+    "schoolDriveConfigurationMatched": true,
+    "schoolProjectId": "pcps-mypad",
+    "installer": {
+      "name": "MyPad-PCPS-Setup-1.0.16-x64.exe",
+      "bytes": 147677517,
+      "sha256": "e95f667e29177d06c91187ffb4b1fe0f88ac838d723e7e5535abbed5f3782de4"
+    }
+  },
+  "isolatedUpgrade": {
+    "previousInstaller": {
+      "name": "MyPad-PCPS-Setup-1.0.15-x64.exe",
+      "bytes": 147677529,
+      "sha256": "cbde670719877ca7ed46b0c1688eae927cd641ac6fb2384a9f5defb2f078698e"
+    },
+    "previousInstallerSha256Matched": true,
+    "version": "1.0.16",
+    "passed": true,
+    "syntheticIdentity": true,
+    "realStudentLogin": false,
+    "productionDataTouched": false,
+    "installedViaNsis": false,
+    "packagedExecutable": true,
+    "security": {
+      "packaged": true,
+      "contextIsolation": true,
+      "sandbox": true,
+      "nodeIntegration": false,
+      "encryptionRoundtrip": true
+    },
+    "httpsAuthorityPreserved": true,
+    "reports": [
+      {
+        "version": "1.0.15",
+        "round": 1,
+        "studentDashboard": 2,
+        "homeReload": true,
+        "courseReload": true,
+        "originalCourseAndMembershipUnchanged": true,
+        "attachmentBytesUnchanged": true,
+        "sessionAndOwnerPreserved": true,
+        "httpsHealthWithOwnCa": true
+      },
+      {
+        "version": "1.0.16",
+        "round": 2,
+        "studentDashboard": 2,
+        "homeReload": true,
+        "courseReload": true,
+        "originalCourseAndMembershipUnchanged": true,
+        "attachmentBytesUnchanged": true,
+        "sessionAndOwnerPreserved": true,
+        "httpsHealthWithOwnCa": true
+      },
+      {
+        "version": "1.0.16",
+        "round": 3,
+        "studentDashboard": 2,
+        "homeReload": true,
+        "courseReload": true,
+        "originalCourseAndMembershipUnchanged": true,
+        "attachmentBytesUnchanged": true,
+        "sessionAndOwnerPreserved": true,
+        "httpsHealthWithOwnCa": true
+      }
+    ]
+  },
+  "slides": [
+    {
+      "theme": "blue",
+      "slides": 46,
+      "desktop": true,
+      "mobile": true,
+      "offline": true,
+      "navigation": true,
+      "dialogs": true,
+      "fullscreen": true,
+      "reload": true,
+      "themeSwitch": true,
+      "errors": []
+    },
+    {
+      "theme": "forest",
+      "slides": 46,
+      "desktop": true,
+      "mobile": true,
+      "offline": true,
+      "navigation": true,
+      "dialogs": true,
+      "fullscreen": true,
+      "reload": true,
+      "themeSwitch": true,
+      "errors": []
+    }
+  ],
+  "realStudentCrossDevice": "skipped",
+  "ilovecoollin": "stopped"
+}

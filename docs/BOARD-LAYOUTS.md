@@ -1,4 +1,8 @@
-# 板橋國小 MyPad v1.0.15｜五種版面配置
+# 板橋國小 MyPad v1.0.16｜五種版面配置
+
+在看板右上角點齒輪，「功能與設定」左側的圖示排成一直線，選項文字從同一位置開始。「課程簡報與下載 QR 碼」換行時，圖示仍然對齊。「班級 QR 碼」維持單行。手機可左右滑動上方分類。
+
+[霧藍版第 19 頁](https://coollinyoung.github.io/pcps-mypad-standalone/installation/blue.html#19) · [墨綠版第 19 頁](https://coollinyoung.github.io/pcps-mypad-standalone/installation/forest.html#19)
 
 在「看板外觀」的「版面配置」選「地圖」。左側清單依欄位顯示貼文與縮圖。點清單會移到對應圖釘，點圖釘也會選取貼文。手機可從左下角展開清單。未設定地點的貼文集中在下方「未定位」區。
 

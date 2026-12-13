@@ -22,6 +22,8 @@ const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const source=fs.readFileSync('docs/installation/content.js','utf8');
 const slides=vm.runInNewContext(source+'\nSLIDES;',{}, {timeout:1000});
 assert.equal(slides.length,46);
+assert.match(slides[18].body,/menu-aligned\.png/);
+assert.match(slides[18].lead,/圖示和文字各自對齊/);
 assert.match(slides[44].body,/ai-preview\.png/);
 assert.match(slides[44].body,/確認發布/);
 assert.match(slides[38].body,/欄位顯示設定/);

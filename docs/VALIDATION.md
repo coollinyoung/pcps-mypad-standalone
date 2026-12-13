@@ -1,5 +1,37 @@
 # 板橋國小 MyPad 驗收紀錄
 
+## 板橋國小 MyPad v1.0.16｜功能表圖示對齊（2026-12-13）
+
+在看板右上角點齒輪，「功能與設定」左側的圖示排成一直線，選項文字從同一位置開始。「課程簡報與下載 QR 碼」換行時，圖示仍然對齊。「班級 QR 碼」維持單行。手機可左右滑動上方分類。
+
+[霧藍版第 19 頁](https://coollinyoung.github.io/pcps-mypad-standalone/installation/blue.html#19) · [墨綠版第 19 頁](https://coollinyoung.github.io/pcps-mypad-standalone/installation/forest.html#19)
+
+授課電腦的管理教師可從「軟體更新」檢查並下載新版，下課後按「結束授課並更新」。更新前會建立並檢查還原點，沿用原網址、登入設定、課程、權限、附件與 HTTPS 憑證。若舊版無法啟動安裝，請完全關閉程式，用原 Windows 帳號覆蓋安裝同一產品。請勿解除安裝或選擇「重設」。
+
+[安裝程式](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.16/MyPad-PCPS-Setup-1.0.16-x64.exe) · [交付清單](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.16.md) · [建置驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.16-validation.json)
+
+[完整離線說明包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.16/MyPad-PCPS-Guide-1.0.16.zip) · [SHA-256 校驗碼](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.16/SHA256SUMS.txt) · [公開下載與更新驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.16-publication.json)
+
+維護 src/web/styles.css 的 .settings-nav 時，所有分類按鈕靠左排列，圖示固定為 1.375rem 且不可壓縮。班級 QR 碼用內框，維持相同的圖示和文字起點。681 像素以上垂直排列，680 像素以下沿用可滑動的橫列。test/ui.test.mjs 量測可見圖示的中心線，並確認 QR 碼文字單行且未裁切。
+
+### 本版驗收
+
+228 項自動化測試通過，零失敗。桌面與手機共 8 組畫面實測中，10 個可見圖示的中心線偏差均為 0 像素。桌面文字起點一致，放大字體到 150% 仍對齊，長標題可換行。
+
+核對 Windows 封裝中的 151 個程式檔案及專用 Drive 設定。先驗證 v1.0.15 安裝檔的 SHA-256，再用解出的舊版程式開啟隔離測試資料，接著用 v1.0.16 連續啟動兩次。課程、貼文、名單、附件內容、登入狀態、擁有者與 HTTPS 憑證均保留。未在教師正式電腦執行安裝或重新登入。
+
+學生真人跨裝置測試維持略過，ilovecoollin 測試維持停止。未使用付費模型或真人 ChatGPT、Gemini 帳號測試。Windows 安裝程式未加 Authenticode 簽章，MyPad-Update.json 使用本產品的獨立簽章。
+
+安裝檔 `MyPad-PCPS-Setup-1.0.16-x64.exe` 共 147677517 bytes，SHA-256 為 `e95f667e29177d06c91187ffb4b1fe0f88ac838d723e7e5535abbed5f3782de4`。
+
+公開驗收涵蓋 7 個附件的匿名下載、檔案大小與 SHA-256，以及 v1.0.15 偵測 v1.0.16、更新清單驗簽、下載至 ready、快取重讀和新版不重複提示。實際結果與發布提交以 GitHub 的驗收紀錄為準。ready 僅表示安裝檔已備妥。
+
+雙配色 HTML 簡報各 46 頁，已確認桌面與手機寬度、離線瀏覽、導覽與切換配色。離線包收錄建置驗收。發布後的下載紀錄另存於 GitHub，避免把 ZIP 的校驗碼寫回同一個 ZIP。
+
+## 歷史紀錄
+
+以下版本、檔案與驗收結果僅適用於各自的發布日期與版次。
+
 ## 板橋國小 MyPad v1.0.15 · 文件修訂 1｜2026-12-13
 
 **文件修訂 1**　本次只更新交接文件、教學與離線包，無須重新安裝或部署。原網址、登入設定、權限、課程與附件維持不變。

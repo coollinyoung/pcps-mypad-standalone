@@ -740,6 +740,14 @@ test("browser: all four layouts work and the menu stays on the right", async t =
       return { lines: range.getClientRects().length, clipped: btn.scrollWidth > btn.clientWidth + 1 };
     });
     assert.deepEqual(qr, { lines: 1, clipped: false });
+    const centers = await $('.settings-nav button:visible > span[aria-hidden="true"]').evaluateAll(
+      (icons, vertical) => icons.map(icon => {
+        const box = icon.getBoundingClientRect();
+        return vertical ? box.left + box.width / 2 : box.top + box.height / 2;
+      }), width > 680
+    );
+    assert.ok(centers.length > 1 && Math.max(...centers) - Math.min(...centers) < 0.5,
+      'menu icon centers at ' + width + 'px: ' + centers.join(', '));
     let prev;
     for (const name of ['features','schedule','tools','classroom','account','appearance']) {
       await tab(name).click();
