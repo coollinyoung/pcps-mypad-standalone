@@ -1,6 +1,6 @@
 # 板橋國小 MyPad 驗收紀錄
 
-## 板橋國小 MyPad v1.0.21 · 2026-12-14
+## 板橋國小 MyPad v1.0.21 · 文件修訂 1 · 2026-12-14
 
 ### 留言網址與縮圖
 
@@ -14,7 +14,7 @@
 
 使用「軟體更新」或直接覆蓋安裝，保留課程、附件、帳號設定與 HTTPS 憑證。請勿解除安裝或選擇重設資料。
 
-[完整離線說明包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.21/MyPad-PCPS-Guide-1.0.21.zip) · [最終交付清單](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.21.md) · [公開下載驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.21-publication.json)
+[完整離線說明包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.21/MyPad-PCPS-Guide-1.0.21.docs.1.zip) · [最終交付清單](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.21.md) · [公開下載驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.21-publication.json)
 
 ### 本版驗收
 
@@ -23,6 +23,37 @@
 在隔離資料夾以 v1.0.20 啟動，升級至 v1.0.21 再重新啟動，核對虛構課程、會員、附件位元組、登入工作階段、擁有者與 HTTPS 憑證一致。
 
 使用正式安裝包解出的程式與模擬縮圖，以虛構教師驗證留言、回覆、多網址、中文標點、重複連結、另開分頁、編輯後移除舊網址、重載、放大閱讀及 390 像素窄螢幕。另以預覽服務測試 Wikipedia 首頁與 YouTube，均取得縮圖。未在正式課程張貼測試留言。未執行安裝精靈，EXE 未加 Windows 程式碼簽章，更新清單另有簽章。學生真人跨裝置測試維持略過，ilovecoollin 測試維持停止。
+
+### 正式發布後公開下載驗收（2026-12-14）
+
+7 件正式附件公開下載的大小及 SHA-256 均相符。另核對 10 個 Pages 資源及 31 個 GitHub 原始檔，雙配色簡報各 46 頁。初版完整離線包共 170 個檔案。
+
+已實測 v1.0.20 檢查更新時顯示「可更新至 1.0.21」，下載達 100% 且安裝按鈕可用。重開舊版後快取重新校驗成功，啟動新版後管理視窗顯示 1.0.21 且判定已是最新正式版。
+
+原 v1.0.20 的顯示版號停留在 1.0.19。本版已確認安裝版號、管理視窗與簽章更新清單相符。刻意設定不一致時，簽署程式會停止。請同步調整 package.json 的 version、releaseLabel 與 package-lock.json 的版本欄位。保留 tools/sign-update.mjs 的版號檢查及 test/release-label.test.mjs 回歸測試。
+
+已在隔離課程使用封裝程式測試同則留言內的 Wikipedia 與 YouTube 公開網址，兩張實際縮圖在重新載入後仍能正確顯示。
+
+GitHub 的驗收紀錄、置頂操作、留言連結與最終交付清單共 5 份文件均與離線包相符。
+
+Windows 安裝精靈未在使用者電腦執行。本次不包含學生真人跨裝置、ilovecoollin 或正式課程寫入測試。
+
+正式程式提交 b18a76a39e254f5a0ba4552969ba0fe19644fdd4，發布後驗收提交 694e56eb2388a9bc65ca219d0d5407f571016e5c。
+
+前端從 src/web/responses-client.js、src/web/link-preview.js、src/web/link-preview-client.js、src/web/client.js、src/web/styles.css 追查，並核對 src/server/link-preview.mjs 和 src/server/boards.mjs。留言與回覆的回歸測試在 test/comment-links.test.mjs。
+
+原發布的 MyPad-PCPS-Guide-1.0.21.zip 僅供追溯，其 SHA-256 為 303865c70d19cd6dcd2883ff3e56c50b0cd326921d53843a7c592f5457902e1e。
+
+[程式驗收原始紀錄](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.21-publication.json)
+
+### 文件修訂 1
+
+文件修訂 1 同步驗收紀錄、留言網址與縮圖、版號說明及正式發布後的公開下載驗收紀錄。這次只更新文件，保留原網址與資料，無須重新安裝或部署。學生真人跨裝置測試維持略過，ilovecoollin 測試維持停止。
+
+完整離線包解壓後請開啟 index.html。原發布紀錄位於 MyPad-PCPS-Guide/releases/v1.0.21-publication.json。新版 ZIP 請使用同名版本的獨立校驗檔，文件發布後的驗收紀錄另存於 GitHub。
+
+[完整離線說明包（文件修訂 1）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.21/MyPad-PCPS-Guide-1.0.21.docs.1.zip) · [獨立 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.21/MyPad-PCPS-Guide-1.0.21.docs.1.sha256.txt) · [文件下載驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.21-docs-1-publication.json)
+
 
 ## 歷史紀錄
 
