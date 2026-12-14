@@ -703,7 +703,7 @@ const SLIDES = [
           "button",
         ) +
         external(
-          DOWNLOAD + "MyPad-PCPS-Guide-1.0.25.docs.4.zip",
+          DOWNLOAD + "MyPad-PCPS-Guide-1.0.25.docs.5.zip",
           "完整離線指南 ↓",
           "button secondary",
         ) +
