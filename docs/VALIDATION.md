@@ -1,8 +1,36 @@
 # 板橋國小 MyPad 驗收紀錄
 
+## 板橋國小 MyPad v1.0.26 · 文件修訂 1｜2026-12-15
+
+在「我的看板」或「功能表」→「我的帳號」按「更改顯示名稱」，輸入 1 至 20 個字後儲存，也可恢復原名。
+
+帳號資料與操作按鈕分行排列，按鈕之間保留 14 像素。長姓名及信箱可換行，登入資料、名冊與原有權限不變。「更改顯示名稱」與「登入帳號資訊」上下等寬，分別開啟更名和登入資訊視窗。
+
+用「軟體更新」檢查並下載，下課後按「結束授課並更新」。舊版可用同一 Windows 帳號覆蓋安裝。保留課程、附件、登入設定與 HTTPS 憑證，不要先解除安裝或重設。
+
+[三版本最終交付清單](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-ALL.md) · [安裝與教學](https://coollinyoung.github.io/pcps-mypad-standalone/) · [Windows 安裝程式](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.26/MyPad-PCPS-Setup-1.0.26-x64.exe) · [完整離線說明包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.26/MyPad-PCPS-Guide-1.0.26.zip) · [SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.26/SHA256SUMS.txt) · [本版交付清單](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.26.md) · [發布後公開驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.26-publication.json)
+
+[測試學生操作](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/TEST-STUDENTS.md) · [AI 助教與 API 教學](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/AI-ASSISTANT.md) · [四種格式交付清單](https://coollinyoung.github.io/pcps-mypad-standalone/delivery/)
+
+每次修改介面與發布前執行 node --test test/account-layout-ui.test.mjs，並執行完整 npm test。使用 Chrome 實測首頁帳號區、目前帳號、更名視窗與看板工具在 320、375、680、681、820、1440 像素的排版，含長姓名、長信箱及放大字級。可見按鈕間距不足 8 像素、互相重疊或超出邊界時須先修正。新增按鈕時一併擴充檢查。
+
+看板自動測試 262 項通過。使用隔離帳號在 Chrome 與 WebKit 各驗證 6 種寬度，確認按鈕沒有相碰或溢出，涵蓋更名、取消、儲存、重新整理、恢復原名及開啟登入帳號資訊。
+
+從 Windows 安裝檔解出封裝程式，核對 155 個來源檔案。隔離資料從 v1.0.25 更新至 v1.0.26，未在教師電腦執行安裝或改寫正式資料。
+
+瀏覽器尺寸測試不代表實體 iPad 或 Mac 驗收。學生真人跨裝置測試維持略過，ilovecoollin 測試維持停止。
+
+Windows 安裝程式 SHA-256
+
+5880a550b50f232f8fc8eae1c8153c7da4f09cf90b66a5a1d4bc5f17c152eb61
+
+更新清單已簽章。安裝程式未加 Windows Authenticode 簽章。
+
+## 歷史紀錄
+
 ## 板橋國小 MyPad v1.0.25 · 文件修訂 5｜2026-12-14
 
-
+[完整 測試學生操作](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/TEST-STUDENTS.md) · [操作驗收紀錄](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/VALIDATION.md)
 
 ### 自訂帳號顯示名稱
 
@@ -74,7 +102,7 @@
 
 修訂 4 完整離線包 SHA-256 `6943eae3cb29a9e7735a9c1709eef553aeccfe68ecc6708bdaeddc48707de7a5`
 
-三份修訂 4 離線包內的驗收紀錄及最終交付清單與各自發布時的 GitHub 檔案相符。三站的 README 與安裝教學首頁均有交付清單連結。同格式檔案的 SHA-256 一致，清單 ZIP 內的 PDF、HTML、TXT 與分開下載的檔案相符。網站在 Chromium 和 WebKit 的 360、414、820、1280 像素寬度下通過顯示、複製及剪貼簿不可用時的替代操作檢查。
+三份修訂 4 離線包內的 測試學生操作、操作驗收紀錄及最終交付清單與各自發布時的 GitHub 檔案相符。三站的 README 與安裝教學首頁均有交付清單連結。同格式檔案的 SHA-256 一致，清單 ZIP 內的 PDF、HTML、TXT 與分開下載的檔案相符。網站在 Chromium 和 WebKit 的 360、414、820、1280 像素寬度下通過顯示、複製及剪貼簿不可用時的替代操作檢查。
 
 修訂 4 比修訂 3 的 216 項多了三份修訂 3 驗收 JSON，以及雲端修訂 4 離線包和校驗檔的兩個網站網址。三包共 668 個項目。雲端 ZIP 的 221 個項目與三站的 221 項公開回讀各自計算。以上僅為文件驗收，原程式測試另列。未在教師電腦重裝，未進行學生真人跨裝置測試。
 
@@ -126,7 +154,7 @@
 
 修訂 3 完整離線包 SHA-256 `7961b8960f813393352b2c126e4d1316620ad04c945463ed9b99fa3ccbc6e55b`
 
-三份離線包的驗收紀錄和交付清單均與修訂 3 發布時的 GitHub 檔案相符。三站同格式清單的 SHA-256 相同，ZIP 內 PDF、HTML 和 TXT 也與單獨下載的檔案一致。網站已用 Chromium、WebKit 在 360、414、820、1280 像素寬度檢查，包含複製及無法使用剪貼簿時的替代操作。
+三份離線包的 測試學生操作、操作驗收紀錄和交付清單均與修訂 3 發布時的 GitHub 檔案相符。三站同格式清單的 SHA-256 相同，ZIP 內 PDF、HTML 和 TXT 也與單獨下載的檔案一致。網站已用 Chromium、WebKit 在 360、414、820、1280 像素寬度檢查，包含複製及無法使用剪貼簿時的替代操作。
 
 這些數字屬於文件修訂 3 的公開下載與檔案核對。原程式功能測試另列，未在教師電腦重裝，也未執行學生真人跨裝置測試。
 
@@ -174,7 +202,7 @@
 
 另用兩個同名學生帳號、兩個看板及兩次 SQLite 重開驗證，確認跨看板署名、權限隔離、恢復原名與原始作品紀錄一致。
 
-本次只修訂文件。程式驗收採用 v1.0.25 發布時的測試結果，未在教師正式電腦執行安裝。原始文件修訂 1 的離線包有 198 個項目，驗收紀錄和三版本最終交付清單與當時 GitHub 的內容相符。當時的校驗碼只適用於該舊檔。
+本次只修訂文件。程式驗收採用 v1.0.25 發布時的測試結果，未在教師正式電腦執行安裝。原始文件修訂 1 的離線包有 198 個項目，操作驗收紀錄和三版本最終交付清單與當時 GitHub 的內容相符。當時的校驗碼只適用於該舊檔。
 
 文件修訂 5 的公開驗收紀錄與校驗檔另存於包外。離線閱讀時可查閱隨包收錄的[原始發布驗收](releases/v1.0.25-publication.json)。
 
@@ -196,7 +224,7 @@ Windows 安裝檔 SHA-256
 
 ## 板橋國小 MyPad v1.0.24 · 文件修訂 1｜2026-12-14
 
-
+[完整 測試學生操作](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/TEST-STUDENTS.md) · [操作驗收紀錄](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/VALIDATION.md)
 
 ### 看板工具的圖示與文字對齊
 
@@ -226,7 +254,7 @@ Windows 安裝檔 SHA-256
 
 ## 板橋國小 MyPad v1.0.23 · 文件修訂 1｜2026-12-14
 
-
+[完整 測試學生操作](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/TEST-STUDENTS.md) · [操作驗收紀錄](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/VALIDATION.md)
 
 ### iPad 與 MacBook 的 Safari 上課支援
 
@@ -296,7 +324,7 @@ a1e2eaf185d712f1e4e992d1106492e40cc98da3f53d2fd25f60d80b8c1d731e
 
 前版檔案 [MyPad-PCPS-Guide-1.0.22.docs.1.zip](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.22/MyPad-PCPS-Guide-1.0.22.docs.1.zip) 的 SHA-256 為 `430e7635396ed8d62eb91427a81b3714e783b2259e686b533c439152ec09720e`。請用下方獨立校驗檔核對本次修訂。
 
-文件修訂 2 補齊教師刪除與還原規則、前次公開下載驗收結果。程式、安裝檔及更新通道不變，已更新程式的老師無須重新安裝。
+文件修訂 2 補齊教師刪除與還原規則、完整 測試學生操作及前次公開下載驗收結果。程式、安裝檔及更新通道不變，已更新程式的老師無須重新安裝。
 
 [程式公開驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.22-publication.json) · [完整離線包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.22/MyPad-PCPS-Guide-1.0.22.docs.2.zip) · [獨立 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.22/MyPad-PCPS-Guide-1.0.22.docs.2.sha256.txt) · [文件回讀](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.22-docs-2-publication.json)
 
@@ -318,7 +346,7 @@ a1e2eaf185d712f1e4e992d1106492e40cc98da3f53d2fd25f60d80b8c1d731e
 
 使用「軟體更新」或直接覆蓋安裝，保留課程、附件、帳號設定與 HTTPS 憑證。請勿解除安裝或選擇重設資料。
 
-[完整離線說明包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.21/MyPad-PCPS-Guide-1.0.21.docs.1.zip) · [最終交付清單](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.21.md) · [公開下載驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.21-publication.json)
+[完整離線說明包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.21/MyPad-PCPS-Guide-1.0.21.docs.1.zip) · [完整 測試學生操作](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/TEST-STUDENTS.md) · [操作驗收紀錄](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/VALIDATION.md) · [最終交付清單](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.21.md) · [公開下載驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.21-publication.json)
 
 ### 本版驗收
 
@@ -338,7 +366,7 @@ a1e2eaf185d712f1e4e992d1106492e40cc98da3f53d2fd25f60d80b8c1d731e
 
 已在隔離課程使用封裝程式測試同則留言內的 Wikipedia 與 YouTube 公開網址，兩張實際縮圖在重新載入後仍能正確顯示。
 
-GitHub 的驗收紀錄、置頂操作、留言連結與最終交付清單共 5 份文件均與離線包相符。
+GitHub 的 測試學生操作、操作驗收紀錄、置頂操作、留言連結與最終交付清單共 5 份文件均與離線包相符。
 
 Windows 安裝精靈未在使用者電腦執行。本次不包含學生真人跨裝置、ilovecoollin 或正式課程寫入測試。
 
@@ -352,7 +380,7 @@ Windows 安裝精靈未在使用者電腦執行。本次不包含學生真人跨
 
 ### 文件修訂 1
 
-文件修訂 1 同步驗收紀錄、留言網址與縮圖、版號說明及正式發布後的公開下載驗收紀錄。這次只更新文件，保留原網址與資料，無須重新安裝或部署。學生真人跨裝置測試維持略過，ilovecoollin 測試維持停止。
+文件修訂 1 同步操作驗收紀錄、留言網址與縮圖、版號說明及正式發布後的公開下載驗收紀錄。這次只更新文件，保留原網址與資料，無須重新安裝或部署。學生真人跨裝置測試維持略過，ilovecoollin 測試維持停止。
 
 完整離線包解壓後請開啟 index.html。原發布紀錄位於 MyPad-PCPS-Guide/releases/v1.0.21-publication.json。新版 ZIP 請使用同名版本的獨立校驗檔，文件發布後的驗收紀錄另存於 GitHub。
 
@@ -374,7 +402,7 @@ Windows 安裝精靈未在使用者電腦執行。本次不包含學生真人跨
 
 使用「軟體更新」或直接覆蓋安裝，保留課程、附件、帳號設定與 HTTPS 憑證。請勿解除安裝或選擇重設資料。
 
-[完整離線說明包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.20/MyPad-PCPS-Guide-1.0.20.zip) · [最終交付清單](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.20.md) · [公開下載驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.20-publication.json)
+[完整離線說明包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.20/MyPad-PCPS-Guide-1.0.20.zip) · [完整 測試學生操作](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/TEST-STUDENTS.md) · [操作驗收紀錄](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/VALIDATION.md) · [最終交付清單](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.20.md) · [公開下載驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.20-publication.json)
 
 ### 本版驗收
 
@@ -394,7 +422,7 @@ Windows 安裝精靈未在使用者電腦執行。本次不包含學生真人跨
 
 使用「軟體更新」或執行本版安裝程式覆蓋更新。保留課程、附件、帳號設定與 HTTPS 憑證。請勿解除安裝或選擇重設資料。
 
-[完整離線說明包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.19/MyPad-PCPS-Guide-1.0.19.zip) · [最終交付清單](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.19.md) · [發布後公開下載驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.19-publication.json)
+[完整離線說明包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.19/MyPad-PCPS-Guide-1.0.19.zip) · [完整 測試學生操作](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/TEST-STUDENTS.md) · [操作驗收紀錄](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/VALIDATION.md) · [最終交付清單](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.19.md) · [發布後公開下載驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.19-publication.json)
 
 ### 本版驗收
 
@@ -418,7 +446,7 @@ Windows 安裝精靈未在使用者電腦執行。本次不包含學生真人跨
 
 請在下課後從「軟體更新」檢查並下載，確認後執行更新。也可用同一 Windows 帳號覆蓋安裝同一版本系列。保留課程、貼文、附件、登入設定及憑證。請勿解除安裝或選擇重設。
 
-[最終交付清單](FINAL-DELIVERY-v1.0.18.md) · [離線說明包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.18/MyPad-PCPS-Guide-1.0.18.docs.1.zip)
+[完整 測試學生操作](TEST-STUDENTS.md) · [最終交付清單](FINAL-DELIVERY-v1.0.18.md) · [離線說明包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.18/MyPad-PCPS-Guide-1.0.18.docs.1.zip)
 
 ### 本版驗收
 
@@ -442,7 +470,7 @@ Windows 安裝精靈未在使用者電腦執行。本次不包含學生真人跨
 
 ### 文件修訂 1（2026-12-14）
 
-文件修訂 1 收錄驗收紀錄及程式正式發布後的公開下載驗收紀錄。保留原網址與資料，無須重新安裝或部署。解壓後開啟 index.html。本次文件包的公開下載驗收另存於 GitHub，方便獨立核對 ZIP 的 SHA-256。
+文件修訂 1 收錄完整 測試學生操作、操作驗收紀錄及程式正式發布後的公開下載驗收紀錄。保留原網址與資料，無須重新安裝或部署。解壓後開啟 index.html。本次文件包的公開下載驗收另存於 GitHub，方便獨立核對 ZIP 的 SHA-256。
 
 [完整離線說明包（文件修訂 1）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.18/MyPad-PCPS-Guide-1.0.18.docs.1.zip) · [獨立 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.18/MyPad-PCPS-Guide-1.0.18.docs.1.sha256.txt) · [文件下載驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.18-docs-1-publication.json)
 https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.18-validation.json
@@ -605,7 +633,7 @@ https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1
 
 [完整離線說明包（文件修訂 2）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.5/MyPad-PCPS-Guide-1.0.5.docs.2.zip)／[獨立 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.5/MyPad-PCPS-Guide-1.0.5.docs.2.sha256.txt)。程式版號及安裝程式不變；原始 7 項資產與文件修訂 1 的 2 項資產保留，不覆寫。最新線上／離線交接以本修訂為準。
 
-已將使用者上一則指定的「文件修訂 1」逐字存入  的文字區塊，包含完整必讀網址、首次覆蓋安裝、資料保留、公開下載驗收、證據限制與 11 項簡報刪除要求。原文 SHA-256：`13929e43c1bbfc10cd6994fc313ff786529a7ba2c215407051c66e6841265a34`。原文中的修訂 1 與 9 項資產是歷史快照，檔案頂端另註明目前修訂 2 的下載入口，避免混淆。
+已將使用者上一則指定的「文件修訂 1」逐字存入 [TEST-STUDENTS.md](TEST-STUDENTS.md) 的文字區塊，包含完整必讀網址、首次覆蓋安裝、資料保留、公開下載驗收、證據限制與 11 項簡報刪除要求。原文 SHA-256：`13929e43c1bbfc10cd6994fc313ff786529a7ba2c215407051c66e6841265a34`。原文中的修訂 1 與 9 項資產是歷史快照，檔案頂端另註明目前修訂 2 的下載入口，避免混淆。
 
 GitHub main 與離線包以同一份來源打包，README、交付清單、安裝教學首頁及雙配色簡報的完整包連結一併更新。安裝器、程式來源、Google 設定及更新簽章不變；文件修訂不需重裝。受影響舊程式仍須先下載同產品新版 EXE 覆蓋安裝，不先解除安裝、不選重設。更新保留課程、附件、登入設定及 HTTPS 憑證，並先備份。
 
@@ -617,7 +645,7 @@ GitHub main 與離線包以同一份來源打包，README、交付清單、安�
 
 [完整離線說明包（文件修訂 1）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.5/MyPad-PCPS-Guide-1.0.5.docs.1.zip)／[獨立 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.5/MyPad-PCPS-Guide-1.0.5.docs.1.sha256.txt)。程式版號不變，本次不修改安裝程式、簽章更新清單或原始公開資產。原派送包、雙色獨立簡報 ZIP 與原完整指南保留發布時快照；最新 AI 文件以 GitHub main 及文件修訂 1 完整包為準。
 
-已將上一則對話的原文存入 ，並保留原始 11 項簡報刪除清單。本文中的首次覆蓋安裝指舊程式升級，本次純文件修訂不需重裝。
+已將上一則對話的原文存入 [TEST-STUDENTS.md](TEST-STUDENTS.md)，並保留原始 11 項簡報刪除清單。本文中的首次覆蓋安裝指舊程式升級，本次純文件修訂不需重裝。
 
 發布後實際結果：
 
@@ -645,7 +673,7 @@ GitHub main 與離線包以同一份來源打包，README、交付清單、安�
 
 一般安裝、同版重裝及更新保留課程、附件、登入設定與 HTTPS 憑證；更新前自動備份，只有明確重設或解除安裝才清除本產品內部資料。各產品 Google 用戶端、資料目錄、埠與更新金鑰保持分離。
 
-[本版驗證](releases/v1.0.5-validation.json) · [版本說明](releases/v1.0.5.md) · [交付清單](FINAL-DELIVERY-v1.0.5.md)
+[本版驗證](releases/v1.0.5-validation.json) · [版本說明](releases/v1.0.5.md) · [交付清單](FINAL-DELIVERY-v1.0.5.md) · [完整 操作說明](TEST-STUDENTS.md)
 
 以下為歷史紀錄；舊版安裝接續結論以本節更正為準。
 
@@ -661,7 +689,7 @@ GitHub main 與離線包以同一份來源打包，README、交付清單、安�
 
 隔離產品從 v1.0.3 下載已簽署的 v1.0.4 測試包、取消安裝仍可授課，再以真實 PowerShell／NSIS 完成升級（exit 0）。備份逐檔 SHA-256 一致；升級與重啟後 2 看板、1 附件、登入設定、有效 session、加密資料及 HTTPS CA 保留，新版首頁與課程更新按鈕可開啟桌面並檢查版本。此測試使用本機傳輸與測試金鑰；先重現舊版 CurrentUser 錯誤，再僅修正隔離安裝的範圍檔。當時實際 runner 另行執行，未驗證父程序退出後的自動交接；原因與完整驗收已在 v1.0.5 節更正。
 
-[本版驗證](releases/v1.0.4-validation.json) · [版本說明](releases/v1.0.4.md) · [交付清單](FINAL-DELIVERY-v1.0.4.md)
+[本版驗證](releases/v1.0.4-validation.json) · [版本說明](releases/v1.0.4.md) · [交付清單](FINAL-DELIVERY-v1.0.4.md) · [完整 操作說明](TEST-STUDENTS.md)
 
 學生真人跨裝置登入仍略過。本次未重做新北／Google 真人授權、手機憑證信任、第二台實體 Windows 或全校派送；正式教師資料與雲端版均未改動。 歷史真人教師驗收來源仍是板橋國小版 v1.0.2，不能改寫成本版真人驗收。兩個 Windows 版本各自保存 Google 用戶端、產品識別、資料目錄、HTTPS 埠及更新金鑰。
 
@@ -677,7 +705,7 @@ GitHub main 與離線包以同一份來源打包，README、交付清單、安�
 
 本次完整自動測試 174 項通過、0 失敗；Windows 安裝包 129 個來源檔核對一致。打包程式於隔離資料完成兩次啟動，課程、附件、登入狀態與 HTTPS 憑證保留；兩色 39 頁簡報桌機／手機尺寸與離線操作通過。修正後下載器另已完整下載並校驗前一公開版本，完成狀態為 100%；此下載驗收沒有執行安裝器。
 
-[本版驗證](releases/v1.0.3-validation.json) · [版本說明](releases/v1.0.3.md) · [交付清單](FINAL-DELIVERY-v1.0.3.md)
+[本版驗證](releases/v1.0.3-validation.json) · [版本說明](releases/v1.0.3.md) · [交付清單](FINAL-DELIVERY-v1.0.3.md) · [操作說明](TEST-STUDENTS.md)
 
 歷史真人首次設定、教師登入、Windows HTTPS 信任與首頁重整，實際在板橋國小版 v1.0.2 完成；本次下載修正沒有重做這些真人驗收。學生真人跨裝置登入測試仍維持略過。本次未重做新北／Google 真人授權、手機信任、第二台實體 Windows、全校派送或 250 人負載；沒有在正式教師資料上執行安裝器、重設或移除。本次同時修正兩個 Windows 版本，但 Google 設定、產品識別、資料目錄、HTTPS 埠與更新金鑰各自獨立。雲端版不改動，ilovecoollin 測試維持停止。
 

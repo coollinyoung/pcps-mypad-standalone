@@ -1,0 +1,296 @@
+{
+  "version": "1.0.26",
+  "feature": "帳號按鈕間距與防重疊檢查",
+  "documentationRevision": 1,
+  "date": "2026-12-15",
+  "automatedTestsPassed": 262,
+  "failed": 0,
+  "accountLayout": [
+    {
+      "i": 2,
+      "type": "chrome",
+      "layout": {
+        "overflow": 0,
+        "visible": true
+      },
+      "results": [
+        {
+          "width": 320,
+          "ids": [
+            "logoutButton",
+            "drawerDisplayName",
+            "accountLinksButton"
+          ],
+          "widths": [
+            52,
+            273,
+            273
+          ],
+          "gaps": [
+            18.8125,
+            14
+          ],
+          "overflow": 0,
+          "hit": true
+        },
+        {
+          "width": 375,
+          "ids": [
+            "logoutButton",
+            "drawerDisplayName",
+            "accountLinksButton"
+          ],
+          "widths": [
+            52,
+            328,
+            328
+          ],
+          "gaps": [
+            18.8125,
+            14
+          ],
+          "overflow": 0,
+          "hit": true
+        },
+        {
+          "width": 680,
+          "ids": [
+            "logoutButton",
+            "drawerDisplayName",
+            "accountLinksButton"
+          ],
+          "widths": [
+            52,
+            633,
+            633
+          ],
+          "gaps": [
+            18.8125,
+            14
+          ],
+          "overflow": 0,
+          "hit": true
+        },
+        {
+          "width": 681,
+          "ids": [
+            "logoutButton",
+            "drawerDisplayName",
+            "accountLinksButton"
+          ],
+          "widths": [
+            52,
+            376.75,
+            376.75
+          ],
+          "gaps": [
+            18.8125,
+            14
+          ],
+          "overflow": 0,
+          "hit": true
+        },
+        {
+          "width": 820,
+          "ids": [
+            "logoutButton",
+            "drawerDisplayName",
+            "accountLinksButton"
+          ],
+          "widths": [
+            52,
+            510.1875,
+            510.1875
+          ],
+          "gaps": [
+            18.8125,
+            14
+          ],
+          "overflow": 0,
+          "hit": true
+        },
+        {
+          "width": 1440,
+          "ids": [
+            "logoutButton",
+            "drawerDisplayName",
+            "accountLinksButton"
+          ],
+          "widths": [
+            52,
+            623,
+            623
+          ],
+          "gaps": [
+            18.8125,
+            14
+          ],
+          "overflow": 0,
+          "hit": true
+        }
+      ],
+      "student": true,
+      "save": true,
+      "reload": true,
+      "invalid": true,
+      "reset": true,
+      "menu": true,
+      "cancel": true
+    },
+    {
+      "i": 2,
+      "type": "webkit",
+      "layout": {
+        "overflow": 0,
+        "visible": true
+      },
+      "results": [
+        {
+          "width": 320,
+          "ids": [
+            "logoutButton",
+            "drawerDisplayName",
+            "accountLinksButton"
+          ],
+          "widths": [
+            52,
+            288,
+            288
+          ],
+          "gaps": [
+            18.796875,
+            14
+          ],
+          "overflow": 0,
+          "hit": true
+        },
+        {
+          "width": 375,
+          "ids": [
+            "logoutButton",
+            "drawerDisplayName",
+            "accountLinksButton"
+          ],
+          "widths": [
+            52,
+            343,
+            343
+          ],
+          "gaps": [
+            18.796875,
+            14
+          ],
+          "overflow": 0,
+          "hit": true
+        },
+        {
+          "width": 680,
+          "ids": [
+            "logoutButton",
+            "drawerDisplayName",
+            "accountLinksButton"
+          ],
+          "widths": [
+            52,
+            648,
+            648
+          ],
+          "gaps": [
+            18.796875,
+            14
+          ],
+          "overflow": 0,
+          "hit": true
+        },
+        {
+          "width": 681,
+          "ids": [
+            "logoutButton",
+            "drawerDisplayName",
+            "accountLinksButton"
+          ],
+          "widths": [
+            52,
+            391.75,
+            391.75
+          ],
+          "gaps": [
+            18.796875,
+            14
+          ],
+          "overflow": 0,
+          "hit": true
+        },
+        {
+          "width": 820,
+          "ids": [
+            "logoutButton",
+            "drawerDisplayName",
+            "accountLinksButton"
+          ],
+          "widths": [
+            52,
+            525.1875,
+            525.1875
+          ],
+          "gaps": [
+            18.796875,
+            14
+          ],
+          "overflow": 0,
+          "hit": true
+        },
+        {
+          "width": 1440,
+          "ids": [
+            "logoutButton",
+            "drawerDisplayName",
+            "accountLinksButton"
+          ],
+          "widths": [
+            52,
+            638,
+            638
+          ],
+          "gaps": [
+            18.796875,
+            14
+          ],
+          "overflow": 0,
+          "hit": true
+        }
+      ],
+      "student": true,
+      "save": true,
+      "reload": true,
+      "invalid": true,
+      "reset": true,
+      "menu": true,
+      "cancel": true
+    }
+  ],
+  "installer": {
+    "name": "MyPad-PCPS-Setup-1.0.26-x64.exe",
+    "bytes": 147705168,
+    "sha256": "5880a550b50f232f8fc8eae1c8153c7da4f09cf90b66a5a1d4bc5f17c152eb61"
+  },
+  "studentCrossDevice": "skipped",
+  "ilovecoollin": "stopped",
+  "limits": "瀏覽器尺寸測試不代表實體 iPad 或 Mac 驗收。學生真人跨裝置測試維持略過，ilovecoollin 測試維持停止。",
+  "packaged": {
+    "version": "1.0.26",
+    "packedSourcesMatch": 155,
+    "noCourseDataOrTlsPrivateKeys": true,
+    "noUpdateSigningPrivateKey": true,
+    "schoolDriveConfigurationMatched": true,
+    "schoolProjectId": "pcps-mypad",
+    "installer": {
+      "name": "MyPad-PCPS-Setup-1.0.26-x64.exe",
+      "bytes": 147705168,
+      "sha256": "5880a550b50f232f8fc8eae1c8153c7da4f09cf90b66a5a1d4bc5f17c152eb61"
+    },
+    "upgradeFrom": "1.0.25",
+    "syntheticIdentity": true,
+    "installedViaNsis": false
+  }
+}

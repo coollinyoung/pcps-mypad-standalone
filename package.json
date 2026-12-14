@@ -1,7 +1,7 @@
 {
   "name": "pcps-mypad-standalone",
   "productName": "PCPS MyPad",
-  "version": "1.0.25",
+  "version": "1.0.26",
   "description": "板橋國小 MyPad：新北教育帳號登入、教師電腦 SQLite、學校 Google Drive 授權",
   "author": "coollinyoung",
   "private": true,
@@ -12,7 +12,7 @@
     "test": "node --test --test-concurrency=1 test/*.test.mjs",
     "start": "electron .",
     "server": "node src/server/cli.mjs",
-    "dist": "node tools/check-drive-client.mjs && npm run build && npm run test:unit && electron-builder --win nsis --x64",
+    "dist": "node tools/check-drive-client.mjs && npm run build && npm run test:unit && node --test test/account-layout-ui.test.mjs && electron-builder --win nsis --x64",
     "pack": "node tools/check-drive-client.mjs && npm run build && electron-builder --dir --win --x64",
     "test:unit": "node tools/test-unit.mjs"
   },
@@ -102,5 +102,5 @@
     "type": "git",
     "url": "https://github.com/coollinyoung/pcps-mypad-standalone.git"
   },
-  "releaseLabel": "1.0.25"
+  "releaseLabel": "1.0.26"
 }
