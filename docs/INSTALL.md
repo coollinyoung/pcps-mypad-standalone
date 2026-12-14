@@ -232,7 +232,7 @@ Google/Firebase 登入及 Classroom 匯入不提供；已匯入本機的附件�
 
 ## 教學與驗收
 
-[雙配色 HTML 簡報](https://coollinyoung.github.io/pcps-mypad-standalone/installation/)可公開觀看；[完整離線包（文件修訂 1）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.22/MyPad-PCPS-Guide-1.0.22.zip)（[獨立校驗碼](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.22/SHA256SUMS.txt)）解壓縮後雙擊 index.html。官方帳號驗證及下載仍需網路。
+[雙配色 HTML 簡報](https://coollinyoung.github.io/pcps-mypad-standalone/installation/)可公開觀看；[完整離線包（文件修訂 1）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.22/MyPad-PCPS-Guide-1.0.22.docs.1.zip)（[獨立校驗碼](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.22/SHA256SUMS.txt)）解壓縮後雙擊 index.html。官方帳號驗證及下載仍需網路。
 
 本版學生真人跨裝置驗收依使用者要求略過；校內投入課堂前，請用自己的師生帳號檢查加入、投稿、重新整理及附件，參閱[驗證範圍](VALIDATION.md)。
 

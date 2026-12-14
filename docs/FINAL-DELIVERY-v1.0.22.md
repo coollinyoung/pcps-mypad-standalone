@@ -11,10 +11,10 @@
 | 類別 | 下載與教學 |
 | --- | --- |
 | 安裝與部署 | [Windows 安裝程式（EXE）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.22/MyPad-PCPS-Setup-1.0.22-x64.exe) · [安裝教學](https://coollinyoung.github.io/pcps-mypad-standalone/) · [資訊組派送包（ZIP）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.22/MyPad-PCPS-IT-Deployment-1.0.22.zip) |
-| 教學與簡報 | [完整離線說明包（修訂 1）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.22/MyPad-PCPS-Guide-1.0.22.zip) · [霧藍簡報（46 頁）](https://coollinyoung.github.io/pcps-mypad-standalone/installation/blue.html) · [墨綠簡報（46 頁）](https://coollinyoung.github.io/pcps-mypad-standalone/installation/forest.html) |
+| 教學與簡報 | [完整離線說明包（修訂 1）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.22/MyPad-PCPS-Guide-1.0.22.docs.1.zip) · [霧藍簡報（46 頁）](https://coollinyoung.github.io/pcps-mypad-standalone/installation/blue.html) · [墨綠簡報（46 頁）](https://coollinyoung.github.io/pcps-mypad-standalone/installation/forest.html) |
 | AI 助教與串接 | [AI 助教與 API 教學](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/AI-ASSISTANT.md) · [AI 助教示範（第 45 頁）](https://coollinyoung.github.io/pcps-mypad-standalone/installation/blue.html#45) · [MCP 轉接器原始碼](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/tools/mypad-mcp.mjs) |
 | 交接與維護 | [完整 測試學生操作](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/TEST-STUDENTS.md) · [操作驗收紀錄](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/VALIDATION.md) · [本版交付清單](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.22.md) · [GitHub 專案](https://github.com/coollinyoung/pcps-mypad-standalone) |
-| 校驗與驗收 | [完整離線包 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.22/SHA256SUMS.txt) · [安裝程式校驗清單](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.22/SHA256SUMS.txt) · [程式驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.22-validation.json) · [公開下載驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.22-publication.json) |
+| 校驗與驗收 | [完整離線包 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.22/MyPad-PCPS-Guide-1.0.22.docs.1.sha256.txt) · [安裝程式校驗清單](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.22/SHA256SUMS.txt) · [程式驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.22-validation.json) · [公開下載驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.22-publication.json) |
 
 [教師刪除與還原](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/TEACHER-DELETION.md) · [三版本最終交付清單](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-ALL.md)
 
@@ -33,3 +33,11 @@
 正式發布後，請用下列公開下載驗收紀錄核對安裝程式、部署包、雙配色簡報、離線包與線上更新。紀錄另外保存在 GitHub，避免把離線包自己的雜湊寫回包內。 [公開下載驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.22-publication.json)
 
 MyPad由板橋國小 楊凱文製作　Email:coollinyoung@gmail.com
+
+### 正式發布後驗收與文件修訂 1
+
+已公開下載並比對 7 件附件，大小與 SHA-256 均相符。另回讀 22 個網站與原始檔。以隔離環境執行 v1.0.21 封裝程式，確認可更新至 v1.0.22。下載達 100% 且校驗通過，安裝按鈕可用。重開舊版能讀回已下載的檔案，新版顯示已是最新版。教師刪除操作見雙配色簡報第 20 頁。
+
+文件修訂 1 收錄正式發布後的驗收紀錄，保留原安裝檔、部署包和更新通道。已更新程式的老師不必重新安裝。
+
+[程式公開驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.22-publication.json) · [完整離線包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.22/MyPad-PCPS-Guide-1.0.22.docs.1.zip) · [獨立 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.22/MyPad-PCPS-Guide-1.0.22.docs.1.sha256.txt) · [文件回讀](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.22-docs-1-publication.json)

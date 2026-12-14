@@ -12,7 +12,7 @@
 
 [操作說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/TEACHER-DELETION.md) · [本版交付清單](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.22.md) · [三版本交付清單](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-ALL.md)
 
-[Windows 安裝程式](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.22/MyPad-PCPS-Setup-1.0.22-x64.exe) · [完整離線說明包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.22/MyPad-PCPS-Guide-1.0.22.zip) · [公開下載驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.22-publication.json)
+[Windows 安裝程式](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.22/MyPad-PCPS-Setup-1.0.22-x64.exe) · [完整離線說明包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.22/MyPad-PCPS-Guide-1.0.22.docs.1.zip) · [公開下載驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.22-publication.json)
 
 請在「軟體更新」檢查並下載，下課後再按「結束授課並更新」。不支援線上更新的舊版，請用同一個 Windows 帳號覆蓋安裝，保留課程、附件、登入設定與 HTTPS 憑證。請勿重設或先解除安裝。
 
@@ -26,7 +26,13 @@
 
 雙配色各 46 頁，請看協同教師與刪除權限。 [建置驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.22-validation.json) · [公開下載驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.22-publication.json)
 
-正式發布後，請用下列公開下載驗收紀錄核對安裝程式、部署包、雙配色簡報、離線包與線上更新。紀錄另外保存在 GitHub，避免把離線包自己的雜湊寫回包內。
+### 正式發布後驗收與文件修訂 1
+
+已公開下載並比對 7 件附件，大小與 SHA-256 均相符。另回讀 22 個網站與原始檔。以隔離環境執行 v1.0.21 封裝程式，確認可更新至 v1.0.22。下載達 100% 且校驗通過，安裝按鈕可用。重開舊版能讀回已下載的檔案，新版顯示已是最新版。教師刪除操作見雙配色簡報第 20 頁。
+
+文件修訂 1 收錄正式發布後的驗收紀錄，保留原安裝檔、部署包和更新通道。已更新程式的老師不必重新安裝。
+
+[程式公開驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.22-publication.json) · [完整離線包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.22/MyPad-PCPS-Guide-1.0.22.docs.1.zip) · [獨立 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.22/MyPad-PCPS-Guide-1.0.22.docs.1.sha256.txt) · [文件回讀](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.22-docs-1-publication.json)
 
 ## 歷史紀錄
 
