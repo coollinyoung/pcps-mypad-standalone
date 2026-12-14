@@ -6942,3 +6942,22 @@ body:not(.teacher-home):has(> #board[data-layout="map"]:not([hidden])) {
   text-overflow: ellipsis;
   font-size: .7rem;
 }
+
+/* 平板觸控與分割畫面。保留頁面縮放，輸入時不讓小字觸發額外放大。 */
+@media (any-pointer: coarse) {
+  #editorOverlay {
+    padding-top: max(8px, env(safe-area-inset-top));
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+  .composer { overscroll-behavior: contain; scroll-padding-block: 76px 20px; }
+  .composer .attachment-tools { min-height: 92px; }
+  .composer .attachment-tools button { padding-block: 10px; gap: 7px; }
+  .composer .compact-field select, .composer input:not(.subject), .comment-form textarea,
+  .cloud-word-inputs input, #joinCode, #homeJoinCode, #handoffCode { font-size: 16px; }
+  .composer #submitButton, .composer .icon-button, .card .comment-submit,
+  .card .comment-action, .card .comments-panel > summary, #joinForm button,
+  #homeJoin, #homeJoinSubmit, #cloudSubmit, #ntpcLoginButton { min-height: 44px; }
+  .card .comments-panel > summary { padding-block: 10px; }
+  .composer-foot { gap: 10px; }
+  .composer .compact-field select { max-width: min(45vw, 220px); }
+}

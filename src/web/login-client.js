@@ -204,6 +204,14 @@ export function setupLogin({
       }
     }
   }
+  // 從新北登入頁按「上一頁」時，Safari 可能直接還原鎖定中的舊畫面。
+  document.defaultView?.addEventListener("pageshow", (event) => {
+    if (!event.persisted || phase !== "redirecting") return;
+    generation++;
+    cancel();
+    show(hasSession() ? "signedIn" : "idle");
+    tell("");
+  });
   if ($("ntpcLoginButton")) $("ntpcLoginButton").onclick = () => begin("ntpc");
   $("finishButton").onclick = () => finish($("handoffCode").value);
   show("checking");

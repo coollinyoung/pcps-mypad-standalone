@@ -171,6 +171,13 @@ test("new login controller does not hash/store proof and can finish with lost st
   }
   const initial=controller(ownerURL); await initial.ui.begin(); await initial.ui.begin();
   assert.deepEqual(initial.errors,[]);assert.equal(initial.requests,1);assert.equal(initial.win.document.getElementById("ntpcLoginButton").disabled,true);
+  // 從帳號頁按「上一頁」時，Safari 可從快取還原原本鎖住的按鈕。
+  const back = new initial.win.Event("pageshow");
+  Object.defineProperty(back,"persisted",{value:true});
+  initial.win.dispatchEvent(back);
+  assert.equal(initial.win.document.getElementById("ntpcLoginButton").disabled,false);
+  await initial.ui.begin();
+  assert.equal(initial.requests,2);
   const returned=await callback({url:initial.url}), final=controller(returned.url);await final.ui.finish(returned.code);
   assert.deepEqual(final.errors,[]);assert.ok(final.result.token);assert.equal(final.win.document.getElementById("loginPanel").hidden,true);
 });

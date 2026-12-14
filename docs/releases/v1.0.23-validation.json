@@ -1,0 +1,38 @@
+{
+  "version": "1.0.23",
+  "documentationRevision": 1,
+  "date": "2026-12-14",
+  "feature": "iPad 與 MacBook 的 Safari 上課支援",
+  "testsPassed": 257,
+  "webKit": {
+    "synthetic": true,
+    "viewports": [
+      "portrait",
+      "landscape",
+      "split",
+      "desktop"
+    ],
+    "realAppleHardware": false,
+    "realStudent": false
+  },
+  "summary": "看板自動測試 257 項通過。WebKit 以直向、橫向、窄畫面及桌面視窗檢查貼文、選圖、留言和回覆。另在隔離 HTTPS 主機驗證模擬新北登入、回到課程、重試和重新整理。",
+  "preservation": "已從安裝檔解出封裝程式，比對 155 個來源檔案。隔離環境以測試資料從 v1.0.22 切換至 v1.0.23，沒有在教師電腦執行安裝或改寫正式資料。",
+  "limits": "WebKit 測試使用模擬身分。未用實體 iPad 或 MacBook 驗收真人登入、相機和原生 HEIC 解碼。學生真人跨裝置測試維持略過，ilovecoollin 測試維持停止。",
+  "publicReceipt": "https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.23-publication.json",
+  "packaged": {
+    "version": "1.0.23",
+    "packedSourcesMatch": 155,
+    "noCourseDataOrTlsPrivateKeys": true,
+    "noUpdateSigningPrivateKey": true,
+    "schoolDriveConfigurationMatched": true,
+    "schoolProjectId": "pcps-mypad",
+    "installer": {
+      "name": "MyPad-PCPS-Setup-1.0.23-x64.exe",
+      "bytes": 147701268,
+      "sha256": "a1e2eaf185d712f1e4e992d1106492e40cc98da3f53d2fd25f60d80b8c1d731e"
+    },
+    "upgradeFrom": "1.0.22",
+    "syntheticIdentity": true,
+    "installedViaNsis": false
+  }
+}

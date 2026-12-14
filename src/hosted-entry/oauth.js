@@ -13,9 +13,8 @@ const frame = document.getElementById('callback'),
 try {
   const { deploymentURL, appURL } = config.entryConfig ? config.entryConfig(original) : config;
   if (appURL) document.querySelector('#return a').href = appURL;
-  if (!('credentialless' in HTMLIFrameElement.prototype))
-    throw Error('請使用新版 Chrome 或 Edge 完成登入。');
-  frame.credentialless = true;
+  // 支援時仍隔離多帳號。在 Safari 使用瀏覽器的內嵌政策，保留來源及登入驗證。
+  if ('credentialless' in frame) frame.credentialless = true;
   frame.referrerPolicy = 'no-referrer';
   frame.src = callbackURL(deploymentURL, original);
   status.hidden = true;

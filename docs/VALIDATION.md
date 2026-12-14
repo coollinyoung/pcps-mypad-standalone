@@ -1,5 +1,35 @@
 # 板橋國小 MyPad 驗收紀錄
 
+## 板橋國小 MyPad v1.0.23 · 文件修訂 1｜2026-12-14
+
+
+
+### iPad 與 MacBook 的 Safari 上課支援
+
+[Safari 上課說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/SAFARI.md) · [安裝程式](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.23/MyPad-PCPS-Setup-1.0.23-x64.exe) · [完整離線說明包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.23/MyPad-PCPS-Guide-1.0.23.zip) · [本版交付清單](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.23.md) · [三版本最終交付清單](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-ALL.md) · [公開下載與更新驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.23-publication.json)
+
+學生使用 iPad 或 MacBook 的 Safari，免安裝 Windows 程式。老師在 Windows 主機開啟教學空間。學生用 iPad 掃描班級 QR 碼或在 MacBook 開啟校園網址，以 Safari 登入新北市教育帳號。第一次加入時輸入老師的六位數代碼。請資訊組先確認網路可連到主機並核對 HTTPS 憑證。
+
+輸入貼文後點一次「發布」即可送出。若無法預覽鏡頭，可用裝置相機或選取照片。裝置能讀取的 HEIC／HEIF 相片會先轉成 JPG，讀取失敗可重選 JPG 或 PNG。
+
+用「軟體更新」檢查並下載，下課後按「結束授課並更新」。舊版可用同一 Windows 帳號覆蓋安裝。保留課程、附件、登入設定與 HTTPS 憑證，不要先解除安裝或重設。
+
+### 驗收範圍
+
+已從安裝檔解出封裝程式，比對 155 個來源檔案。隔離環境以測試資料從 v1.0.22 切換至 v1.0.23，沒有在教師電腦執行安裝或改寫正式資料。
+
+看板自動測試 257 項通過。WebKit 以直向、橫向、窄畫面及桌面視窗檢查貼文、選圖、留言和回覆。另在隔離 HTTPS 主機驗證模擬新北登入、回到課程、重試和重新整理。
+
+WebKit 測試使用模擬身分。未用實體 iPad 或 MacBook 驗收真人登入、相機和原生 HEIC 解碼。學生真人跨裝置測試維持略過，ilovecoollin 測試維持停止。
+
+Windows 安裝檔 SHA-256
+
+a1e2eaf185d712f1e4e992d1106492e40cc98da3f53d2fd25f60d80b8c1d731e
+
+更新清單有簽章。安裝檔未加 Authenticode 簽章。
+
+## 先前發布紀錄
+
 ## 板橋國小 MyPad v1.0.22 · 文件修訂 2｜2026-12-14
 
 ### 教師刪除學生貼文、留言與回覆

@@ -12,8 +12,6 @@ try {
   const { deploymentURL, installation } = config.entryConfig
     ? config.entryConfig(location.href)
     : config;
-  if (!('credentialless' in HTMLIFrameElement.prototype))
-    throw Error('請使用新版 Chrome 或 Edge 開啟此看板。');
   const nonce = [...crypto.getRandomValues(new Uint8Array(32))]
     .map((n) => n.toString(16).padStart(2, '0'))
     .join('');
@@ -21,11 +19,17 @@ try {
     clean = new URL(location.href);
   clean.hash = '';
   history.replaceState({}, '', clean.pathname + clean.search);
-  const persistence = createPersistence(sessionStorage, localStorage, installation);
+  let persistence;
+  try {
+    persistence = createPersistence(sessionStorage, localStorage, installation);
+  } catch {
+    throw Error('無法保存登入狀態。請在 Safari 的一般分頁開啟老師提供的網址，並允許此網站儲存資料。');
+  }
   attachHost(window, nonce, persistence, () => {
     status.hidden = true;
   });
-  frame.credentialless = true;
+  // 支援時仍隔離多帳號。在 Safari 使用瀏覽器的內嵌政策，保留來源及登入驗證。
+  if ('credentialless' in frame) frame.credentialless = true;
   frame.referrerPolicy = 'no-referrer';
   frame.src = src;
   setTimeout(() => {

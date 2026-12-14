@@ -909,7 +909,7 @@
             id="albumInput"
             type="file"
             multiple
-            accept="image/jpeg,image/png,image/webp"
+            accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif"
             hidden
           /><input
             id="cameraInput"
@@ -959,7 +959,7 @@
                 開啟相機預覽</button
               ><button id="capturePhoto" type="button" hidden>拍照</button
               ><button id="cameraFallback" type="button" class="quiet">
-                手機相機／選取照片
+                裝置相機／選取照片
               </button>
             </div>
             <p id="cameraHint" class="hint">
@@ -2012,7 +2012,7 @@
           <div class="qr-frame">
             <canvas id="qrCanvas" aria-label="掃描開啟此看板"></canvas>
           </div>
-          <p class="hint">使用手機相機掃碼開啟看板；仍需登入與班級代碼。</p>
+          <p class="hint">用平板或手機掃碼開啟看板。iPad 請用 Safari，登入後依提示輸入班級代碼。</p>
           <div class="dialog-actions">
             <button id="downloadQRPDF" class="secondary">下載 PDF 檔</button
             ><button id="downloadQRImage">下載圖片</button>

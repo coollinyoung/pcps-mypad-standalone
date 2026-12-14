@@ -77,7 +77,7 @@ import {
   attachmentProblem,
   MAX_ALBUM_ITEMS,
 } from "./photo-album.js";
-import { prepareAlbumPhoto } from "./album-photo.js";
+import { isApplePhoto, prepareAlbumPhoto } from "./album-photo.js";
 import { setupAlbums } from "./album-client.js";
 const embedMode = document.body.dataset.embed || "";
 const boardId = document.body.dataset.board || "";
@@ -326,7 +326,10 @@ function changed() {
  * publishState：計算發布按鈕狀態，避免不完整或重複送出。
  */
 function publishState() {
-  $('submitButton').textContent = postTime.submitLabel(state.editingPostId);
+  // WebKit 在文字欄失焦時先觸發 change。這時重建按鈕文字會讓第一次輕觸失去 click。
+  const button = $("submitButton"),
+    label = postTime.submitLabel(state.editingPostId);
+  if (button.textContent !== label) button.textContent = label;
   const options = state.pollDraft?.options,
     validPoll =
       !options ||
@@ -334,7 +337,7 @@ function publishState() {
         options.length <= 6 &&
         options.every((o) => o.label.trim()) &&
         new Set(options.map((o) => o.label.trim())).size === options.length);
-  $("submitButton").disabled =
+  button.disabled =
     state.busy ||
     !!attachmentProblem(state.attachments, state.photoLayout) ||
     (state.photoLayout === "album" && !state.attachments.some(isPhoto)) ||
@@ -1739,9 +1742,22 @@ async function addAlbumFiles(files) {
 /**
  * addFiles：處理一般檔案選取與上傳，完成後加入草稿引用。
  */
-function addFiles(files, source = "upload") {
+async function addFiles(files, source = "upload") {
+  if (state.busy || !files.length) return;
+  const convert = files.some(isApplePhoto);
+  const token = state.token,
+    editor = state.editorIdentity,
+    current = () => token === state.token && editor === state.editorIdentity;
+  if (convert) setBusy(true);
   try {
-    for (const file of files) {
+    for (const original of files) {
+      let file = original;
+      if (isApplePhoto(original)) {
+        canAdd(0, "image/jpeg");
+        hint("正在將 HEIC／HEIF 照片轉成 JPG…");
+        file = await prepareAlbumPhoto(original);
+        if (!current()) return;
+      }
       if (!file.size) throw { message: "不能加入空白檔案。" };
       canAdd(file.size, file.type);
       const a = {
@@ -1761,10 +1777,13 @@ function addFiles(files, source = "upload") {
       "附件已加入；發布成功後才會保存至老師電腦。未上傳的檔案在重載頁面後須重新選取。",
     );
   } catch (e) {
-    hint(e.message);
+    if (current()) hint(e.message);
   } finally {
-    changed();
-    renderAttachments();
+    if (current()) {
+      if (convert) setBusy(false);
+      changed();
+      renderAttachments();
+    }
   }
 }
 /**
@@ -1915,7 +1934,7 @@ async function startCamera() {
     $("cameraHint").textContent = "預覽中。按「拍照」才會加入附件。";
   } catch {
     $("cameraHint").textContent =
-      "目前瀏覽器無法直接使用相機。請按「手機相機／選取照片」，或允許相機權限後重試。";
+      "目前瀏覽器無法直接使用相機。請按「裝置相機／選取照片」，或允許相機權限後重試。";
     stopCamera();
   }
 }
@@ -1926,7 +1945,7 @@ async function capturePhoto() {
   try {
     const video = $("cameraVideo");
     if (!video.videoWidth) throw { message: "相機還沒準備好，請稍候。" };
-    const scale = Math.min(1, 1920 / video.videoWidth),
+    const scale = Math.min(1, 1920 / Math.max(video.videoWidth, video.videoHeight)),
       canvas = document.createElement("canvas");
     canvas.width = Math.round(video.videoWidth * scale);
     canvas.height = Math.round(video.videoHeight * scale);
@@ -1934,6 +1953,7 @@ async function capturePhoto() {
     const blob = await new Promise((resolve) =>
       canvas.toBlob(resolve, "image/jpeg", 0.88),
     );
+    canvas.width = canvas.height = 0;
     if (!blob) throw { message: "拍照未完成，請重試。" };
     addFiles(
       [new File([blob], "拍照-" + Date.now() + ".jpg", { type: "image/jpeg" })],
@@ -2194,7 +2214,15 @@ $("cameraInput").onchange = (e) => {
   e.target.value = "";
   panel(null);
 };
-$("cameraTool").onclick = () => panel("camera");
+$("cameraTool").onclick = () => {
+  // 瀏覽器未提供預覽時，在學生輕觸的當下開啟系統選擇器，保留操作授權。
+  if (!navigator.mediaDevices?.getUserMedia) {
+    panel(null);
+    $("cameraInput").click();
+    return;
+  }
+  panel("camera");
+};
 $("linkTool").onclick = () => {
   panel("link");
   $("linkInput").focus();
