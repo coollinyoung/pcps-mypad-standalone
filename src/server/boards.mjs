@@ -176,8 +176,26 @@ export class BoardService {
     this.store.remove("join-attempt", key);
     return true;
   }
+  // 所有課程共用同一登入主體。名稱和同步版號一併在 call 的 SQLite 交易內寫入。
+  displayIdentity(identity) {
+    return C.withDisplayNames(identity, this.store.setting("displayRevision"),
+      sub => this.store.setting("displayName:" + hash(sub)));
+  }
+  accountProfile(identity) {
+    return C.accountProfile(this.displayIdentity(identity));
+  }
   dispatch(id, name, args, identity, origin) {
     if (!identity) fail("LOGIN_REQUIRED", "請先使用新北市教育帳號登入。");
+    if (name === "setDisplayName") {
+      const displayName = C.normalizeDisplayName(args[0]);
+      const key = "displayName:" + hash(identity.sub);
+      if ((this.store.setting(key) || "") !== displayName) {
+        this.store.setSetting(key, displayName);
+        this.store.setSetting("displayRevision", randomId());
+      }
+      return { displayName };
+    }
+    identity = this.displayIdentity(identity);
     if (TRANSFER_CALLS.has(name))
       return this.teacherCourses.call(id, name, args, identity, origin);
     if (name === "createBlankBoard") {
@@ -198,7 +216,7 @@ export class BoardService {
         );
       const items = entries.map((r) => this.card(r, identity, origin));
       return {
-        identity,
+        identity: C.accountProfile(identity),
         homeUrl: this.url(origin, "", "home"),
         canCreate: this.canCreate(identity),
         sourceBoardId: items.find((b) => b.canManage)?.id ?? "",
@@ -314,7 +332,7 @@ export class BoardService {
       if (!entries.length) fail("FORBIDDEN", "只有教師可以查看我的看板。");
       const items = entries.map((r) => this.card(r, identity, origin));
       return {
-        identity,
+        identity: C.accountProfile(identity),
         homeUrl: this.url(origin, "", "home"),
         currentId: id,
         boards: items.filter((r) => !r.deleted),
@@ -325,7 +343,7 @@ export class BoardService {
       if (name === "getStudentBoard") C.requireStudentPreview(b, identity);
       else C.requireMember(b, identity);
       this.store.profile(identity);
-      if (C.boardUnchanged(b, input))
+      if (C.boardUnchanged(b, input, identity.displayNames?.revision))
         return {
           notModified: true,
           version: b.version,

@@ -1,0 +1,63 @@
+{
+  "version": "1.0.25",
+  "documentationRevision": 1,
+  "date": "2026-12-14",
+  "feature": "自訂帳號顯示名稱",
+  "testsPassed": 261,
+  "displayName": {
+    "ui": [
+      {
+        "i": 2,
+        "type": "chrome",
+        "layout": {
+          "overflow": 0,
+          "visible": true
+        },
+        "student": true,
+        "save": true,
+        "reload": true,
+        "invalid": true,
+        "reset": true,
+        "menu": true,
+        "cancel": true
+      },
+      {
+        "i": 2,
+        "type": "webkit",
+        "layout": {
+          "overflow": 0,
+          "visible": true
+        },
+        "student": true,
+        "save": true,
+        "reload": true,
+        "invalid": true,
+        "reset": true,
+        "menu": true,
+        "cancel": true
+      }
+    ],
+    "realAppleHardware": false,
+    "realStudent": false
+  },
+  "summary": "看板自動測試 261 項通過。以虛構學生帳號在 Chrome 桌面與 WebKit 窄螢幕驗證首頁及功能表，涵蓋空白攔截、改名、重新整理、取消和恢復原名。桌面版使用隔離的 SQLite 資料。",
+  "preservation": "已從安裝檔解出封裝程式，比對 155 個來源檔案。隔離環境以測試資料從 v1.0.24 切換至 v1.0.25，沒有在教師電腦執行安裝或改寫正式資料。",
+  "limits": "瀏覽器尺寸測試不代表實體 iPad 或 Mac 驗收。學生真人跨裝置測試維持略過，ilovecoollin 測試維持停止。",
+  "publicReceipt": "https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.25-publication.json",
+  "packaged": {
+    "version": "1.0.25",
+    "packedSourcesMatch": 155,
+    "noCourseDataOrTlsPrivateKeys": true,
+    "noUpdateSigningPrivateKey": true,
+    "schoolDriveConfigurationMatched": true,
+    "schoolProjectId": "pcps-mypad",
+    "installer": {
+      "name": "MyPad-PCPS-Setup-1.0.25-x64.exe",
+      "bytes": 147704774,
+      "sha256": "5ef7e2cc1b9c875f3a585bed5ae42db44483f59eadb0d0fbfd80fdad4619ccfc"
+    },
+    "upgradeFrom": "1.0.24",
+    "syntheticIdentity": true,
+    "installedViaNsis": false
+  }
+}

@@ -35,11 +35,12 @@ export function nextPostChangeAt(board, now = Date.now()) {
   return Number.isFinite(next) ? next : null;
 }
 
-export function pollVersion(version, changeAt) {
-  return changeAt ? version + '@' + changeAt : version;
+export function pollVersion(version, changeAt, displayRevision) {
+  const key = changeAt ? version + '@' + changeAt : version;
+  return displayRevision ? key + '#' + displayRevision : key;
 }
 
-export function boardUnchanged(board, knownVersion) {
+export function boardUnchanged(board, knownVersion, displayRevision) {
   if (knownVersion == null) return false;
-  return knownVersion === pollVersion(board.version, nextPostChangeAt(board));
+  return knownVersion === pollVersion(board.version, nextPostChangeAt(board), displayRevision);
 }

@@ -91,6 +91,7 @@ export function setupMenu({
       teacher = !embed && board?.role === 'teacher';
     launcher.hidden = !identity;
     showAccountIdentity($('drawerAccountName'), $('drawerAccountEmail'), identity);
+    $('drawerDisplayName').hidden = !identity || embed || !!board?.studentView;
     $('drawerBoardActions').hidden = !board || embed;
     $('menuSettings').hidden = !teacher;
     $('ownerBar').hidden = !teacher;

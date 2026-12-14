@@ -348,6 +348,8 @@ export async function startServer({
         if (value?.joinError)
           fail("JOIN_CODE", "班級代碼不正確，請向老師確認。");
       }
+      if (value?.identity && ["finishLogin", "finishNtpcBrowserLogin", "resumeLogin"].includes(name))
+        value.identity = boards.accountProfile(value.identity);
       res.json({ ok: true, value });
     } catch (error) {
       errorReply(res, error);

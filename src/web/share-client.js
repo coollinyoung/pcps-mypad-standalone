@@ -639,7 +639,7 @@ export function setupSharing({ api, context, handle }) {
   function renderEmbed(board, mode) {
     $("loginPanel").hidden = true;
     $("joinPanel").hidden = true;
-    $("accountName").textContent = context().identity.name;
+    $("accountName").textContent = context().identity.displayName || context().identity.loginProfile?.name || context().identity.name;
     $("logoutButton").hidden = false;
     $("boardTitle").textContent = board.title;
     $("description").textContent = board.description;

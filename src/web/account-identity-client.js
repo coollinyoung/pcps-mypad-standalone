@@ -7,7 +7,7 @@
 // Show only the current signed-in user's identity; never a board owner's email.
 export function showAccountIdentity(nameElement, emailElement, identity, placeholder = '尚未登入') {
   const profile = identity?.loginProfile || identity;
-  nameElement.textContent = profile?.name || identity?.name || identity?.email || placeholder;
+  nameElement.textContent = identity?.displayName || profile?.name || identity?.name || identity?.email || placeholder;
   if (emailElement) {
     const google = identity?.googleDriveAccount;
     // 保留新北登入來源。Google 是選用的教材帳號，不以同名或信箱合併兩個 MyPad 身分。
@@ -16,4 +16,76 @@ export function showAccountIdentity(nameElement, emailElement, identity, placeho
       : profile?.email || (identity?.authProvider === 'ntpc' ? '新北教育帳號登入' : '');
     emailElement.hidden = !emailElement.textContent;
   }
+}
+
+// 兩個入口共用同一個表單。登入身分一旦切換，就丟棄尚未完成的回應。
+export function setupDisplayName({ document, context, api, apply, handle }) {
+  const byId = id => document.getElementById(id);
+  const dialog = byId('displayNameDialog'), input = byId('displayNameInput');
+  const form = byId('displayNameForm'), error = byId('displayNameError');
+  const save = byId('displayNameSave'), reset = byId('displayNameReset');
+  let owner = null, saving = false;
+  function problem(message) {
+    error.textContent = message;
+    error.hidden = !message;
+    input.setAttribute('aria-invalid', message ? 'true' : 'false');
+  }
+  function open() {
+    const { token, identity } = context();
+    if (!token || !identity || dialog.open) return;
+    owner = { token, sub: identity.sub };
+    const original = identity.loginProfile?.name || identity.name || '';
+    byId('registeredName').textContent = original;
+    input.value = identity.displayName || original;
+    reset.disabled = !identity.displayName;
+    problem('');
+    dialog.showModal();
+    input.focus();
+    input.select();
+  }
+  function busy(value) {
+    saving = input.disabled = save.disabled = value;
+    reset.disabled = value || !context().identity?.displayName;
+    save.textContent = value ? '儲存中…' : '儲存';
+  }
+  function close() {
+    owner = null;
+    busy(false);
+    if (dialog.open) dialog.close();
+    input.value = byId('registeredName').textContent = '';
+    problem('');
+  }
+  async function submit(value) {
+    const current = owner;
+    const active = () => current && owner === current && current.token === context().token &&
+      current.sub === context().identity?.sub;
+    if (saving || !active()) return;
+    if (value !== null && (!value.trim() || Array.from(value.normalize('NFC').trim().replace(/\s+/g, ' ')).length > 20)) {
+      problem('請輸入 1 至 20 個字，或選擇「恢復原名」。');
+      input.focus();
+      return;
+    }
+    problem('');
+    busy(true);
+    try {
+      const result = await api('setDisplayName', current.token, value);
+      if (!active()) return;
+      if (typeof result?.displayName !== 'string') throw Error('未取得更新結果，請重試。');
+      close();
+      apply(result.displayName);
+    } catch (e) {
+      if (!active()) return;
+      busy(false);
+      if (e.code === 'LOGIN_REQUIRED') { close(); handle(e); return; }
+      problem(e.message || '儲存失敗，請重試。');
+      input.focus();
+    }
+  }
+  byId('homeDisplayName').onclick = byId('drawerDisplayName').onclick = open;
+  form.onsubmit = event => { event.preventDefault(); submit(input.value); };
+  reset.onclick = () => submit(null);
+  byId('displayNameCancel').onclick = close;
+  dialog.oncancel = event => { event.preventDefault(); close(); };
+  input.oninput = () => problem('');
+  return { close };
 }

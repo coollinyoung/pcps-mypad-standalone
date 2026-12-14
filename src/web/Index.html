@@ -130,7 +130,7 @@
         <button id="homeSoftwareUpdate" class="secondary" type="button" hidden>軟體更新</button>
         <button id="homeAccountLinks" class="secondary" type="button">
           登入帳號資訊</button
-        ><button id="homeLogout" class="secondary" type="button">
+        ><button id="homeDisplayName" class="secondary" type="button">更改顯示名稱</button><button id="homeLogout" class="secondary" type="button">
           登出帳號
         </button>
         </div>
@@ -371,8 +371,23 @@
       <p class="hint">更新會保留課程、附件、登入設定與 HTTPS 憑證；安裝前自動備份，不在上課中強制重啟。</p>
       <div class="drawer-action-list"><button id="softwareUpdateOpen" type="button" disabled>開啟更新並檢查</button><a id="softwareUpdateDownload" target="_blank" rel="noopener noreferrer" hidden>下載安裝程式</a></div></div>
     </dialog>
-    <dialog
-      id="functionDrawer"
+    <dialog id="displayNameDialog" aria-labelledby="displayNameTitle">
+  <form id="displayNameForm">
+    <h2 id="displayNameTitle">更改顯示名稱</h2>
+    <p class="hint">登入姓名　<strong id="registeredName"></strong></p>
+    <label for="displayNameInput">顯示名稱</label>
+    <input id="displayNameInput" type="text" autocomplete="off" spellcheck="false" maxlength="80"
+      placeholder="輸入同學認得的名稱" aria-describedby="displayNameHelp displayNameError" />
+    <p id="displayNameHelp" class="hint">限 1 至 20 個字。這裡所有看板的新舊貼文、留言與回覆都會顯示此名稱。登入姓名和班級名冊不會更改。</p>
+    <p id="displayNameError" role="alert" hidden></p>
+    <div class="display-name-actions">
+      <button id="displayNameReset" class="secondary" type="button">恢復原名</button>
+      <button id="displayNameCancel" class="secondary" type="button">取消</button>
+      <button id="displayNameSave" type="submit">儲存</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="functionDrawer"
       class="function-drawer"
       aria-labelledby="drawerTitle"
     >
@@ -807,6 +822,7 @@
                   登出
                 </button>
               </div>
+              <button id="drawerDisplayName" class="secondary" type="button">更改顯示名稱</button>
               <button id="accountLinksButton" type="button" class="secondary">
                 登入帳號資訊
               </button>

@@ -99,6 +99,7 @@ export function shareSnapshot(board) {
     title: board.title,
     description: board.description,
     version: board.version,
+    ...(board.displayRevision ? { displayRevision: board.displayRevision } : {}),
     ...(board.serverNow ? { serverNow: board.serverNow, nextPostChangeAt: board.nextPostChangeAt } : {}),
     sections: (board.sections || []).map((s) => ({ id: s.id, name: s.name })),
     posts: (board.posts || [])

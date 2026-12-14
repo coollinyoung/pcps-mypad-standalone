@@ -250,7 +250,7 @@ export function setupTeacherHome({
       if (!canCreate && ['owned', 'shared', 'trash'].includes(filter)) filter = 'all';
       if (r.identity) onIdentity(r.identity);
       const identity = context().identity, profile = identity?.loginProfile || identity;
-      $('homeGreeting').textContent = '您好，' + (profile?.name || '歡迎回來');
+      $('homeGreeting').textContent = '您好，' + (context().identity?.displayName || profile?.name || '歡迎回來');
       $('homeEmail').textContent = identity?.googleDriveAccount?.email
         ? 'Google Drive：' + identity.googleDriveAccount.email + ' · 新北帳號登入'
         : profile?.email || '新北教育帳號登入';

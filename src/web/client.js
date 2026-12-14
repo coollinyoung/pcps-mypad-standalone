@@ -28,7 +28,7 @@ import { setupGroups } from "./groups-client.js";
 import { mayPostToSection } from "./group-access.js";
 import { setupCourseSharing } from "./course-client.js";
 import { setupTeacherCourse } from "./teacher-course-client.js";
-import { showAccountIdentity } from "./account-identity-client.js";
+import { showAccountIdentity, setupDisplayName } from "./account-identity-client.js";
 import { setupBlankBoards } from "./board-create-client.js";
 import { setupCoTeachers } from "./co-teachers-client.js";
 import { enabledFeature } from "./feature-settings.js";
@@ -573,6 +573,7 @@ function stopCamera() {
  * resetLogin — 登出／登入過期時停止排程、關閉功能視窗並清除身分與媒體快取。已在途的請求還可能回來，因此其他回呼仍需做身分檢查。
  */
 function resetLogin() {
+  displayNameUI.close();
   boardMap.detach(true);
   pinEditor.close();
   state.renderedVersion = null;
@@ -784,7 +785,7 @@ async function readLatestBoard() {
     preview = viewAccess.active,
     knownVersion =
       state.boardIdentity === identity
-      ? pollVersion(state.board?.version, state.board?.nextPostChangeAt)
+      ? pollVersion(state.board?.version, state.board?.nextPostChangeAt, state.board?.displayRevision)
       : undefined;
   const current = () =>
     !homeUI.active &&
@@ -807,7 +808,12 @@ async function readLatestBoard() {
         b.version < state.board?.version
       )
         return;
-      if (b.nextPostChangeAt !== state.board?.nextPostChangeAt) state.renderedVersion = null;
+      if (b.nextPostChangeAt !== state.board?.nextPostChangeAt ||
+          b.displayRevision !== state.board?.displayRevision) state.renderedVersion = null;
+      if (typeof b.myDisplayName === 'string' && b.myDisplayName !== (state.identity.displayName || '')) {
+        state.identity.displayName = b.myDisplayName;
+        remember();
+      }
       state.board = b;
       postClock.receive(b);
       state.boardIdentity = identity;
@@ -2868,7 +2874,7 @@ const teacherDriveUI = setupTeacherDrive({
     menuUI.sync();
     if (homeUI.active) {
       const profile = identity.loginProfile || identity;
-      $("homeGreeting").textContent = "您好，" + (profile.name || "歡迎回來");
+      $("homeGreeting").textContent = "您好，" + (identity.displayName || profile.name || "歡迎回來");
       $("homeEmail").textContent = identity.googleDriveAccount
         ? "Google Drive：" +
           identity.googleDriveAccount.email +
@@ -2940,6 +2946,22 @@ const loginUI = setupLogin({
   },
   tell,
   handle,
+});
+const displayNameUI = setupDisplayName({
+  document, context: () => state, api, handle,
+  apply(displayName) {
+    state.identity.displayName = displayName;
+    remember();
+    syncAccount();
+    $('homeGreeting').textContent = '您好，' + (displayName || state.identity.loginProfile?.name || state.identity.name);
+    if (!homeUI.active) {
+      // 讓較早發出的輪詢失效；下一次讀取直接取得新的作者投影。
+      state.refreshId++;
+      state.boardIdentity = null;
+      menuUI.sync();
+      refresh();
+    }
+  },
 });
 setupFullscreen({ tell });
 if (hostedStorage)

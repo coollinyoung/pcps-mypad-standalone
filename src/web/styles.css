@@ -6982,3 +6982,40 @@ body:not(.teacher-home):has(> #board[data-layout="map"]:not([hidden])) {
   .composer-foot { gap: 10px; }
   .composer .compact-field select { max-width: min(45vw, 220px); }
 }
+
+/* 顯示名稱視窗也可從首頁開啟，不依賴看板或教師權限。 */
+#displayNameDialog {
+  width: min(420px, calc(100vw - 28px));
+  max-height: 90vh;
+  max-height: 90dvh;
+  margin: auto;
+  padding: clamp(16px, 4vw, 26px);
+  border: 1px solid #dbe4ed;
+  border-radius: 18px;
+  background: #fff;
+  color: #192f46;
+  box-shadow: 0 12px 60px #142f4930;
+  overflow: auto;
+  box-sizing: border-box;
+}
+#displayNameForm { display: grid; gap: 10px; text-align: start; }
+#displayNameForm h2 { margin: 0; font-size: 1.3rem; }
+#displayNameForm label { margin-top: 6px; font-weight: 700; }
+#displayNameInput {
+  width: 100%; min-width: 0; padding: 12px; font-size: max(16px, 1rem);
+  color: #192f46; background: #fff; border: 1px solid #aebed0;
+  border-radius: 10px; box-sizing: border-box;
+}
+#displayNameInput:focus { outline: 2px solid #2267a6; outline-offset: 2px; }
+#displayNameForm p { margin: 0; line-height: 1.6; overflow-wrap: anywhere; }
+#displayNameForm .hint { color: #526478; }
+#displayNameForm #displayNameError { color: #b22b31; }
+.display-name-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; justify-content: flex-end; }
+.display-name-actions button { min-height: 44px; padding: 8px 14px; white-space: nowrap; }
+#displayNameReset { margin-inline-end: auto; }
+#drawerDisplayName { width: 100%; min-height: 44px; }
+#homeGreeting, #drawerAccountName, #accountName { overflow-wrap: anywhere; }
+@media (max-width: 380px) {
+  #displayNameReset { flex: 1 0 100%; }
+  .display-name-actions button { flex: 1; }
+}

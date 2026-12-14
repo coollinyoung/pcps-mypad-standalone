@@ -1473,7 +1473,7 @@ export function publicStudentBoard(b, identity) {
   requireStudentPreview(b, identity);
   // No actual student is impersonated, and teacher-owned unpublished material
   // must not appear through the usual author's visibility exception.
-  return { ...boardView(b, { sub: null }, false), studentView: true };
+  return { ...boardView(b, { sub: null, displayNames: identity.displayNames }, false), studentView: true };
 }
 /**
  * boardView — 完整資料到公開 DTO 的轉換點。學生只看已發布及自己的貼文；回收區只包含自己的內容；附件與互動透過各自的公開轉換函式。
@@ -1482,6 +1482,8 @@ function boardView(board, identity, owner) {
   const now = Date.now();
   const b = displayedBoard(board, owner, now);
   return {
+    ...(identity.displayNames ? { displayRevision: identity.displayNames.revision,
+      ...(identity.sub ? { myDisplayName: identity.displayNames.get(identity.sub) } : {}) } : {}),
     ...(owner ? {
       sectionVisibility: board.sections.map((s) => ({
         id: s.id, name: s.name, hidden: s.hidden === true,
@@ -1546,7 +1548,7 @@ function boardView(board, identity, owner) {
         pinned: p.pinned === true,
         recommended: p.recommended === true,
         highlightRevision: highlightRevision(p),
-        authorName: p.authorName,
+        authorName: identity.displayNames?.get(p.authorSub) || p.authorName,
         copiedFromName: p.copiedFromName || null,
         status: p.status,
         createdAt: p.createdAt,
@@ -1600,7 +1602,7 @@ export function publicResponses(b, p, identity) {
     id: c.id,
     parentId: c.parentId || null,
     body: c.body,
-    authorName: c.authorName,
+    authorName: identity.displayNames?.get(c.authorSub) || c.authorName,
     createdAt: c.createdAt,
     updatedAt: c.updatedAt || null,
     revision: c.revision || 1,
@@ -1818,4 +1820,36 @@ export function restoreComment(b, identity, input, now) {
  */
 export function updateComment(b, identity, input, now) {
   return commentMutation(b, identity, input, now, "edit");
+}
+
+// 顯示名稱只用來顯示作者。登入姓名、名冊、權限與原始作品都沿用驗證身分。
+export function normalizeDisplayName(value) {
+  if (value === null) return ''; // 只有明確的「恢復原名」才會清除名稱。
+  if (typeof value !== 'string' || value.length > 128 ||
+      /[\u0000-\u001f\u007f-\u009f\u061c\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff<>]/.test(value))
+    fail('INVALID_INPUT', '顯示名稱含有不支援的符號或換行。');
+  const text = value.normalize('NFC').trim().replace(/\s+/g, ' ');
+  if (!text || Array.from(text).length > 20)
+    fail('INVALID_INPUT', '請輸入 1 至 20 個字，或選擇「恢復原名」。');
+  return text;
+}
+
+// 只在本次伺服器請求中提供查詢。不可序列化整份對照表或寫進看板成員。
+export function withDisplayNames(identity, revision, lookup) {
+  if (!revision) return identity;
+  const user = { ...identity }, memo = new Map();
+  Object.defineProperty(user, 'displayNames', { value: {
+    revision,
+    get(sub) {
+      if (!sub) return '';
+      if (!memo.has(sub)) memo.set(sub, lookup(sub) || '');
+      return memo.get(sub);
+    },
+  } });
+  return user;
+}
+
+export function accountProfile(identity) {
+  const displayName = identity.displayNames?.get(identity.sub);
+  return displayName ? { ...identity, displayName } : { ...identity };
 }
