@@ -1,6 +1,6 @@
 # 教師 Google Drive 教材與 ZIP 備份
 
-適用 板橋國小 MyPad v1.0.20（2026-12-14）。[Google Drive 操作說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/TEACHER-GOOGLE-DRIVE.md) · [霧藍版第 28–29 頁](https://coollinyoung.github.io/pcps-mypad-standalone/installation/blue.html#28) · [墨綠版第 28–29 頁](https://coollinyoung.github.io/pcps-mypad-standalone/installation/forest.html#28)
+適用 板橋國小 MyPad v1.0.21（2026-12-14）。[Google Drive 操作說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/TEACHER-GOOGLE-DRIVE.md) · [霧藍版第 28–29 頁](https://coollinyoung.github.io/pcps-mypad-standalone/installation/blue.html#28) · [墨綠版第 28–29 頁](https://coollinyoung.github.io/pcps-mypad-standalone/installation/forest.html#28)
 
 以下為歷史驗收，與本次模擬授權測試分開記錄。2026-12-10 適用板橋國小版 v1.0.0。校方專案已完成教師真人授權、Google 文件轉 PDF、一般 PDF 匯入及 Drive ZIP 備份下載還原驗收，詳見 [VALIDATION](VALIDATION.md)。
 
