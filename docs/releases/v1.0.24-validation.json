@@ -1,0 +1,47 @@
+{
+  "version": "1.0.24",
+  "documentationRevision": 1,
+  "date": "2026-12-14",
+  "feature": "看板工具的圖示與文字對齊",
+  "testsPassed": 258,
+  "layout": {
+    "engines": [
+      "Chromium",
+      "WebKit"
+    ],
+    "renderedCases": 12,
+    "widths": [
+      1440,
+      820,
+      390,
+      320
+    ],
+    "fontPercent": [
+      100,
+      150,
+      200
+    ],
+    "realAppleHardware": false,
+    "realStudent": false
+  },
+  "summary": "看板自動測試 258 項通過。以 Chromium 與 WebKit 進行 12 組版面檢查，涵蓋 320 至 1440 像素、150% 及 200% 字級。九個按鈕同欄對齊、無溢出，隱藏按鈕不佔位。角色與隱藏欄數變動後仍保留圖示。",
+  "preservation": "已從安裝檔解出封裝程式，比對 155 個來源檔案。隔離環境以測試資料從 v1.0.23 切換至 v1.0.24，沒有在教師電腦執行安裝或改寫正式資料。",
+  "limits": "瀏覽器尺寸測試不代表實體 iPad 或 Mac 驗收。學生真人跨裝置測試維持略過，ilovecoollin 測試維持停止。",
+  "publicReceipt": "https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.24-publication.json",
+  "packaged": {
+    "version": "1.0.24",
+    "packedSourcesMatch": 155,
+    "noCourseDataOrTlsPrivateKeys": true,
+    "noUpdateSigningPrivateKey": true,
+    "schoolDriveConfigurationMatched": true,
+    "schoolProjectId": "pcps-mypad",
+    "installer": {
+      "name": "MyPad-PCPS-Setup-1.0.24-x64.exe",
+      "bytes": 147702137,
+      "sha256": "38f1e28bc9381f4a0ef2e30ace9b0c4d27bfa48ba31d16e5b72cb8d0e398d498"
+    },
+    "upgradeFrom": "1.0.23",
+    "syntheticIdentity": true,
+    "installedViaNsis": false
+  }
+}

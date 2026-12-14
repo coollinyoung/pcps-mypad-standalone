@@ -441,21 +441,41 @@
               <h3>看板工具</h3>
               <div class="drawer-action-grid">
                 <button id="shareButton" type="button" hidden>
-                  <span aria-hidden="true">↗</span>分享與匯出</button
-                ><button id="menuNewBoard" type="button" hidden>
-                  <span aria-hidden="true">＋</span>新增空白看板</button
-                ><button id="menuNewPost" type="button">
-                  <span aria-hidden="true">＋</span>新增貼文</button
-                ><button id="peerReviewButton" type="button" hidden>
-                  指定同儕互評</button
-                ><button id="wordCloudButton" type="button">
-                  <span aria-hidden="true">☁</span>文字雲活動</button
-                ><button id="aiAssistantButton" type="button" hidden><span aria-hidden="true">✦</span>AI 助教</button><button id="lotteryButton" type="button" hidden>
-                  <span aria-hidden="true">✦</span>老師抽籤</button
-                ><button id="menuAddSection" type="button" hidden>
-                  <span aria-hidden="true">▥</span>增加欄位
+                  <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M13 5h6v6M19 5 9 15M10 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3"/></svg>
+                  <span>分享與匯出</span>
                 </button>
-                <button id="sectionVisibilityButton" type="button" hidden>欄位顯示設定</button>
+                <button id="menuNewBoard" type="button" hidden>
+                  <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM8 12h8M12 8v8"/></svg>
+                  <span>新增空白看板</span>
+                </button>
+                <button id="menuNewPost" type="button">
+                  <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M14 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M10 14l1-4 7-7 3 3-7 7-4 1Z"/></svg>
+                  <span>新增貼文</span>
+                </button>
+                <button id="peerReviewButton" type="button" hidden>
+                  <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M3 5h13v10H8l-4 3v-3H3ZM8 10l1.6 1.6L13 8M16 9h5v10h-1v2l-4-2h-5"/></svg>
+                  <span id="peerReviewButtonLabel">指定同儕互評</span>
+                </button>
+                <button id="wordCloudButton" type="button">
+                  <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M7 18a4.7 4.7 0 0 1-.9-9.3A6 6 0 0 1 17.7 10a4 4 0 1 1 .3 8H7Z"/></svg>
+                  <span>文字雲活動</span>
+                </button>
+                <button id="aiAssistantButton" type="button" hidden>
+                  <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M10 5c.8 5.6 2.4 7.2 8 8-5.6.8-7.2 2.4-8 8-.8-5.6-2.4-7.2-8-8 5.6-.8 7.2-2.4 8-8ZM19 2v6M16 5h6"/></svg>
+                  <span>AI 助教</span>
+                </button>
+                <button id="lotteryButton" type="button" hidden>
+                  <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1ZM8 8h.2M12 12h.2M16 16h.2"/></svg>
+                  <span>老師抽籤</span>
+                </button>
+                <button id="menuAddSection" type="button" hidden>
+                  <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M9 4H4v16h5ZM14 4H9v16h5ZM19 9v6M16 12h6"/></svg>
+                  <span>增加欄位</span>
+                </button>
+                <button id="sectionVisibilityButton" type="button" hidden>
+                  <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg>
+                  <span id="sectionVisibilityButtonLabel">欄位顯示設定</span>
+                </button>
               </div>
               <label class="field drawer-jump"
                 >前往欄位<select

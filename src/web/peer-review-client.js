@@ -441,7 +441,7 @@ export function setupPeerReview({ api, context, id, store, apply, handle, openPo
   }
   function sync() {
     $('peerReviewButton').hidden = !allowed() || !!document.body.dataset.embed;
-    $('peerReviewButton').textContent = teacher() ? '指定同儕互評' : '我的互評與回饋';
+    $('peerReviewButtonLabel').textContent = teacher() ? '指定同儕互評' : '我的互評與回饋';
     if (!allowed()) {
       if (dialog.open) reset();
       return;

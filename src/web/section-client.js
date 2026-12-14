@@ -151,7 +151,7 @@ export function setupSections({ context, api, id, apply, refresh, render, tell, 
     const hidden = teacher() ? allSections().filter((s) => s.hidden).length : 0;
     button.hidden = !teacher();
     button.disabled = busy;
-    button.textContent = '欄位顯示設定' + (hidden ? '（隱藏 ' + hidden + ' 欄）' : '');
+    $('sectionVisibilityButtonLabel').textContent = '欄位顯示設定' + (hidden ? '（隱藏 ' + hidden + ' 欄）' : '');
     if (!teacher() && edit?.action === 'visibility') {
       dialog.close();
       edit = null;
