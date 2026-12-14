@@ -1,5 +1,9 @@
 # 板橋國小 MyPad
 
+**[三版本最終交付清單](docs/FINAL-DELIVERY-ALL.md)** · [一鍵複製與列印](https://coollinyoung.github.io/pcps-mypad-standalone/delivery/) · [純文字版](https://coollinyoung.github.io/pcps-mypad-standalone/delivery/MyPad-20261214.txt)
+
+2026-12-14 收錄雲端版 v0.2.91（工具 0.1.22）、本機版 v1.0.39 與板橋國小版 v1.0.21 的安裝程式、部署包、離線教材、雙配色簡報及 AI 教學與交接文件。
+
 ## 留言網址與縮圖
 
 前一版 v1.0.20 已支援留言網址與縮圖，但管理視窗和更新提示會顯示 1.0.19。本次修正後兩處均顯示 1.0.21。可直接檢查更新或覆蓋安裝，無須解除安裝。
@@ -105,7 +109,7 @@
 - [資訊組派送](docs/SCHOOL-DEPLOYMENT.md)／[課程 ZIP 轉移](docs/TEACHER-COURSE-TRANSFER.md)
 - [教師 Drive](docs/TEACHER-GOOGLE-DRIVE.md)／[課程簡報與課後下載](docs/COURSE-PRESENTATIONS.md)
 - [本版驗證](docs/releases/v1.0.21-validation.json)／[歷史驗收與限制](docs/VALIDATION.md)
-- ／
+- [驗收紀錄](docs/VALIDATION.md)／[完整 測試學生操作](docs/TEST-STUDENTS.md)
 
 一般安裝、同版重裝與更新保留課程、附件、登入設定及 HTTPS 憑證；更新前自動備份，備份失敗停止更新，不在上課中強制重啟。只有明確重設或解除安裝才清除本產品內部資料；外部 ZIP／Drive 備份不刪除。
 

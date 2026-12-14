@@ -1,0 +1,226 @@
+﻿MyPad 三版本最終交付清單｜文件修訂 2  |  2026.12.16
+
+GitHub 三版交付總表
+https://github.com/coollinyoung/mypad/blob/main/docs/FINAL-DELIVERY-ALL.md
+
+在「測試學生分組」將 12 人分組，再選學生試用。練習只保留在本分頁。
+在學生總表可移除或還原學生。移除保留帳號及作品，還原後請重新分組。
+
+請更新雲端版的原部署，保留網址與資料。單機版請用原 Windows 帳號更新同一產品，勿解除安裝或混裝。
+
+請解壓縮完整離線包。雲端版開啟 START.html，兩個單機版開啟 index.html。線上簡報會隨網站更新。
+
+從「看板工具」開啟「AI 助教」，可預覽欄位和貼文。看板擁有者可在「API 串接」取得網址及金鑰。請勿分享金鑰。
+
+━━━━━━━━━━━━━━━━━━━━━━━━
+Google 雲端版  v0.2.99  ·  工具 0.1.31  ·  文件修訂 2
+一般教師用 Windows 工具安裝及更新。手動部署包供熟悉 Google Apps Script 的教師使用。
+解壓縮後開啟 START.html，內含雙配色簡報，各 109 頁。
+
+【安裝與部署】
+Windows 雲端工具（EXE）
+https://github.com/coollinyoung/mypad/releases/download/cloud-installer-v0.1.31/MyPad-Cloud-Installer-0.1.31-x64.exe
+
+教師手動部署包（ZIP）
+https://github.com/coollinyoung/mypad/releases/download/v0.2.99/MyPad-v0.2.99.zip
+
+安裝教學
+https://coollinyoung.github.io/mypad/cloud-installer/
+
+【教材與簡報】
+完整離線包（文件修訂 2）
+https://github.com/coollinyoung/mypad/releases/download/v0.2.99/MyPad-Workshop-v0.2.99-docs-r2.zip
+
+藍白簡報（線上版）
+https://coollinyoung.github.io/mypad/workshop/MyPad-workshop-blue.html
+
+墨綠簡報（線上版）
+https://coollinyoung.github.io/mypad/workshop/MyPad-workshop-green.html
+
+藍白簡報 HTML
+https://github.com/coollinyoung/mypad/releases/download/cloud-installer-v0.1.31/MyPad-workshop-blue.html
+
+墨綠簡報 HTML
+https://github.com/coollinyoung/mypad/releases/download/cloud-installer-v0.1.31/MyPad-workshop-green.html
+
+【操作說明】
+名單與分組
+https://github.com/coollinyoung/mypad/blob/main/docs/TEST-STUDENTS.md
+
+AI 助教教學
+https://github.com/coollinyoung/mypad/blob/main/docs/AI-ASSISTANT.md
+
+API 串接
+https://github.com/coollinyoung/mypad/blob/main/docs/AI-ASSISTANT.md#我要讓外部工具直接送稿
+
+AI 示範 P.102
+https://coollinyoung.github.io/mypad/workshop/MyPad-workshop-blue.html#slide-102
+
+Safari 上課說明
+https://github.com/coollinyoung/mypad/blob/main/docs/SAFARI.md
+
+教師刪除與還原
+https://github.com/coollinyoung/mypad/blob/main/docs/TEACHER-DELETION.md
+
+【教學說明】
+測試學生操作
+https://github.com/coollinyoung/mypad/blob/main/docs/TEST-STUDENTS.md
+
+操作驗收紀錄
+https://github.com/coollinyoung/mypad/blob/main/docs/VALIDATION.md
+
+GitHub 專案
+https://github.com/coollinyoung/mypad
+
+【檔案核對】
+離線包 SHA-256
+https://github.com/coollinyoung/mypad/releases/download/v0.2.99/MyPad-Workshop-v0.2.99-docs-r2.zip.sha256
+
+公開下載驗收
+https://github.com/coollinyoung/mypad/blob/main/docs/releases/v0.2.99-docs-r1-publication.json
+
+本版交付清單
+https://github.com/coollinyoung/mypad/blob/main/docs/FINAL-DELIVERY.md
+
+━━━━━━━━━━━━━━━━━━━━━━━━
+Windows 本機版  v1.0.47  ·  文件修訂 2
+教師用新北教育帳號登入，資料存在授課電腦。資訊組可用派送包統一安裝。
+解壓縮後開啟 index.html，內含雙配色簡報，各 50 頁。
+
+【安裝與部署】
+Windows 安裝程式（EXE）
+https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.47/MyPad-Standalone-Setup-1.0.47-x64.exe
+
+資訊組派送包（ZIP）
+https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.47/MyPad-NTPC-IT-Deployment-1.0.47.docs.2.zip
+
+安裝教學
+https://coollinyoung.github.io/mypad-standalone/
+
+【教材與簡報】
+完整離線包（文件修訂 2）
+https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.47/MyPad-Standalone-Guide-1.0.47.docs.2.zip
+
+霧藍簡報（線上版）
+https://coollinyoung.github.io/mypad-standalone/installation/blue.html
+
+墨綠簡報（線上版）
+https://coollinyoung.github.io/mypad-standalone/installation/forest.html
+
+霧藍簡報 ZIP
+https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.47/MyPad-Install-Slides-Blue-1.0.47.zip
+
+墨綠簡報 ZIP
+https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.47/MyPad-Install-Slides-Forest-1.0.47.zip
+
+【操作說明】
+名單與分組
+https://github.com/coollinyoung/mypad-standalone/blob/main/docs/TEST-STUDENTS.md
+
+AI 助教教學
+https://github.com/coollinyoung/mypad-standalone/blob/main/docs/AI-ASSISTANT.md
+
+API 串接
+https://github.com/coollinyoung/mypad-standalone/blob/main/docs/AI-ASSISTANT.md#我要讓外部工具直接送稿
+
+AI 示範 P.45
+https://coollinyoung.github.io/mypad-standalone/installation/blue.html#45
+
+Safari 上課說明
+https://github.com/coollinyoung/mypad-standalone/blob/main/docs/SAFARI.md
+
+教師刪除與還原
+https://github.com/coollinyoung/mypad-standalone/blob/main/docs/TEACHER-DELETION.md
+
+【教學說明】
+測試學生操作
+https://github.com/coollinyoung/mypad-standalone/blob/main/docs/TEST-STUDENTS.md
+
+操作驗收紀錄
+https://github.com/coollinyoung/mypad-standalone/blob/main/docs/VALIDATION.md
+
+GitHub 專案
+https://github.com/coollinyoung/mypad-standalone
+
+【檔案核對】
+離線包 SHA-256
+https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.47/MyPad-Standalone-Guide-1.0.47.docs.2.sha256.txt
+
+公開下載驗收
+https://github.com/coollinyoung/mypad-standalone/blob/main/docs/releases/v1.0.47-publication.json
+
+本版交付清單
+https://github.com/coollinyoung/mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.47.md
+
+━━━━━━━━━━━━━━━━━━━━━━━━
+板橋國小版  v1.0.29  ·  文件修訂 2
+板橋國小專用，沿用校方 Google Drive 設定。請選用 PCPS 安裝程式或派送包。
+解壓縮後開啟 index.html，內含雙配色簡報，各 50 頁。
+
+【安裝與部署】
+Windows 安裝程式（EXE）
+https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.29/MyPad-PCPS-Setup-1.0.29-x64.exe
+
+資訊組派送包（ZIP）
+https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.29/MyPad-PCPS-IT-Deployment-1.0.29.docs.2.zip
+
+安裝教學
+https://coollinyoung.github.io/pcps-mypad-standalone/
+
+【教材與簡報】
+完整離線包（文件修訂 2）
+https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.29/MyPad-PCPS-Guide-1.0.29.docs.2.zip
+
+霧藍簡報（線上版）
+https://coollinyoung.github.io/pcps-mypad-standalone/installation/blue.html
+
+墨綠簡報（線上版）
+https://coollinyoung.github.io/pcps-mypad-standalone/installation/forest.html
+
+霧藍簡報 ZIP
+https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.29/MyPad-PCPS-Install-Slides-Blue-1.0.29.zip
+
+墨綠簡報 ZIP
+https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.29/MyPad-PCPS-Install-Slides-Forest-1.0.29.zip
+
+【操作說明】
+名單與分組
+https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/TEST-STUDENTS.md
+
+AI 助教教學
+https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/AI-ASSISTANT.md
+
+API 串接
+https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/AI-ASSISTANT.md#我要讓外部工具直接送稿
+
+AI 示範 P.45
+https://coollinyoung.github.io/pcps-mypad-standalone/installation/blue.html#45
+
+Safari 上課說明
+https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/SAFARI.md
+
+教師刪除與還原
+https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/TEACHER-DELETION.md
+
+【教學說明】
+測試學生操作
+https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/TEST-STUDENTS.md
+
+操作驗收紀錄
+https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/VALIDATION.md
+
+GitHub 專案
+https://github.com/coollinyoung/pcps-mypad-standalone
+
+【檔案核對】
+離線包 SHA-256
+https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.29/MyPad-PCPS-Guide-1.0.29.docs.2.sha256.txt
+
+公開下載驗收
+https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.29-publication.json
+
+本版交付清單
+https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.29.md
+
+MyPad由板橋國小 楊凱文製作
+Email:coollinyoung@gmail.com
