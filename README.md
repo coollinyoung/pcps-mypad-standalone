@@ -1,8 +1,8 @@
 # 板橋國小 MyPad
 
-**[三版本最終交付清單](docs/FINAL-DELIVERY-ALL.md)** · [一鍵複製與列印](https://coollinyoung.github.io/pcps-mypad-standalone/delivery/) · [PDF 列印版](https://coollinyoung.github.io/pcps-mypad-standalone/delivery/MyPad-20261214.pdf) · [HTML 網頁版](https://coollinyoung.github.io/pcps-mypad-standalone/delivery/MyPad-20261214.html) · [TXT 純文字版](https://coollinyoung.github.io/pcps-mypad-standalone/delivery/MyPad-20261214.txt)
+**[三版本最終交付清單](docs/FINAL-DELIVERY-ALL.md)** · [一鍵複製與列印](https://coollinyoung.github.io/pcps-mypad-standalone/delivery/) · [PDF 列印版](https://coollinyoung.github.io/pcps-mypad-standalone/delivery/MyPad-20261214.pdf) · [HTML 網頁版](https://coollinyoung.github.io/pcps-mypad-standalone/delivery/MyPad-20261214.html) · [TXT 純文字版](https://coollinyoung.github.io/pcps-mypad-standalone/delivery/MyPad-20261214.txt) · [ZIP 三檔合集](https://coollinyoung.github.io/pcps-mypad-standalone/delivery/MyPad-20261214.zip) · [更改顯示名稱操作說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.25.md)
 
-2026-12-14 收錄雲端版 v0.2.95（工具 0.1.26，文件修訂 2）、本機版 v1.0.43 與板橋國小版 v1.0.25（文件修訂 2）。
+2026-12-14 收錄雲端版 v0.2.95（工具 0.1.26）、本機版 v1.0.43 與板橋國小版 v1.0.25，三版均為文件修訂 2。ZIP 內含清單的 PDF、HTML 及 TXT。
 
 ## v1.0.25｜自訂帳號顯示名稱
 
