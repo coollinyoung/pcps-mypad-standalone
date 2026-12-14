@@ -1,12 +1,12 @@
 # 板橋國小 MyPad 驗收紀錄
 
-## 板橋國小 MyPad v1.0.25 · 文件修訂 2｜2026-12-14
+## 板橋國小 MyPad v1.0.25 · 文件修訂 3｜2026-12-14
 
 
 
 ### 自訂帳號顯示名稱
 
-[Safari 上課說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/SAFARI.md) · [安裝程式](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.25/MyPad-PCPS-Setup-1.0.25-x64.exe) · [完整離線說明包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.25/MyPad-PCPS-Guide-1.0.25.docs.2.zip) · [本版交付清單](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.25.md) · [三版本最終交付清單](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-ALL.md) · [公開下載與更新驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.25-publication.json)
+[Safari 上課說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/SAFARI.md) · [安裝程式](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.25/MyPad-PCPS-Setup-1.0.25-x64.exe) · [完整離線說明包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.25/MyPad-PCPS-Guide-1.0.25.docs.3.zip) · [本版交付清單](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.25.md) · [三版本最終交付清單](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-ALL.md) · [公開下載與更新驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.25-publication.json)
 
 在「我的看板」或「功能表」→「我的帳號」選「更改顯示名稱」，輸入 1 至 20 個字後按「儲存」。選「恢復原名」可改回登入姓名。
 
@@ -14,9 +14,41 @@
 
 用「軟體更新」檢查並下載，下課後按「結束授課並更新」。舊版可用同一 Windows 帳號覆蓋安裝。保留課程、附件、登入設定與 HTTPS 憑證，不要先解除安裝或重設。
 
-文件修訂 2 補齊顯示名稱操作、身分與權限規則，以及正式發布後的公開下載驗收結果。程式、安裝檔、部署包與更新通道維持原版，已更新的教師無須重新安裝。
+文件修訂 3 同步三版本驗收紀錄、更改顯示名稱說明、四種格式的最終交付清單及公開下載驗收紀錄。軟體版本、安裝檔、部署包與更新通道不變，已更新的教師無須重新安裝。
 
-[完整離線包（文件修訂 2）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.25/MyPad-PCPS-Guide-1.0.25.docs.2.zip) · [獨立 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.25/MyPad-PCPS-Guide-1.0.25.docs.2.sha256.txt) · [正式程式發布後驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.25-publication.json) · [文件修訂 2 驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.25-docs-2-publication.json)
+[完整離線包（文件修訂 3）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.25/MyPad-PCPS-Guide-1.0.25.docs.3.zip) · [獨立 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.25/MyPad-PCPS-Guide-1.0.25.docs.3.sha256.txt) · [正式程式發布後驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.25-publication.json) · [文件修訂 3 驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.25-docs-3-publication.json)
+
+### 三版本最終交付清單與離線包
+
+[雲端版清單首頁](https://coollinyoung.github.io/mypad/delivery/) · [PDF 列印版](https://coollinyoung.github.io/mypad/delivery/MyPad-20261214.pdf) · [HTML 互動版](https://coollinyoung.github.io/mypad/delivery/MyPad-20261214.html) · [TXT 純文字版](https://coollinyoung.github.io/mypad/delivery/MyPad-20261214.txt) · [ZIP 三檔合集](https://coollinyoung.github.io/mypad/delivery/MyPad-20261214.zip)
+
+[雲端版 v0.2.95（Windows 工具 0.1.26） 完整離線包](https://github.com/coollinyoung/mypad/releases/download/v0.2.95/MyPad-Workshop-v0.2.95-docs-r3.zip) · [SHA-256](https://github.com/coollinyoung/mypad/releases/download/v0.2.95/MyPad-Workshop-v0.2.95-docs-r3.zip.sha256) · [程式驗收](https://github.com/coollinyoung/mypad/blob/main/docs/releases/v0.2.95-docs-r1-publication.json) · [文件修訂 3 驗收](https://github.com/coollinyoung/mypad/blob/main/docs/releases/v0.2.95-docs-r3-publication.json)
+
+[本機版清單首頁](https://coollinyoung.github.io/mypad-standalone/delivery/) · [PDF 列印版](https://coollinyoung.github.io/mypad-standalone/delivery/MyPad-20261214.pdf) · [HTML 互動版](https://coollinyoung.github.io/mypad-standalone/delivery/MyPad-20261214.html) · [TXT 純文字版](https://coollinyoung.github.io/mypad-standalone/delivery/MyPad-20261214.txt) · [ZIP 三檔合集](https://coollinyoung.github.io/mypad-standalone/delivery/MyPad-20261214.zip)
+
+[本機版 v1.0.43 完整離線包](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.43/MyPad-Standalone-Guide-1.0.43.docs.3.zip) · [SHA-256](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.43/MyPad-Standalone-Guide-1.0.43.docs.3.sha256.txt) · [程式驗收](https://github.com/coollinyoung/mypad-standalone/blob/main/docs/releases/v1.0.43-publication.json) · [文件修訂 3 驗收](https://github.com/coollinyoung/mypad-standalone/blob/main/docs/releases/v1.0.43-docs-3-publication.json)
+
+[板橋國小版清單首頁](https://coollinyoung.github.io/pcps-mypad-standalone/delivery/) · [PDF 列印版](https://coollinyoung.github.io/pcps-mypad-standalone/delivery/MyPad-20261214.pdf) · [HTML 互動版](https://coollinyoung.github.io/pcps-mypad-standalone/delivery/MyPad-20261214.html) · [TXT 純文字版](https://coollinyoung.github.io/pcps-mypad-standalone/delivery/MyPad-20261214.txt) · [ZIP 三檔合集](https://coollinyoung.github.io/pcps-mypad-standalone/delivery/MyPad-20261214.zip)
+
+[板橋國小版 v1.0.25 完整離線包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.25/MyPad-PCPS-Guide-1.0.25.docs.3.zip) · [SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.25/MyPad-PCPS-Guide-1.0.25.docs.3.sha256.txt) · [程式驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.25-publication.json) · [文件修訂 3 驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.25-docs-3-publication.json)
+
+清單 ZIP 只含 PDF、HTML、TXT 三檔。完整離線包請選擇對應版本，解壓縮後開啟 index.html。
+
+### 歷次公開下載驗收
+
+原始程式發布時，雲端版下載 19 個附件並核對 43 項公開內容，本機版與板橋國小版各下載 7 個附件並核對 37 項公開內容。共 33 個附件及 117 項公開網頁、文件與原始碼。附件大小與 SHA-256 均相符。
+
+板橋國小版文件修訂 2 通過 63 項公開回讀，另核對 2 個 ZIP 或校驗檔下載項目。原離線包有 199 個項目。 [文件修訂 2 回執](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.25-docs-2-publication.json)
+
+本版當時的離線包 SHA-256 為 `2ae3dfc9b7b7aa38640a2beaf22830005b171791be14a40732579775a03d78a8`。
+
+本版後續補登交付清單的提交為 `056aeb75f3ef45f4e97279fd7f89aaa0395bc281`，核對 11 個 GitHub 檔案和 7 個網站網址，含 4 個下載。
+
+三版文件修訂 2 共通過 199 項公開回讀，另有 8 個離線包及校驗檔下載項目。之後補登四種格式的清單時，核對了 35 個 GitHub 檔案及 21 個 GitHub Pages 網址，其中包含 12 個清單下載。三站同格式檔案的 SHA-256 一致，合集內三個檔案與單獨下載的檔案相符。
+
+文件修訂 3 把四種格式的清單一併收進完整離線包，修訂 2 保留供歷史比對。各次驗收分開記錄，不能用舊包的雜湊核對新包。新包的 SHA-256 與發布後公開回讀紀錄另存於包外。
+
+這次同步只更新文件，程式發布驗收採用下方紀錄。依使用者指定範圍處理，未指定時預設只改本版。
 
 ### 顯示名稱與身分核對
 
@@ -44,7 +76,7 @@
 
 本次只修訂文件。程式驗收採用 v1.0.25 發布時的測試結果，未在教師正式電腦執行安裝。原始文件修訂 1 的離線包有 198 個項目，驗收紀錄和三版本最終交付清單與當時 GitHub 的內容相符。當時的校驗碼只適用於該舊檔。
 
-文件修訂 2 的公開驗收紀錄與校驗檔另存於包外。離線閱讀時可查閱隨包收錄的[原始發布驗收](releases/v1.0.25-publication.json)。
+文件修訂 3 的公開驗收紀錄與校驗檔另存於包外。離線閱讀時可查閱隨包收錄的[原始發布驗收](releases/v1.0.25-publication.json)。
 
 ### 程式建置驗收範圍
 
