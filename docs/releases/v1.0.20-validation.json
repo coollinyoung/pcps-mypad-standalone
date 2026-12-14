@@ -1,0 +1,66 @@
+{
+  "date": "2026-12-14",
+  "version": "1.0.20",
+  "feature": "留言網址與縮圖",
+  "realStudentCrossDevice": false,
+  "ilovecoollin": "stopped",
+  "paidModelCalls": false,
+  "realModelAccounts": false,
+  "publicationReceipt": "v1.0.20-publication.json",
+  "tests": {
+    "passed": 250,
+    "failed": 0
+  },
+  "commentLinks": {
+    "id": 2,
+    "normal": true,
+    "reply": true,
+    "thumbnail": true,
+    "popup": true,
+    "fragment": true,
+    "duplicate": true,
+    "edit": true,
+    "reload": true,
+    "narrow": true,
+    "viewer": true,
+    "synthetic": true,
+    "narrowWidth": 390,
+    "privateBoardWrites": false,
+    "deniesDeletedOrEditedAway": true,
+    "placeholderOnFailure": true,
+    "thumbnailFixtures": true
+  },
+  "automatedTests": {
+    "passed": 250,
+    "failed": 0
+  },
+  "packaged": {
+    "installer": {
+      "file": "MyPad-PCPS-Setup-1.0.20-x64.exe",
+      "bytes": 147698431,
+      "sha256": "26fa0b8f67f15cdfb8561d1261da8edb2b88c45bb77aca654d0e55eaf543b048"
+    },
+    "packedSourcesMatch": 154
+  },
+  "isolatedUpgrade": {
+    "from": "1.0.19",
+    "to": "1.0.20",
+    "restarts": 1,
+    "preserved": [
+      "boards",
+      "memberships",
+      "attachments",
+      "owner",
+      "session",
+      "httpsAuthority"
+    ],
+    "installedViaNsis": false
+  },
+  "authenticode": false,
+  "updaterManifestSigned": true,
+  "slidesPerTheme": 46,
+  "liveThumbnailSources": [
+    "Wikipedia",
+    "YouTube"
+  ]
+}

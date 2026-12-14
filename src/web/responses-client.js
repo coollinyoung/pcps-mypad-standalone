@@ -12,7 +12,7 @@ import { reactionLabel } from './reactions.js';
  * setupResponses — 以貼文回應資料建立留言串，處理自己的留言編輯／刪除／還原，以及貼文與留言的切換按讚。
  * 相依介面由主控制器注入；註冊事件後回傳同步／重置方法，讓登入切換與資料刷新能統一管理這個功能。
  */
-export function setupResponses({ api, id, context, apply, refresh, render, tell, handle, store }) {
+export function setupResponses({ api, commentPreview, id, context, apply, refresh, render, tell, handle, store }) {
   const reactions = setupReactionPicker();
   const drafts = new Map(),
     opened = new Set(),
@@ -319,7 +319,9 @@ export function setupResponses({ api, id, context, apply, refresh, render, tell,
         el('strong', '', c.authorName + (c.isMine ? ' · 我' : '')),
         createContentTimestamps(c, 'comment'),
       );
-      row.append(meta, el('p', 'comment-body', c.body));
+      const body = el('p', 'comment-body', c.body);
+      row.append(meta, body);
+      if (!deleted && commentPreview) row.append(...commentPreview(p, c, body));
       if (!deleted)
         actions.append(
           reactions.create({

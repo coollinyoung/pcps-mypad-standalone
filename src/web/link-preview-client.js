@@ -3,7 +3,7 @@
  * 既有貼文不需重新編輯。所有文字使用 textContent，網址與圖片來源另行驗證。
  * 私人附件沿用已授權下載；小 PDF 可在瀏覽器繪製第一頁，不載入遠端文件腳本。
  */
-import { postPreviewLinks, previewURL, documentLabel } from "./link-preview.js";
+import { commentLinks, postPreviewLinks, previewURL, documentLabel } from "./link-preview.js";
 import { parseYouTube } from "./youtube.js";
 
 export function setupPreviews({
@@ -122,44 +122,58 @@ export function setupPreviews({
     observer.observe(card);
   }
   function links(post) {
-    return postPreviewLinks(post)
-      .filter((url) => !parseYouTube(url))
-      .map((url) => {
-        const host = new URL(url).hostname,
-          label = documentLabel(url),
-          card = frame(
-            "a",
-            label === "LINK" ? "↗" : label,
-            label === "LINK" ? host : "線上文件 · " + label,
-            host + " · 另開分頁",
-          );
-        card.href = url;
-        card.target = "_blank";
-        card.rel = "noopener noreferrer";
-        card.title = url;
-        const token = context().token;
-        watch(
-          card,
-          post.id + ":link:" + url,
-          () => api("getLinkPreview", token, post.id, url),
-          (result) => {
-            if (result.title)
-              card.querySelector("strong").textContent = result.title;
-            if (result.description) {
-              const description = node(
-                "span",
-                "resource-preview-description",
-                result.description,
-              );
-              card
-                .querySelector(".resource-preview-copy")
-                .insertBefore(description, card.querySelector("small"));
-            }
-            thumbnail(card, result);
-          },
-        );
-        return card;
-      });
+    return postPreviewLinks(post).filter(url => !parseYouTube(url)).map(url => linkCard(post, url));
+  }
+
+  function linkCard(post, url, commentId, href = url) {
+    const host = new URL(url).hostname, label = documentLabel(url);
+    const video = commentId && parseYouTube(url);
+    const card = frame('a', video ? '▶' : label === 'LINK' ? '↗' : label,
+      video ? 'YouTube 影片' : label === 'LINK' ? host : '線上文件 · ' + label,
+      commentId ? '另開分頁 ↗' : host + ' · 另開分頁');
+    if (commentId) card.classList.add('comment-preview');
+    card.href = href;
+    card.target = '_blank';
+    card.rel = 'noopener noreferrer';
+    card.title = href;
+    const token = context().token;
+    const load = () => commentId
+      ? api('getLinkPreview', token, post.id, url, commentId)
+      : api('getLinkPreview', token, post.id, url);
+    watch(card, post.id + ':link:' + url, load, result => {
+      if (!result) return;
+      if (result.title) card.querySelector('strong').textContent = result.title;
+      if (commentId && (result.title || video)) card.querySelector('small').textContent = host + ' ↗';
+      if (!commentId && result.description) {
+        const description = node('span', 'resource-preview-description', result.description);
+        card.querySelector('.resource-preview-copy').insertBefore(description, card.querySelector('small'));
+      }
+      thumbnail(card, result);
+    });
+    return card;
+  }
+
+  // 不解析使用者提供的 HTML。即使網頁拒絕預覽或連線中斷，原文仍可點選。
+  function comment(post, entry, body) {
+    const parts = commentLinks(entry.body);
+    if (!parts.length) return [];
+    const cards = [];
+    body.replaceChildren();
+    let cursor = 0;
+    for (const { start, label, href, preview } of parts) {
+      let url;
+      try { url = new URL(href); } catch { continue; }
+      if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) continue;
+      const anchor = node('a', 'comment-link', label);
+      anchor.href = url.href;
+      anchor.target = '_blank';
+      anchor.rel = 'noopener noreferrer';
+      body.append(entry.body.slice(cursor, start), anchor);
+      cursor = start + label.length;
+      if (preview) cards.push(linkCard(post, preview, entry.id, url.href));
+    }
+    body.append(entry.body.slice(cursor));
+    return cards;
   }
   async function pdfThumbnail(post, a) {
     const url = await fileURL(post, a),
@@ -207,5 +221,5 @@ export function setupPreviews({
       );
     return card;
   }
-  return { links, attachment, reset };
+  return { links, comment, attachment, reset };
 }

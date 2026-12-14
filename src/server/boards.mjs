@@ -5,7 +5,7 @@
  */
 import * as C from "../web/bundle.js";
 import { randomId, hash, md5 } from "./database.mjs";
-import { postPreviewLinks } from "../web/link-preview.js";
+import { hasPreviewLink } from "../web/link-preview.js";
 import { randomInt } from "node:crypto";
 import { validClassCode } from "../web/class-code.js";
 import { TeacherCourses, TRANSFER_CALLS } from "./teacher-course.mjs";
@@ -300,7 +300,7 @@ export class BoardService {
       if (
         !post ||
         !C.canReadPost(b, identity, post) ||
-        !postPreviewLinks(post).includes(args[1])
+        !hasPreviewLink(post, args[1], args[2])
       )
         fail("FORBIDDEN", "目前無法預覽這個貼文連結。");
       return args[1];

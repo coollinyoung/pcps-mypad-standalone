@@ -6872,3 +6872,73 @@ body:not(.teacher-home):has(> #board[data-layout="map"]:not([hidden])) {
   #aiDialog .ai-line { gap:4px; }
   #aiDialog article { padding:12px; }
 }
+
+/* 留言連結與縮圖共用文字顏色，避免巢狀回覆把窄欄撐開。 */
+.comment-item .comment-link {
+  color: inherit;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: .19em;
+}
+.comment-link:hover { text-decoration-thickness: 2.5px; }
+.comment-link:focus-visible, .comment-item .comment-preview:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.comment-item .comment-preview {
+  display: grid;
+  grid-template-columns: min(32%, 84px) minmax(0, 1fr);
+  align-items: stretch;
+  margin: 7px 0 10px;
+  border: 1px solid #87929c66;
+  border-radius: 9px;
+  max-width: 420px;
+  background: #8596a114;
+  color: inherit;
+  text-decoration: none;
+}
+.comment-item .comment-preview:hover { background: #8596a129; }
+.comment-preview .resource-preview-placeholder,
+.comment-preview .resource-preview-image {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  min-height: 58px;
+  max-height: 86px;
+  object-fit: cover;
+  aspect-ratio: auto;
+  padding: 0;
+  background: #356985;
+}
+.comment-preview.has-preview-image .resource-preview-placeholder { display: none; }
+.comment-preview .resource-preview-image { opacity: 0; }
+.comment-preview.has-preview-image .resource-preview-image { opacity: 1; }
+.comment-preview .resource-preview-badge {
+  font-size: .85rem;
+  color: white;
+  padding: 3px;
+  border: 0;
+}
+.comment-preview .resource-preview-copy {
+  grid-area: 1 / 2;
+  justify-content: center;
+  min-width: 0;
+  padding: 7px 9px;
+  gap: 3px;
+}
+.comment-preview .resource-preview-title {
+  font-size: .81rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.comment-preview .resource-preview-hint {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: .7rem;
+}

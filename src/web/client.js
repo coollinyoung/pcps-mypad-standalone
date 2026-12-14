@@ -2582,6 +2582,7 @@ const highlightUI = setupPostHighlights({
   handle,
 });
 const responseUI = setupResponses({
+  commentPreview: previewUI.comment,
   api,
   id,
   context: () => ({

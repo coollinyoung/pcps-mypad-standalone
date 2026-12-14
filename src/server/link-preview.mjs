@@ -4,6 +4,7 @@
  * 不跟隨 DNS 二次解析，避免公開網域指向校園內部設備的 SSRF／DNS rebinding。
  * 圖片也走相同檢查，僅傳回小型點陣圖，不讓學生瀏覽器直接載入任意遠端圖。
  */
+import { parseYouTube } from "../web/youtube.js";
 import http from "node:http";
 import https from "node:https";
 import { lookup } from "node:dns/promises";
@@ -74,7 +75,7 @@ function readPinned({ url, address }, { limit, signal, image }) {
         headers: {
           Accept: image
             ? "image/png,image/jpeg,image/webp,image/gif"
-            : "text/html,application/xhtml+xml",
+            : "text/html,application/xhtml+xml,image/png,image/jpeg,image/webp,image/gif",
           "Accept-Encoding": "identity",
           "User-Agent": "MyPad-LinkPreview/1.0",
         },
@@ -91,7 +92,7 @@ function readPinned({ url, address }, { limit, signal, image }) {
           !(
             image
               ? /^image\/(png|jpeg|webp|gif)(;|$)/i
-              : /^(text\/html|application\/xhtml\+xml)(;|$)/i
+              : /^(text\/html|application\/xhtml\+xml|image\/(?:png|jpeg|webp|gif))(;|$)/i
           ).test(head.type)
         ) {
           resolve({ ...head, bytes: Buffer.alloc(0) });
@@ -209,26 +210,28 @@ export class LinkPreviews {
   }
   async load(url) {
     const signal = AbortSignal.timeout(10000);
+    const video = parseYouTube(url);
+    const loadImage = (result) => {
+      const mime = imageMime(result.bytes);
+      if (![200, 206].includes(result.status) || !mime || result.bytes.length > 1024 * 1024)
+        return null;
+      return "data:" + mime + ";base64," + result.bytes.toString("base64");
+    };
+    if (video) {
+      const cover = await this.fetcher(video.thumbnailUrl, { image: true, signal });
+      return { image: loadImage(cover) };
+    }
     const page = await this.fetcher(url, { signal });
-    if (
-      ![200, 206].includes(page.status) ||
-      !/^(text\/html|application\/xhtml\+xml)(;|$)/i.test(page.type)
-    )
-      return {};
+    if (![200, 206].includes(page.status)) return {};
+    if (/^image\/(?:png|jpeg|webp|gif)(;|$)/i.test(page.type))
+      return { image: loadImage(page) };
+    if (!/^(text\/html|application\/xhtml\+xml)(;|$)/i.test(page.type)) return {};
     const meta = parseLinkMetadata(page.bytes.toString("utf8"), page.url);
     const imageURL = meta.image;
     meta.image = null;
     if (imageURL)
       try {
-        const result = await this.fetcher(imageURL, { image: true, signal });
-        const mime = imageMime(result.bytes);
-        if (
-          [200, 206].includes(result.status) &&
-          mime &&
-          result.bytes.length <= 1024 * 1024
-        )
-          meta.image =
-            "data:" + mime + ";base64," + result.bytes.toString("base64");
+        meta.image = loadImage(await this.fetcher(imageURL, { image: true, signal }));
       } catch {
         /* 封面失敗仍回傳網頁名稱與摘要。 */
       }

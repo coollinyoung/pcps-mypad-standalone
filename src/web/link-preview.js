@@ -139,3 +139,39 @@ export function documentLabel(name = "", mime = "") {
     return "DOC";
   return mime ? "FILE" : "LINK";
 }
+
+/**
+ * 留言保持純文字。瀏覽器與伺服器以相同規則找出連結，
+ * 記錄原文位置以保留換行、標點和網址片段，預覽才去重並限制數量。
+ */
+export function commentLinks(body) {
+  const text = String(body || '');
+  const pattern = /(?:https?:\/\/|www\.)[^\s<>"'，。！？；：、（）【】「」『』《》〈〉“”‘’]+/gi;
+  const seen = new Set(), links = [];
+  let match;
+  while ((match = pattern.exec(text))) {
+    const start = match.index;
+    if (start && /[a-z\d_@./-]/i.test(text[start - 1])) continue;
+    // 例如括號裡的維基百科條目，只移除網址以外的右括號。
+    let label = match[0].replace(/[.,!?;:…]+$/, '');
+    for (const [open, close] of [['(', ')'], ['[', ']'], ['{', '}']]) {
+      const extra = label.split(close).length - label.split(open).length;
+      for (let i = 0; i < extra && label.endsWith(close); i++) label = label.slice(0, -1);
+    }
+    const href = /^www\./i.test(label) ? 'https://' + label : label;
+    if (!/^https?:\/\/[^/?#@\\]+(?:[/?#]|$)/i.test(href) || /[\\\u202a-\u202e\u2066-\u2069]/.test(href)) continue;
+    const url = previewURL(href);
+    const preview = url && seen.size < 8 && !seen.has(url) ? url : null;
+    if (preview) seen.add(preview);
+    links.push({ start, label, href, preview });
+  }
+  return links;
+}
+
+/** 預覽只允許目前可讀貼文或指定的未刪除留言中實際保存的網址。 */
+export function hasPreviewLink(post, url, commentId) {
+  if (commentId == null) return postPreviewLinks(post).includes(url);
+  if (typeof commentId !== 'string' || !commentId || !url || post.status !== 'published') return false;
+  const comment = (post.comments || []).find(c => c.id === commentId && !c.deletedAt);
+  return !!comment && commentLinks(comment.body).some(link => link.preview === url);
+}
