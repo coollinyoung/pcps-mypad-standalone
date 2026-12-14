@@ -1,5 +1,7 @@
 # 板橋國小 MyPad 雙配色 HTML 簡報
 
+[三版本最終交付清單](https://coollinyoung.github.io/pcps-mypad-standalone/delivery/) · [PDF 列印版](https://coollinyoung.github.io/pcps-mypad-standalone/delivery/MyPad-20261214.pdf) · [HTML 網頁版](https://coollinyoung.github.io/pcps-mypad-standalone/delivery/MyPad-20261214.html) · [TXT 純文字版](https://coollinyoung.github.io/pcps-mypad-standalone/delivery/MyPad-20261214.txt)
+
 ## 教師管理學生貼文與討論
 
 授課教師與協同教師可按學生貼文上方的垃圾桶，或展開留言，按姓名旁的「刪除留言」或「刪除回覆」。請先核對作者和內容，再按確認視窗中的刪除按鈕。
@@ -35,7 +37,7 @@
 - [墨綠米金](forest.html)
 - [教學首頁](index.html)
 
-保留使用者先前刪除要求，不恢復「下載派送包」及 AI／技術文件末頁連結；完整禁止恢復清單在 。末頁僅提供安裝程式、完整離線包與教學 QR。
+保留使用者先前刪除要求，不恢復「下載派送包」及 AI／技術文件末頁連結；完整禁止恢復清單在 [測試學生操作](../TEST-STUDENTS.md)。末頁僅提供安裝程式、完整離線包與教學 QR。
 
 內容包括學生首頁與加入課程、HTTPS、新北登入、教師獨立看板、協同、ZIP 轉移、Drive 教材、課後簡報分享與保留資料更新。發布狀態與實測見 [VALIDATION](../VALIDATION.md)。截圖是操作示意，不代表本版真人驗收。
 
