@@ -115,6 +115,42 @@ body.post-viewing {
 .board-table-cell > h3 {
   cursor: pointer;
 }
+/* 與放大、選單同列，圖釘尖端向下及實心底色表示已置頂。 */
+.card .post-pin-toggle {
+  float: right;
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  margin: 0 0 7px 5px;
+  color: inherit;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  touch-action: manipulation;
+}
+.post-pin-toggle svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  transform: rotate(35deg);
+}
+.card .post-pin-toggle:enabled:hover { background: #8883; }
+.card .post-pin-toggle[aria-pressed="true"] {
+  background: #ffda76;
+  color: #522f02;
+  border-color: #bf811a;
+}
+.card .post-pin-toggle[aria-pressed="true"]:enabled:hover { background: #ffc950; }
+.post-pin-toggle[aria-pressed="true"] svg { fill: currentColor; transform: none; }
+.card .post-pin-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.card .post-pin-toggle:disabled { opacity: .5; cursor: wait; }
+.card:has(.post-pin-toggle) :is(.post-highlights, .wall-section-name, h3) { clear: both; }
 .card > .post-open,
 .board-table-cell > .post-open {
   float: right;

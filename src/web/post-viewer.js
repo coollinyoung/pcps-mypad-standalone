@@ -4,6 +4,7 @@
  * 關閉時釋放媒體資源、還原焦點與捲動；在全螢幕看板內開啟時保留外層狀態。
  * 閱讀索引：README.md、docs/ARCHITECTURE.md；沿用 MyPad 共用資料規則，Windows 持久化見 src/server。
  */
+import { pinnedFirst } from './post-highlights.js';
 import { sectionPosts } from './board-layout.js';
 import { youtubeVideos, youtubeEmbedUrl } from './youtube.js';
 const postMedia = (post) => [...(post?.attachments || []), ...youtubeVideos(post)];
@@ -17,9 +18,10 @@ export const previewKind = (asset) =>
  * orderedVisiblePosts：依目前可見貼文與欄位順序整理放大閱讀導覽清單。
  */
 export function orderedVisiblePosts(board) {
-  return (board?.sections || []).flatMap((s) =>
+  const posts = (board?.sections || []).flatMap((s) =>
     sectionPosts(board.posts || [], s.id, board.appearance?.boardLayout),
   );
+  return board?.appearance?.boardLayout === 'wall' ? pinnedFirst(posts) : posts;
 }
 /**
  * shouldOpenPost：判斷點擊是否應開啟閱讀器，避免攔截按鈕、連結或輸入操作。
@@ -284,7 +286,7 @@ export function setupPostViewer({ context, fileURL, download, createPdf, handle 
     button.setAttribute('aria-label', '放大閱讀：' + post.title);
     button.title = '放大閱讀';
     button.onclick = () => open(post);
-    node.insertBefore(button, node.querySelector(".badge, h3"));
+    node.insertBefore(button, node.querySelector(".badge, .post-highlights, h3"));
     node.addEventListener('click', (event) => {
       if (shouldOpenPost(event, node)) {
         const asset = (post.attachments || []).find(

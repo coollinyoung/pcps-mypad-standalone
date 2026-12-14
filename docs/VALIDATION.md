@@ -1,5 +1,29 @@
 # 板橋國小 MyPad 驗收紀錄
 
+## 板橋國小 MyPad v1.0.19 · 2026-12-14
+
+有管理權限的老師可按貼文右上角的圖釘置頂，再按一次即可解除。學生可看到置頂標記。
+
+在「欄位」版面拖曳貼文左上角的把手，可調整同一區內的順序或跨欄移動。也能聚焦把手後按上下鍵排序、左右鍵換欄，或在「⋯」選「移動貼文…」。移到另一欄時仍會置頂。若要排進一般貼文，請先解除置頂。
+
+欄位和表格各欄置頂，電子牆將各欄的置頂貼文集中排在前面。時間軸各欄先列出置頂貼文，其餘依建立時間排列。地圖調整清單順序，保留地點座標。置頂不會改變隱藏、排程或審核規則。
+
+使用「軟體更新」或執行本版安裝程式覆蓋更新。保留課程、附件、帳號設定與 HTTPS 憑證。請勿解除安裝或選擇重設資料。
+
+[完整離線說明包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.19/MyPad-PCPS-Guide-1.0.19.zip) · [最終交付清單](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.19.md) · [發布後公開下載驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.19-publication.json)
+
+### 本版驗收
+
+245 項自動化測試通過，零失敗。核對 154 個封裝檔案，從新版 EXE 解出的程式與建置結果一致。
+
+在隔離資料夾以 v1.0.18 啟動，升級至 v1.0.19 再重新啟動，核對虛構課程、會員、附件位元組、登入工作階段、擁有者與 HTTPS 憑證一致。
+
+以安裝檔解出的正式程式和虛構教師測試圖釘切換、多篇置頂排序、跨欄移動、重新載入及 390 像素窄螢幕，均通過。未在正式課程新增測試貼文。未執行 Windows 安裝精靈，EXE 未加 Windows 程式碼簽章，線上更新清單另有簽章。學生真人跨裝置測試維持略過，ilovecoollin 測試維持停止。
+
+## 歷史紀錄
+
+以下紀錄僅適用於所列舊版本。
+
 ## 板橋國小 MyPad v1.0.18 · 文件修訂 1｜AI 助教建立欄位與貼文（2026-12-14）
 
 在「設定」→「看板工具」→「AI 助教」選「欄位與貼文」，輸入欄位數、貼文總篇數及教學需求。也可選「只建欄位」或「只寫貼文」。
@@ -43,8 +67,6 @@
 [完整離線說明包（文件修訂 1）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.18/MyPad-PCPS-Guide-1.0.18.docs.1.zip) · [獨立 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.18/MyPad-PCPS-Guide-1.0.18.docs.1.sha256.txt) · [文件下載驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.18-docs-1-publication.json)
 https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.18-validation.json
 https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.18-publication.json
-
-## 歷史紀錄
 
 ## 板橋國小 MyPad v1.0.17｜Google Drive 桌面授權與 ZIP 備份（2026-12-14）
 

@@ -112,6 +112,7 @@ function summaryRow(post, observeImage, select) {
   const name = make('span', 'map-post-name');
   const pin = post.mapPin;
   if (pin) name.append(make('small', '', pin.label || coords(pin)));
+  if (post.pinned) name.append(make('small', 'map-post-pinned', '📌 置頂'));
   name.append(make('strong', '', post.title));
   if (post.status !== 'published')
     name.append(make('small', 'map-review', post.status === 'pending' ? '等待老師審核' : '老師未核准'));

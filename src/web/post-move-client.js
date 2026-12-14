@@ -186,7 +186,7 @@ export function setupPostMovement({ context, api, id, apply, refresh, render, te
     }
     const posts = visiblePosts(p.sectionId, p.pinned),
       at = posts.findIndex((x) => x.id === p.id);
-    const moves = layout === 'timeline' ? [] : [
+    const moves = layout === 'timeline' && !p.pinned ? [] : [
       ['向上移動', () => step(p, -1), at === 0],
       ['向下移動', () => step(p, 1), at === posts.length - 1],
     ];

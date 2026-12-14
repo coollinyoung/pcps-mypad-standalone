@@ -152,7 +152,7 @@ test('layout is shared, revisioned and retained by copies, imports and older cli
   assert.deepEqual(b.sections, sections);
 });
 
-test('timeline and viewer keep section order, omit hidden sections and never mutate post order', () => {
+test('timeline and viewer put pinned posts first, keep section order, omit hidden sections and never mutate post order', () => {
   const board = { sections: [{id: 'a'}, {id: 'b'}], appearance: {boardLayout: 'timeline'}, posts: [
     {id: 'late', sectionId: 'a', createdAt: '2026-12-12T12:00:00Z', pinned: true},
     {id: 'unknown', sectionId: 'a'},
@@ -161,7 +161,7 @@ test('timeline and viewer keep section order, omit hidden sections and never mut
     {id: 'early', sectionId: 'a', createdAt: '2026-12-12T08:00:00+08:00'},
   ]};
   const original = structuredClone(board.posts);
-  assert.deepEqual(orderedVisiblePosts(board).map(p => p.id), ['early', 'late', 'unknown', 'next']);
+  assert.deepEqual(orderedVisiblePosts(board).map(p => p.id), ['late', 'early', 'unknown', 'next']);
   board.appearance.boardLayout = 'columns';
   assert.deepEqual(orderedVisiblePosts(board).map(p => p.id), ['late', 'unknown', 'early', 'next']);
   assert.deepEqual(board.posts, original);

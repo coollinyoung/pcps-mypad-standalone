@@ -12,7 +12,11 @@ function created(post) {
 
 export function sectionPosts(posts, sectionId, layout) {
   const visible = posts.filter((post) => post.sectionId === sectionId);
-  if (layout === 'timeline') return visible.sort((a, b) => created(a) - created(b));
+  // 時間軸的置頂區沿用手動順序，解除後依原始日期歸位。
+  if (layout === 'timeline') return [
+    ...visible.filter((p) => p.pinned === true),
+    ...visible.filter((p) => p.pinned !== true).sort((a, b) => created(a) - created(b)),
+  ];
   return pinnedFirst(visible);
 }
 
@@ -35,7 +39,7 @@ function tableRow(row, header = false) {
   for (const item of [...row.children]) {
     let index = 2;
     if (item.matches('.card-meta,.post-time-badge')) index = 0;
-    else if (item.matches('h3,.badge,.post-menu,.post-drag-handle,.post-highlights,.post-open,.post-highlight-status')) index = 1;
+    else if (item.matches('h3,.badge,.post-menu,.post-drag-handle,.post-highlights,.post-pin-toggle,.post-open,.post-highlight-status')) index = 1;
     else if (item.matches('p,.poll-results')) index = 3;
     else if (item.matches('.post-responses,.card-actions')) index = 4;
     cells[index].append(item);
@@ -87,6 +91,8 @@ export function finishLayout(board, layout) {
       wall.append(...cards.querySelectorAll('.card'));
       cards.remove();
     }
+    // 電子牆合併各欄後，所有置頂貼文一起排在最前面。
+    wall.prepend(...wall.querySelectorAll('.card[data-pinned="true"]'));
     if (!wall.childElementCount) wall.append(node('div', 'empty', '讓第一個想法，從你開始。'));
     board.append(wall);
   }

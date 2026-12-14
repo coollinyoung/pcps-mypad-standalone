@@ -1,6 +1,6 @@
 /**
  * 【繁體中文註解版】教師置頂及推薦操作
- * 在可管理貼文的選單顯示標記，提交明確目標狀態、版號與操作識別。
+ * 在貼文上直接切換置頂，也保留選單標記，提交明確目標狀態、版號與操作識別。
  * 學生只看結果，無法取得管理入口；操作成功後重新讀取看板，失敗保留原畫面狀態。
  * 閱讀索引：README.md、docs/ARCHITECTURE.md；沿用 MyPad 共用資料規則，Windows 持久化見 src/server。
  */
@@ -42,11 +42,34 @@ export function setupPostHighlights({ context, api, id, apply, refresh, render, 
     'OPERATION_CONFLICT',
     'STUDENT_VIEW_READ_ONLY',
   ]);
-  async function commit(input) {
+  // 快捷圖釘和選單共用同一筆操作。完成後再找重繪過的按鈕，避免焦點留在舊卡片。
+  function pinButton(post, toggle, disabled) {
+    const pin = element('button', 'post-pin-toggle', '');
+    pin.type = 'button';
+    pin.title = post.pinned ? '解除置頂' : '置頂';
+    pin.setAttribute('aria-label', pin.title + '：' + post.title);
+    pin.setAttribute('aria-pressed', String(post.pinned === true));
+    pin.disabled = disabled;
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    const shape = document.createElementNS(ns, 'path');
+    shape.setAttribute('d', 'M6 3h12l-2 3v5l3 3v1H5v-1l3-3V6zM12 15v7');
+    svg.append(shape);
+    pin.append(svg);
+    pin.onclick = (e) => {
+      e.stopPropagation();
+      if (!pin.disabled) toggle(true);
+    };
+    return pin;
+  }
+  async function commit(input, follow = false) {
     const postId = input.postId;
     if (!allowed() || pending.has(postId)) return;
     const { token } = context(),
       epoch = generation;
+    let saved = false;
     requests.set(postId, input);
     pending.add(postId);
     messages.set(postId, '正在儲存標記…');
@@ -59,6 +82,7 @@ export function setupPostHighlights({ context, api, id, apply, refresh, render, 
       messages.delete(postId);
       pending.delete(postId);
       apply(result.board);
+      saved = true;
       tell(
         (input.kind === 'pinned' ? '置頂' : '教師推薦') + (input.value ? '已設定。' : '已取消。'),
       );
@@ -85,6 +109,16 @@ export function setupPostHighlights({ context, api, id, apply, refresh, render, 
       if (epoch === generation) {
         pending.delete(postId);
         render(true);
+        if (follow && token === context().token && document.activeElement === document.body) {
+          const pin = [...document.querySelectorAll('.post-pin-toggle')].find(
+            (button) => button.closest('.card')?.dataset.postId === postId,
+          );
+          if (pin && !pin.disabled) {
+            pin.focus({ preventScroll: true });
+            if (saved && !pin.closest('.map-bubble'))
+              pin.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+          }
+        }
       }
     }
   }
@@ -112,7 +146,7 @@ export function setupPostHighlights({ context, api, id, apply, refresh, render, 
       button.dataset.highlight = kind;
       button.setAttribute('aria-pressed', String(post[kind] === true));
       button.disabled = pending.has(post.id) || requests.has(post.id);
-      button.onclick = () => {
+      const toggle = (follow) => {
         menu.open = false;
         commit({
           operationId: id(),
@@ -120,8 +154,10 @@ export function setupPostHighlights({ context, api, id, apply, refresh, render, 
           kind,
           value: post[kind] !== true,
           baseRevision: highlightRevision(post),
-        });
+        }, follow);
       };
+      button.onclick = () => toggle(false);
+      if (kind === 'pinned') menu.after(pinButton(post, toggle, button.disabled));
       actions.append(button);
     }
     if (messages.has(post.id)) {
