@@ -1,4 +1,12 @@
-# 板橋國小 MyPad v1.0.18｜最終交付清單
+# 板橋國小 MyPad v1.0.18 · 文件修訂 1｜最終交付清單
+
+## 文件修訂 1（2026-12-14）
+
+文件修訂 1 收錄完整 測試學生操作、操作驗收紀錄及程式正式發布後的公開下載驗收紀錄。保留原網址與資料，無須重新安裝或部署。解壓後開啟 index.html。
+
+[完整離線說明包（文件修訂 1）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.18/MyPad-PCPS-Guide-1.0.18.docs.1.zip) · [獨立 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.18/MyPad-PCPS-Guide-1.0.18.docs.1.sha256.txt) · [文件下載驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.18-docs-1-publication.json)
+
+程式發布時的驗收已另行存檔。7 個正式附件均已匿名下載並核對 SHA-256。10 項 GitHub Pages 資源、25 份 GitHub 原文核對一致。初版完整離線包共 154 個檔案。[查閱程式發布驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.18-publication.json) · [複製](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/TEST-STUDENTS.md)
 
 ## AI 助教建立欄位與貼文
 
@@ -36,7 +44,7 @@
 - [欄位顯示教學](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/SECTION-VISIBILITY.md)
 - [藍色簡報](https://coollinyoung.github.io/pcps-mypad-standalone/installation/blue.html#28)
 - [綠色簡報](https://coollinyoung.github.io/pcps-mypad-standalone/installation/forest.html#28)
-- [完整離線說明包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.18/MyPad-PCPS-Guide-1.0.18.zip)
+- [完整離線說明包（文件修訂 1）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.18/MyPad-PCPS-Guide-1.0.18.docs.1.zip) · [獨立 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.18/MyPad-PCPS-Guide-1.0.18.docs.1.sha256.txt) · [文件下載驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.18-docs-1-publication.json)
 - [藍色離線簡報](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.18/MyPad-PCPS-Install-Slides-Blue-1.0.18.zip)
 - [綠色離線簡報](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.18/MyPad-PCPS-Install-Slides-Forest-1.0.18.zip)
 - [正式版校驗碼](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.18/SHA256SUMS.txt)
@@ -63,7 +71,6 @@
 
 安裝檔 MyPad-PCPS-Setup-1.0.18-x64.exe 共 147694874 bytes，SHA-256 為 4a2f9dd7110eb45f1aec2cbc9d04ea8e17765a7e4b582e39a24709c9a421870c。
 
-公開下載與更新通道的實測結果另存於 GitHub，避免將離線包本身的校驗碼寫回同一份 ZIP。
 https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.18-validation.json
 https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.18-publication.json
 

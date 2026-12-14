@@ -1,6 +1,6 @@
 # 板橋國小 MyPad 驗收紀錄
 
-## 板橋國小 MyPad v1.0.18｜AI 助教建立欄位與貼文（2026-12-14）
+## 板橋國小 MyPad v1.0.18 · 文件修訂 1｜AI 助教建立欄位與貼文（2026-12-14）
 
 在「設定」→「看板工具」→「AI 助教」選「欄位與貼文」，輸入欄位數、貼文總篇數及教學需求。也可選「只建欄位」或「只寫貼文」。
 
@@ -8,11 +8,13 @@
 
 同名可見欄位會沿用，隱藏欄位受保護。每批最多 20 篇，每個看板合計最多 50 欄。復原時貼文移至回收桶，只封存本批新建且未被修改、沒有其他貼文的欄位。
 
+教師在預覽中改欄名時，貼文歸屬會跟著調整。外部工具可用 `create_posts` 同送 `sections` 與 `posts`，只建空欄時傳入 `posts: []`。預設送審，教師確認後才寫入。單欄操作 `create_section` 限明確授權直接發布的金鑰使用。
+
 [AI 助教操作與 API 串接](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/AI-ASSISTANT.md) · [藍色示範](https://coollinyoung.github.io/pcps-mypad-standalone/installation/blue.html#45) · [綠色示範](https://coollinyoung.github.io/pcps-mypad-standalone/installation/forest.html#45)
 
 請在下課後從「軟體更新」檢查並下載，確認後執行更新。也可用同一 Windows 帳號覆蓋安裝同一版本系列。保留課程、貼文、附件、登入設定及憑證。請勿解除安裝或選擇重設。
 
-[最終交付清單](FINAL-DELIVERY-v1.0.18.md) · [離線說明包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.18/MyPad-PCPS-Guide-1.0.18.zip)
+[最終交付清單](FINAL-DELIVERY-v1.0.18.md) · [離線說明包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.18/MyPad-PCPS-Guide-1.0.18.docs.1.zip)
 
 ### 本版驗收
 
@@ -24,7 +26,21 @@
 
 安裝檔 MyPad-PCPS-Setup-1.0.18-x64.exe 共 147694874 bytes，SHA-256 為 4a2f9dd7110eb45f1aec2cbc9d04ea8e17765a7e4b582e39a24709c9a421870c。
 
-公開下載與更新通道的實測結果另存於 GitHub，避免將離線包本身的校驗碼寫回同一份 ZIP。
+### 程式正式發布後的公開下載驗收
+
+7 個正式附件均已匿名下載並核對 SHA-256。10 項 GitHub Pages 資源、25 份 GitHub 原文核對一致。初版完整離線包共 154 個檔案。
+
+封裝版以模擬 Gemini 回應建立欄位與貼文，並透過 MCP 送出只建欄位的草稿，經教師確認後重新整理仍保留。隔離環境由 v1.0.17 檢查到 v1.0.18，已驗證更新清單簽章、下載 100% 及安裝檔 SHA-256。狀態進入 ready，按鈕「結束授課並更新」可用。舊版重開會重新驗證快取，新版辨識為最新。驗收到下載就緒，未在教師電腦執行 NSIS 安裝。
+
+原版 [MyPad-PCPS-Guide-1.0.18.zip](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.18/MyPad-PCPS-Guide-1.0.18.zip) 的 SHA-256 為 `ed890cc4e421eb5e35db4e37bc988affa4fed5e16c7e6803c8e88a97f73e9e23`。請用下方獨立校驗碼核對新版文件。
+
+[正式發布驗收原始紀錄](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.18-publication.json)
+
+### 文件修訂 1（2026-12-14）
+
+文件修訂 1 收錄驗收紀錄及程式正式發布後的公開下載驗收紀錄。保留原網址與資料，無須重新安裝或部署。解壓後開啟 index.html。本次文件包的公開下載驗收另存於 GitHub，方便獨立核對 ZIP 的 SHA-256。
+
+[完整離線說明包（文件修訂 1）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.18/MyPad-PCPS-Guide-1.0.18.docs.1.zip) · [獨立 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.18/MyPad-PCPS-Guide-1.0.18.docs.1.sha256.txt) · [文件下載驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.18-docs-1-publication.json)
 https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.18-validation.json
 https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.18-publication.json
 
