@@ -1,12 +1,12 @@
 # 板橋國小 MyPad 驗收紀錄
 
-## 板橋國小 MyPad v1.0.25 · 文件修訂 1｜2026-12-14
+## 板橋國小 MyPad v1.0.25 · 文件修訂 2｜2026-12-14
 
 
 
 ### 自訂帳號顯示名稱
 
-[Safari 上課說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/SAFARI.md) · [安裝程式](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.25/MyPad-PCPS-Setup-1.0.25-x64.exe) · [完整離線說明包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.25/MyPad-PCPS-Guide-1.0.25.zip) · [本版交付清單](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.25.md) · [三版本最終交付清單](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-ALL.md) · [公開下載與更新驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.25-publication.json)
+[Safari 上課說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/SAFARI.md) · [安裝程式](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.25/MyPad-PCPS-Setup-1.0.25-x64.exe) · [完整離線說明包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.25/MyPad-PCPS-Guide-1.0.25.docs.2.zip) · [本版交付清單](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.25.md) · [三版本最終交付清單](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-ALL.md) · [公開下載與更新驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.25-publication.json)
 
 在「我的看板」或「功能表」→「我的帳號」選「更改顯示名稱」，輸入 1 至 20 個字後按「儲存」。選「恢復原名」可改回登入姓名。
 
@@ -14,7 +14,39 @@
 
 用「軟體更新」檢查並下載，下課後按「結束授課並更新」。舊版可用同一 Windows 帳號覆蓋安裝。保留課程、附件、登入設定與 HTTPS 憑證，不要先解除安裝或重設。
 
-### 驗收範圍
+文件修訂 2 補齊顯示名稱操作、身分與權限規則，以及正式發布後的公開下載驗收結果。程式、安裝檔、部署包與更新通道維持原版，已更新的教師無須重新安裝。
+
+[完整離線包（文件修訂 2）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.25/MyPad-PCPS-Guide-1.0.25.docs.2.zip) · [獨立 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.25/MyPad-PCPS-Guide-1.0.25.docs.2.sha256.txt) · [正式程式發布後驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.25-publication.json) · [文件修訂 2 驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.25-docs-2-publication.json)
+
+### 顯示名稱與身分核對
+
+登入後預設顯示帳號登記的姓名。教師和學生只能變更自己的名稱。拒絕空白、控制字元及不支援的符號，取消不寫入。重新整理或再次登入後，仍使用儲存的名稱。恢復原名只影響本人。
+
+用已驗證的帳號識別碼判斷身分，不能用顯示名稱或 Email 合併帳號。兩名學生使用相同名稱時，仍不得編輯或刪除彼此的作品。只在顯示作者時套用新名稱，不改寫原始課程、會員或歷史作品，也不把整份帳號對照表傳給前端。
+
+桌面版以 SQLite 設定保存各帳號的顯示名稱。重開資料庫及重新連接 Google Drive 後仍須保留自訂名稱。
+
+板橋國小版使用 PCPS MyPad、預設 HTTPS 連接埠 43120 及校方 pcps-mypad 專案。保留原網址、獨立資料目錄、登入、Google Drive 授權、憑證、更新簽章及全部課程。不得誤開 Footer Lab 或啟用 .disabled 測試程式。
+
+海山國小版 hsps-mypad-standalone 已保留修正，等待校方補齊 Google Drive 桌面 OAuth 所需權限，完成實際授權與備份還原驗收前暫不正式發布。不得代用其他版本的憑證或修改海山專案。
+
+學生真人跨裝置測試維持略過，ilovecoollin 測試維持停止。
+
+### 正式發布後公開下載與更新驗收
+
+2026-12-14 程式發布後，文件修訂 1 的 GitHub main 核對基準為 d3b56ed，程式標籤為 v1.0.25。接手時請先檢查有無更新版本，不可降版。後續變更須另外測試並記錄結果。
+
+正式發布時已從 GitHub 公開下載 7 個附件，檔案大小與 SHA-256 全部相符。另核對 37 項公開網頁、文件與原始碼。Release 標籤及發布說明與程式發布提交一致。
+
+隔離環境以 v1.0.24 的正式封裝程式檢查更新至 v1.0.25，完成下載、簽章與雜湊驗證。首次下載與重開後的快取均通過校驗，安裝按鈕可用。新版能辨識已是最新。舊版與新版切換及重啟後，課程、附件、身分及 HTTPS 憑證均保留。
+
+另用兩個同名學生帳號、兩個看板及兩次 SQLite 重開驗證，確認跨看板署名、權限隔離、恢復原名與原始作品紀錄一致。
+
+本次只修訂文件。程式驗收採用 v1.0.25 發布時的測試結果，未在教師正式電腦執行安裝。原始文件修訂 1 的離線包有 198 個項目，驗收紀錄和三版本最終交付清單與當時 GitHub 的內容相符。當時的校驗碼只適用於該舊檔。
+
+文件修訂 2 的公開驗收紀錄與校驗檔另存於包外。離線閱讀時可查閱隨包收錄的[原始發布驗收](releases/v1.0.25-publication.json)。
+
+### 程式建置驗收範圍
 
 已從安裝檔解出封裝程式，比對 155 個來源檔案。隔離環境以測試資料從 v1.0.24 切換至 v1.0.25，沒有在教師電腦執行安裝或改寫正式資料。
 
