@@ -1706,12 +1706,10 @@
     <dialog
       id="deleteDialog"
       class="small-dialog"
-      aria-labelledby="deleteTitle"
+      aria-labelledby="deleteTitle" aria-describedby="deleteDescription"
     >
       <h2 id="deleteTitle">刪除貼文？</h2>
-      <p>
-        貼文將從看板移除，移到「我的回收區」。只有原作者可以還原；附件仍保存在老師的電腦。
-      </p>
+      <p id="deleteDescription"></p>
       <p id="deleteError" class="dialog-error" role="alert"></p>
       <div class="dialog-actions">
         <button id="cancelDelete" class="secondary">取消</button

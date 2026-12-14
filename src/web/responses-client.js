@@ -8,11 +8,12 @@ import { clientWindow, windowLabel, activityNow } from './activity-time.js';
 import { createContentTimestamps } from './content-time.js';
 import { setupReactionPicker } from './reactions-client.js';
 import { reactionLabel } from './reactions.js';
+import { addDeleteIcon } from './delete-client.js';
 /**
  * setupResponses — 以貼文回應資料建立留言串，處理自己的留言編輯／刪除／還原，以及貼文與留言的切換按讚。
  * 相依介面由主控制器注入；註冊事件後回傳同步／重置方法，讓登入切換與資料刷新能統一管理這個功能。
  */
-export function setupResponses({ api, commentPreview, id, context, apply, refresh, render, tell, handle, store }) {
+export function setupResponses({ api, askDelete, commentPreview, id, context, apply, refresh, render, tell, handle, store }) {
   const reactions = setupReactionPicker();
   const drafts = new Map(),
     opened = new Set(),
@@ -315,10 +316,7 @@ export function setupResponses({ api, commentPreview, id, context, apply, refres
           ),
         );
       }
-      meta.append(
-        el('strong', '', c.authorName + (c.isMine ? ' · 我' : '')),
-        createContentTimestamps(c, 'comment'),
-      );
+      meta.append(el('strong', '', c.authorName + (c.isMine ? ' · 我' : '')));
       const body = el('p', 'comment-body', c.body);
       row.append(meta, body);
       if (!deleted && commentPreview) row.append(...commentPreview(p, c, body));
@@ -372,23 +370,35 @@ export function setupResponses({ api, commentPreview, id, context, apply, refres
         actions.append(edit);
       }
       if (c.canManage) {
-        const action = el('button', 'comment-action', deleted ? '還原留言' : '刪除留言');
+        const kind = c.parentId ? '回覆' : '留言';
+        const action = el('button', 'comment-action', (deleted ? '還原' : '刪除') + kind);
+        if (!deleted) {
+          action.classList.add('comment-delete');
+          addDeleteIcon(action);
+        }
         action.type = 'button';
         action.disabled = busy || uncertain;
         action.dataset.responseFocus = (deleted ? 'restore:' : 'delete:') + c.id;
         action.setAttribute(
           'aria-label',
-          (deleted ? '還原' : '刪除') + ' ' + c.authorName + ' 的留言：' + c.body.slice(0, 30),
+          (deleted ? '還原' : '刪除') + kind + '：' + c.authorName + ' · ' + c.body.slice(0, 30),
         );
-        action.onclick = () =>
-          start(deleted ? 'restoreComment' : 'deleteComment', p, {
+        action.onclick = () => {
+          if (!deleted) {
+            askDelete(p, c, (input) => start('deleteComment', p, input));
+            return;
+          }
+          start('restoreComment', p, {
             operationId: id(),
             postId: p.id,
             commentId: c.id,
             baseRevision: c.revision,
           });
-        actions.append(action);
+        };
+        if (deleted) actions.append(action);
+        else meta.append(action);
       }
+      meta.append(createContentTimestamps(c, 'comment'));
       row.append(actions);
       if (!deleted && d.reply?.parentId === c.id) row.append(replyForm(c));
       return row;

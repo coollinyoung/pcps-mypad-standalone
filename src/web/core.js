@@ -780,16 +780,25 @@ export function submitPost(b, identity, input, now) {
   return { post, changed: true };
 }
 /**
- * authorPost — 編輯、刪除、還原共用的作者檢查。這三種動作只允許原作者；老師管理他人內容走審核等明確管理操作。
+ * 依本看板的成員與教師名單判斷。保留已離班學生的作品管理權，不開放刪除其他老師的教材。
  */
-function authorPost(b, identity, input) {
+function isStudentPost(b, post) {
+  const author = b.members.find((member) => member.sub === post.authorSub);
+  return !!author && !isTeacher(b, author);
+}
+
+/** 僅刪除可由授課教師代為操作，編輯與還原仍限原作者。 */
+function postForMutation(b, identity, input, kind) {
   checkBoard(b);
   requireMember(b, identity);
   operation(input);
   const p = b.posts.find((p) => p.id === input.postId);
   if (!p || isSectionHidden(b, p.sectionId)) fail("NOT_FOUND", "找不到這篇貼文。");
-  if (p.authorSub !== identity.sub)
-    fail("FORBIDDEN", "只有原貼文者可以編輯、刪除或還原這篇貼文。");
+  if (p.authorSub !== identity.sub) {
+    if (kind !== "delete") fail("FORBIDDEN", "只有原作者可以編輯或還原這篇貼文。");
+    if (!isTeacher(b, identity) || !isStudentPost(b, p))
+      fail("FORBIDDEN", "只能刪除自己的貼文，授課教師另可刪除本班學生的貼文。");
+  }
   if (!Number.isInteger(input.baseRevision) || input.baseRevision < 1)
     fail("INVALID_INPUT", "請重新整理看板後操作。");
   return p;
@@ -833,7 +842,7 @@ function markMutation(b, p, input, kind, now) {
  * updatePost — 核對作者與版本後更新內容；已投票的選項不可任意改寫，既有白板也不能用舊草稿覆蓋。拿掉的附件仍留在保存資料，但不再因原貼文可見而可下載。
  */
 export function updatePost(b, identity, input, now) {
-  const p = authorPost(b, identity, input),
+  const p = postForMutation(b, identity, input, "edit"),
     fields = postContent(b, identity, input, p.id);
   if (mutationRetry(p, input, "edit")) {
     if (!sameContent(p, fields))
@@ -871,10 +880,10 @@ export function updatePost(b, identity, input, now) {
   return { post: p, changed: true };
 }
 /**
- * deletePost — 將作者自己的貼文標記 deletedAt，保留內容供回收區還原。這裡不永久刪除 Drive 附件。
+ * deletePost — 原作者或授課教師移除貼文，保留原作者、附件與討論供還原。
  */
 export function deletePost(b, identity, input, now) {
-  const p = authorPost(b, identity, input);
+  const p = postForMutation(b, identity, input, "delete");
   if (mutationRetry(p, input, "delete")) return { post: p, changed: false };
   checkRevision(p, input.baseRevision);
   if (p.deletedAt) fail("POST_DELETED", "這篇貼文已在回收區。");
@@ -887,7 +896,7 @@ export function deletePost(b, identity, input, now) {
  * restorePost — 清除作者自己貼文的刪除標記，並依目前審核設定重新決定發布狀態。還原不應跳過老師新設的審核規則。
  */
 export function restorePost(b, identity, input, now) {
-  const p = authorPost(b, identity, input);
+  const p = postForMutation(b, identity, input, "restore");
   if (mutationRetry(p, input, "restore")) return { post: p, changed: false };
   checkRevision(p, input.baseRevision);
   assertCanPost(b, identity);
@@ -1544,6 +1553,7 @@ function boardView(board, identity, owner) {
         updatedAt: p.updatedAt,
         revision: postRevision(p),
         isMine: p.authorSub === identity.sub,
+        canDelete: p.authorSub === identity.sub || (owner && isStudentPost(b, p)),
         color: p.color || "ink",
         links: p.links || [],
         attachments: (p.attachments || []).map(publicAsset),
@@ -1792,13 +1802,13 @@ function commentMutation(b, identity, input, now, kind) {
   return { changed: true };
 }
 /**
- * deleteComment — 將自己的留言標記刪除，交由公開轉換決定畫面呈現；保存資料供還原並維持回覆關係。
+ * deleteComment — 原留言者及授課教師可刪除留言或回覆，保留其他回覆與還原資料。
  */
 export function deleteComment(b, identity, input, now) {
   return commentMutation(b, identity, input, now, "delete");
 }
 /**
- * restoreComment — 還原自己刪除的留言；仍要核對目前身分、留言狀態與版本。
+ * restoreComment — 原留言者及授課教師可還原留言，核對目前身分、留言狀態與版本。
  */
 export function restoreComment(b, identity, input, now) {
   return commentMutation(b, identity, input, now, "restore");

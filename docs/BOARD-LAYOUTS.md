@@ -1,4 +1,4 @@
-# 板橋國小 MyPad v1.0.21｜五種版面配置
+# 板橋國小 MyPad v1.0.22｜五種版面配置
 
 ## 貼文一鍵置頂與移動
 
@@ -8,7 +8,7 @@
 
 欄位和表格各欄置頂，電子牆將各欄的置頂貼文集中排在前面。時間軸各欄先列出置頂貼文，其餘依建立時間排列。地圖調整清單順序，保留地點座標。置頂不會改變隱藏、排程或審核規則。
 
-[操作說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/POST-PINNING.md) · [本版驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.21-publication.json)
+[操作說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/POST-PINNING.md) · [本版驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.22-publication.json)
 
 
 在看板右上角點齒輪，「功能與設定」左側的圖示排成一直線，選項文字從同一位置開始。「課程簡報與下載 QR 碼」換行時，圖示仍然對齊。「班級 QR 碼」維持單行。手機可左右滑動上方分類。

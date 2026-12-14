@@ -1,0 +1,96 @@
+{
+  "version": "1.0.22",
+  "date": "2026-12-14",
+  "feature": "教師刪除學生貼文、留言與回覆",
+  "automatedTests": {
+    "passed": 256,
+    "failed": 0
+  },
+  "layouts": [
+    "columns",
+    "wall",
+    "table",
+    "timeline",
+    "map"
+  ],
+  "tested": [
+    "teacher",
+    "co-teacher",
+    "permission revocation",
+    "student isolation",
+    "cancel",
+    "post, comment and reply",
+    "reload",
+    "mobile width"
+  ],
+  "realStudentCrossDevice": "skipped",
+  "ilovecoollin": "stopped",
+  "authenticode": false,
+  "installedViaNsis": false,
+  "extractedAsarMatched": true,
+  "packaged": {
+    "version": "1.0.22",
+    "packedSourcesMatch": 155,
+    "noCourseDataOrTlsPrivateKeys": true,
+    "noUpdateSigningPrivateKey": true,
+    "schoolDriveConfigurationMatched": true,
+    "schoolProjectId": "pcps-mypad",
+    "installer": {
+      "name": "MyPad-PCPS-Setup-1.0.22-x64.exe",
+      "bytes": 147699993,
+      "sha256": "d8f6f30d766e663493eda7b4caa4845846bb054a77f17e24ceedf5f6c4825d47"
+    }
+  },
+  "upgrade": {
+    "version": "1.0.22",
+    "passed": true,
+    "syntheticIdentity": true,
+    "realStudentLogin": false,
+    "productionDataTouched": false,
+    "installedViaNsis": false,
+    "packagedExecutable": true,
+    "security": {
+      "packaged": true,
+      "contextIsolation": true,
+      "sandbox": true,
+      "nodeIntegration": false,
+      "encryptionRoundtrip": true
+    },
+    "httpsAuthorityPreserved": true,
+    "reports": [
+      {
+        "version": "1.0.21",
+        "round": 1,
+        "studentDashboard": 2,
+        "homeReload": true,
+        "courseReload": true,
+        "originalCourseAndMembershipUnchanged": true,
+        "attachmentBytesUnchanged": true,
+        "sessionAndOwnerPreserved": true,
+        "httpsHealthWithOwnCa": true
+      },
+      {
+        "version": "1.0.22",
+        "round": 2,
+        "studentDashboard": 2,
+        "homeReload": true,
+        "courseReload": true,
+        "originalCourseAndMembershipUnchanged": true,
+        "attachmentBytesUnchanged": true,
+        "sessionAndOwnerPreserved": true,
+        "httpsHealthWithOwnCa": true
+      },
+      {
+        "version": "1.0.22",
+        "round": 3,
+        "studentDashboard": 2,
+        "homeReload": true,
+        "courseReload": true,
+        "originalCourseAndMembershipUnchanged": true,
+        "attachmentBytesUnchanged": true,
+        "sessionAndOwnerPreserved": true,
+        "httpsHealthWithOwnCa": true
+      }
+    ]
+  }
+}

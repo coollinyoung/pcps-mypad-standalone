@@ -1,8 +1,8 @@
 /* 純本機的教學內容；不讀取帳號、金鑰或看板資料。兩套樣式共用此檔。 */
 const RELEASE =
-  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.21";
+  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.22";
 const DOWNLOAD =
-  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.21/";
+  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.22/";
 const GUIDE = "https://coollinyoung.github.io/pcps-mypad-standalone/installation/";
 
 const external = (href, text, cls = "") =>
@@ -28,7 +28,7 @@ const SLIDES = [
     "讓每個想法，<br><em>在課堂相遇。</em>",
     "",
     split(
-      `<p class="eyebrow">PCPS MyPad / Windows 11</p><h1>讓每個想法，<br><em>在課堂相遇。</em></h1><p class="intro">從安裝到第一堂共學課。<br>板橋國小專用，新北教育帳號登入。</p>${qr}<span class="edition">v1.0.21 正式版　／　2026.12.14</span>`,
+      `<p class="eyebrow">PCPS MyPad / Windows 11</p><h1>讓每個想法，<br><em>在課堂相遇。</em></h1><p class="intro">從安裝到第一堂共學課。<br>板橋國小專用，新北教育帳號登入。</p>${qr}<span class="edition">v1.0.22 正式版　／　2026.12.14</span>`,
       `<div class="cover-art" aria-label="共學牆版型示意"><p class="label">MY TEACHING SPACE</p><div class="mini-title">今天，我們一起探索。</div><div class="mini-board"><div class="mini-column">觀察與提問<div class="mini-post">一個問題，<br>打開新的世界。<small>留下你的第一個想法</small></div></div><div class="mini-column">我們的發現<div class="mini-post">讓不同觀點<br>彼此連結。<small>傾聽・回應・一起學習</small></div></div></div><div class="stamp">Windows 電腦安裝<br>學生用瀏覽器加入</div></div>`,
     ),
     { cover: true },
@@ -57,13 +57,13 @@ const SLIDES = [
   section(
     "安裝",
     "01　下載同一版本的安裝程式",
-    "v1.0.21 正式版；更新保留課程與設定",
+    "v1.0.22 正式版；更新保留課程與設定",
     split(
       steps([
         ["開啟 Release", "下載 Windows x64 EXE 與 SHA256SUMS.txt。"],
         [
           "核對版本與校驗碼",
-          "檔名含 1.0.21；資訊組可協助核對 SHA-256。",
+          "檔名含 1.0.22；資訊組可協助核對 SHA-256。",
         ],
         ["執行安裝", "一般安裝保留資料；更新前自動備份，不要先解除安裝。"],
       ]),
@@ -93,7 +93,7 @@ const SLIDES = [
     "首次做一次；重新啟動與一般更新沿用原憑證",
     split(
       steps([
-        ["開啟桌面「HTTPS 連線」", "確認版本為 v1.0.21，查看公開憑證指紋。"],
+        ["開啟桌面「HTTPS 連線」", "確認版本為 v1.0.22，查看公開憑證指紋。"],
         ["本人確認信任", "按「信任此電腦的 HTTPS 憑證」，核對 Windows 提示後確認。"],
         ["開啟看板", "顯示已信任後，使用 HTTPS 網址，確認瀏覽器沒有憑證警告。"],
       ]),
@@ -319,7 +319,7 @@ const SLIDES = [
   section(
     "教學",
     "協同教師，明確授權給同一個人",
-    "官方教師身分不會自動取得所有看板管理權",
+    "授權只適用於指定課程。授課教師和協同教師都能管理學生貼文。",
     steps([
       [
         "邀請教師加入指定課程",
@@ -328,8 +328,9 @@ const SLIDES = [
       ["原教師開啟「協同教師」", "從已加入課程、官方驗證為教師的名單選取。"],
       [
         "核對後授予管理權",
-        "以主體身分辨識，不能只憑姓名或 Email 判斷；請對方重新整理確認。",
+        "核對帳號後再授權，請對方重新整理。",
       ],
+      ["刪除學生貼文、留言與回覆", "按貼文上方的垃圾桶或姓名旁的刪除按鈕。先核對內容再確認。"],
     ]),
   ),
   section(
@@ -697,12 +698,12 @@ const SLIDES = [
     split(
       '<div class="actions">' +
         external(
-          DOWNLOAD + "MyPad-PCPS-Setup-1.0.21-x64.exe",
+          DOWNLOAD + "MyPad-PCPS-Setup-1.0.22-x64.exe",
           "Windows 安裝程式 ↓",
           "button",
         ) +
         external(
-          DOWNLOAD + "MyPad-PCPS-Guide-1.0.21.docs.1.zip",
+          DOWNLOAD + "MyPad-PCPS-Guide-1.0.22.zip",
           "完整離線指南 ↓",
           "button secondary",
         ) +

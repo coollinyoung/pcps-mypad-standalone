@@ -60,6 +60,7 @@ import { setupBoardScroll } from "./board-scroll.js";
 import { setupSections } from "./section-client.js";
 import { setupPostMovement } from "./post-move-client.js";
 import { setupResponses } from "./responses-client.js";
+import { setupDeletion } from "./delete-client.js";
 import { createBoardPolling } from "./board-polling.js";
 import { createBoardMessage } from "./board-message.js";
 import { setupCopying } from "./copy-client.js";
@@ -1290,6 +1291,7 @@ function render(force = false) {
       }
       postUI.decorate(card, p, layout);
       highlightUI.decorate(card, p);
+      deletion.decorate(card, p);
       copyUI.post(card, p);
       responseUI.decorate(card, p);
       postViewerUI.decorate(card, p);
@@ -1953,46 +1955,21 @@ const icons = {
   link: '<path d="m10 14 4-4M8 16l-1 1a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0m0 12a4 4 0 0 0 6 0l5-5a4 4 0 0 0-6-6l-1 1"/>',
   drive: '<path d="m8 3 8 0 7 13-4 6H5l-4-6zm0 0 11 19M1 16h22M16 3 5 22"/>',
 };
-/**
- * askDelete：先顯示貼文刪除確認，尚不提交刪除要求。
- */
-function askDelete(post) {
-  state.deleteTarget = {
-    postId: post.id,
-    baseRevision: post.revision,
-    operationId: id(),
-  };
-  $("deleteTitle").textContent = "刪除「" + post.title + "」？";
-  $("deleteError").textContent = "";
-  $("confirmDelete").disabled = false;
-  $("deleteDialog").showModal();
-  $("cancelDelete").focus();
-}
-/**
- * confirmDelete：依使用者確認提交貼文軟刪除，保留可還原資料。
- */
-async function confirmDelete() {
-  const input = state.deleteTarget;
-  $("confirmDelete").disabled = true;
-  $("cancelDelete").disabled = true;
-  try {
-    const r = await api("deletePost", state.token, input);
-    if (!r.saved) throw { message: "尚未確認刪除，請重試。" };
-    $("deleteDialog").close();
-    store.remove("mypad:draft:" + state.identity.sub + ":post:" + input.postId);
-    if (state.editingPostId === input.postId) {
-      state.editorIdentity = null;
-      state.editingPostId = null;
-      disposeAttachments();
-    }
-    await refresh();
-    tell("貼文已移到我的回收區，可隨時還原。");
-  } catch (e) {
-    $("deleteError").textContent = e.message || "刪除未完成，請重試。";
-  } finally {
-    $("confirmDelete").disabled = false;
-    $("cancelDelete").disabled = false;
+// 貼文移到原作者的回收區。保留附件、討論與原有還原權限。
+async function removePost(input) {
+  const token = state.token;
+  const result = await api("deletePost", token, input);
+  if (token !== state.token) return;
+  if (!result.saved) throw { message: "尚未確認刪除，請重試。" };
+  $("deleteDialog").close();
+  store.remove("mypad:draft:" + state.identity.sub + ":post:" + input.postId);
+  if (state.editingPostId === input.postId) {
+    state.editorIdentity = null;
+    state.editingPostId = null;
+    disposeAttachments();
   }
+  await refresh();
+  tell("貼文已移到原作者的回收區。");
 }
 /**
  * reloadEditContent：遇到編輯衝突時重讀目前版本，避免舊草稿直接覆寫新內容。
@@ -2128,11 +2105,8 @@ $("cancelReload").onclick = () => $("reloadDialog").close();
 $("reloadDialog").addEventListener("cancel", (e) => {
   if ($("confirmReload").disabled) e.preventDefault();
 });
-$("confirmDelete").onclick = confirmDelete;
-$("cancelDelete").onclick = () => $("deleteDialog").close();
-$("deleteDialog").addEventListener("cancel", (e) => {
-  if ($("confirmDelete").disabled) e.preventDefault();
-});
+const deletion = setupDeletion({ $, context: () => state, id, removePost });
+const { askDelete } = deletion;
 $("trashButton").onclick = () => {
   renderTrash();
   $("trashError").textContent =
@@ -2582,6 +2556,7 @@ const highlightUI = setupPostHighlights({
   handle,
 });
 const responseUI = setupResponses({
+  askDelete,
   commentPreview: previewUI.comment,
   api,
   id,

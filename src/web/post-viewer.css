@@ -151,6 +151,54 @@ body.post-viewing {
 .card .post-pin-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .card .post-pin-toggle:disabled { opacity: .5; cursor: wait; }
 .card:has(.post-pin-toggle) :is(.post-highlights, .wall-section-name, h3) { clear: both; }
+
+/* 刪除在卡片與放大閱讀共用同一按鈕，深淺底色均沿用貼文文字色。 */
+.card .post-delete,
+.card .comment-delete {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 0;
+  min-height: 32px;
+  background: transparent;
+  color: inherit;
+  border: 0;
+  border-radius: 8px;
+  opacity: 1;
+  touch-action: manipulation;
+}
+.card .post-delete {
+  float: right;
+  width: 32px;
+  margin: 0 0 7px 5px;
+}
+#deleteDescription { overflow-wrap: anywhere; }
+.comment-meta:has(.comment-delete) { align-items: center; row-gap: 2px; }
+.comment-meta:has(.comment-delete) strong { flex: 1; min-width: 0; }
+.card .comment-delete {
+  margin-left: auto;
+  background: #8881;
+  padding: 0 5px;
+  font-size: .78rem;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.card :is(.post-delete, .comment-delete) svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.card .comment-delete svg { width: 15px; height: 15px; }
+.card :is(.post-delete, .comment-delete):enabled:is(:hover, :focus-visible) {
+  color: #98212a;
+  background: #ffe4e4;
+}
+.card :is(.post-delete, .comment-delete):focus-visible { outline: 2px solid currentColor; }
 .card > .post-open,
 .board-table-cell > .post-open {
   float: right;

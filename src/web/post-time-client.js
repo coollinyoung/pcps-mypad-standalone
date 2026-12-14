@@ -102,10 +102,14 @@ export function appendScheduled(col, board, section, el, edit, remove) {
     const row = el('div', 'scheduled-row');
     row.append(el('strong', '', p.title), el('small', '', caption(p.displayWindow, activityNow())));
     if (p.isMine) {
-      const open = el('button', '', '編輯貼文'), trash = el('button', 'danger-text', '刪除貼文');
+      const open = el('button', '', '編輯貼文');
       open.onclick = () => edit(null, p);
+      row.append(open);
+    }
+    if (p.canDelete || p.isMine) {
+      const trash = el('button', 'danger-text', '刪除貼文');
       trash.onclick = () => remove(p);
-      row.append(open, trash);
+      row.append(trash);
     }
     list.append(row);
   }
