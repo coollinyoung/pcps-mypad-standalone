@@ -2,9 +2,11 @@
 
 **板橋國小版 v1.0.29 · 文件修訂 2**
 
+**[四版本最終交付清單](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-ALL.md)**　[PDF 列印版](https://coollinyoung.github.io/pcps-mypad-standalone/delivery/MyPad-20261216.pdf) · [HTML 網頁版](https://coollinyoung.github.io/pcps-mypad-standalone/delivery/MyPad-20261216.html) · [TXT 純文字版](https://coollinyoung.github.io/pcps-mypad-standalone/delivery/MyPad-20261216.txt) · [ZIP 三檔合集](https://coollinyoung.github.io/pcps-mypad-standalone/delivery/MyPad-20261216.zip)
+
 [完整離線包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.29/MyPad-PCPS-Guide-1.0.29.docs.2.zip) · [獨立 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.29/MyPad-PCPS-Guide-1.0.29.docs.2.sha256.txt) · [教師部署包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.29/MyPad-PCPS-IT-Deployment-1.0.29.docs.2.zip) · [部署包 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.29/MyPad-PCPS-IT-Deployment-1.0.29.docs.2.sha256.txt)
 
-[分組、移除與還原操作](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/TEST-STUDENTS.md) · [原正式發布驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.29-publication.json) · [文件同步核對](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.29-docs-r2-handoff.json)
+[四版完整 測試學生操作](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/TEST-STUDENTS.md) · [操作驗收紀錄](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/VALIDATION.md) · [分組、移除與還原操作](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/TEST-STUDENTS.md) · [原正式發布驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.29-publication.json) · [文件同步核對](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.29-docs-r2-handoff.json)
 
 四版原正式發布合計 1,562 項自動測試通過，190 項公開回讀相符，38 個 Release 附件下載及 SHA-256 校驗通過。
 
@@ -18,7 +20,7 @@
 
 用「軟體更新」檢查並下載，下課後按「結束授課並更新」。舊版可用同一 Windows 帳號覆蓋安裝。保留課程、附件、登入設定與 HTTPS 憑證，不要先解除安裝或重設。
 
-[測試學生操作](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/TEST-STUDENTS.md) · [完整離線包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.29/MyPad-PCPS-Guide-1.0.29.docs.2.zip) · [校驗檔](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.29/MyPad-PCPS-Guide-1.0.29.docs.2.sha256.txt) · [三版本交付清單](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-ALL.md) · [雙配色簡報](https://coollinyoung.github.io/pcps-mypad-standalone/)
+[測試學生操作](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/TEST-STUDENTS.md) · [完整離線包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.29/MyPad-PCPS-Guide-1.0.29.docs.2.zip) · [校驗檔](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.29/MyPad-PCPS-Guide-1.0.29.docs.2.sha256.txt) · [四版本最終交付清單](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-ALL.md) · [雙配色簡報](https://coollinyoung.github.io/pcps-mypad-standalone/)
 
 ## 板橋國小 MyPad v1.0.29
 
@@ -38,12 +40,10 @@
 - [API 串接](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/AI-ASSISTANT.md#%E6%88%91%E8%A6%81%E8%AE%93%E5%A4%96%E9%83%A8%E5%B7%A5%E5%85%B7%E7%9B%B4%E6%8E%A5%E9%80%81%E7%A8%BF)
 - [教師刪除操作](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/TEACHER-DELETION.md)
 - [Safari](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/SAFARI.md)
-
-
+- [測試學生操作](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/TEST-STUDENTS.md)
+- [操作驗收紀錄](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/VALIDATION.md)
 - [GitHub](https://github.com/coollinyoung/pcps-mypad-standalone)
 - [發布後公開下載核對紀錄](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.29-publication.json)
-
-[PDF](https://coollinyoung.github.io/pcps-mypad-standalone/delivery/MyPad-20261214.pdf) · [HTML](https://coollinyoung.github.io/pcps-mypad-standalone/delivery/MyPad-20261214.html) · [TXT](https://coollinyoung.github.io/pcps-mypad-standalone/delivery/MyPad-20261214.txt) · [ZIP](https://coollinyoung.github.io/pcps-mypad-standalone/delivery/MyPad-20261214.zip)
 
 ## 自動分組、學生總表與欄位投稿權限
 
@@ -57,7 +57,7 @@
 
 「指定同儕互評」切換為「我的互評與回饋」，或「欄位顯示設定」更新隱藏數量時，圖示仍保留。長文字換行從文字起點接續。按鈕依原權限顯示。
 
-[Safari 上課說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/SAFARI.md) · [安裝程式](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.29/MyPad-PCPS-Setup-1.0.29-x64.exe) · [完整離線說明包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.29/MyPad-PCPS-Guide-1.0.29.docs.2.zip) · [本版交付清單](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.29.md) · [三版本最終交付清單](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-ALL.md) · [公開下載與更新驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.29-publication.json)
+[Safari 上課說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/SAFARI.md) · [安裝程式](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.29/MyPad-PCPS-Setup-1.0.29-x64.exe) · [完整離線說明包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.29/MyPad-PCPS-Guide-1.0.29.docs.2.zip) · [本版交付清單](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.29.md) · [四版本最終交付清單](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-ALL.md) · [公開下載與更新驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.29-publication.json)
 
 ## iPad 與 MacBook 的 Safari 上課支援
 
@@ -67,7 +67,7 @@
 
 用「軟體更新」檢查並下載，下課後按「結束授課並更新」。舊版可用同一 Windows 帳號覆蓋安裝。保留課程、附件、登入設定與 HTTPS 憑證，不要先解除安裝或重設。
 
-[Safari 上課說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/SAFARI.md) · [安裝程式](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.29/MyPad-PCPS-Setup-1.0.29-x64.exe) · [完整離線說明包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.29/MyPad-PCPS-Guide-1.0.29.docs.2.zip) · [本版交付清單](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.29.md) · [三版本最終交付清單](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-ALL.md) · [公開下載與更新驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.29-publication.json)
+[Safari 上課說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/SAFARI.md) · [安裝程式](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.29/MyPad-PCPS-Setup-1.0.29-x64.exe) · [完整離線說明包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.29/MyPad-PCPS-Guide-1.0.29.docs.2.zip) · [本版交付清單](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.29.md) · [四版本最終交付清單](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-ALL.md) · [公開下載與更新驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.29-publication.json)
 
 WebKit 測試使用模擬身分。未用實體 iPad 或 MacBook 驗收真人登入、相機和原生 HEIC 解碼。學生真人跨裝置測試維持略過，ilovecoollin 測試維持停止。
 
@@ -79,7 +79,7 @@ WebKit 測試使用模擬身分。未用實體 iPad 或 MacBook 驗收真人登�
 
 學生只能刪除自己的內容。老師不能代改學生的文字，也不能刪除另一位老師的貼文。學生檢視維持唯讀。
 
-[刪除與還原說明](docs/TEACHER-DELETION.md) · [本版交付清單](docs/FINAL-DELIVERY-v1.0.29.md)
+[刪除與還原說明](docs/TEACHER-DELETION.md) · [本版交付清單](docs/FINAL-DELIVERY-v1.0.29.md) · [測試學生操作](docs/TEST-STUDENTS.md)
 
 [Windows 安裝程式](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.29/MyPad-PCPS-Setup-1.0.29-x64.exe) · [完整離線說明包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.29/MyPad-PCPS-Guide-1.0.29.docs.2.zip) · [程式發布驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.29-publication.json)
 
@@ -190,7 +190,7 @@ WebKit 測試使用模擬身分。未用實體 iPad 或 MacBook 驗收真人登�
 - [資訊組派送](docs/SCHOOL-DEPLOYMENT.md)／[課程 ZIP 轉移](docs/TEACHER-COURSE-TRANSFER.md)
 - [教師 Drive](docs/TEACHER-GOOGLE-DRIVE.md)／[課程簡報與課後下載](docs/COURSE-PRESENTATIONS.md)
 - [本版驗證](docs/releases/v1.0.29-validation.json)／[歷史驗收與限制](docs/VALIDATION.md)
-- ／
+- [驗收紀錄](docs/VALIDATION.md)／[完整 測試學生操作](docs/TEST-STUDENTS.md)
 
 一般安裝、同版重裝與更新保留課程、附件、登入設定及 HTTPS 憑證；更新前自動備份，備份失敗停止更新，不在上課中強制重啟。只有明確重設或解除安裝才清除本產品內部資料；外部 ZIP／Drive 備份不刪除。
 

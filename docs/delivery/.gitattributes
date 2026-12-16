@@ -3,3 +3,9 @@ MyPad-20261214.txt -text whitespace=cr-at-eol
 MyPad-20261214.pdf binary
 MyPad-20261214.html -text
 MyPad-20261214.zip binary
+
+# Preserve the four approved files exactly, including Windows line endings in TXT.
+MyPad-20261216.txt -text whitespace=cr-at-eol
+MyPad-20261216.pdf binary
+MyPad-20261216.html -text
+MyPad-20261216.zip binary
