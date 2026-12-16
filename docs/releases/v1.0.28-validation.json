@@ -1,0 +1,31 @@
+{
+  "version": "1.0.28",
+  "feature": "12 位測試學生與一鍵返回授課教師",
+  "documentationRevision": 1,
+  "date": "2026-12-16",
+  "automatedTestsPassed": 275,
+  "failed": 0,
+  "installer": {
+    "name": "MyPad-PCPS-Setup-1.0.28-x64.exe",
+    "bytes": 147733710,
+    "sha256": "4c0d93bd923ec387ac87738472e70621d554b1d4e29070ad9032a7937be35b22"
+  },
+  "studentCrossDevice": "skipped",
+  "ilovecoollin": "stopped",
+  "practice": {
+    "students": 12,
+    "separateRoster": true,
+    "tabOnly": true,
+    "teacherReturn": true
+  },
+  "packaged": {
+    "installer": {
+      "name": "MyPad-PCPS-Setup-1.0.28-x64.exe",
+      "bytes": 147733710,
+      "sha256": "4c0d93bd923ec387ac87738472e70621d554b1d4e29070ad9032a7937be35b22"
+    },
+    "upgradeFrom": "1.0.27",
+    "syntheticIdentity": true,
+    "installedViaNsis": false
+  }
+}

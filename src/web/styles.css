@@ -7104,3 +7104,72 @@ body:not(.teacher-home):has(> #board[data-layout="map"]:not([hidden])) {
   #displayNameReset { flex: 1 0 100%; }
   .display-name-actions button { flex: 1; }
 }
+
+/* 獨立的測試學生名單，保留頁首原位置供一鍵返回。 */
+#testStudentDialog {
+  width: min(640px, calc(100% - 24px));
+  max-height: 90vh;
+  max-height: 90dvh;
+  padding: clamp(14px, 3vw, 24px);
+  margin: auto 12px auto auto;
+  text-align: left;
+  line-height: 1.5;
+}
+.test-student-heading, #testStudentGroupField {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+}
+#testStudentDialog h2, #testStudentFields { margin: 0; }
+#testStudentFields { min-width: 0; padding: 0; border: 0; }
+#testStudentGroupField { margin-bottom: 14px; }
+#testStudentGroup { min-width: 0; max-width: 100%; min-height: 44px; }
+#testStudentList {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+#testStudentList .test-student-row {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #c5d9e7;
+  border-radius: 12px;
+  text-align: left;
+  background: #f6faff;
+  color: #173b60;
+  font-size: 1rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#testStudentList .test-student-row:is(:hover,:focus-visible) { background: #e3f1ff; border-color: #235e99; }
+#testStudentList span { font-size: .82rem; font-weight: 500; color: #176247; }
+#testStudentList span::before {
+  display: inline-block;
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #14805a;
+  margin-right: 6px;
+}
+#testStudentStatus:empty { display: none; }
+#testStudentStatus { margin-bottom: 0; color: #17486b; }
+body.testing-student .topbar #testStudentButton {
+  background: #fff0bb;
+  border: 1px solid #deb85c;
+  color: #48340b;
+  max-width: 100%;
+}
+body.testing-student :is(#driveTool,#driveMaterialTool,#logoutButton,#accountLinksButton,#softwareUpdateButton,#teacherDriveButton,#shareButton,#demoSwitch) { display: none !important; }
+@media (max-width: 540px) {
+  #testStudentList { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  #testStudentList .test-student-row { padding: 10px; font-size: .94rem; }
+}
+@media (max-width: 360px) {
+  #testStudentList .test-student-row { padding: 8px; }
+  body.testing-student .topbar #testStudentButton { font-size: .75rem; white-space: normal; height: auto; }
+}

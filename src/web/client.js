@@ -1,3 +1,5 @@
+import { createStudentLab } from './student-lab.js';
+import { setupStudentLab } from './student-lab-client.js';
 import { setupPinEditor, setupBoardMap } from './map-client.js';
 /**
  * 【繁體中文註解版】瀏覽器主控制器：把各功能接到實際畫面
@@ -124,6 +126,7 @@ const colorMap = {
 // session 與草稿優先委託 HTTPS 外殼保存；直接進入 Apps Script 時使用瀏覽器 sessionStorage 備援。
 const store = {
   get(k) {
+    if (studentLab.drafts) return studentLab.drafts.get(k) ?? null;
     try {
       return hostedStorage
         ? hostedStorage.get("session", scopedKey(k))
@@ -133,12 +136,14 @@ const store = {
     }
   },
   set(k, v) {
+    if (studentLab.drafts) return studentLab.drafts.set(k, v);
     try {
       if (hostedStorage) hostedStorage.set("session", scopedKey(k), v);
       else sessionStorage.setItem(scopedKey(k), v);
     } catch {}
   },
   remove(k) {
+    if (studentLab.drafts) return studentLab.drafts.delete(k);
     try {
       if (hostedStorage) hostedStorage.set("session", scopedKey(k), null);
       else sessionStorage.removeItem(scopedKey(k));
@@ -150,7 +155,8 @@ const mediaCache = new Map(),
   mediaSizes = new Map();
 const voting = new Set(),
   voteMessages = new Map();
-const viewAccess = createStudentViewAccess(sendAPI);
+const studentLab = createStudentLab(sendAPI);
+const viewAccess = createStudentViewAccess(studentLab.call);
 const api = (name, ...args) => viewAccess.call(name, ...args);
 /**
  * sendAPI — 將 JSON 請求送往同源的本機 API；由伺服器驗證登入、看板成員與操作權限。
@@ -180,8 +186,13 @@ const tell = createBoardMessage($("boardFeedback"));
  */
 function handle(error) {
   if (error.code === "VIEW_CHANGED") return;
+  if (studentLab.active && ['FORBIDDEN', 'JOIN_REQUIRED'].includes(error.code) && error.labAccessLost) {
+    toggleStudentView();
+    return;
+  }
   if (error.code === "BOARD_DELETED") {
     const teacher = state.previewTeacher || state.board?.role === "teacher";
+    labUI.reset();
     viewAccess.reset();
     state.previewTeacher = false;
     state.board = {
@@ -246,6 +257,7 @@ function syncAccount(identity = state.identity) {
  * remember：記住可恢復的前端狀態，供重新整理或切換畫面接續。
  */
 function remember() {
+  if (studentLab.active) return;
   store.set(
     "mypad:session",
     JSON.stringify({ token: state.token, identity: state.identity }),
@@ -573,11 +585,13 @@ function stopCamera() {
  * resetLogin — 登出／登入過期時停止排程、關閉功能視窗並清除身分與媒體快取。已在途的請求還可能回來，因此其他回呼仍需做身分檢查。
  */
 function resetLogin() {
+  if (studentLab.active) state.editorIdentity = null;
   displayNameUI.close();
   boardMap.detach(true);
   pinEditor.close();
   state.renderedVersion = null;
   homeUI.reset();
+  labUI.reset();
   viewAccess.reset();
   state.previewTeacher = false;
   syncStudentView();
@@ -677,15 +691,17 @@ function refresh() {
   return boardPolling.request();
 }
 /**
- * syncStudentView：同步唯讀學生檢視的控制與可見內容。
+ * 教師的唯讀學生檢視與可操作的測試學生共用切換流程。
  */
+const labUI = setupStudentLab({ state, lab: studentLab, fetchView: token => sendAPI('getStudentBoard', token), switchView: toggleStudentView, handle });
 function syncStudentView() {
   const button = $("studentViewButton"),
     active = viewAccess.active;
-  button.hidden =
-    !!embedMode || homeUI.active || !state.token || !state.previewTeacher;
+  const allowed = !embedMode && !homeUI.active && !!state.token && !!state.previewTeacher;
+  labUI.sync(allowed && !active);
+  button.hidden = !allowed || studentLab.active;
   $("teacherHomeButton").hidden =
-    !!embedMode || homeUI.active || !state.token || viewAccess.active;
+    !!embedMode || homeUI.active || !state.token || viewAccess.active || studentLab.active;
   button.disabled = !!state.switchingView;
   button.textContent = active ? "返回老師模式" : "學生檢視";
   button.setAttribute("aria-pressed", String(active));
@@ -693,13 +709,14 @@ function syncStudentView() {
     ? "結束唯讀預覽，返回老師模式"
     : "預覽學生可見的內容（唯讀）";
   document.body.classList.toggle("student-preview", active);
-  if (window.MYPAD_DEMO) $("demoSwitch").hidden = active;
+  if (window.MYPAD_DEMO) $("demoSwitch").hidden = active || studentLab.active;
 }
 /**
- * toggleStudentView — 切換到老師的唯讀學生投影，先完成或阻擋忙碌中的寫入並清掉舊視圖資源，再透過專用 RPC 重新取得資料。
+ * toggleStudentView — 切換唯讀學生檢視或測試學生身分，先完成或阻擋忙碌中的寫入並清掉舊視圖資源，再透過專用 RPC 重新取得資料。
  */
-async function toggleStudentView() {
-  if (!state.previewTeacher || state.switchingView) return;
+async function toggleStudentView(entry = null) {
+  const testing = studentLab.active || !!entry;
+  if ((!state.previewTeacher && !studentLab.active) || state.switchingView) return;
   if (
     viewAccess.busy ||
     state.busy ||
@@ -748,7 +765,11 @@ async function toggleStudentView() {
   mediaCache.clear();
   mediaSizes.clear();
   voteMessages.clear();
-  viewAccess.set(!viewAccess.active);
+  // 共用切換清理流程，唯讀預覽及練習模式互斥，舊請求失效。
+  viewAccess.set(!testing && !viewAccess.active);
+  if (entry) studentLab.enter(state, entry.index, entry.groupId, entry.view);
+  else if (studentLab.active) studentLab.leave(state);
+  syncAccount();
   state.switchingView = true;
   state.refreshId++;
   state.board = null;
@@ -770,10 +791,10 @@ async function toggleStudentView() {
   } finally {
     state.switchingView = false;
     syncStudentView();
-    $("studentViewButton").focus();
+    $(testing ? 'testStudentButton' : 'studentViewButton').focus();
   }
 }
-$("studentViewButton").onclick = toggleStudentView;
+$("studentViewButton").onclick = () => toggleStudentView();
 /**
  * readLatestBoard：依目前教師或學生檢視狀態取得正確的資料投影。
  */
@@ -836,7 +857,7 @@ async function readLatestBoard() {
     return true;
   } catch (e) {
     if (!current()) return;
-    if (e.code === "JOIN_REQUIRED") {
+    if (e.code === "JOIN_REQUIRED" && !e.labAccessLost) {
       showJoinPanel();
     } else {
       state.failures++;
@@ -2077,6 +2098,7 @@ document.querySelectorAll("[data-icon]").forEach((b) => {
 });
 $("deletedLogout").onclick = () => $("logoutButton").click();
 $("logoutButton").onclick = async () => {
+  if (studentLab.active) return toggleStudentView();
   if (state.busy) return;
   try {
     await api("logout", state.token);
@@ -2329,7 +2351,8 @@ async function init() {
     $("demoSwitch").onclick = () => {
       saveDraft();
       homeUI.reset();
-      if (voting.size || viewAccess.busy || viewAccess.active) return;
+      if (voting.size || viewAccess.busy || viewAccess.active || studentLab.active) return;
+      labUI.reset();
       viewAccess.reset();
       state.previewTeacher = false;
       state.refreshId++;
@@ -2953,7 +2976,7 @@ const displayNameUI = setupDisplayName({
     state.identity.displayName = displayName;
     remember();
     syncAccount();
-    $('homeGreeting').textContent = '您好，' + (displayName || state.identity.loginProfile?.name || state.identity.name);
+    if (!studentLab.active) $('homeGreeting').textContent = '您好，' + (displayName || state.identity.loginProfile?.name || state.identity.name);
     if (!homeUI.active) {
       // 讓較早發出的輪詢失效；下一次讀取直接取得新的作者投影。
       state.refreshId++;

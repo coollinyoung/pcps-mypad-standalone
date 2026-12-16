@@ -34,7 +34,7 @@
           hidden
         >
           ▦ 我的看板</button
-        ><button
+        ><button type="button" id="testStudentButton" class="role-switch" aria-pressed="false" aria-controls="testStudentDialog" hidden>測試學生</button><button
           id="studentViewButton"
           class="role-switch"
           type="button"
@@ -749,7 +749,7 @@
           <div data-settings-panel="classroom">
             <section id="ownerBar" class="drawer-owner" hidden>
               <h3>班級與資料</h3>
-              <button
+              <button type="button" id="testStudentMenu" class="drawer-action" aria-controls="testStudentDialog" hidden>測試學生名單</button><button
                 id="groupsButton"
                 class="drawer-action"
                 type="button"
@@ -1290,6 +1290,22 @@
         </div>
       </div>
     </dialog>
+    <dialog id="testStudentDialog" class="small-dialog" aria-labelledby="testStudentTitle" aria-describedby="testStudentHelp">
+  <div class="test-student-heading">
+    <h2 id="testStudentTitle">測試學生名單</h2>
+    <button type="button" class="secondary" id="testStudentClose">關閉</button>
+  </div>
+  <p id="testStudentHelp">12 位模擬學生均已登入。點選姓名進入學生畫面，再按頁首「返回授課教師」。</p>
+  <fieldset id="testStudentFields">
+    <label id="testStudentGroupField" hidden>模擬投稿組別
+      <select id="testStudentGroup"></select>
+    </label>
+    <div id="testStudentList"></div>
+    <p class="hint">練習內容只在本分頁共用，不會寫入正式看板或學生名冊。重新整理或正式看板更新後再次進入，練習內容會重設。</p>
+    <button type="button" id="testStudentReset" class="secondary small">清除練習內容</button>
+  </fieldset>
+  <p role="status" id="testStudentStatus"></p>
+</dialog>
     <dialog
       id="groupsDialog"
       class="small-dialog groups-dialog"

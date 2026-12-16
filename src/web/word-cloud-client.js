@@ -396,7 +396,7 @@ export function setupWordCloud({ api, context, id, store, refresh, handle, polli
       if (job.method === 'submitWordCloud') {
         store.remove(draftKey());
         fillAnswer();
-        message = '答案已存入本機資料庫，文字雲已更新。';
+        message = r.practice ? '練習答案已更新，僅保留在這個分頁。' : '答案已存入本機資料庫，文字雲已更新。';
       } else if (job.method === 'createWordCloud') {
         $('cloudTitleInput').value = '';
         fillAnswer();
