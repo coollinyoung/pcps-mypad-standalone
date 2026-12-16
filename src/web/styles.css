@@ -5704,6 +5704,49 @@ body.sticky-viewing {
   accent-color: #176b68;
   flex-shrink: 0;
 }
+/* 正式名單與分頁練習分開，移除按鈕不可放在勾選標籤內。 */
+.group-source {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding: 4px;
+  border-radius: 14px;
+  background: #e9eff5;
+}
+.group-source button {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 4px;
+}
+.group-source button[aria-pressed="false"] { background: transparent; color: #344a60; border-color: transparent; }
+.group-source button[aria-pressed="true"] { background: #175986; color: white; }
+#practiceTools:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  color: #17486b;
+  background: #eef7ff;
+  border-radius: 12px;
+  margin-top: 10px;
+}
+#practiceTools p { flex: 1 1 240px; margin: 0; }
+#testStudentGroups { margin-bottom: 12px; min-height: 44px; }
+#groupMemberMessage { overflow-wrap: anywhere; }
+#groupMemberDialog .row { display: flex; flex-wrap: wrap; gap: 10px; }
+#groupRemoved:not([hidden]) { margin: 12px 0; }
+.group-member-row { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #e6eae7; }
+.group-member-row > .group-student { flex: 1; min-width: 0; border: 0; }
+.group-member-row > button { flex: none; padding: 8px; min-height: 44px; }
+.group-member-row small { overflow-wrap: anywhere; }
+#groupRemovedRows .group-student { cursor: default; }
+@media (max-width: 480px) {
+  .group-member-row { flex-wrap: wrap; gap: 4px; padding: 6px 0; }
+  .group-member-row > .group-student { flex-basis: 114px; padding: 4px 0; gap: 6px; }
+  .group-member-row > button { margin-left: auto; }
+}
 .group-students {
   max-height: 300px;
   overflow: auto;

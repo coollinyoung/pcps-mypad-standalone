@@ -60,6 +60,8 @@ export function groupRoster(board, identity) {
     revision: groupRevision(board),
     groups: (data.groups || []).map((g) => ({ id: g.id, name: g.name })),
     sectionsRevision: sectionsRevision(board),
+    removedStudents: board.members.filter(m => m.status === 'removed' && !isTeacher(board, m))
+      .map(m => ({ key: studentKey(m), name: m.name || teacherEmail(m) || '未命名學生', email: teacherEmail(m), status: 'removed' })),
     students: students(board).map((s) => {
       const groupId = assignments.get(s.key) || null;
       return { ...s, groupId, groupName: data.groups?.find(g => g.id === groupId)?.name || '' };
@@ -125,6 +127,37 @@ function autoGroup(board, input, groups, assignments, sections) {
   return next;
 }
 
+// 只變更目前看板的入班資格。保留成員識別，避免以原班級代碼繞過移除。
+function changeEnrollment(board, input) {
+  const restore = input.action === 'restoreStudent', key = input.studentKey;
+  if (typeof key !== 'string' || !key || key.length > 330)
+    fail('INVALID_STUDENT', '請選擇一位學生。');
+  const matches = board.members.filter(m => studentKey(m) === key);
+  const person = matches[0];
+  if (matches.length > 1 || (person && isTeacher(board, person)))
+    fail('INVALID_STUDENT', '請重新確認學生身分。');
+  if (restore) {
+    if (person?.status !== 'removed' || input.studentStatus !== 'removed')
+      fail('INVALID_STUDENT', '此學生的狀態已變更，請重新載入。');
+    if (board.members.filter(m => m.status === 'active' && !isTeacher(board, m)).length >= 250)
+      fail('CLASS_FULL', '班級已有 250 名學生，請先確認名額。');
+    person.status = 'active';
+    return;
+  }
+  const row = students(board).find(s => s.key === key);
+  if (!row || row.status !== input.studentStatus)
+    fail('INVALID_STUDENT', '學生名單已變動，請重新載入後再確認。');
+  if (row.status === 'joined') {
+    person.status = 'removed';
+  } else {
+    // 尚未加入的匯入項目只能從本看板名單刪除，不變更 Google Classroom。
+    const imported = board.classroomRoster;
+    if (person || !imported) fail('INVALID_STUDENT', '請重新確認名單。');
+    imported.students = imported.students.filter(s => studentKey(s) !== key);
+    imported.revision = (imported.revision || 1) + 1;
+  }
+}
+
 /**
  * manageGroups — 先驗證教師及基準版號，再執行分組與欄位設定。憑據讓斷線重送保持冪等，成功後遞增同步版號。
  */
@@ -135,7 +168,7 @@ export function manageGroups(board, identity, input) {
     !/^[a-f0-9]{64}$/.test(input.operationId || '') ||
     !Number.isInteger(input.baseRevision) ||
     input.baseRevision < 1 ||
-    !['create', 'rename', 'delete', 'assign', 'restrict', 'auto'].includes(input.action)
+    !['create', 'rename', 'delete', 'assign', 'restrict', 'auto', 'removeStudent', 'restoreStudent'].includes(input.action)
   )
     fail('INVALID_INPUT', '分組設定不正確，請重新載入。');
   const { action, groupId = null, sectionId = null } = input;
@@ -160,7 +193,9 @@ export function manageGroups(board, identity, input) {
     (action === 'assign' && !keys)
   )
     fail('INVALID_INPUT', '請勾選有效且不重複的學生。');
+  const enrollment = action === 'removeStudent' || action === 'restoreStudent';
   const signature = JSON.stringify({
+    ...(enrollment ? { studentKey: input.studentKey, studentStatus: input.studentStatus } : {}),
     sub: identity.sub,
     action,
     groupId,
@@ -196,7 +231,10 @@ export function manageGroups(board, identity, input) {
   if (['rename', 'delete'].includes(action) && !group) fail('GROUP_NOT_FOUND', '請選擇組別。');
   if (name && groups.some((g) => g.name === name && g.id !== groupId))
     fail('GROUP_EXISTS', '已有相同組名，請使用其他名稱。');
-  if (action === 'auto') {
+  if (enrollment) {
+    changeEnrollment(board, input);
+    assignments = assignments.filter(a => a.key !== input.studentKey);
+  } else if (action === 'auto') {
     assignments = autoGroup(board, input, groups, assignments, sections);
   } else if (action === 'create') {
     if (groups.length >= 50) fail('GROUP_LIMIT', '每個看板最多 50 組。');
@@ -235,8 +273,8 @@ export function manageGroups(board, identity, input) {
     const match = matchingGroup(groups, section.name);
     if (match) section.postingGroupId = match.id;
   }
-  if (sections.length !== board.sections.length ||
-      sections.some((s, i) => s.postingGroupId !== board.sections[i].postingGroupId)) {
+  if (!enrollment && (sections.length !== board.sections.length ||
+      sections.some((s, i) => s.postingGroupId !== board.sections[i].postingGroupId))) {
     board.sections = sections;
     board.sectionsRevision = sectionsRevision(board) + 1;
   }

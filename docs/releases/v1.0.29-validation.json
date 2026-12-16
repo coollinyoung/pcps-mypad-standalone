@@ -1,0 +1,37 @@
+{
+  "version": "1.0.29",
+  "feature": "測試學生獨立分組與移除、還原學生",
+  "documentationRevision": 1,
+  "date": "2026-12-16",
+  "automatedTestsPassed": 279,
+  "failed": 0,
+  "installer": {
+    "name": "MyPad-PCPS-Setup-1.0.29-x64.exe",
+    "bytes": 147739710,
+    "sha256": "3ebd16b8a548ecdd2fa0b2a79a7bc9b8b6e713d5cddf7d3fb4211fac276538ed"
+  },
+  "studentCrossDevice": "skipped",
+  "ilovecoollin": "stopped",
+  "practice": {
+    "students": 12,
+    "separateRoster": true,
+    "tabOnly": true,
+    "teacherReturn": true,
+    "independentGroups": true,
+    "removeRestore": true
+  },
+  "boardRoster": {
+    "preserveWork": true,
+    "removeRestore": true
+  },
+  "packaged": {
+    "installer": {
+      "name": "MyPad-PCPS-Setup-1.0.29-x64.exe",
+      "bytes": 147739710,
+      "sha256": "3ebd16b8a548ecdd2fa0b2a79a7bc9b8b6e713d5cddf7d3fb4211fac276538ed"
+    },
+    "upgradeFrom": "1.0.28",
+    "syntheticIdentity": true,
+    "installedViaNsis": false
+  }
+}

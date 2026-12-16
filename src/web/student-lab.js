@@ -4,6 +4,7 @@
  */
 import * as core from './core.js';
 import { pollVersion } from './post-time.js';
+import { groupRoster, manageGroups } from './groups.js';
 import { studentKey } from './group-access.js';
 import { publicWordCloud, submitWordCloud } from './word-cloud.js';
 import { publicStickyBoard, mutateStickyNote } from './sticky-board.js';
@@ -127,28 +128,64 @@ function localCall(lab, identity, method, input, time) {
 export function createStudentLab(send) {
   let session = null, lab = null, serial = 0;
   const prefix = 'mypad-practice:';
+  const teacher = { sub: 'practice-owner' };
+  const eligible = state => !session && state.token && state.identity?.sub &&
+    state.board?.role === 'teacher' && !state.board.deleted && !state.board.studentView;
+  const matches = (state, view) => lab && lab.owner === state.token &&
+    lab.sourceVersion === view.version && lab.displayRevision === view.displayRevision &&
+    lab.changeAt === view.nextPostChangeAt;
+  function prepare(state, view) {
+    if (!eligible(state) || !view?.studentView || view.role !== 'student' || view.deleted)
+      core.fail('FORBIDDEN', '請先取得本看板的學生檢視。');
+    if (!matches(state, view)) lab = { ...makeClass(view), owner: state.token };
+  }
+  // 測試分組直接在分頁副本執行同一套分組規則，絕不送出正式分組 RPC。
+  function roster(state) {
+    return eligible(state) && matches(state, state.board) && lab.grouping
+      ? groupRoster(lab.board, teacher) : null;
+  }
+  function openGroups(state, view) {
+    if (!eligible(state) || !view || state.board.version !== view.version ||
+        state.board.displayRevision !== view.displayRevision || state.board.nextPostChangeAt !== view.nextPostChangeAt)
+      core.fail('GROUP_CONFLICT', '看板已更新，請重新載入後再試。');
+    prepare(state, view);
+    lab.grouping = true;
+    return roster(state);
+  }
+  function updateGroups(state, input) {
+    if (!roster(state)) core.fail('GROUP_CONFLICT', '練習已重設，請重新載入測試名單。');
+    manageGroups(lab.board, teacher, input);
+    return { saved: true, roster: roster(state) };
+  }
+  function checkEntry(state, index, groupId, view) {
+    if (!eligible(state) || !Number.isInteger(index) || !testStudents[index])
+      core.fail('FORBIDDEN', '只有本看板的教師可以使用測試學生。');
+    prepare(state, view);
+    if (lab.board.members[index].status !== 'active')
+      core.fail('INVALID_STUDENT', '這位測試學生已移除，請先在測試學生分組中還原。');
+    if (groupId && !lab.board.studentGroups.groups.some(g => g.id === groupId))
+      core.fail('GROUP_CHANGED', '組別已變更，請重新選擇。');
+  }
   function enter(state, index, groupId, view) {
     const student = testStudents[index];
-    if (session || !state.token || !state.identity?.sub || state.board?.role !== 'teacher' ||
-        !Number.isInteger(index) || !student || !view?.studentView || view.role !== 'student' || view.deleted)
-      core.fail('FORBIDDEN', '只有本看板的教師可以使用測試學生。');
-    if (groupId && !practiceGroups(view).some(g => g.id === groupId))
-      core.fail('GROUP_CHANGED', '組別已變更，請重新選擇。');
-    if (!lab || lab.owner !== state.token || lab.sourceVersion !== view.version ||
-        lab.displayRevision !== view.displayRevision || lab.changeAt !== view.nextPostChangeAt) {
-      lab = { ...makeClass(view), owner: state.token };
-    }
+    checkEntry(state, index, groupId, view);
     const sg = lab.board.studentGroups, key = studentKey(student);
-    sg.assignments = sg.assignments.filter(a => a.key !== key);
-    if (groupId) sg.assignments.push({ key, groupId });
+    const savedAssignments = sg.assignments;
+    // 選單中的臨時模擬只套用一次，離開時還原老師分好的組別。
+    if (groupId === undefined) groupId = savedAssignments.find(a => a.key === key)?.groupId;
+    else {
+      sg.assignments = savedAssignments.filter(a => a.key !== key);
+      if (groupId) sg.assignments.push({ key, groupId });
+    }
     const token = prefix + (++serial);
     if (!lab.drafts.has(student.sub)) lab.drafts.set(student.sub, new Map());
-    session = { token, student, teacher: state.identity, groupId, validated: Date.now() };
+    session = { token, student, savedAssignments, teacher: state.identity, groupId, validated: Date.now() };
     state.identity = { ...student, displayName: lab.names.get(student.sub) || '' };
     state.token = token;
   }
   function leave(state) {
     if (!session) return;
+    lab.board.studentGroups.assignments = session.savedAssignments;
     state.token = lab.owner;
     state.identity = session.teacher;
     session = null;
@@ -208,7 +245,7 @@ export function createStudentLab(send) {
     return localCall(data, identity, method, input, now());
   }
   return {
-    call, enter, leave,
+    call, enter, leave, checkEntry, roster, openGroups, updateGroups,
     get active() { return !!session; },
     get current() { return session?.student; },
     get group() { return lab?.board.studentGroups.groups.find(g => g.id === session?.groupId)?.name; },

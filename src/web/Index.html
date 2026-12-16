@@ -1300,6 +1300,7 @@
     <label id="testStudentGroupField" hidden>模擬投稿組別
       <select id="testStudentGroup"></select>
     </label>
+    <button type="button" id="testStudentGroups" class="secondary small">測試學生分組</button>
     <div id="testStudentList"></div>
     <p class="hint">練習內容只在本分頁共用，不會寫入正式看板或學生名冊。重新整理或正式看板更新後再次進入，練習內容會重設。</p>
     <button type="button" id="testStudentReset" class="secondary small">清除練習內容</button>
@@ -1317,6 +1318,14 @@
           <h2 id="groupsTitle">學生分組與欄位投稿權限</h2>
         </div>
         <button id="groupsClose" type="button" class="secondary">關閉</button>
+      </div>
+      <div class="group-source" role="group" aria-label="選擇分組名單">
+        <button type="button" id="groupsReal" aria-pressed="true">正式學生</button>
+        <button type="button" id="groupsPractice" aria-pressed="false">測試學生</button>
+      </div>
+      <div id="practiceTools" hidden>
+        <p>12 位測試學生可獨立分組。組別、專屬欄位和移除操作只影響本分頁的練習副本。</p>
+        <button type="button" class="secondary small" id="groupTryStudent">選擇測試學生</button>
       </div>
       <p class="hint">
         可自動分組或手動調整。組別與欄位同名時會自動限制投稿，老師可在下方改為全班共用。
@@ -1386,6 +1395,10 @@
           ><span id="groupSelection"></span>
         </div>
         <div id="groupStudents" class="group-students"></div>
+        <details id="groupRemoved" hidden>
+          <summary id="groupRemovedTitle">已移除的學生</summary>
+          <div id="groupRemovedRows" class="group-students"></div>
+        </details>
         <div class="group-input-row">
           <label class="field"
             >指定組別<select id="groupAssignTarget"></select></label
@@ -1399,6 +1412,14 @@
         </p>
         <div id="groupSections"></div>
       </section>
+    </dialog>
+    <dialog id="groupMemberDialog" class="small-dialog" aria-labelledby="groupMemberTitle" aria-describedby="groupMemberMessage">
+      <h2 id="groupMemberTitle">移除學生</h2>
+      <p id="groupMemberMessage"></p>
+      <div class="row">
+        <button id="groupMemberCancel" type="button" class="secondary" autofocus>取消</button>
+        <button id="groupMemberConfirm" type="button">確認移除</button>
+      </div>
     </dialog>
     <dialog id="groupAutoDialog" class="small-dialog" aria-labelledby="groupAutoQuestion">
       <h2 id="groupAutoQuestion">要重新分組嗎？</h2>

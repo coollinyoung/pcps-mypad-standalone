@@ -2,9 +2,10 @@
  * 獨立的教師測試名單。選人前重新取得教師專用學生檢視；
  * 登出、關閉或切換看板後，任何遲到的回應都不能啟動測試。
  */
+import { studentKey } from './group-access.js';
 import { testStudents, practiceGroups } from './student-lab.js';
 
-export function setupStudentLab({ state, lab, fetchView, switchView, handle }) {
+export function setupStudentLab({ state, lab, fetchView, switchView, handle, openGroups }) {
   const $ = id => document.getElementById(id);
   const button = $('testStudentButton'), menu = $('testStudentMenu');
   const dialog = $('testStudentDialog'), list = $('testStudentList');
@@ -24,14 +25,26 @@ export function setupStudentLab({ state, lab, fetchView, switchView, handle }) {
   }
   function open() {
     if (button.hidden || lab.active || state.switchingView || state.board?.role !== 'teacher') return;
-    const groups = practiceGroups(state.board);
+    const data = lab.roster(state);
+    const groups = data?.groups || practiceGroups(state.board);
+    const active = new Map(data?.students.map(s => [s.key, s.groupId]));
+    const count = data ? active.size : testStudents.length;
+    $('testStudentHelp').textContent = count + ' 位測試學生已登入。點選姓名進入學生畫面，再按頁首「返回授課教師」。';
     group.replaceChildren(new Option('依序分配各組', 'auto'), new Option('未分組', ''));
     for (const g of groups) group.add(new Option(g.name, g.id));
+    if (data) {
+      group.add(new Option('依分組名單', 'assigned'), 0);
+      group.value = 'assigned';
+    }
     $('testStudentGroupField').hidden = !groups.length;
     const paint = () => {
       list.replaceChildren();
       testStudents.forEach((person, index) => {
-        const target = group.value === 'auto' && groups.length ? groups[index % groups.length] : groups.find(g => g.id === group.value);
+        const key = studentKey(person);
+        if (data && !active.has(key)) return;
+        const assigned = group.value === 'assigned';
+        const target = group.value === 'auto' && groups.length ? groups[index % groups.length]
+          : groups.find(g => g.id === (assigned ? active.get(key) : group.value));
         const row = document.createElement('button'), label = document.createElement('strong');
         const detail = document.createElement('span');
         row.type = 'button';
@@ -39,16 +52,17 @@ export function setupStudentLab({ state, lab, fetchView, switchView, handle }) {
         label.textContent = person.name;
         detail.textContent = '已登入' + (groups.length ? ' · ' + (target?.name || '未分組') : '');
         row.append(label, detail);
-        row.onclick = () => choose(index, target?.id);
+        row.dataset.studentIndex = String(index);
+        row.onclick = () => choose(index, assigned ? undefined : target?.id || null);
         list.append(row);
       });
     };
     group.onchange = paint;
     paint();
-    status.textContent = '';
+    status.textContent = count ? '' : '所有測試學生均已移除，可在「測試學生分組」中還原。';
     $('testStudentFields').disabled = false;
-    dialog.showModal();
-    list.children[selected < 0 ? 0 : selected].focus();
+    if (!dialog.open) dialog.showModal();
+    (list.querySelector('[data-student-index="' + selected + '"]') || list.firstElementChild || $('testStudentGroups')).focus();
   }
   async function choose(index, groupId) {
     if (!dialog.open || $('testStudentFields').disabled || state.board?.role !== 'teacher') return;
@@ -64,9 +78,7 @@ export function setupStudentLab({ state, lab, fetchView, switchView, handle }) {
         }),
       ]);
       if (key !== generation || !dialog.open || token !== state.token || state.board?.role !== 'teacher') return;
-      if (!view?.studentView || view.deleted || view.role !== 'student' ||
-          (groupId && !practiceGroups(view).some(g => g.id === groupId)))
-        throw Error('看板權限或組別已變更，請關閉後重試。');
+      lab.checkEntry(state, index, groupId, view);
       selected = index;
       await switchView({ index, groupId, view });
       if (dialog.open) status.textContent = '請先完成目前的操作，再選擇學生。';
@@ -87,12 +99,17 @@ export function setupStudentLab({ state, lab, fetchView, switchView, handle }) {
     if (!lab.active && confirm('清除這 12 位測試學生的練習內容？正式看板不受影響。')) {
       lab.clear(state);
       selected = -1;
+      open();
       status.textContent = '已清除本頁練習內容。';
     }
   };
+  $('testStudentGroups').onclick = () => {
+    dialog.close();
+    openGroups();
+  };
   menu.onclick = open;
   button.onclick = () => lab.active ? switchView() : open();
-  return { sync, reset() {
+  return { sync, open, reset() {
     generation++;
     selected = -1;
     if (dialog.open) dialog.close();

@@ -942,6 +942,41 @@ test("學生總表、自動分組與跨組欄位的新增入口", async t => {
   assert.equal(call("getStudentGroups").students.filter(s => s.groupId).length, 36);
 });
 
+test("教師切換名單、移除與還原正式學生，保留作品並立即撤銷投稿權限", async t => {
+  const { service, call, pageFor } = await browserFixture(t);
+  const work = {operationId: operation(), title:'保留', body:'練習', sectionId:'share'};
+  call('submitPost',[work],student);
+  const page = await pageFor(teacher);
+  await page.goto(service.localUrl+'?view=board');
+  await page.click('#menuButton');
+  await page.click('[data-settings-page="classroom"]');
+  await page.click('#groupsButton');
+  const rows = page.locator('#groupStudents .group-member-row');
+  await rows.first().locator('input').check();
+  await page.click('#groupsPractice');
+  await rows.nth(11).waitFor();
+  assert.ok(await page.isDisabled('#groupAssign'));
+  await page.click('#groupAuto');
+  await page.waitForSelector('#groupStudents .assigned');
+  assert.equal(call('getStudentGroups').groups.length,0);
+  await page.click('#groupsReal');
+  await page.waitForSelector('#groupStudents strong:has-text("小安")');
+  assert.equal(await rows.count(),1);
+  await rows.first().locator('button').click();
+  assert.match(await page.innerText('#groupMemberMessage'),/保留/);
+  await page.click('#groupMemberConfirm');
+  await page.click('#groupRemovedTitle');
+  assert.equal(await rows.count(),0);
+  assert.equal(call('getStudentGroups').removedStudents.length,1);
+  assert.throws(()=>call('submitPost',[{...work,operationId:operation()}],student),{code:'JOIN_REQUIRED'});
+  assert.throws(()=>call('joinClass',[service.store.board('').meta.joinCode],student),{code:'MEMBER_REMOVED'});
+  await page.click('#groupRemovedRows button');
+  await page.click('#groupMemberConfirm');
+  await rows.first().waitFor();
+  assert.equal(call('getStudentGroups').removedStudents.length,0);
+  assert.ok(call('getBoard',[],student).posts.some(p=>p.title==='保留'));
+});
+
 // 測試學生名單：獨立分頁副本
 test("12 位測試學生切換、投稿、返回教師與窄螢幕排版", async t => {
   const { service, pageFor } = await browserFixture(t);
@@ -999,6 +1034,53 @@ test("12 位測試學生切換、投稿、返回教師與窄螢幕排版", async
     });
     assert.deepEqual(issues, [], width + 'px ' + issues.join(','));
   }
+  // 練習分組測試開始
+  await page.click('#testStudentGroups');
+  const rows = page.locator('#groupStudents .group-member-row');
+  await rows.nth(11).waitFor();
+  assert.equal(await rows.count(),12);
+  assert.equal(await page.getAttribute('#groupsPractice','aria-pressed'),'true');
+  await page.fill('#groupCount','3');
+  await page.click('#groupAuto');
+  await page.waitForSelector('#groupStudents .group-tag.assigned');
+  const tags = page.locator('#groupStudents .group-tag');
+  assert.deepEqual(await tags.allTextContents(),['第1組','第2組','第3組'].flatMap(g=>Array(4).fill(g)));
+  for (const width of [320, 375, 820, 1200]) {
+    await page.setViewportSize({width,height:800});
+    const ok = await page.locator('#groupsDialog').evaluate(dialog=>{
+      const row = dialog.querySelector('.group-member-row');
+      const label = row.querySelector('label').getBoundingClientRect();
+      const remove = row.querySelector('button').getBoundingClientRect();
+      const a = dialog.querySelector('#groupsReal').getBoundingClientRect();
+      const b = dialog.querySelector('#groupsPractice').getBoundingClientRect();
+      return dialog.scrollWidth <= dialog.clientWidth + 1 &&
+        (remove.left >= label.right + 4 || remove.top >= label.bottom + 4) &&
+        (b.left >= a.right + 4 || b.top >= a.bottom + 4) && remove.right <= innerWidth;
+    });
+    assert.ok(ok,width+'px 分組名單或按鈕超出範圍或重疊');
+  }
+  await rows.last().locator('button').click();
+  await page.click('#groupMemberCancel');
+  assert.equal(await rows.count(),12);
+  await rows.last().locator('button').click();
+  await page.click('#groupMemberConfirm');
+  await page.click('#groupRemovedTitle');
+  assert.equal(await rows.count(),11);
+  await page.click('#groupTryStudent');
+  assert.equal(await list.count(),11);
+  assert.equal(await list.filter({hasText:'測試學生 12'}).count(),0);
+  await page.click('#testStudentGroups');
+  await page.click('#groupRemovedTitle');
+  await page.click('#groupRemovedRows button');
+  await page.click('#groupMemberConfirm');
+  await rows.nth(11).waitFor();
+  assert.equal(await tags.last().innerText(),'未分組');
+  await rows.last().locator('input').check();
+  await page.selectOption('#groupAssignTarget',{index:2});
+  await page.click('#groupAssign');
+  await page.click('#groupTryStudent');
+  assert.equal(await page.inputValue('#testStudentGroup'),'assigned');
+  assert.match(await list.nth(11).innerText(),/第2組/);
   await list.nth(11).click();
   await page.waitForSelector('body.testing-student #testStudentButton:enabled');
   assert.match(await page.innerText('#testStudentButton'), /返回授課教師/);

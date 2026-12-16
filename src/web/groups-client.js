@@ -8,10 +8,10 @@
  * setupGroups — 搜尋、勾選學生後批次套用組別，再指定每個欄位可投稿組別。
  * 相依介面由主控制器注入；註冊事件後回傳同步／重置方法，讓登入切換與資料刷新能統一管理這個功能。
  */
-export function setupGroups({ api, context, id, apply, handle }) {
+export function setupGroups({ api, context, id, apply, handle, lab, showStudents }) {
   const $ = (key) => document.getElementById(key),
     dialog = $('groupsDialog');
-  let roster = null,
+  let practice = false, roster = null,
     busy = false,
     generation = 0,
     lastMemberCount = null,
@@ -37,14 +37,16 @@ export function setupGroups({ api, context, id, apply, handle }) {
     const max = Math.min(n, 50), valid = Number.isInteger(count) && count >= 1 && count <= max;
     $('groupCount').max = String(max || 1);
     $('groupAuto').disabled = busy || !!pending || !valid;
-    $('groupJoinedCount').textContent = '已加入本看板 ' + n + ' 位學生。只分配已加入的學生，不受搜尋、篩選或勾選影響。';
+    $('groupJoinedCount').textContent = practice
+      ? '本次分組使用 ' + n + ' 位測試學生，不受篩選或勾選影響。'
+      : '已加入本看板 ' + n + ' 位學生。只分配已加入的學生，不受搜尋、篩選或勾選影響。';
     const hint = $('groupAutoHint');
     if (!n || !valid) {
-      hint.textContent = n ? '請輸入 1 到 ' + max + ' 之間的整數。' : '請讓學生登入並加入看板，名單會自動更新。';
+      hint.textContent = n ? '請輸入 1 到 ' + max + ' 之間的整數。' : practice ? '請先還原已移除的測試學生。' : '請讓學生登入並加入看板，名單會自動更新。';
       return;
     }
     const size = Math.floor(n / count), extra = n % count;
-    const order = $('groupMethod').value === 'random' ? '先打亂學生順序' : '按首次登入並加入本看板的順序，依序排滿每組';
+    const order = $('groupMethod').value === 'random' ? '先打亂學生順序' : practice ? '按測試學生編號依序排滿每組' : '按首次登入並加入本看板的順序，依序排滿每組';
     const existing = roster.groups.length;
     hint.textContent = order + '。' + (extra
       ? '前 ' + extra + ' 組各 ' + (size + 1) + ' 人，其餘每組 ' + size + ' 人。'
@@ -60,6 +62,10 @@ export function setupGroups({ api, context, id, apply, handle }) {
   }
   function controls() {
     dialog.querySelectorAll('button,input,select').forEach((e) => (e.disabled = busy || !!pending));
+    if (!roster) {
+      dialog.querySelectorAll('.classroom-step button,.classroom-step input,.classroom-step select').forEach(e => e.disabled = true);
+      $('groupsReload').disabled = busy;
+    }
     $('groupsClose').disabled = busy;
     $('groupsRetry').hidden = !pending;
     $('groupsRetry').disabled = busy;
@@ -84,6 +90,48 @@ export function setupGroups({ api, context, id, apply, handle }) {
         (filter === 'all' || (filter === 'none' ? !s.groupId : s.groupId === filter)),
     );
   }
+  function confirmStudent(person, restore) {
+    if (!allowed() || busy || pending || !roster) return;
+    const dialog = $('groupMemberDialog');
+    const target = person.name + (person.email ? '（' + person.email + '）' : '');
+    const verb = restore ? '還原' : '移除';
+    $('groupMemberTitle').textContent = verb + (practice ? '測試學生' : '學生');
+    const effect = restore
+      ? (practice ? '將回到測試名單，組別須重新指定。' : '將恢復此看板的存取資格，組別須重新指定。')
+      : practice ? '只從練習名單移除，可隨時還原。'
+      : person.status === 'pending' ? '只刪除本看板尚未加入的匯入名單項目，可重新匯入。原 Classroom 名單不變。'
+      : '將取消分組並停止此學生存取目前看板，還原前無法用班級代碼加入。帳號、作品與其他看板都會保留。';
+    $('groupMemberMessage').textContent = '確定要' + verb + '「' + target + '」嗎？' + effect;
+    $('groupMemberConfirm').textContent = '確認' + verb;
+    $('groupMemberConfirm').onclick = () => {
+      dialog.close();
+      mutate({ action: restore ? 'restoreStudent' : 'removeStudent', studentKey: person.key, studentStatus: person.status });
+    };
+    dialog.showModal();
+    $('groupMemberCancel').focus();
+  }
+  function memberRow(s, info, restore = false) {
+    const row = el('div', null, 'group-member-row');
+    const button = el('button', restore ? '還原' : '移除', restore ? 'secondary small' : 'quiet small danger-text');
+    button.type = 'button';
+    button.setAttribute('aria-label', (restore ? '還原學生 ' : '移除學生 ') + s.name);
+    button.onclick = () => confirmStudent(s, restore);
+    row.append(info, button);
+    return row;
+  }
+  function paintRemoved() {
+    const removed = roster?.removedStudents || [];
+    $('groupRemoved').hidden = !removed.length;
+    $('groupRemovedTitle').textContent = '已移除的' + (practice ? '測試學生' : '學生') + '（' + removed.length + '）';
+    const list = $('groupRemovedRows');
+    list.replaceChildren();
+    for (const person of removed) {
+      const info = el('div', null, 'group-student'), name = el('span', person.name);
+      if (person.email) name.append(el('small', person.email));
+      info.append(name);
+      list.append(memberRow(person, info, true));
+    }
+  }
   function paintStudents() {
     const rows = visible(),
       list = $('groupStudents');
@@ -104,9 +152,9 @@ export function setupGroups({ api, context, id, apply, handle }) {
       const tag = groupName(s.groupId);
       line.append(el('strong', s.name), el('span', tag, 'group-tag' + (s.groupId ? ' assigned' : '')));
       check.setAttribute('aria-label', '選取 ' + s.name + '，' + tag);
-      info.append(line, el('small', [s.status === 'joined' ? '已加入' : '尚未加入', s.email].filter(Boolean).join(' · ')));
+      info.append(line, el('small', [practice ? '已登入' : s.status === 'joined' ? '已加入' : '尚未加入', s.email].filter(Boolean).join(' · ')));
       row.append(check, info);
-      list.append(row);
+      list.append(memberRow(s, row));
     }
     if (!rows.length)
       list.append(
@@ -114,7 +162,7 @@ export function setupGroups({ api, context, id, apply, handle }) {
           'p',
           roster?.students.length
             ? '沒有符合的學生。'
-            : '尚無學生。請先匯入 Classroom 名單，或讓學生登入並加入看板。',
+            : practice ? '請在下方還原測試學生。' : '尚無學生。請先讓學生登入並加入看板。',
           'hint',
         ),
       );
@@ -142,6 +190,7 @@ export function setupGroups({ api, context, id, apply, handle }) {
   }
   function paint() {
     paintCounts();
+    paintRemoved();
     options($('groupEdit'), '選擇要修改的組別');
     options($('groupAssignTarget'), '取消分組');
     const filter = $('groupFilter').value;
@@ -173,6 +222,7 @@ export function setupGroups({ api, context, id, apply, handle }) {
   }
   // 沿用看板的同步節奏。有人加入或離開才取名單，不重設老師正在修改的欄位或勾選。
   async function refreshStudents() {
+    if (practice || $('groupMemberDialog').open) return;
     const { token, board } = context();
     const count = board.memberCount;
     if (!Number.isInteger(count) || count === lastMemberCount || busy || pending || !roster ||
@@ -187,6 +237,8 @@ export function setupGroups({ api, context, id, apply, handle }) {
         return;
       }
       roster.students = next.students;
+      roster.removedStudents = next.removedStudents;
+      paintRemoved();
       const keys = new Set(next.students.map(s => s.key));
       selected = new Set([...selected].filter(key => keys.has(key)));
       paintCounts();
@@ -206,14 +258,15 @@ export function setupGroups({ api, context, id, apply, handle }) {
     controls();
     status('正在載入學生與分組…');
     try {
-      const data = await api('getStudentGroups', token);
+      const next = await api(practice ? 'getStudentBoard' : 'getStudentGroups', token);
       if (run !== generation || token !== context().token || !allowed()) return;
+      const data = practice ? lab.openGroups(context(), next) : next;
       if (!roster && data.students.filter(s => s.status === 'joined').length === 1)
         $('groupCount').value = '1';
       roster = data;
       selected.clear();
       paint();
-      status('設定只套用目前看板；每位學生可指定一組。');
+      status(practice ? '正在編輯測試名單。每位測試學生可指定一組。' : '正在編輯正式名單。每位學生可指定一組。');
     } catch (e) {
       if (run === generation) {
         status(e.message || '載入未完成，請重試。');
@@ -231,6 +284,7 @@ export function setupGroups({ api, context, id, apply, handle }) {
     'JOIN_REQUIRED',
     'INVALID_INPUT',
     'INVALID_STUDENT',
+    'CLASS_FULL',
     'GROUP_CONFLICT',
     'GROUP_EXISTS',
     'GROUP_IN_USE',
@@ -248,23 +302,27 @@ export function setupGroups({ api, context, id, apply, handle }) {
     controls();
     status('正在儲存分組設定…');
     try {
-      const result = await api('manageStudentGroups', token, pending);
+      const result = practice
+        ? lab.updateGroups(context(), pending)
+        : await api('manageStudentGroups', token, pending);
       if (run !== generation || token !== context().token || !allowed()) return;
       if (!result.saved) throw Error('尚未確認保存，請重試。');
+      const action = pending.action;
       const automatic = pending.action === 'auto', count = pending.count;
       pending = null;
       roster = result.roster;
-      lastMemberCount = result.board.memberCount;
+      if (!practice) lastMemberCount = result.board.memberCount;
       if (automatic) {
         $('groupSearch').value = '';
         $('groupFilter').value = 'all';
       }
       selected.clear();
-      apply(result.board);
+      if (!practice) apply(result.board);
       paint();
-      status(automatic
-        ? '已將 ' + joined().length + ' 位學生分為 ' + count + ' 組。請在學生總表查看結果。'
-        : '已儲存。欄位投稿權限會同步更新。');
+      status(action === 'removeStudent' ? '已從目前名單移除。' :
+        action === 'restoreStudent' ? '已還原，請視需要重新指定組別。' : automatic
+        ? '已將 ' + joined().length + (practice ? ' 位測試學生分為 ' : ' 位學生分為 ') + count + ' 組。請在學生總表查看結果。'
+        : practice ? '已更新練習副本，正式看板不受影響。' : '已儲存。欄位投稿權限會同步更新。');
     } catch (e) {
       if (run !== generation) return;
       if (definitive.has(e.code)) pending = null;
@@ -282,11 +340,32 @@ export function setupGroups({ api, context, id, apply, handle }) {
     pending = { ...input, operationId: id(), baseRevision: roster.revision };
     commit();
   }
-  async function open(sectionId) {
+  async function selectSource(testing) {
+    if (busy || pending || !allowed()) return;
+    practice = testing;
+    roster = null;
+    selected.clear();
+    $('groupsReal').setAttribute('aria-pressed', String(!testing));
+    $('groupsPractice').setAttribute('aria-pressed', String(testing));
+    $('practiceTools').hidden = !testing;
+    $('groupsTitle').textContent = testing ? '測試學生分組與欄位投稿權限' : '學生分組與欄位投稿權限';
+    $('groupSearch').value = $('groupNewName').value = $('groupName').value = '';
+    $('groupCount').value = '2';
+    $('groupMethod').value = 'sequential';
+    $('groupAutoSections').checked = true;
+    $('groupRemoved').open = false;
+    for (const key of ['groupEdit', 'groupAssignTarget', 'groupFilter', 'groupCounts', 'groupSections']) $(key).replaceChildren();
+    paintRemoved();
+    paintStudents();
+    dialog.scrollTop = 0;
+    await load();
+  }
+  async function open(sectionId, testing = false) {
     if (!allowed() || busy) return;
     $('functionDrawer').close();
     dialog.showModal();
-    if (!pending) await load();
+    if (!pending) await selectSource(testing);
+    else if (testing !== practice) status('請先確認上次分組操作，再切換名單。');
     if (sectionId)
       Array.from($('groupSections').children)
         .find((e) => e.dataset.section === sectionId)
@@ -300,6 +379,10 @@ export function setupGroups({ api, context, id, apply, handle }) {
     selected.clear();
     dialog.close();
     $('groupDeleteDialog').close();
+    $('groupMemberDialog').close();
+    $('groupMemberConfirm').onclick = null;
+    $('groupMemberMessage').textContent = '';
+    paintRemoved();
     $('groupAutoDialog').close();
     $('groupCounts').replaceChildren();
     $('groupSearch').value = '';
@@ -318,6 +401,14 @@ export function setupGroups({ api, context, id, apply, handle }) {
     if (!allowed() && dialog.open) reset();
     else if (dialog.open) refreshStudents();
   }
+  $('groupMemberCancel').onclick = () => $('groupMemberDialog').close();
+  $('groupsReal').onclick = () => { if (practice) selectSource(false); };
+  $('groupsPractice').onclick = () => { if (!practice) selectSource(true); };
+  $('groupTryStudent').onclick = () => {
+    if (!practice || !allowed() || busy || pending) return;
+    dialog.close();
+    showStudents();
+  };
   $('groupsButton').onclick = () => open();
   $('groupsClose').onclick = () => dialog.close();
   $('groupsReload').onclick = load;
@@ -330,8 +421,8 @@ export function setupGroups({ api, context, id, apply, handle }) {
   $('groupAuto').onclick = () => {
     if (!joined().some(s => s.groupId)) return autoAssign();
     $('groupAutoMessage').textContent = '依「' + $('groupMethod').selectedOptions[0].text +
-      '」將 ' + joined().length + ' 位已加入學生重新分為 ' + $('groupCount').value +
-      ' 組。原本的學生分組會被取代，既有欄位、貼文及互評任務會保留。';
+      '」將 ' + joined().length + (practice ? ' 位測試學生重新分為 ' : ' 位已加入學生重新分為 ') + $('groupCount').value +
+      (practice ? ' 組。只會取代這些測試學生的分組，正式名單不變。' : ' 組。原本的學生分組會被取代，既有欄位、貼文及互評任務會保留。');
     $('groupAutoDialog').showModal();
   };
   $('groupAutoCancel').onclick = () => $('groupAutoDialog').close();
@@ -375,6 +466,7 @@ export function setupGroups({ api, context, id, apply, handle }) {
   return {
     sync,
     reset,
+    openPractice: () => open(null, true),
     decorate(head, section) {
       if (section.postingGroupId)
         head.append(el('span', '僅限 ' + section.postingGroupName + ' 投稿', 'group-column-badge'));
