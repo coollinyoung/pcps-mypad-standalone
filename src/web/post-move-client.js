@@ -5,7 +5,7 @@
  * 閱讀索引：README.md、docs/ARCHITECTURE.md；沿用 MyPad 共用資料規則，Windows 持久化見 src/server。
  */
 import { pinnedFirst } from './post-highlights.js';
-import { mayPostToSection } from './group-access.js';
+import { mayPostToSection, groupAllowsPosting } from './group-access.js';
 /**
  * setupPostMovement — 將指標位置轉成目標欄位與插入錨點，再提交貼文版號與全板排序版號。
  * 相依介面由主控制器注入；註冊事件後回傳同步／重置方法，讓登入切換與資料刷新能統一管理這個功能。
@@ -63,7 +63,7 @@ export function setupPostMovement({ context, api, id, apply, refresh, render, te
     retryInput = input;
     $('movePostTitle').textContent = '移動「' + p.title + '」';
     $('movePostTarget').replaceChildren();
-    for (const s of context().board.sections.filter((s) => s.canPost !== false)) {
+    for (const s of context().board.sections.filter((s) => groupAllowsPosting(context().board, s))) {
       const option = element('option', '', s.name);
       option.value = s.id;
       $('movePostTarget').append(option);

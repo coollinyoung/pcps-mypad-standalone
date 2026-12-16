@@ -4,6 +4,7 @@
  * 圓盤與方塊只是同一抽籤結果的動畫；不能讓前端動畫停在哪裡決定已保存的結果。
  * 閱讀索引：README.md、docs/ARCHITECTURE.md；課程成員只作教師可載入的名單，不自動覆寫抽籤紀錄。
  */
+import { studentGroupName } from './group-access.js';
 import { requireActivityTime } from './activity-time.js';
 import { fail, isTeacher, checkBoard, requireInteraction } from './core.js';
 
@@ -81,7 +82,7 @@ export function lotteryCandidates(state) {
  * 排除授課／協同教師、已移除成員及重複身分；Classroom 尚未加入的名單不算課程成員。
  * 同名者附名單識別尾碼，仍各有一次機會；不回傳 Email 或身分識別碼給投影畫面。
  */
-function joinedNames(board) {
+function joinedNames(board, groups) {
   const people = new Set(), labels = new Set(), names = [];
   for (const member of board.members || []) {
     if (member.status !== 'active' || !member.sub || people.has(member.sub) || isTeacher(board, member)) continue;
@@ -95,6 +96,7 @@ function joinedNames(board) {
     }
     labels.add(label);
     names.push(label);
+    groups.push(studentGroupName(board, member));
   }
   return names;
 }
@@ -103,12 +105,13 @@ function joinedNames(board) {
  */
 export function getLotteryState(board, identity) {
   owner(board, identity);
-  const s = current(board);
+  const s = current(board), joinedGroups = [];
   return {
     revision: s.revision,
     round: s.round,
     entries: s.entries.map((e) => ({ ...e })),
-    joinedNames: joinedNames(board),
+    joinedNames: joinedNames(board, joinedGroups),
+    joinedGroups,
     withoutReplacement: s.withoutReplacement,
     excluded: [...s.excluded],
     drawCount: s.drawCount,

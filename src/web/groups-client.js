@@ -14,6 +14,7 @@ export function setupGroups({ api, context, id, apply, handle }) {
   let roster = null,
     busy = false,
     generation = 0,
+    lastMemberCount = null,
     pending = null,
     selected = new Set();
   const allowed = () =>
@@ -30,6 +31,33 @@ export function setupGroups({ api, context, id, apply, handle }) {
     $('groupsStatus').textContent = text;
   };
   const groupName = (gid) => roster?.groups.find((g) => g.id === gid)?.name || '未分組';
+  const joined = () => (roster?.students || []).filter(s => s.status === 'joined');
+  function autoControls() {
+    const people = joined(), n = people.length, count = $('groupCount').valueAsNumber;
+    const max = Math.min(n, 50), valid = Number.isInteger(count) && count >= 1 && count <= max;
+    $('groupCount').max = String(max || 1);
+    $('groupAuto').disabled = busy || !!pending || !valid;
+    $('groupJoinedCount').textContent = '已加入本看板 ' + n + ' 位學生。只分配已加入的學生，不受搜尋、篩選或勾選影響。';
+    const hint = $('groupAutoHint');
+    if (!n || !valid) {
+      hint.textContent = n ? '請輸入 1 到 ' + max + ' 之間的整數。' : '請讓學生登入並加入看板，名單會自動更新。';
+      return;
+    }
+    const size = Math.floor(n / count), extra = n % count;
+    const order = $('groupMethod').value === 'random' ? '先打亂學生順序' : '按首次登入並加入本看板的順序，依序排滿每組';
+    const existing = roster.groups.length;
+    hint.textContent = order + '。' + (extra
+      ? '前 ' + extra + ' 組各 ' + (size + 1) + ' 人，其餘每組 ' + size + ' 人。'
+      : '每組 ' + size + ' 人。') + (existing ? '沿用前 ' + Math.min(existing, count) + ' 個組別，保留原組名和欄位。' : '');
+  }
+  function autoAssign() {
+    if (!roster || $('groupAuto').disabled) return;
+    mutate({
+      action: 'auto', count: $('groupCount').valueAsNumber, method: $('groupMethod').value,
+      joinedCount: joined().length, createSections: $('groupAutoSections').checked,
+      sectionsRevision: roster.sectionsRevision,
+    });
+  }
   function controls() {
     dialog.querySelectorAll('button,input,select').forEach((e) => (e.disabled = busy || !!pending));
     $('groupsClose').disabled = busy;
@@ -38,6 +66,7 @@ export function setupGroups({ api, context, id, apply, handle }) {
     $('groupAssign').disabled = busy || !!pending || !selected.size;
     $('groupRename').disabled = busy || !!pending || !$('groupEdit').value;
     $('groupDelete').disabled = $('groupRename').disabled;
+    autoControls();
   }
   function options(select, first) {
     const previous = select.value;
@@ -51,7 +80,7 @@ export function setupGroups({ api, context, id, apply, handle }) {
       filter = $('groupFilter').value;
     return (roster?.students || []).filter(
       (s) =>
-        (!text || (s.name + ' ' + s.email).toLowerCase().includes(text)) &&
+        (!text || (s.name + ' ' + s.email + ' ' + groupName(s.groupId)).toLowerCase().includes(text)) &&
         (filter === 'all' || (filter === 'none' ? !s.groupId : s.groupId === filter)),
     );
   }
@@ -65,16 +94,18 @@ export function setupGroups({ api, context, id, apply, handle }) {
       check.type = 'checkbox';
       check.value = s.key;
       check.checked = selected.has(s.key);
-      check.setAttribute('aria-label', '選取 ' + s.name);
       check.onchange = () => {
         if (check.checked) selected.add(s.key);
         else selected.delete(s.key);
         paintSelection();
         controls();
       };
-      const info = el('span');
-      info.append(el('strong', s.name), el('small', s.email || '已加入學生'));
-      row.append(check, info, el('span', groupName(s.groupId), 'group-tag'));
+      const info = el('span'), line = el('span', null, 'group-student-name');
+      const tag = groupName(s.groupId);
+      line.append(el('strong', s.name), el('span', tag, 'group-tag' + (s.groupId ? ' assigned' : '')));
+      check.setAttribute('aria-label', '選取 ' + s.name + '，' + tag);
+      info.append(line, el('small', [s.status === 'joined' ? '已加入' : '尚未加入', s.email].filter(Boolean).join(' · ')));
+      row.append(check, info);
       list.append(row);
     }
     if (!rows.length)
@@ -99,7 +130,18 @@ export function setupGroups({ api, context, id, apply, handle }) {
     $('groupSelection').textContent =
       '已選 ' + selected.size + ' 名／名單 ' + (roster?.students.length || 0) + ' 名';
   }
+  function paintCounts() {
+    const totals = $('groupCounts'), people = joined();
+    totals.replaceChildren();
+    for (const group of roster.groups) {
+      const n = people.filter(s => s.groupId === group.id).length;
+      totals.append(el('span', group.name + ' · ' + n + ' 人', 'group-tag'));
+    }
+    const free = people.filter(s => !s.groupId).length;
+    if (free) totals.append(el('span', '未分組 · ' + free + ' 人', 'group-tag'));
+  }
   function paint() {
+    paintCounts();
     options($('groupEdit'), '選擇要修改的組別');
     options($('groupAssignTarget'), '取消分組');
     const filter = $('groupFilter').value;
@@ -129,8 +171,35 @@ export function setupGroups({ api, context, id, apply, handle }) {
     }
     paintStudents();
   }
+  // 沿用看板的同步節奏。有人加入或離開才取名單，不重設老師正在修改的欄位或勾選。
+  async function refreshStudents() {
+    const { token, board } = context();
+    const count = board.memberCount;
+    if (!Number.isInteger(count) || count === lastMemberCount || busy || pending || !roster ||
+        $('groupAutoDialog').open || $('groupDeleteDialog').open) return;
+    const run = ++generation;
+    lastMemberCount = count;
+    try {
+      const next = await api('getStudentGroups', token);
+      if (run !== generation || token !== context().token || !dialog.open || !allowed()) return;
+      if (next.revision !== roster.revision || next.sectionsRevision !== roster.sectionsRevision) {
+        status('分組或欄位設定已變動，請按「重新載入名單與設定」。');
+        return;
+      }
+      roster.students = next.students;
+      const keys = new Set(next.students.map(s => s.key));
+      selected = new Set([...selected].filter(key => keys.has(key)));
+      paintCounts();
+      paintStudents();
+    } catch (e) {
+      if (run !== generation || !dialog.open) return;
+      status('名單更新未完成，請按「重新載入名單與設定」。');
+      if (e.code === 'LOGIN_REQUIRED') handle(e);
+    }
+  }
   async function load() {
     if (busy || !allowed() || pending) return;
+    lastMemberCount = context().board.memberCount;
     const run = ++generation,
       token = context().token;
     busy = true;
@@ -139,6 +208,8 @@ export function setupGroups({ api, context, id, apply, handle }) {
     try {
       const data = await api('getStudentGroups', token);
       if (run !== generation || token !== context().token || !allowed()) return;
+      if (!roster && data.students.filter(s => s.status === 'joined').length === 1)
+        $('groupCount').value = '1';
       roster = data;
       selected.clear();
       paint();
@@ -166,6 +237,7 @@ export function setupGroups({ api, context, id, apply, handle }) {
     'GROUP_NOT_FOUND',
     'GROUP_LIMIT',
     'SECTION_NOT_FOUND',
+    'SECTION_LIMIT',
     'OPERATION_CONFLICT',
   ]);
   async function commit() {
@@ -179,12 +251,20 @@ export function setupGroups({ api, context, id, apply, handle }) {
       const result = await api('manageStudentGroups', token, pending);
       if (run !== generation || token !== context().token || !allowed()) return;
       if (!result.saved) throw Error('尚未確認保存，請重試。');
+      const automatic = pending.action === 'auto', count = pending.count;
       pending = null;
       roster = result.roster;
+      lastMemberCount = result.board.memberCount;
+      if (automatic) {
+        $('groupSearch').value = '';
+        $('groupFilter').value = 'all';
+      }
       selected.clear();
       apply(result.board);
       paint();
-      status('已儲存；欄位投稿權限會同步更新，其他組仍可留言與按讚。');
+      status(automatic
+        ? '已將 ' + joined().length + ' 位學生分為 ' + count + ' 組。請在學生總表查看結果。'
+        : '已儲存。欄位投稿權限會同步更新。');
     } catch (e) {
       if (run !== generation) return;
       if (definitive.has(e.code)) pending = null;
@@ -220,6 +300,15 @@ export function setupGroups({ api, context, id, apply, handle }) {
     selected.clear();
     dialog.close();
     $('groupDeleteDialog').close();
+    $('groupAutoDialog').close();
+    $('groupCounts').replaceChildren();
+    $('groupSearch').value = '';
+    $('groupFilter').value = 'all';
+    $('groupCount').value = '2';
+    $('groupMethod').value = 'sequential';
+    $('groupAutoSections').checked = true;
+    for (const key of ['groupEdit', 'groupAssignTarget', 'groupFilter']) $(key).replaceChildren();
+    $('groupJoinedCount').textContent = $('groupAutoHint').textContent = '';
     $('groupsButton').hidden = true;
     $('groupStudents').replaceChildren();
     $('groupSections').replaceChildren();
@@ -227,6 +316,7 @@ export function setupGroups({ api, context, id, apply, handle }) {
   function sync() {
     $('groupsButton').hidden = !allowed();
     if (!allowed() && dialog.open) reset();
+    else if (dialog.open) refreshStudents();
   }
   $('groupsButton').onclick = () => open();
   $('groupsClose').onclick = () => dialog.close();
@@ -234,6 +324,20 @@ export function setupGroups({ api, context, id, apply, handle }) {
   $('groupsRetry').onclick = commit;
   dialog.oncancel = (e) => {
     if (busy) e.preventDefault();
+  };
+  $('groupCount').oninput = autoControls;
+  $('groupMethod').onchange = autoControls;
+  $('groupAuto').onclick = () => {
+    if (!joined().some(s => s.groupId)) return autoAssign();
+    $('groupAutoMessage').textContent = '依「' + $('groupMethod').selectedOptions[0].text +
+      '」將 ' + joined().length + ' 位已加入學生重新分為 ' + $('groupCount').value +
+      ' 組。原本的學生分組會被取代，既有欄位、貼文及互評任務會保留。';
+    $('groupAutoDialog').showModal();
+  };
+  $('groupAutoCancel').onclick = () => $('groupAutoDialog').close();
+  $('groupAutoConfirm').onclick = () => {
+    $('groupAutoDialog').close();
+    autoAssign();
   };
   $('groupCreate').onclick = () => mutate({ action: 'create', name: $('groupNewName').value });
   $('groupEdit').onchange = () => {

@@ -1,0 +1,40 @@
+{
+  "version": "1.0.27",
+  "feature": "自動分組、學生總表與欄位投稿權限",
+  "documentationRevision": 1,
+  "date": "2026-12-16",
+  "automatedTestsPassed": 267,
+  "failed": 0,
+  "studentGrouping": {
+    "firstJoinOrder": true,
+    "randomBalanced": true,
+    "groupBadges": true,
+    "serverEnforced": true,
+    "students": 36,
+    "groups": 6
+  },
+  "installer": {
+    "name": "MyPad-PCPS-Setup-1.0.27-x64.exe",
+    "bytes": 147709581,
+    "sha256": "ebbacb55be505c3d88a347eb0b187edf01e8a256c6e3571423cfcbc48e2258a7"
+  },
+  "studentCrossDevice": "skipped",
+  "ilovecoollin": "stopped",
+  "limits": "瀏覽器尺寸測試不代表實體 iPad 或 Mac 驗收。學生真人跨裝置測試維持略過，ilovecoollin 測試維持停止。",
+  "packaged": {
+    "version": "1.0.27",
+    "packedSourcesMatch": 155,
+    "noCourseDataOrTlsPrivateKeys": true,
+    "noUpdateSigningPrivateKey": true,
+    "schoolDriveConfigurationMatched": true,
+    "schoolProjectId": "pcps-mypad",
+    "installer": {
+      "name": "MyPad-PCPS-Setup-1.0.27-x64.exe",
+      "bytes": 147709581,
+      "sha256": "ebbacb55be505c3d88a347eb0b187edf01e8a256c6e3571423cfcbc48e2258a7"
+    },
+    "upgradeFrom": "1.0.26",
+    "syntheticIdentity": true,
+    "installedViaNsis": false
+  }
+}

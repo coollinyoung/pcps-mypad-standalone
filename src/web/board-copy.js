@@ -93,7 +93,7 @@ export function cloneTeachingBoard(source, identity, raw, now) {
       id,
       name: s.name,
       ...(s.hidden === true ? { hidden: true } : {}),
-      ...(s.postingGroupId ? { postingGroupId: s.postingGroupId } : {}),
+      ...(s.postingGroupId !== undefined ? { postingGroupId: s.postingGroupId } : {}),
     };
   });
   next.assets = [];

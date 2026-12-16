@@ -867,3 +867,77 @@ test("browser: all four layouts work and the menu stays on the right", async t =
   assert.equal(service.store.board('').data.posts.length, original.length);
   assert.deepEqual(errors, []);
 });
+
+test("學生總表、自動分組與跨組欄位的新增入口", async t => {
+  const { service, call, pageFor } = await browserFixture(t);
+  const code = service.store.board("").meta.joinCode;
+  for (let i = 2; i < 36; i++) {
+    call("joinClass", [code], { sub: "member-" + i, email: i + "@example.test", name: "學員" + i });
+  }
+  const page = await pageFor(teacher);
+  const url = service.localUrl + "?view=board";
+  await page.goto(url);
+  await page.click("#menuButton");
+  await page.click('[data-settings-page="classroom"]');
+  await page.click("#groupsButton");
+  await page.waitForFunction(() => document.querySelectorAll("#groupStudents .group-student").length === 35);
+  await page.locator("#groupStudents input").first().check();
+  await page.fill("#groupNewName", "尚未儲存的組名");
+  call("joinClass", [code], { sub: "member-36", email: "36@example.test", name: "學員36" });
+  await page.waitForFunction(() => document.querySelectorAll("#groupStudents .group-student").length === 36);
+  assert.equal(await page.locator("#groupStudents input").first().isChecked(), true);
+  assert.equal(await page.inputValue("#groupNewName"), "尚未儲存的組名");
+  assert.match(await page.innerText("#groupJoinedCount"), /36/);
+  await page.fill("#groupCount", "6");
+  await page.selectOption("#groupMethod", "sequential");
+  await page.click("#groupAuto");
+  await page.waitForFunction(() => document.querySelectorAll("#groupCounts .group-tag").length === 6);
+  const rows = page.locator("#groupStudents .group-student");
+  assert.match(await rows.first().innerText(), /小安[\s\S]*第1組/);
+  assert.match(await rows.nth(6).innerText(), /第2組/);
+  assert.equal((await page.locator("#groupCounts .group-tag").allTextContents()).filter(x => /6 人/.test(x)).length, 6);
+  await page.click("#groupsDialog details summary");
+  for (const width of [1366, 768, 390, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    const issues = await page.locator("#groupsDialog").evaluate(dialog => {
+      const issues = [];
+      if (dialog.scrollWidth > dialog.clientWidth + 1) issues.push("dialog");
+      const fields = [...dialog.querySelectorAll("button, input, select")].filter(e => e.getClientRects().length);
+      for (const [i, el] of fields.entries()) {
+        const a = el.getBoundingClientRect();
+        if (a.left < 0 || a.right > innerWidth + 1) issues.push(el.id + ": overflow");
+        for (const other of fields.slice(i + 1)) {
+          if (el.closest("#groupStudents") || other.closest("#groupStudents")) continue;
+          const b = other.getBoundingClientRect();
+          if (Math.min(a.right,b.right) > Math.max(a.left,b.left) + 1 &&
+              Math.min(a.bottom,b.bottom) > Math.max(a.top,b.top) + 1) issues.push(el.id + " / " + other.id);
+        }
+      }
+      return issues;
+    });
+    assert.deepEqual(issues, [], width + "px " + issues.join(", "));
+  }
+  const studentPage = await pageFor(student);
+  await studentPage.goto(url);
+  await studentPage.waitForSelector(".group-column-badge");
+  const restricted = call("getStudentGroups").sections.filter(s => s.groupId);
+  assert.equal(restricted.length, 6);
+  for (const [i, section] of restricted.entries()) {
+    const key = section.id;
+    assert.equal(await studentPage.locator('[data-section-id="' + key + '"] button.add').count(), i === 0 ? 1 : 0);
+    if (i > 0) assert.equal(await studentPage.locator('[data-section-id="' + key + '"] .empty').innerText(), "目前尚無貼文。");
+    assert.equal(await studentPage.locator('#postSection option[value="' + key + '"]').count(), i === 0 ? 1 : 0);
+    assert.equal(await page.locator('[data-section-id="' + key + '"] button.add').count(), 1);
+  }
+  assert.throws(() => call("submitPost", [{operationId: operation(), title: "越組", body: "測試",
+    sectionId: restricted[1].id}], student), e => e.code === "GROUP_POST_FORBIDDEN");
+  await page.selectOption("#groupMethod", "random");
+  await page.click("#groupAuto");
+  await page.click("#groupAutoCancel");
+  assert.match(await rows.first().innerText(), /第1組/);
+  await page.click("#groupAuto");
+  await page.click("#groupAutoConfirm");
+  await page.waitForFunction(() => !document.getElementById("groupAuto").disabled);
+  assert.equal(call("getStudentGroups").sections.filter(s => s.groupId).length, 6);
+  assert.equal(call("getStudentGroups").students.filter(s => s.groupId).length, 36);
+});

@@ -26,25 +26,55 @@ export function assignedGroup(board, identity) {
     ? (board.studentGroups?.assignments || []).find((a) => a.key === key)?.groupId || null
     : null;
 }
-/**
- * sectionGroupAllowed：判斷欄位指定組別是否允許此學生投稿。
- */
+
+// 教師已儲存的「全班可投稿」是明確的 null。只有未設定過的欄位才依同名組別補上限制。
+function groupLabel(name) {
+  const text = String(name || '').normalize('NFKC').trim();
+  const numbered = text.match(/^第?\s*([0-9]+|[一二三四五六七八九十]+)\s*組$/);
+  if (!numbered) return text;
+  const n = numbered[1], digits = '〇一二三四五六七八九';
+  const tens = n.match(/^([一二三四五]?)十([一二三四五六七八九]?)$/);
+  const value = /^\d+$/.test(n) ? Number(n) : tens
+    ? (digits.indexOf(tens[1]) || 1) * 10 + digits.indexOf(tens[2])
+    : n.length === 1 ? digits.indexOf(n) : 0;
+  return value ? '第' + value + '組' : text;
+}
+export function matchingGroup(groups, name) {
+  const exact = groups.find(g => g.name === name);
+  if (exact) return exact;
+  const label = groupLabel(name);
+  const matches = groups.filter(g => groupLabel(g.name) === label);
+  return matches.length === 1 ? matches[0] : null;
+}
+export function postingGroup(board, section) {
+  if (section.postingGroupId !== undefined) return section.postingGroupId;
+  return matchingGroup(board.studentGroups?.groups || [], section.name)?.id || null;
+}
+export function studentGroupName(board, person) {
+  const id = assignedGroup(board, person);
+  return (board.studentGroups?.groups || []).find(g => g.id === id)?.name || '';
+}
 export function sectionGroupAllowed(board, identity, sectionId, teacher = false) {
   const section = board.sections.find((s) => s.id === sectionId);
   if (!section) return false;
-  if (teacher || !section.postingGroupId) return true;
+  const groupId = postingGroup(board, section);
+  if (teacher || !groupId) return true;
   return (
-    (board.studentGroups?.groups || []).some((g) => g.id === section.postingGroupId) &&
-    assignedGroup(board, identity) === section.postingGroupId
+    (board.studentGroups?.groups || []).some((g) => g.id === groupId) &&
+    assignedGroup(board, identity) === groupId
   );
 }
-// A missing permission property is an old unrestricted board, not a denial.
+// 新版限制欄位一定要收到本人可投稿的肯定回覆。舊版全班欄位仍相容。
+export function groupAllowsPosting(board, section) {
+  return !!section && (board.role === 'teacher' ||
+    (section.postingGroupId ? section.canPost === true : section.canPost !== false));
+}
 /**
  * mayPostToSection：綜合教師特例與學生分組規則，判斷目標欄位投稿資格。
  */
 export function mayPostToSection(board, id) {
   return (
-    !!board?.sections?.some((s) => s.id === id && s.canPost !== false) &&
+    !!board?.sections?.some((s) => s.id === id && groupAllowsPosting(board, s)) &&
     (board.role === 'teacher' || (!board.locked && clientWindow(board, 'posting', id).open))
   );
 }

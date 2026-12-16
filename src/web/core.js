@@ -15,7 +15,7 @@ import { normalizeStickyDraft, stickyPreview } from "./sticky-layout.js";
 import { isPhoto, MAX_ALBUM_ITEMS, MAX_POST_BYTES } from "./photo-album.js";
 import { normalizeBackgroundTheme, normalizeBoardLayout, normalizeBoardFont } from "./backgrounds.js";
 import { reactionView, storedReaction, validReaction } from "./reactions.js";
-import { sectionGroupAllowed } from "./group-access.js";
+import { sectionGroupAllowed, postingGroup } from "./group-access.js";
 export class AppError extends Error {
   constructor(code, message) {
     super(message);
@@ -1329,6 +1329,8 @@ export function manageSection(b, identity, input, now) {
     }
   } else if (action === "rename") {
     if (section.name === name) return { changed: false };
+    const previousGroup = postingGroup(b, section);
+    if (previousGroup) section.postingGroupId = previousGroup;
     section.name = name;
   } else if (action === "reorder") {
     const visible = b.sections.filter((s) => s.hidden !== true);
@@ -1371,8 +1373,8 @@ export function manageSection(b, identity, input, now) {
       id: archived.id,
       name,
       ...(archived.hidden === true ? { hidden: true } : {}),
-      ...(archived.postingGroupId
-        ? { postingGroupId: archived.postingGroupId }
+      ...(archived.postingGroupId !== undefined || postingGroup(b, archived)
+        ? { postingGroupId: postingGroup(b, archived) }
         : {}),
     });
     b.deletedSections = b.deletedSections.filter((s) => s.id !== sectionId);
@@ -1497,16 +1499,18 @@ function boardView(board, identity, owner) {
     settingRevisions: settingRevisions(b),
     title: b.title,
     description: b.description,
-    sections: b.sections.map((s) => ({
-      id: s.id,
-      name: s.name,
-      postingGroupId: s.postingGroupId || null,
-      postingGroupName: s.postingGroupId
-        ? (b.studentGroups?.groups || []).find((g) => g.id === s.postingGroupId)
-            ?.name || "指定組別"
-        : null,
-      canPost: sectionGroupAllowed(b, identity, s.id, owner),
-    })),
+    sections: b.sections.map((s) => {
+      const groupId = postingGroup(b, s);
+      return {
+        id: s.id,
+        name: s.name,
+        postingGroupId: groupId,
+        postingGroupName: groupId
+          ? (b.studentGroups?.groups || []).find((g) => g.id === groupId)?.name || '指定組別'
+          : null,
+        canPost: sectionGroupAllowed(b, identity, s.id, owner),
+      };
+    }),
     sectionsRevision: sectionsRevision(b),
     postOrderRevision: postOrderRevision(b),
     deletedSections: owner

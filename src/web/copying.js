@@ -4,6 +4,7 @@
  * 同牆內容複製與跨看板的實體檔案複製不同；跨板需走 board-copy.js 與 storage.gs。
  * 閱讀索引：README.md、docs/ARCHITECTURE.md；沿用 MyPad 共用資料規則，Windows 持久化見 src/server。
  */
+import { postingGroup } from './group-access.js';
 import { cloneStickyNotes } from './sticky-board.js';
 import {
   checkBoard,
@@ -112,7 +113,8 @@ export function copyItem(b, identity, input, now) {
         80,
       ),
       ...(source.hidden === true ? { hidden: true } : {}),
-      ...(source.postingGroupId ? { postingGroupId: source.postingGroupId } : {}),
+      ...(source.postingGroupId !== undefined || postingGroup(b, source)
+        ? { postingGroupId: postingGroup(b, source) } : {}),
     };
     if ([...b.sections, ...(b.deletedSections || [])].some((s) => s.id === section.id))
       fail('OPERATION_CONFLICT', '欄位識別碼已使用，請重新操作。');

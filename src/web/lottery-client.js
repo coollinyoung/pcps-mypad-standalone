@@ -74,7 +74,10 @@ export function setupLottery({ api, context, id, store, handle }) {
     $('lotteryJoinedSummary').textContent = '已加入課程學生（' + names.length + ' 位）';
     const list = $('lotteryJoinedList');
     list.replaceChildren();
-    names.forEach((name) => list.append(make('li', '', name)));
+    names.forEach((name, index) => {
+      const group = ui.data.joinedGroups?.[index];
+      list.append(make('li', '', name + (group ? '（' + group + '）' : '')));
+    });
     $('lotteryJoinedEmpty').hidden = !!names.length;
   }
   function controls() {

@@ -5,7 +5,7 @@
  * 閱讀索引：README.md、docs/ARCHITECTURE.md；沿用 MyPad 共用資料規則，Windows 持久化見 src/server。
  */
 import { createAiAssistant } from './ai-client.js';
-import { mayPostToSection } from './group-access.js';
+import { mayPostToSection, groupAllowsPosting } from './group-access.js';
 import { showAccountIdentity } from './account-identity-client.js';
 import { FEATURES, FEATURE_GROUPS, FEATURE_NAMES } from './feature-settings.js';
 /**
@@ -98,6 +98,7 @@ export function setupMenu({
     $('menuAddSection').hidden = !teacher;
     $('aiAssistantButton').hidden = !teacher;
     if (!teacher) assistant.reset();
+    $('menuNewPost').hidden = !board?.sections?.some(s => groupAllowsPosting(board, s));
     $('menuNewPost').disabled =
       !!board?.studentView ||
       !board ||

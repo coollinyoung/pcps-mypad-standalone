@@ -101,7 +101,7 @@ export function setupPeerReview({ api, context, id, store, apply, handle, openPo
           detail: data.roster.students.filter((s) => s.groupId === g.id).length + ' 位學生',
           empty: !data.roster.students.some((s) => s.groupId === g.id),
         }))
-      : data.roster.students.map((s) => ({ id: s.key, name: s.name, detail: s.email }));
+      : data.roster.students.map((s) => ({ id: s.key, name: s.name + (s.groupName ? '（' + s.groupName + '）' : ''), detail: s.email }));
     const box = $('peerReviewPeople');
     box.replaceChildren();
     for (const p of people.filter(

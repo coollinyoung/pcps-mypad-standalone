@@ -5,7 +5,7 @@
  * 閱讀索引：README.md、docs/ARCHITECTURE.md；沿用 MyPad 共用資料規則，Windows 持久化見 src/server。
  */
 import { requireTeacher, isTeacher, teacherEmail, fail, sectionsRevision } from './core.js';
-import { studentKey } from './group-access.js';
+import { studentKey, postingGroup, matchingGroup } from './group-access.js';
 
 /**
  * groupRevision：取得學生分組資料版本。
@@ -19,6 +19,11 @@ export function groupRevision(board) {
 function students(board) {
   const rows = new Map(),
     members = board.members || [];
+  // 以首次加入這個看板的時間為準。同時加入或舊資料沒有時間時沿用成員寫入順序。
+  const loginOrder = new Map(members.map((m, index) => {
+    const time = typeof m.joinedAt === 'number' ? m.joinedAt : Date.parse(m.joinedAt);
+    return { key: studentKey(m), index, time: Number.isFinite(time) ? time : 0 };
+  }).sort((a, b) => a.time - b.time || a.index - b.index).map((row, i) => [row.key, i]));
   // Imported students may be grouped before their first login. Email is matched
   // only against the Google-verified identity, never an email sent by a student.
   for (const person of [...(board.classroomRoster?.students || []), ...members]) {
@@ -34,13 +39,14 @@ function students(board) {
     if (!key) continue;
     rows.set(key, {
       key,
-      name: person.name || email,
+      name: person.name || email || '未命名學生',
       email,
       status: member?.status === 'active' ? 'joined' : 'pending',
     });
   }
   return [...rows.values()].sort(
-    (a, b) => a.name.localeCompare(b.name) || a.key.localeCompare(b.key),
+    (a, b) => (loginOrder.get(a.key) ?? Infinity) - (loginOrder.get(b.key) ?? Infinity)
+      || a.name.localeCompare(b.name) || a.key.localeCompare(b.key),
   );
 }
 /**
@@ -53,14 +59,72 @@ export function groupRoster(board, identity) {
   return {
     revision: groupRevision(board),
     groups: (data.groups || []).map((g) => ({ id: g.id, name: g.name })),
-    students: students(board).map((s) => ({ ...s, groupId: assignments.get(s.key) || null })),
+    sectionsRevision: sectionsRevision(board),
+    students: students(board).map((s) => {
+      const groupId = assignments.get(s.key) || null;
+      return { ...s, groupId, groupName: data.groups?.find(g => g.id === groupId)?.name || '' };
+    }),
     sections: board.sections.map((s) => ({
       id: s.id,
       name: s.name,
-      groupId: s.postingGroupId || null,
+      groupId: postingGroup(board, s),
     })),
   };
 }
+// 自動分組只取本板已加入的學生。服務端在同一筆操作中驗證名單、分組及補建欄位。
+function autoGroup(board, input, groups, assignments, sections) {
+  const { count, method, createSections, joinedCount } = input;
+  const joined = students(board).filter(s => s.status === 'joined');
+  if (joinedCount !== joined.length)
+    fail('INVALID_STUDENT', '已加入的人數有變動，請重新載入名單再分組。');
+  if (!Number.isInteger(count) || count < 1 || count > 50 || count > joined.length ||
+      !['sequential', 'random'].includes(method) || typeof createSections !== 'boolean')
+    fail('INVALID_INPUT', '請選擇分組方式，組數須為 1 至已加入人數之間的整數，最多 50 組。');
+  if (createSections && input.sectionsRevision !== sectionsRevision(board))
+    fail('GROUP_CONFLICT', '欄位已更新，請重新載入名單再分組。');
+
+  // 保留既有組名及識別碼，重新分配時不改動既有作品或已設定的投稿限制。
+  const used = new Set([...groups, ...sections, ...(board.deletedSections || [])].map(item => item.id));
+  function nextId(section, i) {
+    const prefix = (parseInt(input.operationId.slice(0, 4), 16) ^ (i + 1)).toString(16).padStart(4, '0');
+    const id = (section ? 'section-' : '') + prefix + input.operationId.slice(4);
+    if (used.has(id)) fail('OPERATION_CONFLICT', '識別碼重複，請重新操作。');
+    used.add(id);
+    return id;
+  }
+  let number = 1;
+  while (groups.length < count) {
+    while (matchingGroup(groups, '第' + number + '組')) number++;
+    groups.push({ id: nextId(false, groups.length), name: '第' + number++ + '組' });
+  }
+  if (createSections) {
+    for (const [i, group] of groups.slice(0, count).entries()) {
+      if (sections.some(s => s.hidden !== true && postingGroup({ studentGroups: { groups } }, s) === group.id))
+        continue;
+      if (sections.length >= 50)
+        fail('SECTION_LIMIT', '欄位最多 50 個。請取消「補齊各組專屬欄位」後再分組。');
+      let name = group.name, suffix = 1;
+      while (sections.some(s => s.name === name)) name = group.name + '（小組 ' + suffix++ + '）';
+      sections.push({ id: nextId(true, i), name, postingGroupId: group.id });
+    }
+  }
+  if (method === 'random') {
+    for (let i = joined.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [joined[i], joined[j]] = [joined[j], joined[i]];
+    }
+  }
+  const activeKeys = new Set(joined.map(s => s.key));
+  const next = assignments.filter(a => !activeKeys.has(a.key));
+  const size = Math.floor(joined.length / count), extra = joined.length % count;
+  let offset = 0;
+  for (let i = 0; i < count; i++) {
+    const end = offset + size + (i < extra ? 1 : 0);
+    while (offset < end) next.push({ key: joined[offset++].key, groupId: groups[i].id });
+  }
+  return next;
+}
+
 /**
  * manageGroups — 先驗證教師及基準版號，再執行分組與欄位設定。憑據讓斷線重送保持冪等，成功後遞增同步版號。
  */
@@ -71,7 +135,7 @@ export function manageGroups(board, identity, input) {
     !/^[a-f0-9]{64}$/.test(input.operationId || '') ||
     !Number.isInteger(input.baseRevision) ||
     input.baseRevision < 1 ||
-    !['create', 'rename', 'delete', 'assign', 'restrict'].includes(input.action)
+    !['create', 'rename', 'delete', 'assign', 'restrict', 'auto'].includes(input.action)
   )
     fail('INVALID_INPUT', '分組設定不正確，請重新載入。');
   const { action, groupId = null, sectionId = null } = input;
@@ -104,6 +168,10 @@ export function manageGroups(board, identity, input) {
     sectionId,
     keys,
     baseRevision: input.baseRevision,
+    ...(action === 'auto' ? {
+      count: input.count, method: input.method, joinedCount: input.joinedCount,
+      createSections: input.createSections, sectionsRevision: input.sectionsRevision,
+    } : {}),
   });
   const data = board.studentGroups || { revision: 1, groups: [], assignments: [], operations: [] },
     receipt = (data.operations || []).find((o) => o.id === input.operationId);
@@ -115,14 +183,22 @@ export function manageGroups(board, identity, input) {
   if (groupRevision(board) !== input.baseRevision)
     fail('GROUP_CONFLICT', '分組已在其他視窗變更，請重新載入後操作。');
   const groups = data.groups.map((g) => ({ ...g })),
-    assignments = data.assignments.map((a) => ({ ...a })),
+    sections = board.sections.map(s => ({ ...s })),
     group = groups.find((g) => g.id === groupId);
+  let assignments = data.assignments.map(a => ({ ...a }));
+  // 一旦名稱已對應，固定其識別碼，日後改名不會解除限制。
+  for (const section of sections) {
+    const id = postingGroup(board, section);
+    if (id) section.postingGroupId = id;
+  }
   if (action !== 'create' && groupId !== null && !group)
     fail('GROUP_NOT_FOUND', '這個組別已不存在，請重新載入。');
   if (['rename', 'delete'].includes(action) && !group) fail('GROUP_NOT_FOUND', '請選擇組別。');
   if (name && groups.some((g) => g.name === name && g.id !== groupId))
     fail('GROUP_EXISTS', '已有相同組名，請使用其他名稱。');
-  if (action === 'create') {
+  if (action === 'auto') {
+    assignments = autoGroup(board, input, groups, assignments, sections);
+  } else if (action === 'create') {
     if (groups.length >= 50) fail('GROUP_LIMIT', '每個看板最多 50 組。');
     if (groups.some((g) => g.id === input.operationId))
       fail('OPERATION_CONFLICT', '組別識別碼已使用。');
@@ -131,8 +207,8 @@ export function manageGroups(board, identity, input) {
   else if (action === 'delete') {
     // Never silently turn a restricted column into one open to the whole class.
     if (
-      [...board.sections, ...(board.deletedSections || [])].some(
-        (s) => s.postingGroupId === groupId,
+      [...sections, ...(board.deletedSections || [])].some(
+        (s) => postingGroup(board, s) === groupId,
       )
     )
       fail(
@@ -150,9 +226,18 @@ export function manageGroups(board, identity, input) {
       if (groupId) assignments.push({ key, groupId });
     }
   } else {
-    const section = board.sections.find((s) => s.id === sectionId);
+    const section = sections.find((s) => s.id === sectionId);
     if (!section) fail('SECTION_NOT_FOUND', '欄位已不存在，請重新載入。');
     section.postingGroupId = groupId;
+  }
+  for (const section of sections) {
+    if (section.postingGroupId !== undefined) continue;
+    const match = matchingGroup(groups, section.name);
+    if (match) section.postingGroupId = match.id;
+  }
+  if (sections.length !== board.sections.length ||
+      sections.some((s, i) => s.postingGroupId !== board.sections[i].postingGroupId)) {
+    board.sections = sections;
     board.sectionsRevision = sectionsRevision(board) + 1;
   }
   board.studentGroups = {

@@ -25,7 +25,7 @@ import { sectionPosts, layoutCard, layoutSection, finishLayout } from "./board-l
 import { setupPostHighlights } from "./post-highlights-client.js";
 import { createContentTimestamps, formatContentTime } from "./content-time.js";
 import { setupGroups } from "./groups-client.js";
-import { mayPostToSection } from "./group-access.js";
+import { mayPostToSection, groupAllowsPosting } from "./group-access.js";
 import { setupCourseSharing } from "./course-client.js";
 import { setupTeacherCourse } from "./teacher-course-client.js";
 import { showAccountIdentity, setupDisplayName } from "./account-identity-client.js";
@@ -1090,10 +1090,11 @@ function render(force = false) {
   $("boardTools").hidden = false;
   syncAccount();
   $("logoutButton").hidden = false;
-  $("newPostButton").hidden = b.locked && b.role !== "teacher";
+  $("newPostButton").hidden = (b.locked && b.role !== 'teacher') ||
+    !b.sections.some(s => groupAllowsPosting(b, s));
   $("newPostButton").disabled =
     !!b.studentView || !b.sections.some((s) => mayPostToSection(b, s.id));
-  $("newPostButton").title = b.sections.some((s) => s.canPost !== false)
+  $("newPostButton").title = b.sections.some((s) => groupAllowsPosting(b, s))
     ? ""
     : "目前沒有可投稿的欄位";
   $("lotteryButton").hidden = b.role !== "teacher";
@@ -1136,14 +1137,13 @@ function render(force = false) {
       return o;
     };
     $("sectionJump").append(option());
-    const postOption = option();
-    postOption.disabled = !mayPostToSection(b, s.id);
-    if (postOption.disabled)
-      postOption.textContent +=
-        s.canPost === false
-          ? "（限 " + s.postingGroupName + "）"
-          : "（目前不開放投稿）";
-    $("postSection").append(postOption);
+    const allowedGroup = groupAllowsPosting(b, s);
+    if (allowedGroup) {
+      const postOption = option();
+      postOption.disabled = !mayPostToSection(b, s.id);
+      if (postOption.disabled) postOption.textContent += '（目前不開放投稿）';
+      $('postSection').append(postOption);
+    }
     const col = el("section", "column");
     col.id = "section-" + s.id;
     col.dataset.sectionId = s.id;
@@ -1162,7 +1162,7 @@ function render(force = false) {
       col.append(
         el("p", "activity-time-hint", windowLabel(time, activityNow())),
       );
-    if ((!b.locked || b.role === "teacher") && s.canPost !== false) {
+    if ((!b.locked || b.role === "teacher") && allowedGroup) {
       const add = el("button", "add", "＋");
       add.setAttribute("aria-label", "在「" + s.name + "」新增貼文");
       add.disabled = !!b.studentView || !mayPostToSection(b, s.id);
@@ -1171,12 +1171,12 @@ function render(force = false) {
         if (!boardMap.newPost(s.id)) openEditor(s.id);
       };
       col.append(add);
-    } else if (s.canPost === false)
+    } else if (!allowedGroup)
       col.append(
         el(
           "p",
           "group-readonly-hint",
-          "此欄限 " + s.postingGroupName + " 投稿；可留言及按讚。",
+          '你可以查看這一組的貼文。',
         ),
       );
     appendScheduled(col, b, s, el, openEditor, askDelete);
@@ -1308,7 +1308,7 @@ function render(force = false) {
       cards.append(layoutCard(layout, card, s, p));
     });
     if (!posts.length)
-      cards.append(el("div", "empty", "讓第一個想法，從你開始。"));
+      cards.append(el("div", "empty", allowedGroup ? '讓第一個想法，從你開始。' : '目前尚無貼文。'));
     layoutSection(layout, col, cards, s);
     $("board").append(col);
     cards.scrollTop = scroll[s.id] || 0;
@@ -1353,15 +1353,15 @@ function render(force = false) {
     state.revealSectionId = null;
   }
   boardScroll.refresh();
-  if (b.sections.some((s) => s.id === selected))
+  if (b.sections.some((s) => s.id === selected && groupAllowsPosting(b, s)))
     $("postSection").value = selected;
   else if (!$("editorOverlay").hidden) {
-    const missing = el("option", "", "原欄位已隱藏或刪除，請選擇分享位置");
+    const missing = el("option", "", "原欄位已無法投稿，請選擇分享位置");
     missing.value = "";
     missing.disabled = true;
     $("postSection").prepend(missing);
     $("postSection").value = "";
-    hint("原本的欄位已隱藏或刪除，草稿已保留，請重新選擇「分享至」。");
+    hint("原欄位已無法投稿，草稿已保留，請重新選擇「分享至」。");
     publishState();
   }
   if (b.sections.some((s) => s.id === jump)) $("sectionJump").value = jump;
@@ -1466,7 +1466,7 @@ function openEditor(section, post, point) {
     (section || post) &&
     !mayPostToSection(state.board, section || post.sectionId)
   ) {
-    tell("此欄位僅限指定組別投稿；你仍可留言及按讚。", true);
+    tell("此欄位僅限指定組別投稿。", true);
     return;
   }
   postViewerUI.close();
@@ -1541,7 +1541,7 @@ function openEditor(section, post, point) {
   if (section) $("postSection").value = section;
   else if (!mayPostToSection(state.board, $("postSection").value))
     $("postSection").value =
-      state.board.sections.find((s) => s.canPost !== false)?.id || "";
+      state.board.sections.find((s) => mayPostToSection(state.board, s.id))?.id || "";
   $("editorHeading").textContent = post ? "編輯貼文" : "新增貼文";
   $("reloadEdit").hidden = !post;
   renderReviewMode();
