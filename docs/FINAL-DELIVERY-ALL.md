@@ -1,4 +1,8 @@
-# MyPad 三版本最終交付清單 · 文件修訂 1
+# MyPad 三版本最終交付清單 · 文件修訂 2
+
+[四版本完整 測試學生操作](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/TEST-STUDENTS.md) · [操作驗收紀錄](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/VALIDATION.md)
+
+[本機版教師部署包校驗檔](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.47/MyPad-NTPC-IT-Deployment-1.0.47.docs.2.sha256.txt) · [板橋國小版教師部署包校驗檔](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.29/MyPad-PCPS-IT-Deployment-1.0.29.docs.2.sha256.txt)
 
 [PDF](https://coollinyoung.github.io/mypad/delivery/MyPad-20261214.pdf) · [HTML](https://coollinyoung.github.io/mypad/delivery/MyPad-20261214.html) · [TXT](https://coollinyoung.github.io/mypad/delivery/MyPad-20261214.txt) · [ZIP](https://coollinyoung.github.io/mypad/delivery/MyPad-20261214.zip)
 
@@ -12,8 +16,8 @@
 
 - [Windows 安裝程式](https://github.com/coollinyoung/mypad/releases/download/cloud-installer-v0.1.31/MyPad-Cloud-Installer-0.1.31-x64.exe)
 - [部署包](https://github.com/coollinyoung/mypad/releases/download/v0.2.99/MyPad-v0.2.99.zip)
-- [完整離線包](https://github.com/coollinyoung/mypad/releases/download/v0.2.99/MyPad-Workshop-v0.2.99-docs-r1.zip)
-- [獨立 SHA-256 校驗檔](https://github.com/coollinyoung/mypad/releases/download/v0.2.99/MyPad-Workshop-v0.2.99-docs-r1.zip.sha256)
+- [完整離線包](https://github.com/coollinyoung/mypad/releases/download/v0.2.99/MyPad-Workshop-v0.2.99-docs-r2.zip)
+- [獨立 SHA-256 校驗檔](https://github.com/coollinyoung/mypad/releases/download/v0.2.99/MyPad-Workshop-v0.2.99-docs-r2.zip.sha256)
 - [安裝教學](https://coollinyoung.github.io/mypad/cloud-installer/)
 - [藍色簡報](https://coollinyoung.github.io/mypad/workshop/MyPad-workshop-blue.html)
 - [綠色簡報](https://coollinyoung.github.io/mypad/workshop/MyPad-workshop-green.html)
@@ -34,9 +38,9 @@
 教師用新北教育帳號登入，資料存在授課電腦。資訊組可用派送包統一安裝。 解壓縮後開啟 index.html。雙配色簡報各 50 頁。
 
 - [Windows 安裝程式](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.47/MyPad-Standalone-Setup-1.0.47-x64.exe)
-- [部署包](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.47/MyPad-NTPC-IT-Deployment-1.0.47.zip)
-- [完整離線包](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.47/MyPad-Standalone-Guide-1.0.47.zip)
-- [獨立 SHA-256 校驗檔](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.47/SHA256SUMS.txt)
+- [部署包](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.47/MyPad-NTPC-IT-Deployment-1.0.47.docs.2.zip)
+- [完整離線包](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.47/MyPad-Standalone-Guide-1.0.47.docs.2.zip)
+- [獨立 SHA-256 校驗檔](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.47/MyPad-Standalone-Guide-1.0.47.docs.2.sha256.txt)
 - [安裝教學](https://coollinyoung.github.io/mypad-standalone/)
 - [藍色簡報](https://coollinyoung.github.io/mypad-standalone/installation/blue.html)
 - [綠色簡報](https://coollinyoung.github.io/mypad-standalone/installation/forest.html)
@@ -57,9 +61,9 @@
 板橋國小專用，沿用校方 Google Drive 設定。請選用 PCPS 安裝程式或派送包。 解壓縮後開啟 index.html。雙配色簡報各 50 頁。
 
 - [Windows 安裝程式](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.29/MyPad-PCPS-Setup-1.0.29-x64.exe)
-- [部署包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.29/MyPad-PCPS-IT-Deployment-1.0.29.zip)
-- [完整離線包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.29/MyPad-PCPS-Guide-1.0.29.zip)
-- [獨立 SHA-256 校驗檔](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.29/SHA256SUMS.txt)
+- [部署包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.29/MyPad-PCPS-IT-Deployment-1.0.29.docs.2.zip)
+- [完整離線包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.29/MyPad-PCPS-Guide-1.0.29.docs.2.zip)
+- [獨立 SHA-256 校驗檔](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.29/MyPad-PCPS-Guide-1.0.29.docs.2.sha256.txt)
 - [安裝教學](https://coollinyoung.github.io/pcps-mypad-standalone/)
 - [藍色簡報](https://coollinyoung.github.io/pcps-mypad-standalone/installation/blue.html)
 - [綠色簡報](https://coollinyoung.github.io/pcps-mypad-standalone/installation/forest.html)
