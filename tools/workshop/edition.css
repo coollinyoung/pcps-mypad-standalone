@@ -1,0 +1,25 @@
+
+.portal:has(.ws-home){padding:30px 3.2vw;max-width:1290px}
+.ws-guides{border-top:1px solid var(--ws-line);margin:18px 0 24px;padding:16px 0}
+.ws-guides summary{font-weight:700;color:var(--ws-ink);cursor:pointer}
+.ws-guides p{line-height:1.7;margin:14px 0}
+.stage .ws-cover .ws-split{min-height:100%}
+.stage .ws-cover .ws-block{padding:clamp(20px,3.3vw,65px)}
+.topbar .ws-open{background:var(--ws-key);color:#fff;border-color:transparent}
+@media(max-width:770px){
+ .topbar .tools{gap:6px}.topbar .tools .tool{padding-inline:9px}
+ .topbar .brand small,#theme-link{display:none}
+ .stage .ws-cover .ws-split{min-height:0}
+}
+@media(max-width:570px){
+ .topbar .brand{font-size:17px;gap:6px}
+ .topbar .brand .brandmark{display:none}
+ .topbar .tools #fullscreen{display:none}
+ .topbar .tool{font-size:14px;padding-inline:7px}
+}
+
+.diagram h3{overflow-wrap:anywhere;word-break:normal}
+.diagram,.diagram>*{min-width:0}
+body .ws-guides .actions{flex-wrap:wrap}
+.ws-guides a{overflow-wrap:anywhere}
+@media(max-width:480px){.topbar>.tool{font-size:13px}}

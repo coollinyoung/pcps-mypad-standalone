@@ -1,0 +1,97 @@
+
+/* 研習投影及安裝入口，字級隨可用空間調整，保持舊簡報的頁碼。 */
+:root{--ws-ink:#122f59;--ws-key:#1955c4;--ws-light:#e9f1ff;--ws-land:#113d78;--ws-line:#cbdaef;--ws-fg:#fff;--ws-detail:#49637f}
+html[data-theme=forest]{--ws-ink:#123e36;--ws-key:#086251;--ws-light:#f4efdE;--ws-land:#103f38;--ws-line:#c3d7ce;--ws-fg:#fffdf6;--ws-detail:#46665f}
+.ws,.ws *{box-sizing:border-box}
+.ws{font:normal 16px/1.6 "Segoe UI","Microsoft JhengHei","PingFang TC",sans-serif;color:var(--ws-ink);text-align:left;letter-spacing:0;min-width:0}
+.ws :is(button,a),button.ws-open{font:inherit;cursor:pointer;touch-action:manipulation;min-width:0;white-space:normal;line-height:1.4;letter-spacing:0;text-underline-offset:.22em;overflow-wrap:anywhere}
+.ws button{min-height:0;border:0;background:none;padding:0;color:inherit}
+.ws a{color:var(--ws-key);text-decoration:underline}
+.ws :is(h1,h2,h3,p,small){padding:0;margin:0;letter-spacing:normal;color:inherit;text-wrap:pretty}
+.ws :is(a,button):focus-visible,.ws-open:focus-visible{outline:3px solid #ed991c;outline-offset:4px}
+.ws .ws-actions{display:flex;align-items:center;gap:12px 18px;flex-wrap:wrap}
+.ws .ws-btn,.ws .ws-action{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;padding:12px 18px;border-radius:9px;color:white;background:var(--ws-key);text-decoration:none;font-size:16px;font-weight:700;border:1px solid transparent;text-align:center}
+.ws .ws-action{color:var(--ws-ink);border-color:var(--ws-line);background:var(--ws-fg)}
+.ws .ws-btn:hover,.ws .ws-action:hover{filter:brightness(.93)}
+.ws .ws-btn svg{width:21px;height:21px;flex:none}
+.ws .ws-alt{background:#12614f}
+.ws .ws-text{color:var(--ws-key);font-weight:650;font-size:16px;padding:6px 0;text-decoration:underline}
+.ws .ws-label{display:flex;gap:12px;align-items:center;font-weight:650;color:var(--ws-key);font-size:15px}
+.ws .ws-label:before{content:"";height:3px;width:26px;display:block;background:currentColor}
+.ws .ws-desc{color:var(--ws-detail);font-size:clamp(16px,1.4vw,22px);line-height:1.72;max-width:25em}
+.ws .ws-meta{color:var(--ws-detail);font-size:14px;line-height:1.6}
+.ws .ws-block{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:clamp(10px,1.7vh,21px);min-width:0;padding:clamp(20px,4vw,78px)}
+.ws .ws-qr{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:26px;background:var(--ws-land);color:white;min-width:0}
+.ws .ws-qr strong{font-size:clamp(18px,1.75vw,30px);line-height:1.45;letter-spacing:.02em}
+.ws button.ws-picture{width:min(100%,24vw,35vh,390px);aspect-ratio:1;display:block;flex:none;overflow:hidden;border:0;border-radius:12px;background:#fff;transition:box-shadow .15s}
+.ws button.ws-picture:hover{box-shadow:0 0 0 5px #94cadf66}
+.ws .ws-picture img,.ws .ws-projection{display:block;width:100%;height:auto;object-fit:contain;max-height:none;margin:auto;padding:0;border:none}
+.ws .ws-qr small{display:block;color:#e4f0fb;font-size:14px}
+.ws .ws-qr a{color:white;max-width:100%;font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+.ws.ws-split{display:grid;grid-template-columns:minmax(0,1.27fr) minmax(0,1fr);align-items:stretch;min-width:0;background:var(--ws-fg)}
+.slide.cover.ws-cover:not([hidden]){display:flex;flex-direction:column;padding:0;align-items:stretch}
+.slide.cover.ws-cover>.ws-split{height:auto;flex:1 0 auto;padding:0;width:100%}
+.ws.ws-split h1,.cover .ws.ws-split h1{font:750 clamp(39px,4.1vw,82px)/1.22 "Segoe UI","Microsoft JhengHei",sans-serif;letter-spacing:-.027em;margin:0;color:var(--ws-ink);text-align:left}
+.ws h1 span{color:var(--ws-key);display:inline-block}
+.ws.ws-split .ws-next,.slide.cover .ws .coverlink{margin:0;line-height:1.5;font-size:17px;color:var(--ws-key);text-decoration:underline;text-underline-offset:4px;padding:9px 1px;font-weight:650}
+.ws.ws-split .ws-links{display:flex;align-items:center;gap:10px 20px;flex-wrap:wrap;margin-top:9px;padding-top:14px;border-top:1px solid var(--ws-line);width:100%}
+.ws.ws-split .ws-links *{font-size:15px}
+.ws-dialog[open]{margin:auto;padding:0;border:0;width:min(940px,96vw);max-width:none;max-height:96vh;max-height:96dvh;overflow:auto;border-radius:16px;background:var(--ws-fg);z-index:10000;box-shadow:0 20px 56px #001a412c}
+.ws-dialog::backdrop{background:#0d234a70}
+.ws .ws-head{display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;padding:14px 22px;border-bottom:1px solid var(--ws-line);background:var(--ws-fg);color:var(--ws-ink)}
+.ws .ws-head strong{font-size:20px}
+.ws .ws-head button{color:var(--ws-ink);font-size:16px;font-weight:600;min-height:40px;white-space:nowrap}
+.ws .ws-head button:hover{text-decoration:underline}
+.ws .ws-sub{padding:24px;gap:16px}
+.ws .ws-sub h2{font-weight:700;font-size:24px;line-height:1.45}
+.ws input.ws-url{display:block;width:100%;color:var(--ws-ink);background:white;border:1px solid var(--ws-line);padding:9px;border-radius:7px}
+.ws input.ws-url[hidden]{display:none}
+.ws .ws-status{font-size:15px;color:var(--ws-key);min-height:1.6em}
+dialog.ws-project[open]{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-height:none;display:flex;align-items:center;flex-direction:column;gap:10px;overflow:auto;border-radius:0;background:#fff;padding:0 18px 12px}
+.ws-project .ws-head{max-width:1300px;padding:10px 0;background:white}
+.ws-project .ws-projection{width:min(90vw,calc(100dvh - 221px));min-width:min(69vw,220px);flex:none;margin:auto}
+.ws-project .ws-actions{justify-content:center;gap:10px}
+.ws-project .ws-url,.ws-project .ws-target{max-width:min(900px,94vw);text-align:center;overflow-wrap:anywhere}
+.ws .ws-shelf{padding:clamp(22px,3vw,50px);background:var(--ws-fg);border-radius:16px;border:1px solid var(--ws-line)}
+.ws-home.ws-split{overflow:hidden;border-radius:18px;box-shadow:0 14px 42px #102b5110}
+.ws-home.ws-split .ws-block{padding:clamp(24px,3vw,48px)}
+.ws-home.ws-split h1{font-size:clamp(33px,3.2vw,60px);letter-spacing:-.02em}
+.ws-home .ws-picture{width:min(210px,100%)!important}
+.ws-download{scroll-margin-top:12px;border:1px solid var(--ws-line);border-radius:16px;margin:24px 0;overflow:hidden}
+.ws.ws-download .ws-picture{width:min(155px,100%)}
+.ws-home .ws-qr a,.ws-download .ws-qr a{font-size:14px}
+.ws-directory{padding:18px 4px;margin:0 0 16px;display:flex;flex-direction:column;gap:11px}
+.ws-directory a{color:var(--ws-key);font-weight:600}
+.ws-home .ws-actions{gap:10px}
+.ws-home .ws-btn{padding-inline:14px}
+@media(max-width:1000px){
+ .ws .ws-block{padding:26px}.ws .ws-qr{padding:24px 18px}
+ .ws .ws-actions{gap:10px 13px}.ws .ws-btn,.ws .ws-action{font-size:15px;padding:11px 13px}
+ .ws .ws-links{margin-top:2px}
+}
+@media(max-width:767px),(max-aspect-ratio:7/6){
+ .ws.ws-split{display:flex;flex-direction:column}
+ .ws.ws-split .ws-block{padding:clamp(20px,5vw,36px);gap:14px}
+ .ws .ws-qr{gap:11px;padding:22px 14px}
+ .ws button.ws-picture{width:min(196px,85%)}
+ .ws.ws-split h1,.cover .ws.ws-split h1{font-size:clamp(32px,6.3vw,55px)}
+ .ws.ws-split .ws-links{margin-top:2px;padding-top:10px;gap:8px 14px}
+ .ws .ws-sub{padding:20px}
+ .ws .ws-head{padding:10px 14px}
+ .ws .ws-head strong{font-size:17px}
+ .ws-dialog .ws-actions{gap:8px}
+ .ws-project .ws-target{font-size:14px}
+ .ws-dialog .ws-qr{margin-top:0}
+ .ws-dialog .ws-qr .ws-picture{width:min(178px,65vw)}
+ .ws .ws-home{margin:0}
+}
+@media print{.ws-dialog,.ws-open,.ws .ws-actions,.ws .ws-links{display:none!important}.ws-qr{print-color-adjust:exact}}
+
+
+.ws .ws-qr strong{color:white}
+.ws .ws-qr small{color:#f5f8ff}
+.ws .ws-label,.ws .ws-status{font-size:15px}
+.ws #wsProjectTitle,.ws #wsCaption{color:var(--ws-ink)}
+.ws-home h1 span{white-space:nowrap}
+.ws-dialog .ws-sub .ws-meta{font-size:14px}
+.ws .ws-picture:focus-visible{outline-color:#f2c778}

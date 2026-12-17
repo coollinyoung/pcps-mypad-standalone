@@ -49,4 +49,5 @@ for (const [theme, name, other] of [
 <script src="content.js"></script><script src="deck.js"></script></body></html>\n`,
   );
 }
+await import("./workshop/render.mjs");
 console.log("Built two HTML presentations and public guide QR assets.");

@@ -11,7 +11,7 @@ const steps = (items) =>
   `<ol class="steps">${items.map(([title, text]) => `<li><div><b>${title}</b><p>${text}</p></div></li>`).join("")}</ol>`;
 const note = (text) => `<div class="note">${text}</div>`;
 const shot = (file, caption, pins = [], crop = "") =>
-  `<figure class="screen-figure"><button class="screen" data-image="${file}" aria-label="放大操作畫面：${caption}"><img src="assets/${file}" alt="${caption}">${pins.map(([x, y, n]) => `<span class="pin" style="--x:${x}%;--y:${y}%" aria-hidden="true">${n}</span>`).join("")}</button><figcaption>${caption} · 點圖可放大，Esc 返回</figcaption></figure>`;
+  `<figure class="screen-figure"><button class="screen" data-image="${file}" aria-label="放大操作畫面：${caption}"><img src="${media[file]}" alt="${caption}">${pins.map(([x, y, n]) => `<span class="pin" style="--x:${x}%;--y:${y}%" aria-hidden="true">${n}</span>`).join("")}</button><figcaption>${caption} · 點圖可放大，Esc 返回</figcaption></figure>`;
 const split = (left, right, cls = "") =>
   `<div class="split ${cls}"><div>${left}</div>${right}</div>`;
 const section = (chapter, title, lead, body, extra = {}) => ({
@@ -21,7 +21,7 @@ const section = (chapter, title, lead, body, extra = {}) => ({
   body,
   ...extra,
 });
-const qr = `<div class="qr-block"><button class="qr-button" data-qr aria-label="放大安裝教學 QR 碼"><img src="assets/guide-qr.svg" alt="安裝簡報公開網址 QR 碼"></button><p>掃碼帶走這份教學<br>兩種配色・線上觀看・離線下載<br><b>點擊 QR 碼可放大投影</b></p></div>`;
+const qr = `<div class="qr-block"><button class="qr-button" data-qr aria-label="放大安裝教學 QR 碼"><img src="${media['guide-qr.svg']}" alt="安裝簡報公開網址 QR 碼"></button><p>掃碼帶走這份教學<br>兩種配色・線上觀看・離線下載<br><b>點擊 QR 碼可放大投影</b></p></div>`;
 const SLIDES = [
   section(
     "開始",
@@ -68,7 +68,7 @@ const SLIDES = [
         ["執行安裝", "一般安裝保留資料；更新前自動備份，不要先解除安裝。"],
       ]),
       '<div class="diagram"><p class="label">官方下載</p><h3>先安裝，再開啟教學空間</h3><div class="actions">' +
-        external(RELEASE, "開啟 Release ↗", "button") +
+        external(DOWNLOAD + "MyPad-PCPS-Setup-1.0.29-x64.exe", "下載 Windows 安裝程式", "button") + '<button type="button" data-ws-open class="button secondary">程式下載碼</button>' + external(RELEASE, "校驗清單 ↗", "button secondary") +
         "</div></div>",
     ),
   ),
@@ -727,7 +727,7 @@ const SLIDES = [
           "button",
         ) +
         external(
-          DOWNLOAD + "MyPad-PCPS-Guide-1.0.29.docs.2.zip",
+          DOWNLOAD + "MyPad-PCPS-Guide-1.0.29.docs.4.zip",
           "完整離線指南 ↓",
           "button secondary",
         ) +
