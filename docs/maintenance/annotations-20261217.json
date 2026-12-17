@@ -1,0 +1,201 @@
+{
+  "date": "2026-12-17",
+  "scope": "GitHub 原始碼與維護文件。程式版號與既有文件修訂 2 部署包維持不變。",
+  "editions": [
+    {
+      "edition": "免啟用碼版",
+      "repo": "https://github.com/coollinyoung/cloudlogin-mypad",
+      "version": "v1.0.10",
+      "sourceCommit": "097756ed5c3bafafd280204020816172e2423ec8",
+      "baseCommit": "4b44f828149832a0c3001a5441a0a6f33b677642",
+      "annotatedFiles": 42,
+      "indexedFiles": 42,
+      "commentLocations": 102,
+      "index": "https://coollinyoung.github.io/cloudlogin-mypad/MyPad-source-index.html?edition=F",
+      "guide": "https://github.com/coollinyoung/cloudlogin-mypad/blob/main/docs/MyPad-maintenance.md"
+    },
+    {
+      "edition": "雲端版",
+      "repo": "https://github.com/coollinyoung/mypad",
+      "version": "v0.2.100",
+      "tool": "0.1.32",
+      "sourceCommit": "97a7b2e2586d60ffcee24d4dbd65bf8b22b74c00",
+      "baseCommit": "8b7727795904f1e77b2aa5142ef3137077d5ecbd",
+      "annotatedFiles": 152,
+      "indexedFiles": 149,
+      "commentLocations": 283,
+      "index": "https://coollinyoung.github.io/mypad/MyPad-source-index.html?edition=C",
+      "guide": "https://github.com/coollinyoung/mypad/blob/main/docs/MyPad-maintenance.md"
+    },
+    {
+      "edition": "本機版",
+      "repo": "https://github.com/coollinyoung/mypad-standalone",
+      "version": "v1.0.48",
+      "sourceCommit": "9db8798afc79b8de3e61cc490dba676c54ff299b",
+      "baseCommit": "71df8070a251eaf7b3425d64bf22526e834534aa",
+      "annotatedFiles": 157,
+      "indexedFiles": 155,
+      "commentLocations": 307,
+      "index": "https://coollinyoung.github.io/mypad-standalone/MyPad-source-index.html?edition=N",
+      "guide": "https://github.com/coollinyoung/mypad-standalone/blob/main/docs/MyPad-maintenance.md"
+    },
+    {
+      "edition": "板橋國小版",
+      "repo": "https://github.com/coollinyoung/pcps-mypad-standalone",
+      "version": "v1.0.30",
+      "sourceCommit": "b8c20a37adb19ab99f142192a64f453d726ce108",
+      "baseCommit": "d13028380fc88ff4895cf9f670a58a35e9f4d513",
+      "annotatedFiles": 157,
+      "indexedFiles": 155,
+      "commentLocations": 307,
+      "index": "https://coollinyoung.github.io/pcps-mypad-standalone/MyPad-source-index.html?edition=P",
+      "guide": "https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/MyPad-maintenance.md"
+    }
+  ],
+  "sourceChecks": {
+    "commentFiles": 508,
+    "indexedFiles": 501,
+    "commentLocations": 999,
+    "unchangedJavaScriptAndAppsScriptAST": 504,
+    "unchangedNonCommentLines": {
+      "SQL": 1,
+      "PowerShell": 3
+    },
+    "cloudAnnotationBaseline": 138
+  },
+  "runtime": "v24.13.0",
+  "tests": [
+    {
+      "edition": "免啟用碼版",
+      "group": "登入服務",
+      "command": "npm test",
+      "tests": 16,
+      "pass": 16,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    {
+      "edition": "免啟用碼版",
+      "group": "免啟用碼看板",
+      "command": "npm run test:board",
+      "tests": 33,
+      "pass": 33,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    {
+      "edition": "免啟用碼版",
+      "group": "免啟用碼 Windows",
+      "command": "npm run test:windows",
+      "tests": 43,
+      "pass": 43,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    {
+      "edition": "雲端版",
+      "group": "雲端看板",
+      "command": "npm test",
+      "tests": 819,
+      "pass": 819,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    {
+      "edition": "雲端版",
+      "group": "雲端 Windows 工具",
+      "command": "npm --prefix cloud-installer test",
+      "tests": 106,
+      "pass": 106,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    {
+      "edition": "本機版",
+      "group": "本機版",
+      "command": "npm test",
+      "tests": 278,
+      "pass": 278,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    {
+      "edition": "板橋國小版",
+      "group": "板橋國小版",
+      "command": "npm test",
+      "tests": 282,
+      "pass": 282,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    }
+  ],
+  "totalPassed": 1577,
+  "failed": 0,
+  "skipped": 0,
+  "rerun": "免啟用碼版桌面測試首輪並行執行時，school.test.mjs 未結束。停止該測試程序後，將全部 43 項依序重跑，再以原指令重跑，兩次均通過。總數只計入最後一輪。",
+  "cloudGuides": {
+    "revision": 2,
+    "files": [
+      "cloud-installer/README.md",
+      "cloud-installer/GUIDE.html"
+    ],
+    "matchesWebGuide": true,
+    "bundleBuild": true,
+    "publicChecks": [
+      {
+        "url": "https://github.com/coollinyoung/mypad/releases/download/cloud-installer-v0.1.32/MyPad-Workshop-v0.2.100-docs-r2.zip",
+        "sha256": "487bfc73949f4dd911f1f23eecb192bb1f27c7596f6f1d7cda4d9abf5f21aa0f",
+        "bytes": 15923733
+      },
+      {
+        "url": "https://github.com/coollinyoung/mypad/releases/download/cloud-installer-v0.1.32/MyPad-Workshop-v0.2.100-docs-r2.zip.sha256",
+        "sha256": "a4a09606bd6701c4d8ac430cb1271966961c095f7e987637d1948c81601b19d8",
+        "bytes": 102
+      },
+      {
+        "url": "https://github.com/coollinyoung/mypad/releases/download/v0.2.100/MyPad-Workshop-v0.2.100-docs-r2.zip",
+        "sha256": "487bfc73949f4dd911f1f23eecb192bb1f27c7596f6f1d7cda4d9abf5f21aa0f",
+        "bytes": 15923733
+      },
+      {
+        "url": "https://github.com/coollinyoung/mypad/releases/download/v0.2.100/MyPad-Workshop-v0.2.100-docs-r2.zip.sha256",
+        "sha256": "a4a09606bd6701c4d8ac430cb1271966961c095f7e987637d1948c81601b19d8",
+        "bytes": 102
+      }
+    ]
+  },
+  "indexChecks": {
+    "browsers": [
+      "Chrome",
+      "WebKit"
+    ],
+    "widths": [
+      320,
+      768,
+      1240
+    ],
+    "checks": [
+      "搜尋與篩選",
+      "分頁與重設",
+      "行號對應",
+      "HTML 下載內容",
+      "離線搜尋",
+      "按鈕與輸入欄位間距"
+    ]
+  },
+  "limits": "保留原網址、既有帳號、課程、附件及各版獨立資料目錄。海山版等待校方補齊權限，學生真人跨裝置測試維持略過，ilovecoollin 測試維持停止。"
+}
