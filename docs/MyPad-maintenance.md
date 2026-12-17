@@ -66,8 +66,14 @@
 
 504 個 JavaScript 與 Apps Script 檔案的語法樹一致，1 個 SQL 和 3 個 PowerShell 檔案排除整行註解後內容一致。雲端原有 138 個模組基準檢查通過。索引另外使用 Chrome、WebKit 在 320、768、1240 像素寬度檢查搜尋、分頁、版本篩選及操作按鈕。
 
-### 雲端工具隨附說明
+### 文件修訂 3 的維護資料
+
+[前次公開核對](maintenance/handoff-20261217.json) · [本次文件同步驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.30-docs-r3-publication.json)
+
+本修訂將提示詞、手冊、索引與導讀收入完整離線包。完整解壓縮後開啟同一目錄的 MyPad-source-index.html 即可離線查詢。查閱程式行號時需要連線到 GitHub。雲端工具的 [Markdown](https://github.com/coollinyoung/mypad/blob/main/cloud-installer/README.md) 與 [HTML](https://github.com/coollinyoung/mypad/blob/main/cloud-installer/GUIDE.html) 說明已同步。請使用各 ZIP 隨附的獨立 SHA-256。
+
+### 歷史核對｜文件修訂 2 的雲端工具說明與離線包
 
 [Markdown 說明](https://github.com/coollinyoung/mypad/blob/97a7b2e2586d60ffcee24d4dbd65bf8b22b74c00/cloud-installer/README.md) 與 [HTML 說明](https://github.com/coollinyoung/mypad/blob/97a7b2e2586d60ffcee24d4dbd65bf8b22b74c00/cloud-installer/GUIDE.html) 已與 `workshop/documentation-release.json` 的文件修訂 2 對齊。從 [雲端看板 Release](https://github.com/coollinyoung/mypad/releases/tag/v0.2.100) 和 [Windows 工具 Release](https://github.com/coollinyoung/mypad/releases/tag/cloud-installer-v0.1.32) 下載的部署包與各自校驗檔一致。兩份 ZIP 的 SHA-256 均為 `487bfc73949f4dd911f1f23eecb192bb1f27c7596f6f1d7cda4d9abf5f21aa0f`。
 
-此批次更新 GitHub 原始碼、工具說明與維護文件。既有 Windows 安裝檔與離線部署包未重新封裝，已安裝的說明不會自行變更。保留原網址、既有帳號、課程、附件及各版獨立資料目錄。海山版等待校方補齊權限，學生真人跨裝置測試維持略過，ilovecoollin 測試維持停止。
+當時僅更新 GitHub 原始碼、工具說明與維護文件。既有 Windows 安裝檔與離線部署包未重新封裝，已安裝的說明不會自行變更。保留原網址、既有帳號、課程、附件及各版獨立資料目錄。海山版等待校方補齊權限，學生真人跨裝置測試維持略過，ilovecoollin 測試維持停止。
