@@ -73,6 +73,13 @@ export const FEATURES = [
     hint: "關閉時白板變成唯讀，不能新增、編輯、移動或縮放便利貼。",
   },
   {
+    key: 'stickyCollaboration',
+    label: '多人共貼便利貼',
+    group: 'activities',
+    icon: '▦',
+    hint: '開放同組成員一起貼。關閉後，只有教師及有欄位投稿權的貼文作者可貼。也能在個別白板關閉。',
+  },
+  {
     key: "wordCloud",
     label: "文字雲",
     group: "activities",

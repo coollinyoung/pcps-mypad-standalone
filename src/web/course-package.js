@@ -106,6 +106,7 @@ export function courseSnapshot(board, identity) {
           ? { options: p.poll.options.map((o) => ({ label: o.label })) }
           : null,
         whiteboardEnabled: !!p.whiteboardEnabled,
+        ...(p.stickyCollaboration === false ? { stickyCollaboration: false } : {}),
         notes: p.whiteboardEnabled
           ? (p.stickyNotes || [])
               .filter((n) => !n.deletedAt)
@@ -270,6 +271,7 @@ export function validateCourse(raw) {
                 },
           ),
           whiteboardEnabled: bool(p.whiteboardEnabled),
+          stickyCollaboration: p.stickyCollaboration === undefined ? true : bool(p.stickyCollaboration),
           notes,
         };
       }),
@@ -279,7 +281,7 @@ export function validateCourse(raw) {
     for (const k of FEATURE_KEYS)
       interactions[k] = field("功能開關 " + k, () =>
         bool(
-          k === "peerReview" && raw.interactions?.[k] === undefined
+          ['peerReview', 'stickyCollaboration'].includes(k) && raw.interactions?.[k] === undefined
             ? true
             : raw.interactions?.[k],
         ),
@@ -391,6 +393,7 @@ export function buildCourseBoard(
         whiteboardEnabled: p.whiteboardEnabled,
         ...(p.whiteboardEnabled
           ? {
+              stickyCollaboration: p.stickyCollaboration !== false,
               whiteboardDraft: p.notes.map((n, j) => ({
                 ...n,
                 id: prefix + (i * 500 + j).toString(16).padStart(16, "0"),

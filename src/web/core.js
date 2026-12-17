@@ -15,7 +15,7 @@ import { normalizeStickyDraft, stickyPreview } from "./sticky-layout.js";
 import { isPhoto, MAX_ALBUM_ITEMS, MAX_POST_BYTES } from "./photo-album.js";
 import { normalizeBackgroundTheme, normalizeBoardLayout, normalizeBoardFont } from "./backgrounds.js";
 import { reactionView, storedReaction, validReaction } from "./reactions.js";
-import { sectionGroupAllowed, postingGroup } from "./group-access.js";
+import { assignedGroup, sectionGroupAllowed, postingGroup } from "./group-access.js";
 export class AppError extends Error {
   constructor(code, message) {
     super(message);
@@ -619,6 +619,16 @@ function postContent(b, identity, input, postId) {
     input.whiteboardEnabled ?? existing?.whiteboardEnabled ?? false;
   if (typeof whiteboardEnabled !== "boolean")
     fail("INVALID_INPUT", "白板設定不正確。");
+  // Only teachers can set an initial exception. Existing boards use the separate sharing action.
+  if (input.stickyCollaboration !== undefined) {
+    if (!isTeacher(b, identity)) fail('FORBIDDEN', '只有老師可以設定多人共貼。');
+    if (!whiteboardEnabled || typeof input.stickyCollaboration !== 'boolean')
+      fail('INVALID_INPUT', '請確認便利貼共貼設定。');
+    if (existing?.whiteboardEnabled &&
+        (existing.stickyCollaboration !== false) !== input.stickyCollaboration)
+      fail('OPERATION_CONFLICT', '白板共貼設定已變更，請重新整理。');
+    postOptions.stickyCollaboration = input.stickyCollaboration;
+  }
   if (!whiteboardEnabled && existing?.stickyNotes?.length)
     fail(
       "WHITEBOARD_HAS_NOTES",
@@ -713,6 +723,8 @@ function sameContent(post, fields) {
       JSON.stringify(fields.attachments.map((a) => a.id)) &&
     samePoll(post.poll, fields.poll) &&
     (post.photoLayout || "list") === fields.photoLayout &&
+    (fields.stickyCollaboration === undefined ||
+      (post.stickyCollaboration !== false) === fields.stickyCollaboration) &&
     !!post.whiteboardEnabled === fields.whiteboardEnabled
   );
 }
@@ -785,6 +797,25 @@ export function submitPost(b, identity, input, now) {
 function isStudentPost(b, post) {
   const author = b.members.find((member) => member.sub === post.authorSub);
   return !!author && !isTeacher(b, author);
+}
+
+/**
+ * 欄位規則優先。共用欄的教師白板供全班使用，學生白板依原作者目前組別判定。
+ * 僅回傳本人受限原因，學生端不取得其他組員的名單或帳號。
+ */
+export function stickyRestriction(b, identity, post, teacher = isTeacher(b, identity)) {
+  if (teacher) return '';
+  if (!sectionGroupAllowed(b, identity, post.sectionId)) return 'section';
+  if (identity.sub && identity.sub === post.authorSub) return '';
+  if (b.interactions?.stickyCollaboration === false || post.stickyCollaboration === false)
+    return 'author';
+  const section = b.sections.find(s => s.id === post.sectionId);
+  if (postingGroup(b, section) || !b.studentGroups?.groups?.length) return '';
+  const author = memberOf(b, { sub: post.authorSub });
+  if (!author || isTeacher(b, author)) return '';
+  const group = assignedGroup(b, author);
+  return group && b.studentGroups.groups.some(g => g.id === group) &&
+    group === assignedGroup(b, identity) ? '' : 'group';
 }
 
 /** 僅刪除可由授課教師代為操作，編輯與還原仍限原作者。 */
@@ -1565,6 +1596,10 @@ function boardView(board, identity, owner) {
         attachments: (p.attachments || []).map(publicAsset),
         photoLayout: p.photoLayout || "list",
         whiteboardEnabled: !!p.whiteboardEnabled,
+        ...(p.whiteboardEnabled ? {
+          stickyCollaboration: p.stickyCollaboration !== false,
+          stickyRestriction: stickyRestriction(b, identity, p, owner),
+        } : {}),
         whiteboardRevision: p.whiteboardRevision || 0,
         stickyPreview: stickyPreview(p.stickyNotes),
         stickyCount: (p.stickyNotes || []).filter((n) => !n.deletedAt).length,

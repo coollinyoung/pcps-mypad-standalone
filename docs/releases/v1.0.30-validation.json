@@ -1,0 +1,35 @@
+{
+  "product": "板橋國小版",
+  "version": "1.0.30",
+  "date": "2026-12-17",
+  "revision": 1,
+  "feature": "便利貼多人共貼與分組權限",
+  "tests": {
+    "板橋國小版": 282
+  },
+  "failed": 0,
+  "installer": {
+    "name": "MyPad-PCPS-Setup-1.0.30-x64.exe",
+    "bytes": 147744699,
+    "sha256": "445b0ae71aa3ebdff033cb1934f89812e72cf3cf424e183a2dd4a01162b1f511",
+    "extractedAsarMatched": true,
+    "nsisExecutedOnUserHost": false
+  },
+  "sessions": {
+    "browsers": [
+      "Chrome",
+      "WebKit"
+    ],
+    "roles": [
+      "teacher",
+      "same-group-1",
+      "same-group-2",
+      "other-group"
+    ],
+    "sameGroupConcurrentNotes": true,
+    "permissionChecks": true,
+    "liveStudent": false
+  },
+  "limits": "保留原網址與資料。海山版等待校方補齊權限，學生真人跨裝置測試維持略過，ilovecoollin 測試維持停止。",
+  "publication": "https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.30-docs-r1-publication.json"
+}

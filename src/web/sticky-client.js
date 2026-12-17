@@ -56,12 +56,57 @@ export function setupStickyBoard({
   const previews = new Map(),
     message = (text) => ($('stickyStatus').textContent = text);
   const current = () => context().board?.posts.find((p) => p.id === selected);
+  // 權限可能在白板開啟中改變，先以最新的看板投影停用工具，再讀取完整白板。
+  const blocked = () => !draft && (
+    (context().board?.locked && context().board.role !== 'teacher') ||
+    !!current()?.stickyRestriction
+  );
   const readOnly = () =>
     !!context().board?.studentView ||
     context().board?.settings?.whiteboard === false ||
+    blocked() ||
     !data?.canWrite ||
     (!draft && !clientWindow(context().board, 'whiteboard', selected).open);
   const palette = $('stickyPalette');
+  const sharing = el('label', 'sticky-sharing'),
+    toggle = el('input'), caption = el('span');
+  toggle.type = 'checkbox';
+  toggle.id = 'stickyPostSharing';
+  toggle.setAttribute('role', 'switch');
+  sharing.hidden = true;
+  sharing.append(toggle, caption);
+  palette.after(sharing);
+  const classroomOpen = () => context().board?.settings?.stickyCollaboration !== false;
+  function statusText() {
+    if (readOnly()) {
+      const reason = current()?.stickyRestriction || data?.restriction;
+      if (reason === 'section') return '唯讀 · 這個欄位只開放指定組別共貼。';
+      if (reason === 'group') return '唯讀 · 只有貼文作者的組員可以共貼。';
+      if (reason === 'author') return '唯讀 · 目前僅教師和貼文作者可貼。';
+      if (context().board?.studentView) return '學生預覽 · 僅供查看。';
+      if (context().board?.settings?.whiteboard === false) return '唯讀 · 老師已暫停便利貼白板。';
+      if (context().board?.locked) return '唯讀 · 老師已暫停投稿。';
+      return '唯讀檢視 · ' + windowLabel(clientWindow(context().board, 'whiteboard', selected), activityNow());
+    }
+    if (!classroomOpen() || data?.stickyCollaboration === false)
+      return '僅教師及可在此欄投稿的貼文作者可貼。';
+    return draft ? '選顏色新增便利貼，發布貼文時一起保存。'
+      : '選顏色一起貼，可拖曳移動或拉動邊緣調整大小。';
+  }
+  toggle.onchange = async () => {
+    const enabled = toggle.checked;
+    if (busy || readOnly() || !data?.canConfigure || !classroomOpen()) {
+      controls();
+      return;
+    }
+    if (draft) {
+      data.stickyCollaboration = enabled;
+      draft.onSharing?.(enabled);
+      message(statusText());
+    } else {
+      await save({ kind: 'sharing', enabled, baseRevision: data.sharingRevision || 0, operationId: id() });
+    }
+  };
   for (const color of STICKY_COLORS) {
     const b = el('button', 'sticky-color-choice', STICKY_LABELS[color]);
     b.type = 'button';
@@ -74,13 +119,18 @@ export function setupStickyBoard({
     palette.append(b);
   }
   function controls() {
+    sharing.hidden = !data?.canConfigure || !!context().board?.studentView;
+    caption.textContent = classroomOpen() ? '這篇開放多人共貼' : '看板已關閉多人共貼';
+    if (!busy) toggle.checked = classroomOpen() && data?.stickyCollaboration !== false;
+    toggle.disabled = busy || readOnly() || !classroomOpen();
+    palette.hidden = !!data && !!readOnly();
+    $('stickyConfirmDelete').disabled = busy || readOnly();
     palette.querySelectorAll('button').forEach((b) => (b.disabled = busy || readOnly()));
     $('stickySave').disabled = busy || readOnly();
     $('stickyCancelEdit').disabled = busy;
     $('stickyText').disabled = busy || readOnly();
     $('stickyColor').disabled = busy || readOnly();
     $('stickyClose').disabled = busy;
-    $('stickyConfirmDelete').disabled = busy;
     $('stickyCancelDelete').disabled = busy;
   }
   function setScale(value) {
@@ -146,12 +196,7 @@ export function setupStickyBoard({
       const value = await api('getStickyBoard', token, postId);
       if (run !== generation || token !== context().token) return;
       accept(value);
-      message(
-        readOnly()
-          ? '唯讀檢視 · ' +
-              windowLabel(clientWindow(context().board, 'whiteboard', selected), activityNow())
-          : '選顏色開始輸入；拖曳移動，拉動邊緣調整大小。',
-      );
+      message(statusText());
       $('stickyRetry').hidden = true;
     } catch (e) {
       if (run !== generation) return;
@@ -261,7 +306,14 @@ export function setupStickyBoard({
       if (run !== generation || token !== context().token) return false;
       if (!r.saved) throw Error('尚未確認保存，請重試。');
       accept(r.whiteboard);
-      message('便利貼已保存。');
+      if (input.kind === 'add') {
+        const saved = data.notes.find(n => n.id === input.operationId);
+        if (saved && (saved.x !== input.x || saved.y !== input.y)) {
+          viewport.scrollLeft = Math.max(0, saved.x * scale - 32);
+          viewport.scrollTop = Math.max(0, saved.y * scale - 32);
+        }
+      }
+      message(input.kind === 'sharing' ? statusText() : '便利貼已保存。');
       void refresh();
       return true;
     } catch (e) {
@@ -412,7 +464,7 @@ export function setupStickyBoard({
     $('stickyCount').textContent = data.notes.length + ' 張便利貼';
     controls();
     if (!data.notes.length && !editing)
-      canvas.insertBefore(el('p', 'sticky-empty', '點上方顏色，把第一個想法貼上來。'), form);
+      canvas.insertBefore(el('p', 'sticky-empty', readOnly() ? '目前還沒有便利貼。' : '點上方顏色，把第一個想法貼上來。'), form);
     for (const note of data.notes) {
       if (note.id === editing?.id) continue;
       const card = el('article', 'sticky-note');
@@ -522,8 +574,8 @@ export function setupStickyBoard({
     message('正在載入便利貼…');
     await load();
   }
-  function openDraft({ title, notes = [], onChange, onClose }) {
-    draft = { title: title || '便利貼白板', onChange };
+  function openDraft({ title, notes = [], collaboration = true, onSharing, onChange, onClose }) {
+    draft = { title: title || '便利貼白板', onChange, onSharing };
     selected = 'draft';
     afterClose = onClose;
     show(draft.title);
@@ -532,6 +584,8 @@ export function setupStickyBoard({
       title: draft.title,
       revision: 0,
       canWrite: true,
+      canConfigure: context().board?.role === 'teacher',
+      stickyCollaboration: collaboration,
       notes: notes.map((n) => ({
         ...n,
         ...stickySize(n),
@@ -541,7 +595,7 @@ export function setupStickyBoard({
       })),
     };
     paint();
-    message('點選顏色開始輸入；返回貼文後再發布。');
+    message(statusText());
   }
   function sync() {
     if (!selected) return;
@@ -554,18 +608,22 @@ export function setupStickyBoard({
       void close(true);
       return;
     }
-    if (
-      !busy &&
-      !drag &&
-      (!data ||
-        data.revision !== p.whiteboardRevision ||
-        data.canWrite !==
-          (context().board.settings?.whiteboard !== false &&
-            !context().board.studentView &&
-            (!context().board.locked || context().board.role === 'teacher') &&
-            clientWindow(context().board, 'whiteboard', selected).open))
-    )
+    if (busy || drag) return;
+    const board = context().board;
+    const shouldWrite = board.settings?.whiteboard !== false && !board.studentView &&
+      !blocked() && clientWindow(board, 'whiteboard', selected).open;
+    const oldCaption = caption.textContent;
+    controls();
+    if (data && oldCaption !== caption.textContent && !editing) message(statusText());
+    if (!data || data.revision < (p.whiteboardRevision || 0) ||
+        (data.restriction || '') !== (p.stickyRestriction || '') ||
+        data.canWrite !== shouldWrite || data.canConfigure !== (board.role === 'teacher' && !board.studentView)) {
+      if (!shouldWrite && data) {
+        paint();
+        message(statusText());
+      }
       void load();
+    }
   }
   function thumbnail(notes = []) {
     const ns = 'http://www.w3.org/2000/svg',
@@ -625,7 +683,9 @@ export function setupStickyBoard({
     button.append(
       thumbnail(notes),
       el('strong', '', '便利貼白板'),
-      el('small', '', (post.stickyCount || 0) + ' 張便利貼 · 點擊滿版開啟'),
+      el('small', '', (post.stickyCount || 0) + ' 張便利貼 · ' +
+        (post.stickyRestriction || context().board?.studentView ? '唯讀檢視'
+          : !classroomOpen() || post.stickyCollaboration === false ? '限作者與教師' : '多人共貼')),
     );
     button.onclick = () => open(post);
     return button;

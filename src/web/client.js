@@ -292,6 +292,7 @@ function saveDraft() {
       baseRevision: state.editBaseRevision,
       whiteboardEnabled: !!state.whiteboardEnabled,
       whiteboardDraft: state.stickyDraft,
+      stickyCollaboration: state.stickyCollaboration,
       poll: state.pollDraft || null,
       photoLayout: state.photoLayout,
       attachments: state.attachments.map(({ file, preview, ...a }) => a),
@@ -1505,6 +1506,7 @@ function openEditor(section, post, point) {
     postTime.fill(state.board.role === 'teacher', post?.displayWindow);
     state.whiteboardEnabled = !!post?.whiteboardEnabled;
     state.stickyDraft = post?.whiteboardEnabled ? undefined : [];
+    state.stickyCollaboration = post?.stickyCollaboration !== false;
     state.stickyHasNotes = !!post?.stickyStoredCount;
     state.photoLayout = post?.photoLayout || "list";
     state.pollDraft = post?.poll
@@ -1548,6 +1550,7 @@ function openEditor(section, post, point) {
         if ("whiteboardEnabled" in d)
           state.whiteboardEnabled =
             state.stickyHasNotes || !!d.whiteboardEnabled;
+        if (!post?.whiteboardEnabled) state.stickyCollaboration = d.stickyCollaboration !== false;
         if (!post?.whiteboardEnabled && Array.isArray(d.whiteboardDraft))
           state.stickyDraft = d.whiteboardDraft;
         state.photoLayout = d.photoLayout === "album" ? "album" : "list";
@@ -1899,6 +1902,8 @@ async function submit(e) {
       color: $("postColor").value,
       whiteboardEnabled: !!state.whiteboardEnabled,
       whiteboardDraft: state.whiteboardEnabled ? state.stickyDraft : undefined,
+      ...(state.board.role === 'teacher' && state.whiteboardEnabled && state.stickyDraft !== undefined
+        ? { stickyCollaboration: state.stickyCollaboration !== false } : {}),
       poll: state.pollDraft || null,
       photoLayout: state.photoLayout,
       attachmentIds: state.attachments
@@ -2484,6 +2489,11 @@ function openComposerWhiteboard() {
   stickyUI.openDraft({
     title: $("postTitle").value || "便利貼白板",
     notes: state.stickyDraft || [],
+    collaboration: state.stickyCollaboration !== false,
+    onSharing(enabled) {
+      state.stickyCollaboration = enabled;
+      changed();
+    },
     onChange(notes) {
       state.stickyDraft = notes;
       changed();

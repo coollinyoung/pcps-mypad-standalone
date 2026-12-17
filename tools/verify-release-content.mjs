@@ -20,8 +20,11 @@ if(revisionArg&&!/^--docs-revision=[1-9]\d*$/.test(revisionArg))throw Error('Use
 const revision=revisionArg?.split('=')[1];
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const source=fs.readFileSync('docs/installation/content.js','utf8');
-const slides=vm.runInNewContext(source+'\nSLIDES;',{}, {timeout:1000});
-assert.equal(slides.length,50);
+// Resolve the same asset keys as the single-file workshop renderer, retaining filenames for link checks.
+const media=Object.fromEntries(fs.readdirSync('docs/installation/assets').map(name=>[name,'assets/'+name]));
+const slides=vm.runInNewContext(source+'\nSLIDES;',{media}, {timeout:1000});
+assert.equal(slides.length,51);
+assert.match(slides[49].body,/這篇開放多人共貼/);
 assert.match(slides[47].body,/自動分組/);
 assert.match(slides[48].body,/還原/);
 assert.match(slides[46].body,/返回授課教師/);
@@ -81,7 +84,7 @@ for(const [kind,filename,prefix,deckRoot] of [
     for(const file of ['content.js','deck.js','deck.css','blue.html','forest.html'])assert.equal(hash(entries[deckRoot+file]),hash(fs.readFileSync('docs/installation/'+file)),filename+': '+file);
     for(const slide of slides)checkHtml(deckRoot+'blue.html',slide.body,entries);
     const portal=Buffer.from(entries[deckRoot+'index.html']).toString();
-    assert.match(portal,/配色，50\s*頁/);
+    assert.match(portal,/配色，51\s*頁/);
     assert.ok(portal.includes(version)&&!portal.includes('候選版'));
     // 兩色與教學首頁都應帶有可寄信的署名，離線包不可漏帶新版頁尾。
     for(const file of ['blue.html','forest.html','index.html']){
@@ -107,5 +110,5 @@ assert.equal(sums.length,revision?1:6);
 for(const line of sums){const [,sha,name]=line.match(/^([a-f0-9]{64})  (.+)$/);assert.equal(hash(fs.readFileSync(path.join(output,name))),sha,name);}
 await win.happyDOM.close();
 fs.mkdirSync('artifacts',{recursive:true});
-fs.writeFileSync(revision?`artifacts/v${version}-docs-${revision}-validation.json`:candidate?'artifacts/candidate-content-validation.json':'artifacts/release-content-validation.json',JSON.stringify({version,revision,candidate,slides:50,staticOnly:true,reports},null,2));
-console.log(JSON.stringify({version,candidate,slides:50,packages:reports.length,checksums:sums.length,staticOnly:true}));
+fs.writeFileSync(revision?`artifacts/v${version}-docs-${revision}-validation.json`:candidate?'artifacts/candidate-content-validation.json':'artifacts/release-content-validation.json',JSON.stringify({version,revision,candidate,slides:51,staticOnly:true,reports},null,2));
+console.log(JSON.stringify({version,candidate,slides:51,packages:reports.length,checksums:sums.length,staticOnly:true}));

@@ -16,9 +16,10 @@ import {
   postRevision,
   requireInteraction,
   boardSettings,
+  stickyRestriction,
   fail,
 } from './core.js';
-import { STICKY_COLORS, stickySize, validStickyRect } from './sticky-layout.js';
+import { STICKY_COLORS, STICKY_WIDTH, STICKY_HEIGHT, stickySize, validStickyRect } from './sticky-layout.js';
 export { STICKY_COLORS, STICKY_WIDTH, STICKY_HEIGHT } from './sticky-layout.js';
 /**
  * postFor：找出便利貼所屬貼文並檢查存取狀態。
@@ -42,8 +43,9 @@ function postFor(b, identity, postId, preview = false) {
  */
 export function publicStickyBoard(b, identity, postId, preview = false) {
   const p = postFor(b, identity, postId, preview),
+    restriction = stickyRestriction(b, identity, p),
     canWrite =
-      !preview &&
+      !preview && !restriction &&
       boardSettings(b).whiteboard &&
       (!b.locked || isTeacher(b, identity)) &&
       activityWindow(b, 'whiteboard', p.id).open;
@@ -54,6 +56,10 @@ export function publicStickyBoard(b, identity, postId, preview = false) {
     title: p.title,
     revision: p.whiteboardRevision || 0,
     canWrite,
+    restriction,
+    stickyCollaboration: p.stickyCollaboration !== false,
+    canConfigure: !preview && isTeacher(b, identity),
+    sharingRevision: p.sharingRevision || 0,
     notes: (p.stickyNotes || [])
       .filter((n) => !n.deletedAt)
       .map((n) => ({
@@ -104,17 +110,81 @@ function fields(input, kind, note) {
   return out;
 }
 /**
+ * 同時送出的新貼可能選到一樣的位置。用最新白板找最近的空位，
+ * 不移動舊貼，不改變重送簽章，也不干預使用者手動拖曳。
+ */
+function openSpot(notes, value) {
+  const { x, y, width, height } = value;
+  const live = notes.filter(n => !n.deletedAt).map(n => ({ ...stickySize(n), x: n.x, y: n.y }));
+  const free = (a, b) => !live.some(n =>
+    a < n.x + n.width && a + width > n.x && b < n.y + n.height && b + height > n.y);
+  if (free(x, y)) return value;
+  // 以固定間距搜尋，候選數由畫布尺寸限制，不隨全班貼文數平方成長。
+  const grid = (start, size, limit) => {
+    const positions = new Set([start, 0, limit - size]);
+    for (let pos = start % (size + 20); pos <= limit - size; pos += size + 20)
+      positions.add(pos);
+    return positions;
+  };
+  const xs = grid(x, width, STICKY_WIDTH), ys = grid(y, height, STICKY_HEIGHT);
+  let best = Infinity, spot;
+  for (const a of xs) {
+    if (a + width > STICKY_WIDTH) continue;
+    for (const b of ys) {
+      if (b + height > STICKY_HEIGHT) continue;
+      const distance = (a - x) ** 2 + (b - y) ** 2;
+      if (distance < best && free(a, b)) {
+        spot = { x: a, y: b };
+        best = distance;
+      }
+    }
+  }
+  // 白板已滿時錯開標題，保留可拖曳的位置。
+  const offset = 24 * (1 + live.length);
+  return { ...value, ...(spot || {
+    x: (x + offset) % (STICKY_WIDTH - width + 1),
+    y: (y + offset) % (STICKY_HEIGHT - height + 1),
+  }) };
+}
+
+// 共貼開關有獨立版號，同學新增便利貼不會令老師的開關失效。
+function changeSharing(b, identity, p, input) {
+  if (!isTeacher(b, identity)) fail('FORBIDDEN', '只有老師可以變更多人共貼。');
+  const { enabled, operationId, baseRevision } = input;
+  if (typeof enabled !== 'boolean' || !Number.isInteger(baseRevision) || baseRevision < 0)
+    fail('INVALID_INPUT', '共貼設定不正確。');
+  if (p.lastSharing?.operationId === operationId) {
+    if (p.lastSharing.enabled !== enabled || p.lastSharing.baseRevision !== baseRevision ||
+        p.lastSharing.sub !== identity.sub) fail('OPERATION_CONFLICT', '共貼設定重送內容不同。');
+    return { changed: false };
+  }
+  if (baseRevision !== (p.sharingRevision || 0))
+    fail('NOTE_CONFLICT', '共貼設定已變更，請確認最新設定。');
+  if ((p.stickyCollaboration !== false) === enabled) return { changed: false };
+  p.stickyCollaboration = enabled;
+  p.sharingRevision = baseRevision + 1;
+  p.lastSharing = { operationId, baseRevision, enabled, sub: identity.sub };
+  p.whiteboardRevision = (p.whiteboardRevision || 0) + 1;
+  b.version++;
+  return { changed: true };
+}
+
+/**
  * mutateStickyNote — 以 note revision 保護單張便利貼，保存座標及尺寸。相同 operationId 的重試不重複新增；學生無法冒用別人的 noteId 修改內容。
  */
 export function mutateStickyNote(b, identity, input, now) {
   if (
     !input ||
-    !['add', 'edit', 'move', 'resize', 'delete'].includes(input.kind) ||
+    !['add', 'edit', 'move', 'resize', 'delete', 'sharing'].includes(input.kind) ||
     !/^[a-f0-9]{64}$/.test(input.operationId || '')
   )
     fail('INVALID_INPUT', '便利貼操作不正確。');
   const p = postFor(b, identity, input.postId),
     kind = input.kind;
+  if (kind === 'sharing') return changeSharing(b, identity, p, input);
+  const restriction = stickyRestriction(b, identity, p);
+  if (restriction === 'author') fail('FORBIDDEN', '老師已關閉多人共貼，僅教師與貼文作者可貼。');
+  if (restriction) fail('GROUP_POST_FORBIDDEN', '只有指定組別的成員可以在這張白板貼便利貼。');
   const notes = p.stickyNotes || [],
     note = notes.find((n) => n.id === (kind === 'add' ? input.operationId : input.noteId)),
     value = fields(input, kind, note);
@@ -168,7 +238,7 @@ export function mutateStickyNote(b, identity, input, now) {
       fail('NOTE_LIMIT', '便利貼保存數量已達上限，請另開一個白板貼文或看板。');
     notes.push({
       id: input.operationId,
-      ...value,
+      ...openSpot(notes, value),
       authorSub: identity.sub,
       authorName: identity.name,
       revision: 1,
@@ -196,6 +266,7 @@ export function cloneStickyNotes(source, identity, prefix, now) {
   if (!source.whiteboardEnabled) return {};
   return {
     whiteboardEnabled: true,
+    ...(source.stickyCollaboration === false ? { stickyCollaboration: false } : {}),
     whiteboardRevision: 1,
     stickyNotes: (source.stickyNotes || [])
       .filter((n) => !n.deletedAt)

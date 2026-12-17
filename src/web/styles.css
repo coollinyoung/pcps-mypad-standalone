@@ -4644,6 +4644,32 @@ body[data-board-font] :is(.hero-copy, #board, #embedContent, #postViewerCard, #p
   background: #fffefa;
   border-bottom: 1px solid #dbe4dc;
 }
+.sticky-toolbar .sticky-sharing {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 11px;
+  min-height: 42px;
+  border: 1px solid #c5d9d5;
+  border-radius: 10px;
+  background: #f3f9f7;
+  font-size: 14px;
+  font-weight: 600;
+  color: #214c45;
+  cursor: pointer;
+}
+.sticky-toolbar .sticky-sharing[hidden],
+.sticky-toolbar .sticky-palette[hidden] {
+  display: none;
+}
+.sticky-toolbar .sticky-sharing input {
+  width: 19px;
+  height: 19px;
+  flex: none;
+  margin: 0;
+  padding: 0;
+  accent-color: #146961;
+}
 .sticky-toolbar select {
   width: auto;
   padding: 8px;
