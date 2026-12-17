@@ -75,6 +75,7 @@ function createTlsManager(directory, vault, options = {}) {
     }
   }
   function refresh(addresses) {
+    // 學校外部憑證只讀取及驗證。本機簽發的網站憑證則要涵蓋目前網卡 IP，換網路時可沿用已受信任的根憑證換發網站憑證。
     const hosts = hostList(addresses);
     if (external) {
       const cert = fs.readFileSync(externalCert, 'utf8'), key = fs.readFileSync(externalKey, 'utf8');

@@ -17,6 +17,7 @@ export class PresentationDrive {
     this.busy = new Set();
   }
   async run(token, boardId, id, stop = false) {
+    // 同一份教材可在本機供下載或交給 Drive。跨網路步驟要重新核對教師的工作與連線狀態。
     const p = this.presentations,
       d = this.drive,
       job = p.job(token, boardId, id),

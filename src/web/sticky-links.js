@@ -6,6 +6,7 @@
  */
 // Render as text first. Only explicit web URLs become links; never interpret HTML.
 export function appendStickyText(node, text) {
+  // 便利貼內容來自使用者。只為辨認出的網址建立連結，其餘字元保留為文字。
   const doc = node.ownerDocument;
   let offset = 0;
   for (const m of String(text).matchAll(/https?:\/\/[^\s<>"'`\\]+/gi)) {

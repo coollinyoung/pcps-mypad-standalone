@@ -336,6 +336,7 @@ export function setupPeerReview({ api, context, id, store, apply, handle, openPo
     'OPERATION_CONFLICT',
   ]);
   async function commit() {
+    // 互評草稿以活動和任務區分。必須收到同一次登入的保存確認，才能清掉該任務的記憶體與瀏覽器草稿。
     if (busy || !pending || !allowed()) return;
     const run = ++generation,
       token = context().token,
@@ -440,6 +441,7 @@ export function setupPeerReview({ api, context, id, store, apply, handle, openPo
     $('peerReviewDetail').hidden = true;
   }
   function sync() {
+    // 授課教師和學生使用同一個對話框。登入身分、角色或活動權限改變時，要重算入口和目前可讀取的任務。
     $('peerReviewButton').hidden = !allowed() || !!document.body.dataset.embed;
     $('peerReviewButtonLabel').textContent = teacher() ? '指定同儕互評' : '我的互評與回饋';
     if (!allowed()) {

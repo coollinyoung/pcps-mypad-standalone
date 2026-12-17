@@ -48,6 +48,7 @@ export function createStudentViewAccess(send) {
       generation++;
     },
     async call(name, ...args) {
+      // 唯讀預覽只轉送允許的讀取方法。新增 API 時要確認切換身分前發出的回覆不會套用到新畫面。
       const read = reads.has(name),
         epoch = generation;
       if (active && !read && name !== 'logout')

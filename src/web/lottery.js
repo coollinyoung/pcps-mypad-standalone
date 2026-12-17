@@ -186,6 +186,7 @@ export function resetLotteryRound(board, identity, input) {
  * drawLottery：從可抽候選中決定結果並保存，動畫只呈現這個結果。
  */
 export function drawLottery(board, identity, input, now, random = Math.random) {
+  // 從目前輪次仍有資格的人選抽取。處理斷線重送要早於再次取亂數，否則會多消耗一位候選人。
   owner(board, identity);
   operation(input);
   if (!['wheel', 'ring'].includes(input.style)) fail('INVALID_INPUT', '抽籤樣式不正確。');

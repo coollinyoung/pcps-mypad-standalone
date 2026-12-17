@@ -63,6 +63,7 @@ export async function previewTarget(
 }
 
 /** 單次請求：不帶 cookie/auth、固定 IP 且保留 TLS 主機驗證；限制時間與下載量。 */
+// 連線必須使用剛核對的位址，主機名稱仍用於 HTTP 與憑證核對。避免驗證和真正連線解析到不同主機。
 function readPinned({ url, address }, { limit, signal, image }) {
   return new Promise((resolve, reject) => {
     const req = (url.protocol === "https:" ? https : http).get(
@@ -127,6 +128,7 @@ export async function fetchPublic(
     interfaces = networkInterfaces(),
   } = {},
 ) {
+  // 每次重新導向都有新的目標，必須逐次套用網址與網路限制。不能只檢查最初的連結。
   let url = value;
   for (let n = 0; n < 4; n++) {
     signal.throwIfAborted();
@@ -183,6 +185,7 @@ export class LinkPreviews {
     this.active = 0;
   }
   async get(url) {
+    // 預覽取得失敗時仍要能閱讀原連結。限制同時下載量並重用結果，以免同一班開啟看板時重複抓取。
     const cached = this.cache.get(url);
     if (cached?.expires > Date.now()) return cached.result;
     if (this.pending.has(url)) return this.pending.get(url);

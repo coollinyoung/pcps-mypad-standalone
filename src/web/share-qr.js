@@ -20,6 +20,7 @@ export function qrDownloadStamp(context, url, embedded = false) {
  * drawQRPoster：把 QR 與六位數字班級碼繪到同一張下載圖片。
  */
 export function drawQRPoster(qr, code = '') {
+  // 看板網址用於掃碼，班級代碼供現場核對。調整海報排版時要一併檢查有代碼和無代碼兩種輸出。
   if (code && !/^\d{6}$/.test(code)) throw Error('班級代碼尚未載入，請稍後再下載。');
   const canvas = document.createElement('canvas');
   canvas.width = 960;

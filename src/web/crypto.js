@@ -22,6 +22,7 @@ function decode(part) {
  * verifyGoogleJwt：以 Google 公開金鑰驗證 JWT 簽章，拒絕偽造的身分內容。
  */
 export function verifyGoogleJwt(token, jwks, options) {
+  // 驗證簽章和判斷身分聲明是兩個步驟。只有核對了預期的用戶端、時效等條件，才能用於登入。
   if (typeof token !== 'string' || token.length > 16000) fail('LOGIN_INVALID', '登入資料不正確。');
   const parts = token.split('.');
   if (parts.length !== 3) fail('LOGIN_INVALID', '登入格式不正確。');

@@ -7,6 +7,7 @@ import {
 } from "../server/backup-archive.mjs";
 try {
   const progress = (message) => parentPort.postMessage({ progress: message });
+  // 匯入只在暫存位置準備資料。真正切換課程目錄前，還要由 main.cjs 的 restoreBackup 取得教師確認並停止寫入。
   const result =
     workerData.action === "export"
       ? await exportBackupZip(

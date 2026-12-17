@@ -45,6 +45,7 @@ export function setupPresentations({ api, context, handle }) {
       !allowed();
   }
   async function task(work) {
+    // 讀取圖片和產生簡報可能跨越幾次畫面操作。工作中透過 check 核對登入與權限，離開後不要再顯示舊結果。
     if (busy || !allowed()) return;
     busy = true;
     controls();

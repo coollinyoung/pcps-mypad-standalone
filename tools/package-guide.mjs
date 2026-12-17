@@ -11,6 +11,7 @@ if (revisionArg && !/^--docs-revision=[1-9]\d*$/.test(revisionArg))
   throw Error("Use --docs-revision=N with a positive integer");
 const revision = revisionArg?.split("=")[1];
 mkdirSync(output, { recursive: true });
+// 離線指南的根目錄和 GitHub 專案根目錄不同。新增相對連結時，解壓後也要能從文件走到同一包內的工具。
 function collect(folder, prefix, files = {}) {
   for (const entry of readdirSync(folder, { withFileTypes: true })) {
     // publicFilesOnly － 個人工作筆記不隨課堂教材散布。

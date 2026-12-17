@@ -43,6 +43,7 @@ export function copyName(name, used, max) {
  * copyItem：驗證欄位或貼文複製的權限、版本與重送憑據後建立副本。
  */
 export function copyItem(b, identity, input, now) {
+  // 原件和副本後續都能獨立編輯，不能沿用原件的修改憑據。新增巢狀欄位時要檢查是否會共用物件。
   checkBoard(b);
   requireMember(b, identity);
   if (

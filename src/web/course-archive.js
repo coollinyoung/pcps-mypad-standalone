@@ -70,6 +70,7 @@ export async function createCourseArchive(
 /**
  * openCourseArchive — 先限制整體容量及 ZIP 條目，再讀 manifest 並對每個檔案比對摘要；只回傳經驗證的 Blob 切片。
  */
+// 清單和附件須視為同一批輸入。檔名能被解析不代表內容完整，每個被引用的檔案都要再核對。
 export async function openCourseArchive(file, { check = () => {}, progress = () => {}, validate = validateCourse } = {}) {
   const invalid = () => {
     throw Error('這不是有效的 MyPad 課程 ZIP，請選擇原始匯出檔，不要解壓縮後重新壓縮。');

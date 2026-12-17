@@ -65,6 +65,7 @@ export function setupPostHighlights({ context, api, id, apply, refresh, render, 
     return pin;
   }
   async function commit(input, follow = false) {
+    // 置頂與解除置頂都屬於原貼文。等待回覆時如果已換板，不能把舊結果套用到新卡片。
     const postId = input.postId;
     if (!allowed() || pending.has(postId)) return;
     const { token } = context(),

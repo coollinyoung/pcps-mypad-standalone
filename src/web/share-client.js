@@ -270,6 +270,7 @@ export function setupSharing({ api, context, handle }) {
     }
   }
   function syncQR() {
+    // 已產生的圖片可能仍帶著上一次的班級代碼。代碼或分享目標改變後，要讓舊下載失效並提示教師重取。
     projection.sync();
     const c = context(),
       embed = !!document.body.dataset.embed,
@@ -357,6 +358,7 @@ export function setupSharing({ api, context, handle }) {
     }[format];
   }
   async function generate() {
+    // 匯出前固定看板快照與格式，避免分批讀取附件時，畫面更新使檔名和貼文資料分屬不同版本。
     const b = snapshot(),
       opts = options(),
       format = $("exportFormat").value,
@@ -651,6 +653,7 @@ export function setupSharing({ api, context, handle }) {
       posts = orderedPosts(b),
       target = $("embedContent");
     const draw = () => {
+      // 嵌入頁面等圖片進入可見範圍才讀取。重繪時須斷開舊的觀察器，也要避免前一次讀取完成後覆蓋新卡片。
       clearEmbed();
       const gen = embedGeneration,
         token = context().token;

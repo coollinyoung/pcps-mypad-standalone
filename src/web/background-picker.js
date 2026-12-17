@@ -115,6 +115,7 @@ export function setupBackgroundPicker({ photos, choose }) {
   $('backgroundColor').oninput = () => choose({ type: 'solid', color: $('backgroundColor').value });
   return {
     sync(theme) {
+      // 切換分類只改瀏覽範圍。已選取的背景以實際主題識別碼判斷，不能用縮圖在列表中的位置。
       if (!category) show(theme.type === 'default' ? 'solid' : theme.type);
       const next = options.get(optionKey(theme));
       if (selected !== next) {

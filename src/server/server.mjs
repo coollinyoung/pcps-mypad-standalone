@@ -76,6 +76,7 @@ export async function startServer({
   tls = null,
   openUpdates = null,
 }) {
+  // 讀取主機設定後組合資料庫、登入、看板與背景工作。新增長時間操作時要讓維護模式知道何時可以關機。
   const store = new Store(directory),
     boards = new BoardService(store),
     auth = new Authentication(store, boards, vault, authOptions);
@@ -112,6 +113,7 @@ export async function startServer({
         (tls ? "; Secure" : ""),
     );
   const originFor = (req) => {
+    // 登入回跳與分享都依賴正確的來源。以主機實際提供的服務位址核對請求，不能直接採用瀏覽器送來的任意網址。
     const url = new URL(scheme + "://" + req.headers.host);
     if (
       !["127.0.0.1", "localhost", ...lanAddresses()].includes(url.hostname) ||
@@ -135,6 +137,8 @@ export async function startServer({
   });
   app.use("/api", express.json({ limit: "12mb", strict: true }));
   aiEndpoint(app, boards, store, errorReply);
+  // 先區分需等待外部服務的操作與本機同步操作。一般看板讀寫進入 BoardService.call，
+  // Drive、AI 等網路工作不可包在同一個同步 SQLite 交易內。
   app.post("/api/rpc", async (req, res) => {
     try {
       if (
@@ -356,6 +360,7 @@ export async function startServer({
     }
   });
   // 此能力碼只讀獨立快照；不開放附件原目錄，也不接受任意檔名或路徑。
+  // 簡報下載網址也會出現在 QR 碼。調整檔案路徑時須檢查工作是否仍有效，以及該檔案是否屬於這筆工作。
   app.get("/handouts/:id/:file", (req, res) => {
     try {
       const job = presentations.publicJob(req.params.id),
@@ -501,6 +506,7 @@ export async function startServer({
         url: `${scheme}://${v.address}:${listenPort}/`,
       })),
     async close() {
+      // 先收尾會使用資料庫的非同步工作，再關閉連線。使用者關閉瀏覽器不代表附件已寫完。
       clearInterval(timer);
       await drive.close();
       await new Promise((resolve) => {

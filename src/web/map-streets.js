@@ -140,6 +140,8 @@ export function createStreets({ requestDraw, status, credit, toggle, closePoint 
     }
   }
   function reconcile(force = false) {
+    // 落點附近與畫面可見範圍可能涵蓋同一張圖磚。合併需求後才取消舊批次並補抓缺漏，
+    // 平移期間沿用成功結果，失敗項目留到明確要求重試時再查。
     const wanted = new Map([...local, ...visible].map((t) => [t.key, t]));
     const key = [...wanted.keys()].join('|');
     if (closed || (!force && key === asked)) return;
@@ -211,6 +213,7 @@ export function createStreets({ requestDraw, status, credit, toggle, closePoint 
       report();
     },
     addresses(point, callback) {
+      // 移動到下一個點要同時中止請求並停用舊回呼，否則前一次較慢的回應可能蓋掉新位置的門牌。
       if (!enabled || closed || !notice) return;
       cancelLookup?.();
       const controller = new AbortController();

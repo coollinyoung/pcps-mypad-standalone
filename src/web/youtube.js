@@ -26,6 +26,7 @@ function startSeconds(value) {
  * parseYouTube：辨識支援的 YouTube 網址與影片識別碼，拒絕偽裝網域。
  */
 export function parseYouTube(value) {
+  // 不同分享網址會指向相同影片。先取出受支援的識別碼與開始時間，再獨立產生嵌入網址。
   if (typeof value !== 'string' || value.length > 2048) return null;
   try {
     const raw = value.trim(),

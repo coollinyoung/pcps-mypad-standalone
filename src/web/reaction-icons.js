@@ -19,6 +19,7 @@ const artwork = {
  * reactionIcon：產生四種表情的 SVG 圖示，動畫由對應樣式控制。
  */
 export function reactionIcon(key) {
+  // 圖形與儲存的反應代號分開。換圖時保留代號，避免舊反應無法顯示。
   const span = document.createElement('span');
   span.className = 'reaction-art reaction-' + key;
   span.setAttribute('aria-hidden', 'true');

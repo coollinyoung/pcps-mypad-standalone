@@ -312,6 +312,7 @@ export function assertCanPostInSection(
   sectionId,
   now = Date.now(),
 ) {
+  // 判斷的是目標欄位。移動貼文也要走這道檢查，不能沿用來源欄位的投稿資格。
   assertCanPost(b, identity, now);
   if (!isTeacher(b, identity))
     requireActivityTime(b, "posting", sectionId, now);
@@ -339,6 +340,7 @@ export function publicAsset(a) {
  * canReadPost：判斷此身分是否能查看指定貼文，涵蓋待審與刪除狀態。
  */
 export function canReadPost(b, identity, p) {
+  // 附件、預覽與白板都依賴原貼文的可讀性。調整排程、審核或隱藏規則時要一起驗證這些入口。
   requireMember(b, identity);
   return (
     !p.deletedAt &&
@@ -512,6 +514,7 @@ export function requireMember(b, identity) {
  * joinBoard — 以 Google sub 找既有成員或建立新成員。教師資格與學生名額分開處理；班級代碼本身由服務端核對。
  */
 export function joinBoard(b, identity, now) {
+  // 成員紀錄也可能代表已移除的學生。若把這種紀錄當成新帳號，舊班級代碼便能繞過移除。
   checkBoard(b);
   if (isTeacher(b, identity)) return false;
   const existing = memberOf(b, identity);
@@ -707,6 +710,7 @@ export function requirePostFeatures(b, fields, previous) {
  * sameContent：比對貼文內容是否有實際變更。
  */
 function sameContent(post, fields) {
+  // 欄位未提供與明確清空的意義不同。擴充貼文格式時要保留舊用戶端的重送行為，並檢查新欄位會否改變內容判定。
   return (
     (fields.stickyDraftSignature === undefined ||
       post.stickyDraftSignature === fields.stickyDraftSignature) &&
@@ -751,6 +755,7 @@ function prepareStickyDraft(b, fields, identity, now) {
  * submitPost — 建立貼文並把已完成的附件綁到該貼文。operationId 用來辨識同一次送出，斷線重試不能新增兩篇相同作品。
  */
 export function submitPost(b, identity, input, now) {
+  // 操作識別碼用來辨認斷線重送。兩位學生即使送出相同文字，仍是兩筆獨立投稿。
   checkBoard(b);
   requireMember(b, identity);
   operation(input);
@@ -804,6 +809,8 @@ function isStudentPost(b, post) {
  * 僅回傳本人受限原因，學生端不取得其他組員的名單或帳號。
  */
 export function stickyRestriction(b, identity, post, teacher = isTeacher(b, identity)) {
+  // 回傳空字串只代表通過共貼範圍檢查，白板開關、時段及單張便利貼所有權另由 sticky-board.js 核對。
+  // 先查欄位，再判斷作者。若作者調組後已無此欄位權限，不能靠原作者身分繼續發文。
   if (teacher) return '';
   if (!sectionGroupAllowed(b, identity, post.sectionId)) return 'section';
   if (identity.sub && identity.sub === post.authorSub) return '';
@@ -811,6 +818,7 @@ export function stickyRestriction(b, identity, post, teacher = isTeacher(b, iden
     return 'author';
   const section = b.sections.find(s => s.id === post.sectionId);
   if (postingGroup(b, section) || !b.studentGroups?.groups?.length) return '';
+  // 共用欄位才需追查發文者的組別。兩人都未分組時不能把兩個空值視為同一組。
   const author = memberOf(b, { sub: post.authorSub });
   if (!author || isTeacher(b, author)) return '';
   const group = assignedGroup(b, author);
@@ -820,6 +828,7 @@ export function stickyRestriction(b, identity, post, teacher = isTeacher(b, iden
 
 /** 僅刪除可由授課教師代為操作，編輯與還原仍限原作者。 */
 function postForMutation(b, identity, input, kind) {
+  // 除了操作種類，還要檢查作品來源。授課教師代刪僅適用學生貼文，不能據此刪除其他教師的內容。
   checkBoard(b);
   requireMember(b, identity);
   operation(input);
@@ -873,6 +882,7 @@ function markMutation(b, p, input, kind, now) {
  * updatePost — 核對作者與版本後更新內容；已投票的選項不可任意改寫，既有白板也不能用舊草稿覆蓋。拿掉的附件仍留在保存資料，但不再因原貼文可見而可下載。
  */
 export function updatePost(b, identity, input, now) {
+  // 編輯以貼文版號檢查衝突。看板其他貼文有異動時，不應單憑全板版號拒絕這次修改。
   const p = postForMutation(b, identity, input, "edit"),
     fields = postContent(b, identity, input, p.id);
   if (mutationRetry(p, input, "edit")) {
@@ -1013,6 +1023,7 @@ export function setPostHighlight(b, identity, input) {
  * movePost — 學生只能移動自己的貼文，教師可調整可管理貼文。除了貼文本身版號，也核對整板排序版號，防止兩次拖曳互相覆蓋。
  */
 export function movePost(b, identity, input) {
+  // 排序與跨欄移動共用入口。調整插入位置時須同時考慮原位置已移除及置頂區的順序。
   checkBoard(b);
   requireMember(b, identity);
   operation(input);
@@ -1278,6 +1289,7 @@ export function sectionsRevision(b) {
  * manageSection — 處理欄位顯示、名稱、刪除、還原與順序等教師操作；依欄位版號判斷是否有同時修改。
  */
 export function manageSection(b, identity, input, now) {
+  // 欄位 ID 連接貼文與分組規則。改名或重新排序要保留 ID，避免既有資料失去歸屬。
   checkBoard(b);
   if (!isTeacher(b, identity)) fail("FORBIDDEN", "只有老師可以管理欄位。");
   operation(input);
@@ -1422,6 +1434,7 @@ export function manageSection(b, identity, input, now) {
  * publicPoll：回傳可見投票選項、票數及自己的選擇，隱藏其他人的身分紀錄。
  */
 export function publicPoll(p, identity) {
+  // 同一看板的總票數可以共用，myOptionId 與 myRevision 卻因人而異。若加入快取，必須在回傳前依身分組合個人欄位。
   if (!p.poll) return null;
   const votes = p.poll.votes || [],
     mine = votes.find((v) => v.sub === identity.sub);
@@ -1440,6 +1453,7 @@ export function publicPoll(p, identity) {
  * castVote — 每個身分在一篇投票中保留一票，允許改選。投票只增加同步 version，不增加作者內容 revision，以免投票妨礙作者修改文字。
  */
 export function castVote(b, identity, input) {
+  // 選項版本只代表題目內容。同學投票後票數會變，但只要選項仍相同，其他人就不用重載題目才能作答。
   checkBoard(b);
   requireMember(b, identity);
   operation(input);
@@ -1512,6 +1526,8 @@ export function publicStudentBoard(b, identity) {
  * boardView — 完整資料到公開 DTO 的轉換點。學生只看已發布及自己的貼文；回收區只包含自己的內容；附件與互動透過各自的公開轉換函式。
  */
 function boardView(board, identity, owner) {
+  // 這裡決定瀏覽器可以取得哪些資料。新增回傳欄位要同時檢查教師、學生及教師的唯讀預覽。
+  // 只把按鈕藏起來無法阻止瀏覽器讀取已經回傳的資料。
   const now = Date.now();
   const b = displayedBoard(board, owner, now);
   return {
@@ -1746,6 +1762,7 @@ function setLike(b, target, identity, input, sectionId) {
  * addComment — 新增留言或對指定留言回覆，核對貼文可讀、功能開啟與父留言有效，並以 operationId 防止重複送出。
  */
 export function addComment(b, identity, input, now) {
+  // 留言與回覆都附在原貼文上。重送時應沿用原操作識別碼，回覆還須保留目標留言的識別碼。
   const p = responsePost(b, identity, input),
     body = content(input.body, 1000, "留言", true),
     old = (p.comments || []).find((c) => c.id === input.operationId);
@@ -1795,6 +1812,7 @@ export function addComment(b, identity, input, now) {
  * commentMutation：處理留言編輯、刪除或還原的身分與版本規則。
  */
 function commentMutation(b, identity, input, now, kind) {
+  // 代刪權限與作者編輯權限分開判斷。測試時要涵蓋回覆及非本人留言。
   const p = responsePost(b, identity, input),
     c = (p.comments || []).find((c) => c.id === input.commentId);
   if (!c) fail("COMMENT_NOT_FOUND", "找不到這則留言。");
@@ -1875,6 +1893,7 @@ export function normalizeDisplayName(value) {
 
 // 只在本次伺服器請求中提供查詢。不可序列化整份對照表或寫進看板成員。
 export function withDisplayNames(identity, revision, lookup) {
+  // 名稱是顯示層資料。歷史作品與分組仍以穩定的 sub 辨認作者，同名或改名都不應改變權限。
   if (!revision) return identity;
   const user = { ...identity }, memo = new Map();
   Object.defineProperty(user, 'displayNames', { value: {

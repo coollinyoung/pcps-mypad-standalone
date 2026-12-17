@@ -39,6 +39,7 @@ function inspectTree(target) {
 }
 
 function planCleanup(roots, names) {
+  // 先列出所有候選目錄並預檢父目錄和子樹，避免清到連結指向的其他資料。更新前建立備份也共用這份清單，切勿在這裡執行刪除。
   if (!Array.isArray(roots) || roots.length === 0) throw Error('找不到 Windows 使用者資料位置。');
   const planned = new Map();
   for (const root of roots) {

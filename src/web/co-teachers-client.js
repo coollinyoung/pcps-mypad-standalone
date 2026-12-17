@@ -174,6 +174,7 @@ export function setupCoTeachers({ api, context, id, store, apply, handle }) {
   // 斷線時沿用同一筆 operationId 重試；收到伺服器 saved 後才清除待確認操作。
   // 權限、版號或輸入錯誤不應重送，須重新讀取名單後再操作。
   async function commit() {
+    // 教師選擇的是特定看板的協同權限。提交時須保留當時名單版本，避免兩個管理視窗相互覆蓋。
     if (!allowed() || busy || !pending) return;
     const run = ++generation,
       token = context().token;

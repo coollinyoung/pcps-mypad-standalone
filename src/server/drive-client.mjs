@@ -16,6 +16,7 @@ export function validateSchoolClient(config, policy) {
 }
 /** 發布者把桌面用戶端設定隨安裝包提供；網頁用戶端 JSON 絕不可分送。 */
 export function loadDriveClient(resourceRoot) {
+  // 板橋國小的用戶端有自己的專案限制。檢查開發與封裝後的路徑時，須確認兩者都使用校版設定。
   const file = path.join(resourceRoot, "drive-desktop.json");
   if (!fs.existsSync(file)) return { clientId: "" };
   const config = JSON.parse(fs.readFileSync(file, "utf8"));

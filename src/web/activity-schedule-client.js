@@ -222,6 +222,7 @@ export function setupActivitySchedules({
     if (timer === null && context().board && !context().board.deleted) tick();
   }
   function tick() {
+    // 時間跨過邊界時按鈕狀態可能改變，即使看板內容及版本都沒有更新。
     timer = null;
     const board = context().board;
     if (!board || board.deleted) return;

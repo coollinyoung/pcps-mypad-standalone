@@ -224,6 +224,7 @@ export function setupTeacherDrive({
     }
   }
   async function refresh(files = false) {
+    // 目前帳號、備份清單和按鈕必須對應同一次授權。等待期間若關閉對話框或切換使用者，就丟棄舊結果。
     if (loading === generation || !dialog.open) return;
     const token = context().token,
       epoch = generation;
@@ -314,6 +315,7 @@ export function setupTeacherDrive({
     }
   }
   async function authorize(pick, switchAccount = false) {
+    // 授權回來後仍要辨別使用者原先要備份或匯入。切換帳號時也要保留這次的操作目的。
     const token = context().token,
       epoch = generation;
     // 在點擊事件中先開分頁，避免等待 RPC 之後被 Chrome 阻擋；只有 Google 官方網址可導向。

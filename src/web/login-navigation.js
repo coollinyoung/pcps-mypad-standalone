@@ -2,6 +2,7 @@
 export function createLoginDestination(win) {
   return {
     navigate(value) {
+      // 本機版由原分頁導向核准的教育帳號入口。收到任意網址不能直接交給瀏覽器。
       const url = new URL(value);
       if (
         url.origin !== "https://openid.ntpc.edu.tw" ||

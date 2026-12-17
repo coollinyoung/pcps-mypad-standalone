@@ -55,6 +55,7 @@ export function scheduleTargets(board) {
  * publicSchedules — 只投影此身分可見的時間設定，去除內部操作憑據與不可讀活動識別。
  */
 export function publicSchedules(board, teacher = false) {
+  // 輸出給學生前要保留對應活動的開放狀態，同時留意目標是否屬於目前可見內容。
   const allowed = new Set(Object.keys(TIMED_FEATURES).filter((k) => teacher || k !== 'lottery'));
   for (const s of board.sections) allowed.add('section:' + s.id);
   for (const p of board.posts.filter(

@@ -33,6 +33,7 @@ export function stickySize(n) {
  * validStickyRect：檢查便利貼位置與尺寸是否合法。
  */
 export function validStickyRect(n) {
+  // 座標以白板左上角為原點。不能只檢查起點，右下角也必須落在畫布範圍內。
   return (
     Number.isInteger(n.x) &&
     Number.isInteger(n.y) &&
@@ -88,6 +89,7 @@ export function resizeSticky(n, edge, dx, dy) {
  * normalizeStickyDraft：整理便利貼草稿，補齊必要欄位並拒絕超限內容。
  */
 export function normalizeStickyDraft(raw, fail) {
+  // 草稿與已保存便利貼共用尺寸規則。若調整預設大小，要一併檢查沒有寬高的舊資料。
   if (!Array.isArray(raw) || raw.length > 500) fail('INVALID_INPUT', '便利貼草稿格式不正確。');
   const notes = raw.map((n) => {
     if (

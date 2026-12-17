@@ -1,5 +1,6 @@
 // Renderer 僅取得列出的操作，不能存取 Node、任意檔案、任意 URL 或執行命令。
 const { contextBridge, ipcRenderer } = require("electron");
+// 新增桌面功能時需在此列出允許傳遞的參數，並在 main.cjs 註冊對應 handler，讓來源與忙碌狀態檢查都生效。
 contextBridge.exposeInMainWorld(
   "desktop",
   Object.freeze({

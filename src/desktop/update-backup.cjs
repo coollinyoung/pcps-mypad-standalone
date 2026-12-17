@@ -14,6 +14,7 @@ function digest(file) {
   return hash.digest('hex');
 }
 function snapshot(directory, version) {
+  // 更新前的復原點逐檔比對來源與副本。若新增需要保留的資料目錄，記得一起檢查 entries 及還原流程。
   directory = path.resolve(directory);
   // 沿用清理器的嚴格路徑預檢，包含祖先與所有子目錄，不因備份而讀取連結外的資料。
   planCleanup([path.dirname(directory)], [path.basename(directory)]);

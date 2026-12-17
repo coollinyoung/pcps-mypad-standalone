@@ -98,6 +98,7 @@ export function setupCourseSharing({ api, context, id, store, handle }) {
     }
   }
   async function retry(work, check) {
+    // 可能只有回覆遺失，不能把重試當新課程匯入。保留原工作識別，並在身分改變後停止接續。
     for (let n = 0; ; n++) {
       check();
       try {

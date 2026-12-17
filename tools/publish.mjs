@@ -103,6 +103,7 @@ if (!release) release = await json(base + "/releases", body({
   body: readFileSync(path.join(root, "docs/releases/" + tag + ".md"), "utf8")
 }));
 async function downloadDigest(asset, size) {
+  // 草稿中的附件要從遠端讀回再比對。分段下載可以平行進行，送入雜湊計算時仍要按原始檔案的位移排序。
   const digest = createHash('sha256');
   const block = 4 * 1024 * 1024;
   let reported = -1;

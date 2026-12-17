@@ -33,6 +33,7 @@ export function createPdfReader({
     controls.zoom.disabled = !doc;
   }
   async function dispose() {
+    // 翻頁和關閉都可能發生在頁面繪製中。收尾時應處理未完成的工作，防止舊畫面蓋到新文件。
     epoch++;
     renderEpoch++;
     renderTask?.cancel();

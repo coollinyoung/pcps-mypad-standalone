@@ -42,6 +42,7 @@ function postFor(b, identity, postId, preview = false) {
  * publicStickyBoard — 依登入者權限輸出可見便利貼與每張 canManage。學生只管理自己的貼，老師可管理全板；唯讀學生預覽一律不能寫入。
  */
 export function publicStickyBoard(b, identity, postId, preview = false) {
+  // canWrite 表示這次讀取時可否共貼，canManage 再限縮到單張。回傳結果只供畫面使用，寫入時要重查。
   const p = postFor(b, identity, postId, preview),
     restriction = stickyRestriction(b, identity, p),
     canWrite =
@@ -149,6 +150,7 @@ function openSpot(notes, value) {
 
 // 共貼開關有獨立版號，同學新增便利貼不會令老師的開關失效。
 function changeSharing(b, identity, p, input) {
+  // 以分享設定自己的版號處理兩位教師同時切換。重送同一操作不得多次遞增版號。
   if (!isTeacher(b, identity)) fail('FORBIDDEN', '只有老師可以變更多人共貼。');
   const { enabled, operationId, baseRevision } = input;
   if (typeof enabled !== 'boolean' || !Number.isInteger(baseRevision) || baseRevision < 0)
@@ -173,6 +175,8 @@ function changeSharing(b, identity, p, input) {
  * mutateStickyNote — 以 note revision 保護單張便利貼，保存座標及尺寸。相同 operationId 的重試不重複新增；學生無法冒用別人的 noteId 修改內容。
  */
 export function mutateStickyNote(b, identity, input, now) {
+  // 分清三種識別值：新增用 operationId 當新貼 ID，之後用 noteId 找原貼，baseRevision 防止互相覆寫。
+  // 同時新增不同張時，不以整張白板的版號作為衝突條件。
   if (
     !input ||
     !['add', 'edit', 'move', 'resize', 'delete', 'sharing'].includes(input.kind) ||
@@ -188,12 +192,14 @@ export function mutateStickyNote(b, identity, input, now) {
   const notes = p.stickyNotes || [],
     note = notes.find((n) => n.id === (kind === 'add' ? input.operationId : input.noteId)),
     value = fields(input, kind, note);
+  // 簽章取自送來的原座標。自動避讓只影響保存位置，否則原請求重送時會被誤判成不同內容。
   const signature = JSON.stringify({
     kind,
     sub: identity.sub,
     ...value,
     baseRevision: input.baseRevision ?? null,
   });
+  // 舊客戶端沒有尺寸欄位，保留舊格式比較，才能辨認升級前已成功但沒有收到回覆的新增。
   if (kind === 'add' && note) {
     if (
       note.initialSignature !== signature &&
@@ -263,6 +269,7 @@ export function mutateStickyNote(b, identity, input, now) {
  * cloneStickyNotes — 複製尚未刪除的便利貼並重建 ID、作者與版號，保留文字、顏色、位置和尺寸，不帶入舊操作憑據。
  */
 export function cloneStickyNotes(source, identity, prefix, now) {
+  // 複製白板時要檢查新貼的識別碼及歸屬，不能讓新舊白板共用可變的便利貼物件。
   if (!source.whiteboardEnabled) return {};
   return {
     whiteboardEnabled: true,

@@ -151,6 +151,7 @@ export class TeacherDrive {
     return identity;
   }
   grant(sub) {
+    // 授權依教師身分保存。讀取舊資料時要區分本機登入者、外部 Drive 帳號與目前啟用的 OAuth 用戶端。
     if (this.closed) fail("DRIVE_CLOSED", "程式正在關閉。");
     const sealed = this.store.record("teacher-drive-grant", key(sub));
     if (!sealed) return null;
@@ -277,6 +278,7 @@ export class TeacherDrive {
     return data;
   }
   async access(sub) {
+    // 取得短效存取權與建立新連線是不同流程。更新權杖期間可能被中斷連線，不能把舊回覆存到新的授權。
     const grant = this.grant(sub);
     if (!grant) fail("DRIVE_RECONNECT", "請先連接 Google Drive。");
     if (grant.expiresAt > Date.now() + 60000) return grant;
@@ -349,6 +351,7 @@ export class TeacherDrive {
     return response;
   }
   assertCurrent(token, sub, connectionId, boardId = null, owner = false) {
+    // 長時間下載與上傳每次等待後都要重查連線，防止帳號切換後仍沿用舊帳號的檔案選擇。
     if (this.closed) fail("DRIVE_CLOSED", "程式正在關閉。");
     const who = this.teacher(token, boardId, owner),
       current = this.grant(sub);
@@ -356,6 +359,7 @@ export class TeacherDrive {
       fail("DRIVE_CHANGED", "登入或 Drive 帳號已變更，請重試。");
     return who;
   }
+  // 由 MyPad 工作階段發起 Drive 同意流程。允許選取檔案不代表已完成本機教學帳號的登入。
   async begin(token, { local, pick = false, switchAccount = false } = {}) {
     const who = this.teacher(token);
     if (!local)
@@ -398,6 +402,7 @@ export class TeacherDrive {
         "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'",
       );
       const reply = (code, text) => {
+        // 回呼要對應發起授權時的待辦。核對所屬帳號與用途後，再決定保存連線或處理選檔。
         res.writeHead(code, { "Content-Type": "text/html; charset=utf-8" });
         res.end(html(text));
       };
@@ -651,6 +656,7 @@ export class TeacherDrive {
     }
   }
   async importOne(token, boardId, input) {
+    // 教材匯入是把選定的 Drive 檔案轉成看板資源，與會取代本機資料的完整備份還原分開。
     const who = this.teacher(token, boardId);
     if (
       !assetPattern.test(input?.id || "") ||
@@ -764,6 +770,7 @@ export class TeacherDrive {
     };
   }
   startRestore(token, local, input) {
+    // 使用者選檔到真正下載之間，雲端內容可能改變。以 fileId 及校驗值重查，再把隔離副本交給桌面確認。
     const who = this.restoreOwner(token, local);
     if (typeof input?.fileId !== "string" || !idPattern.test(input.fileId))
       fail("INVALID_INPUT", "請先選擇要匯入的備份。");
@@ -808,6 +815,7 @@ export class TeacherDrive {
           await request("files/" + input.fileId + "?fields=" + backupFields),
         );
         check();
+        // 另選的 ZIP 必須來自這次登入與連線。不能只憑檔名相同便視為已選取的備份。
         const picked = [...this.pending.values()].some(
           (p) =>
             p.sessionHash === sessionKey(token) &&
@@ -870,6 +878,7 @@ export class TeacherDrive {
     return { status: job.status, message: job.message };
   }
   async startBackup(token, operationId) {
+    // 備份以工作識別追蹤。畫面更新進度時應繼續查詢同一筆工作，不再次產生新 ZIP。
     const who = this.teacher(token, null, true);
     if (this.restore?.status === "running")
       fail("DRIVE_BUSY", "正在還原備份，請稍後重試。");
@@ -915,6 +924,7 @@ export class TeacherDrive {
    * 每次查雲端，可在重裝或換機後重用；已刪除／無寫入權限者不採用。
    */
   async exportFolder(token, who, grant) {
+    // 同一帳號的多次請求可能同時發現沒有 MyPad 資料夾。共用建立中的結果，避免備份散落到多個同名目錄。
     const lockKey = key(this.clientId + ":" + grant.profile.accountId);
     if (!this.folderLocks.has(lockKey)) {
       const task = (async () => {
@@ -996,6 +1006,7 @@ export class TeacherDrive {
     return folder;
   }
   async nextBackupName(token, who, grant, folder, startedAt) {
+    // 以工作開始日決定前綴。若今天只有第 1、3 份，下一份仍取 4，不能以檔案總數推算或重用缺號。
     const base = backupDatePrefix(new Date(startedAt));
     const match = new RegExp("^" + base + "(?:-([0-9]+))?\\.zip$", "i");
     // 剛上傳的 ZIP 可能尚未被 Drive 搜尋索引收錄，沿用同資料夾最後驗證成功的序號當下限。
@@ -1036,6 +1047,7 @@ export class TeacherDrive {
     return base + "-" + (highest + 1) + ".zip";
   }
   async backup(token, who, grant, job, report) {
+    // 先在本機形成完整備份，再分段送往 Drive。傳輸完成後仍須核對遠端檔案才算成功。
     const connectionId = grant.connectionId;
     const parent = path.dirname(this.store.directory),
       stage = fs.mkdtempSync(path.join(parent, ".mypad-drive-"));
@@ -1095,6 +1107,7 @@ export class TeacherDrive {
       const fd = fs.openSync(file, "r");
       let final;
       try {
+        // 每次只保留當段資料。下一段起點以實際確認的進度為準，斷線時不可先把整段計為成功。
         for (let offset = 0; offset < length;) {
           this.assertCurrent(token, who.sub, connectionId, null, true);
           grant = await this.access(who.sub);

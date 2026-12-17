@@ -335,6 +335,7 @@ export function createMap({
     schedule();
   }
   function zoomTo(z, x = (w + inset) / 2, y = h / 2) {
+    // 先記下指標下方的地點，改變倍率後再補償中心點。緯度必須在投影座標中求差，否則越靠近兩極偏移越大。
     if (!geo) return;
     const before = geo.location(x, y);
     view.zoom = clamp(z, 0, Number(range.max));
@@ -373,6 +374,7 @@ export function createMap({
     }
   });
   function positionBubble() {
+    // 有座標的圖釘可直接投影，浮動清單中的項目則以元素邊界換算畫布位置。後者捲出清單時要關閉彈窗。
     if (!target || !geo || !w || !h) return;
     const floating = target instanceof HTMLElement;
     let [x, y] = floating ? [0, 0] : geo.point(target.lng, target.lat);
@@ -497,6 +499,7 @@ export function createMap({
     content.append(make('strong', 'map-question', '您在標記什麼？'));
     const { lat, lng } = point;
     const selectLabel = (label) => {
+      // 候選地名只決定標籤，圖釘保留原始落點。結束放置前先取出目標欄位，供後續新增貼文使用。
       const section = sectionId;
       endPlacement();
       onPoint({ lat, lng, label, color: dropColor }, section);
@@ -602,6 +605,7 @@ export function createMap({
     });
   }
   function draggable(handle) {
+    // 只追蹤按下圖釘的那根手指。拖曳中的影像是暫時預覽，取消手勢時必須清掉它和對應的指標編號。
     let id, ghost, start;
     const clear = () => {
       ghost?.remove();

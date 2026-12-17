@@ -53,6 +53,7 @@ const bool = (v) => {
  * courseSnapshot — 從教師可讀的看板建立教材白名單；互動與身分欄位不進入可攜格式。
  */
 export function courseSnapshot(board, identity) {
+  // 教材包只帶出允許分享的課程欄位。新增看板屬性時先決定是否可攜，再同步更新驗證與重建流程。
   requireTeacher(board, identity);
   const files = [],
     references = [],
@@ -324,6 +325,7 @@ export function buildCourseBoard(
   title,
   now,
 ) {
+  // 載入後需以目的看板的識別碼重建關聯。新功能若引用其他貼文或附件，需加入對應轉換。
   requireTeacher(source, identity);
   const m = validateCourse(manifest);
   if (!/^[a-f0-9]{64}$/.test(operationId || "")) bad();

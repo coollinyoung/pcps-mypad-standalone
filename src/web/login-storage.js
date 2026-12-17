@@ -7,6 +7,7 @@
  * 舊版共用資料不讀入、不遷移，避免把其他分頁的身分交接混入本次登入。
  */
 export function createPendingLoginStore(win, boardId = "") {
+  // 同一分頁可能先後開啟不同看板，用看板 ID 區隔尚未完成的登入。回跳時必須使用與出發時相同的鍵。
   const key = "mypad:pending-login" + (boardId ? ":board:" + boardId : "");
   return {
     get() {

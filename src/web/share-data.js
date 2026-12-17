@@ -20,6 +20,7 @@ export const escapeXML = (value) =>
  * canonicalURL：驗證分享入口網址並整理可保留的參數。
  */
 export function canonicalURL(raw) {
+  // 分享連結只重建導向看板所需的參數。若增加登入回跳參數，記得檢查它不會被複製到連結或 QR 碼。
   const u = new URL(raw);
   if (!/^https?:$/.test(u.protocol) || u.username || u.password) throw Error('看板網址不正確。');
   const board = u.searchParams.get('board'),
@@ -230,6 +231,7 @@ export function exportTables(b) {
  * csv：將資料表轉成 CSV，處理引號、換行與試算表公式風險。
  */
 export function csv(rows) {
+  // UTF-8 檔頭讓試算表辨識中文。雙引號處理換行和分隔符號，開頭的單引號另用來防止使用者文字被當成公式。
   return (
     '\uFEFF' +
     rows
@@ -362,6 +364,7 @@ export function xlsx(b) {
  * attachmentBatches：依附件容量與數量安排批次下載。
  */
 export function attachmentBatches(b, limit = 20 * 1024 * 1024) {
+  // 在加入下一個附件之前決定是否分包。單檔超過上限仍須完整保留，因此上限控制的是分批時機。
   const batches = [];
   let batch = [],
     size = 0;

@@ -12,6 +12,7 @@ export class IdentityLinks {
   constructor(store) { this.store = store; }
   links() { return this.store.setting("identityLinks", {}); }
   resolve(provider, subject, profile) {
+    // 供應者與 subject 一起決定外部帳號。電子郵件與姓名可以變更，不可用作跨帳號自動合併的依據。
     const sub = this.links()[key(provider, subject)]?.sub || identitySubject(provider, subject);
     const saved = this.store.setting("identityProfile:" + hash(sub));
     return { ...(saved || { ...profile, sub, emailVerified: provider === "google" }), authProvider: provider };
@@ -36,6 +37,7 @@ export class IdentityLinks {
       fail("IDENTITY_IN_USE", "這個帳號已有課程或作品，不能直接合併。請先登入原有課程的帳號，再綁定尚未加入課程的帳號。");
   }
   bind(provider, subject, profile, target) {
+    // 連結前再次檢查此外部身分是否已被使用，避免兩個確認畫面相繼送出而改寫歸屬。
     this.assertAvailable(provider, subject, target);
     const links = this.links();
     links[key(provider, subject)] = { provider, subject, sub: target.sub };

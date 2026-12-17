@@ -62,6 +62,7 @@ export class Authentication {
     setup = null,
     browserProof = null,
   ) {
+    // 記錄本次要登入的看板與目的。一般登入、設定擁有者與連結帳號不能只依回呼中的參數區分。
     const browserMode = browserProof !== null;
     if (
       !(browserMode ? /^[a-f0-9]{64}$/.test(browserProof) : /^[A-Za-z0-9_-]{43}$/.test(verifierHash || "")) ||
@@ -139,6 +140,7 @@ export class Authentication {
     return this.store.record("handoff", hash(code))?.browserCookieId || null;
   }
   async ntpcCallback(params, origin) {
+    // 身分提供者的回覆先通過 OpenID 檢查，再交回瀏覽器。此時還要核對原始請求，不能直接建立授課權限。
     const state = params?.state;
     if (!/^[a-f0-9]{64}$/.test(state || ""))
       fail("OPENID", "新北登入請求不正確。");
@@ -193,6 +195,7 @@ export class Authentication {
     });
   }
   handoff(pending, identity, external = null) {
+    // 回跳只攜帶一次性交接碼。由 finish 核對看板與原瀏覽器的證明後，才能繼續登入或連結流程。
     if (pending.kind === "link") {
       const current = this.store.record("session", pending.sessionHash);
       if (!current || current.identity.sub !== pending.sub)
@@ -238,6 +241,7 @@ export class Authentication {
     };
   }
   confirmLink(token, ticket) {
+    // 連結只改變日後如何找到同一個本機身分。既有貼文和看板仍以原 sub 辨認作者。
     return this.store.transaction(() => {
       const current = this.session(token),
         key = hash(String(ticket)),
@@ -287,6 +291,7 @@ export class Authentication {
       googleDriveAccount: drive ? { name: drive.name, email: drive.email } : null } };
   }
   finish(boardId, code, verifier, proofMethod = "legacy-verifier") {
+    // 代碼有效、看板相同、證明方式與內容一致，三者都成立才消耗紀錄。診斷只保留檢查結果。
     // 四種失敗不可再共用同一訊息；代碼只描述檢查結果，不公開憑證或身分。
     const reject = (reason, message, checks = {}) => {
       this.diagnostics.record("handoff-rejected", { ...checks, reason });
@@ -314,6 +319,7 @@ export class Authentication {
       reject("NTPC-H03", "登入交接的瀏覽器驗證資料不一致。", checks);
     this.store.remove("handoff", key);
     this.diagnostics.record("handoff-accepted", checks);
+    // 舊身分轉移還需要管理端確認。這裡只建立短效票據，不能直接換掉既有課程的擁有者。
     if (r.kind === "migration") {
       this.migrations.validate(r.migration.sub, r.external);
       const ticket = randomId();
@@ -325,6 +331,7 @@ export class Authentication {
       );
       return { migrationPending: true };
     }
+    // 等待外部登入時原使用者可能已經登出。必須重查原 session 與 sub，再交給使用者確認。
     if (r.kind === "link") {
       const current = this.store.record("session", r.sessionHash);
       if (!current || current.identity.sub !== r.sub)

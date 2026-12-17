@@ -47,6 +47,7 @@ export async function exportBackupZip(
   destination,
   progress = () => {},
 ) {
+  // 備份清單負責描述資料庫與各附件。外層 ZIP 的雜湊只能驗證運送過程，不能取代內部逐檔核對。
   directory = path.resolve(directory);
   destination = path.resolve(destination);
   if (isWithin(directory, destination))
@@ -109,6 +110,7 @@ export async function exportBackupZip(
 }
 
 /** 只接受備份所需的固定路徑，不接受 ../、絕對路徑、連結、加密或重複 ZIP 項目。 */
+// 先在正式目錄旁的暫存區解壓並驗證。這個階段即使取消或空間不足，也不應切換使用中的資料庫。
 export async function prepareBackupZip(source, parent, progress = () => {}) {
   parent = path.resolve(parent);
   const stage = fs.mkdtempSync(path.join(parent, ".mypad-import-"));
@@ -204,6 +206,7 @@ export function preserveLocalConfiguration(
   teacherEmail,
   ownerEmail,
 ) {
+  // 課程可以隨備份還原，目的電腦的本機設定需保留。改寫的是驗證完的暫存副本。
   if (
     teacherEmail &&
     teacherEmail.toLowerCase() !== String(ownerEmail).toLowerCase()
@@ -231,6 +234,7 @@ export function preserveLocalConfiguration(
 
 /** 呼叫端必須先關閉資料庫與 HTTP 服務。兩次同磁碟更名，失敗時把舊資料放回原位。 */
 export function activateBackup(stage, directory, rename = fs.renameSync) {
+  // 舊目錄先改名保留。若第二次更名失敗，仍要能把舊目錄放回，呼叫端不得預先清除它。
   if (
     path.dirname(path.resolve(stage)) !==
       path.dirname(path.resolve(directory)) ||

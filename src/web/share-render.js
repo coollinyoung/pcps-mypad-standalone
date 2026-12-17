@@ -115,6 +115,7 @@ async function loadImage(blob) {
 /**
  * renderPages：依頁面大小與方向將內容排成匯出頁。
  */
+// 分頁由內容實際占用的高度決定。調整字級或附件尺寸時，量測和繪製要一起修改，避免頁尾內容被裁切。
 export async function* renderPages(b, opts = {}, getAsset = async () => null, check = () => {}) {
   await document.fonts.ready;
   const [pw, ph] = paperSize(opts.paper, opts.landscape),

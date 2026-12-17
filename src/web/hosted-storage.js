@@ -34,6 +34,7 @@ export function createHostedStorage(win, origin, nonce) {
     rejectReady = reject;
   });
   const onMessage = (e) => {
+    // 外層頁面代管儲存時，訊息必須與原視窗及來源相符。不要將任意分頁送來的值當成本機登入狀態。
     const d = e.data;
     if (
       e.source !== host ||

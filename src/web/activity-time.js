@@ -116,6 +116,7 @@ let clock = null;
  * syncActivityClock — 保存服務端時間及單調時鐘參考點，降低學生修改電腦時鐘對畫面判斷的影響。
  */
 export function syncActivityClock(serverNow) {
+  // 借用服務端時間校正畫面提示，減少平板時鐘偏差。最後是否接受投稿仍由服務端判斷。
   const at = Date.parse(serverNow);
   if (Number.isFinite(at)) clock = { at, tick: globalThis.performance?.now?.() ?? Date.now() };
 }

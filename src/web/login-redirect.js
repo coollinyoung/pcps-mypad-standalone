@@ -7,6 +7,7 @@
 // Apps Script replaces query parameters when given {}; null preserves them.
 // Keep the board/activity route when removing the one-use login fragment.
 export function finishLoginRedirect(script, finish) {
+  // 交接資料只屬於這次回跳。修改成功頁時要保留原本的分頁導向與一次性處理。
   {
     const hash = new URLSearchParams(window.location.hash.slice(1)),
       code = hash.get('login');

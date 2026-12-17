@@ -11,6 +11,7 @@ function created(post) {
 }
 
 export function sectionPosts(posts, sectionId, layout) {
+  // 時間軸將未置頂的貼文依建立時間排列。這是畫面順序，切回欄位仍需保留原本的手動排序。
   const visible = posts.filter((post) => post.sectionId === sectionId);
   // 時間軸的置頂區沿用手動順序，解除後依原始日期歸位。
   if (layout === 'timeline') return [

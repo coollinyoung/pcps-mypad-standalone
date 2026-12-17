@@ -5,6 +5,7 @@ import { verifyAiKey, externalAi } from '../web/ai-posts.js';
 import { hash } from './database.mjs';
 
 export async function generateAi(input) {
+  // 外部模型回覆仍需按 AI 格式驗證。生成與寫入看板分開，避免把未確認的回覆直接變成教材。
   const r = aiProviderRequest(input);
   let status, text;
   try {
@@ -23,6 +24,7 @@ export async function generateAi(input) {
   return aiProviderResult(input.provider, status, text);
 }
 export function aiEndpoint(app, boards, store, errorReply) {
+  // 外部 API 走專用金鑰與動作清單。不要把一般教師工作階段或整個看板物件交給外部呼叫者。
   let minute = 0,
     calls = 0;
   app.post('/api/ai', (req, res) => {

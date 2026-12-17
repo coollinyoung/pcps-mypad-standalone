@@ -26,6 +26,7 @@ let openUpdates = () => { throw Error("桌面更新頁尚未就緒，請稍後�
 const managementOnly = process.argv.includes("--manage");
 let backupBusy = false;
 function backupJob(input, report) {
+  // 收到進度只更新畫面。工作執行緒也可能在尚未回報結果時結束，這時必須讓呼叫端收到失敗，以便解除忙碌狀態。
   return new Promise((resolve, reject) => {
     const worker = new Worker(path.join(__dirname, "backup-worker.mjs"), {
       workerData: input,
@@ -199,6 +200,8 @@ if (!app.requestSingleInstanceLock()) {
     });
     window.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
     window.webContents.on("will-navigate", (event) => event.preventDefault());
+    // 所有管理操作在這裡核對呼叫來源。新增操作還要決定它能否與本機還原或 Drive 匯入同時進行，
+    // 不能只靠管理畫面把按鈕停用，因為工作也可能從另一個入口啟動。
     const handler = (name, work) =>
       ipcMain.handle(name, async (event, ...args) => {
         if (
@@ -213,6 +216,7 @@ if (!app.requestSingleInstanceLock()) {
         return work(...args);
       });
     function state() {
+      // 產生畫面資料時也會核對上次選用的分享網址。電腦換網路後，舊網址可能已由其他裝置使用。
       refreshHttps();
       const networks = service.lanNetworks();
       if (
@@ -280,6 +284,7 @@ if (!app.requestSingleInstanceLock()) {
       const folder = path.join(app.getPath('userData'), 'update-backups');
       fs.mkdirSync(folder, { recursive: true }); return shell.openPath(folder);
     });
+    // 下載完成後仍須獨立確認安裝時機。這一段負責將更新交給 Windows，修改結束程序的順序時也要檢查 update-launch.cjs。
     handler('update-install', async () => {
       if (!app.isPackaged || process.platform !== 'win32' || customData) throw Error('線上安裝僅適用已安裝的 Windows 版。自訂資料目錄請由資訊組備份後手動更新。');
       const installer = updater.installer(), readyStatus = { ...updater.status };
@@ -465,6 +470,8 @@ if (!app.requestSingleInstanceLock()) {
       }
     });
     async function restoreBackup(folder = false, drive = null) {
+      // 本機 ZIP、舊資料夾與 Drive 下載共用還原流程。先在旁邊解包驗證，再確認、停止服務、保留本機設定並切換資料。
+      // 新增退出路徑時要區分服務是否已停止，並清理尚未使用的暫存資料。
       if (backupBusy || !service || app.isQuitting || !window || window.isDestroyed())
         throw Object.assign(Error("管理視窗忙碌中，請稍後再試。"), { code: "DRIVE_BUSY" });
       backupBusy = true;

@@ -47,6 +47,7 @@ export function matchingGroup(groups, name) {
   return matches.length === 1 ? matches[0] : null;
 }
 export function postingGroup(board, section) {
+  // 既有看板可能透過欄名對應組別。調整比對順序前須測試明確指定、全班共用及舊欄名三種情況。
   if (section.postingGroupId !== undefined) return section.postingGroupId;
   return matchingGroup(board.studentGroups?.groups || [], section.name)?.id || null;
 }
@@ -55,6 +56,7 @@ export function studentGroupName(board, person) {
   return (board.studentGroups?.groups || []).find(g => g.id === id)?.name || '';
 }
 export function sectionGroupAllowed(board, identity, sectionId, teacher = false) {
+  // 找不到目標欄位時直接拒絕。限制欄位還要確認組別仍存在，避免已刪除的舊識別碼繼續生效。
   const section = board.sections.find((s) => s.id === sectionId);
   if (!section) return false;
   const groupId = postingGroup(board, section);

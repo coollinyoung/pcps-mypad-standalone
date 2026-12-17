@@ -1,3 +1,4 @@
+// 更新程式依收到的原始清單文字驗簽。發布前要固定安裝檔內容與版本，之後若重新封裝就要重新計算大小和雜湊並簽署。
 /** 發布者簽署正式更新清單。私鑰只在被 Git 忽略的 resources，不進安裝包。 */
 import fs from 'node:fs';
 import crypto from 'node:crypto';

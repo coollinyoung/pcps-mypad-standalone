@@ -139,6 +139,7 @@ export async function generatePresentation(
     );
   }
   function contentPages(label, title, lines) {
+    // 長文會跨頁，後續頁面仍需預留標題和邊界。調整文字量測時要連同換頁條件一起檢查。
     // 每頁 12 行、每行 42 px；標題保留三行，不壓縮長文以維持投影閱讀。
     for (let i = 0; i < lines.length; i += 12) {
       const p = page(label, title, i ? "（續）" : "");

@@ -145,6 +145,7 @@ export function setupMenu({
     dialog.close();
   }
   async function commit() {
+    // 設定保存期間可能已換到另一個看板。收到回覆時須確認仍屬原工作階段，再刷新開關。
     if (busy || !pending || context().board?.role !== 'teacher') return;
     const input = pending,
       { token, identity } = context(),

@@ -4,6 +4,7 @@ export function setupAccountLinks({ document, api, context, handle }) {
     dialog = $("accountLinksDialog");
   let generation = 0;
   const open = async () => {
+    // 登入身分和 Drive 授權帳號可能不同。畫面分別列出兩者，遲到的查詢結果不可用在下一位登入者身上。
     const epoch = ++generation,
       token = context().token;
     try {

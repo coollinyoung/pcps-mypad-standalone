@@ -27,6 +27,7 @@ export class RasterPDF {
     });
   }
   bytes() {
+    // PDF 交叉參照表使用實際位元組偏移。混合文字與影像資料時不能用 JavaScript 字串長度代替。
     if (!this.pages.length) throw Error("PDF 沒有頁面。");
     const chunks = [],
       offsets = [0],

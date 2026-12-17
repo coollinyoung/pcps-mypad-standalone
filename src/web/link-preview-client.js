@@ -27,6 +27,7 @@ export function setupPreviews({
   const currentScope = () =>
     context().token + ":" + (context().board?.id || "root");
   function pump() {
+    // 縮圖是輔助資訊，限制同時在途的預覽工作，避免大量留言連結阻塞主要內容。
     while (active < 2 && jobs.length) {
       const job = jobs.shift();
       if (job.scope !== currentScope()) {
@@ -155,6 +156,7 @@ export function setupPreviews({
 
   // 不解析使用者提供的 HTML。即使網頁拒絕預覽或連線中斷，原文仍可點選。
   function comment(post, entry, body) {
+    // 一則留言可能有多個網址與一般文字。保留原有順序，預覽失敗時也要能點選原網址。
     const parts = commentLinks(entry.body);
     if (!parts.length) return [];
     const cards = [];

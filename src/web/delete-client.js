@@ -21,6 +21,7 @@ export function setupDeletion({ $, context, id, removePost }) {
   });
 
   function askDelete(post, comment, removeComment) {
+    // 同一個確認畫面也處理教師代刪。摘要須指向實際要刪除的項目，尤其要區分留言與其回覆。
     const { token, board } = context();
     if (dialog.open || board?.studentView) return;
     const kind = comment ? (comment.parentId ? '回覆' : '留言') : '貼文';

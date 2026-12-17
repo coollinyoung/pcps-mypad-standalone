@@ -208,6 +208,7 @@ export function setupPostViewer({ context, fileURL, download, createPdf, handle 
     }
   }
   function mountCard() {
+    // 放大檢視須保留卡片原有的互動狀態。改動容器時要同步檢查 restoreCard 的還原位置。
     const next = [...$('board').querySelectorAll('.card[data-post-id]')].find(
       (n) => n.dataset.postId === selected,
     );
@@ -222,6 +223,7 @@ export function setupPostViewer({ context, fileURL, download, createPdf, handle 
     content.scrollTop = top;
   }
   function sync() {
+    // 目前貼文可能剛被刪除或到期。切換前後篇應依最新可見清單，不能只沿用舊索引。
     if (!selected) return;
     const p = current();
     if (!p) {

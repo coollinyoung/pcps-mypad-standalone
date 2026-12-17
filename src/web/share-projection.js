@@ -54,6 +54,7 @@ export function setupQRProjection({ context, ready }) {
     if ($('qrProjectionCode').textContent !== current) $('qrProjectionCode').textContent = current;
   }
   async function open() {
+    // 投影前先更新可用狀態，避免沿用開啟分享面板當時的權限或班級代碼。
     sync();
     if (launch.hidden || launch.disabled || dialog.open) return;
     const source = $('qrCanvas');

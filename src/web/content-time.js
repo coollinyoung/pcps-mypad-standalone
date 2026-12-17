@@ -30,6 +30,7 @@ function savedDate(value) {
  * formatContentTime：以臺北時區顯示完整日期與精確到秒的時間。
  */
 export function formatContentTime(value) {
+  // 儲存時間和畫面顯示分開。顯示字串適合閱讀，排序與排程仍要使用原始時間值。
   const date = savedDate(value);
   if (!date) return '時間未提供';
   const p = Object.fromEntries(

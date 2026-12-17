@@ -21,6 +21,7 @@ export const storedReaction = (record) =>
  * reactionView：整理表情統計與本人選擇，供卡片或留言呈現。
  */
 export function reactionView(records = [], identity) {
+  // 畫面只需各種反應的統計與目前使用者的選擇。擴充反應類型時同時核對舊資料的顯示。
   const reactionCounts = Object.fromEntries(REACTIONS.map((r) => [r.key, 0]));
   for (const record of records) {
     const key = storedReaction(record);

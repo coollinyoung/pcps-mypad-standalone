@@ -86,6 +86,7 @@ function clean(value, depth = 0, budget = { n: 0 }) {
   return result;
 }
 export function portableTeacherBoard(source) {
+  // 新增課程欄位時先決定它是否需要跟著教材搬移，再更新 FIELDS 和匯入驗證。直接複製整份看板可能夾帶本機資訊。
   if (
     !plain(source) ||
     (source.members !== undefined && !Array.isArray(source.members))
@@ -117,6 +118,7 @@ export function portableTeacherBoard(source) {
 }
 /** 同一官方新北身分跨電腦採穩定識別碼；僅轉換課程內引用，不建立全站帳號映射。 */
 export function remapCourseIdentities(value, mapping, key = "") {
+  // 只改寫代表身分的欄位和帶 sub: 前綴的成員鍵。即使貼文文字剛好等於某人的識別碼，也要保持原文。
   if (typeof value === "string") {
     if (
       (key === "sub" ||

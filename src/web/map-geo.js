@@ -116,6 +116,8 @@ export function worldSize(width, height) {
   return Math.max(1, Math.min(width, height * 1.08));
 }
 export function projection(width, height, view, inset = 0) {
+  // 左側清單占用 inset 寬度。經緯度轉成畫面座標和由落點反推位置都要用剩餘視窗的中心。
+  // 經度以目前視野為基準跨越換日線，緯度則經過 mapY 與 latitude 這對正反轉換。
   const center = (width + inset) / 2;
   const size = worldSize(width - inset, height) * Math.pow(2, view.zoom);
   const unit = size / 360;

@@ -89,6 +89,7 @@ export function setupTeacherCourse({
     dialog.showModal();
   }
   async function task(work) {
+    // 匯入、匯出共用忙碌狀態。只有本輪操作可以復原按鈕，避免前一次的 finally 提早解除下一輪的鎖定。
     if (busy || !allowed()) return;
     const run = ++epoch,
       token = context().token;

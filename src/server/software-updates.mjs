@@ -23,6 +23,7 @@ export class SoftwareUpdates {
     };
   }
   open(token, local) {
+    // 瀏覽器只能請求主機打開更新介面。安裝檔選擇、驗證與執行都留在桌面程序。
     const status = this.status(token, local);
     if (!status.canOpen) fail('UPDATE_DESKTOP_REQUIRED', status.message);
     this.openUpdates();

@@ -117,6 +117,7 @@ export const tools = [
 ];
 
 export async function send(endpoint, key, input, transport = fetch) {
+  // 本機 API 與 Apps Script 部署有不同的網址限制。雲端回應可能重新導向，必須驗證目的地，避免把原始授權內容交給其他網站。
   const url = new URL(endpoint);
   const cloud =
     url.origin === 'https://script.google.com' && /^\/macros\/s\/[\w-]+\/exec$/.test(url.pathname);
@@ -148,6 +149,7 @@ export async function send(endpoint, key, input, transport = fetch) {
 }
 
 export async function handle(msg, call) {
+  // 工具呼叫的 requestId 會跟著整次寫入。逾時後重試要沿用原值，避免第一次已成功時又新增一份欄位或貼文。
   const { id, method, params } = msg || {};
   const ok = (result) => ({ jsonrpc: '2.0', id, result });
   const error = (code, message) => ({ jsonrpc: '2.0', id: id ?? null, error: { code, message } });
@@ -193,6 +195,7 @@ async function parse(text, call) {
   }
 }
 export function httpBridge(secret, call) {
+  // 此通行碼只驗證連進 MCP 的呼叫端，和送給看板的 API 金鑰分開。先驗證請求再處理內容，瀏覽器跨來源請求不在允許範圍內。
   if (!secret || !/^[\w-]{32,128}$/.test(secret)) throw Error('需要獨立的隨機 MCP 通行碼');
   const expected = Buffer.from('Bearer ' + secret);
   return createServer(async (req, res) => {

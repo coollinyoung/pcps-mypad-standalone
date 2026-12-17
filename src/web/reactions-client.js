@@ -299,6 +299,7 @@ export function setupReactionPicker() {
       controls.clear();
     },
     restore() {
+      // 看板重畫後卡片節點已改變。恢復選單前需確認原目標仍在目前可見的貼文或留言中。
       if (remember) {
         controls.get(remember.key)?.open(remember.keyboard);
         remember = null;

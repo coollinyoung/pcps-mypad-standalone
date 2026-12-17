@@ -41,6 +41,7 @@ export function setupBoardDeletion({ api, context, id, canManage, onDone, handle
     if (reload) onDone(null);
   }
   async function remove() {
+    // 移入回收區和還原都會使首頁卡片的狀態改變。使用者確認時看到的版本要一併送交服務端核對。
     if (!canManage() || !target || busy) return;
     pending ??= {
       boardId: target.id,

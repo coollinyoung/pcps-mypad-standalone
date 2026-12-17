@@ -5,7 +5,7 @@ import { setupPinEditor, setupBoardMap } from './map-client.js';
  * 【繁體中文註解版】瀏覽器主控制器：把各功能接到實際畫面
  * Index.html 提供固定元素 ID，本檔以 state 保存目前登入、看板快照、草稿與操作狀態，再把相依函式注入各 setup… 模組。
  * sendAPI 統一處理本機 HTTP RPC；功能模組不直接掌握 Google 密鑰。非同步回應可能晚於登出或切換看板，因此需比對 token、refreshId 或操作代次。
- * 閱讀索引：README.md、docs/READING-GUIDE.md；v0.2.67 文字雲可靠保存變更見 docs/WORD-CLOUD-RELIABILITY.md。
+ * 文字雲同步請一併查看 cloud-polling.js 與 src/server/boards.mjs。
  */
 import { setupPostTime, appendScheduled, appendTimeBadge, createPostClock } from './post-time-client.js';
 import { pollVersion, postVisibleAt } from './post-time.js';
@@ -155,6 +155,8 @@ const mediaCache = new Map(),
   mediaSizes = new Map();
 const voting = new Set(),
   voteMessages = new Map();
+// 呼叫順序為唯讀預覽 → 練習分頁 → 正式傳輸。一般操作須走 api，
+// 直接呼叫 sendAPI 會跳過預覽限制與測試學生的本機攔截。
 const studentLab = createStudentLab(sendAPI);
 const viewAccess = createStudentViewAccess(studentLab.call);
 const api = (name, ...args) => viewAccess.call(name, ...args);
@@ -277,6 +279,7 @@ function draftKey() {
  * saveDraft — 只保存目前作者的編輯草稿與已取得的附件描述，排除無法序列化的 File 及暫時預覽 URL；草稿不代表發布成功。
  */
 function saveDraft() {
+  // 草稿須跟著登入者及看板切換。保存可重建的欄位，不把 File 或暫時預覽網址當成已上傳附件。
   if (!state.identity || !state.editorIdentity) return;
   store.set(
     draftKey(),
@@ -512,6 +515,7 @@ function updatePollBox(post) {
  * vote — 送出明確的選項 ID、個人投票版本與 operationId。只有 saved 回應才顯示成功，較舊 session 的結果不能寫進目前畫面。
  */
 async function vote(post, optionId) {
+  // 同一篇貼文只允許一個投票請求在途，其他投票仍可操作。是否接受這一票，還要由服務端檢查選項版本與截止時間。
   if (
     voting.has(post.id) ||
     optionId === post.poll.myOptionId ||
@@ -586,6 +590,7 @@ function stopCamera() {
  * resetLogin — 登出／登入過期時停止排程、關閉功能視窗並清除身分與媒體快取。已在途的請求還可能回來，因此其他回呼仍需做身分檢查。
  */
 function resetLogin() {
+  // 舊請求可能仍在途中。加入有狀態的功能時，連同計時器、物件網址與身分快取一起檢查。
   if (studentLab.active) state.editorIdentity = null;
   displayNameUI.close();
   boardMap.detach(true);
@@ -716,6 +721,7 @@ function syncStudentView() {
  * toggleStudentView — 切換唯讀學生檢視或測試學生身分，先完成或阻擋忙碌中的寫入並清掉舊視圖資源，再透過專用 RPC 重新取得資料。
  */
 async function toggleStudentView(entry = null) {
+  // 唯讀檢視和可操作的練習副本共用切換入口。前者改寫讀取請求，後者暫換登入身分。
   const testing = studentLab.active || !!entry;
   if ((!state.previewTeacher && !studentLab.active) || state.switchingView) return;
   if (
@@ -800,6 +806,7 @@ $("studentViewButton").onclick = () => toggleStudentView();
  * readLatestBoard：依目前教師或學生檢視狀態取得正確的資料投影。
  */
 async function readLatestBoard() {
+  // 等待期間可能換了看板、分頁角色或登入者。套用快照前要比對發出時的狀態。
   if (!state.token || homeUI.active) return;
   const n = ++state.refreshId,
     token = state.token,
@@ -901,6 +908,7 @@ function blobFrom(r) {
 /**
  * fileURL：取得附件的暫存物件網址，避免公開 Drive 原始檔案。
  */
+// 下載過程可能跨越登出和重新登入。最後一段收完仍要核對 token，才可為附件建立瀏覽器暫存網址。
 async function fileURL(post, a, progress = () => {}) {
   if (mediaCache.has(a.id)) return mediaCache.get(a.id);
   const token = state.token,
@@ -1069,6 +1077,7 @@ function renderDeletedBoard() {
  * render — 將目前可見看板快照重建成畫面，協調角色、卡片、欄位及功能模組。此函式不應自行改變服務端權限或把渲染當作已保存。
  */
 function render(force = false) {
+  // 重建卡片也會替換原來的 DOM。要跨刷新保留的輸入及焦點，請參考留言模組的 capture 與 restore。
   teacherDriveUI.sync();
   softwareUpdateUI.sync();
   if (homeUI.active) return;
@@ -1479,6 +1488,7 @@ async function createSection(e) {
  * openEditor：為新貼文或既有貼文建立編輯草稿，保留版本資訊。
  */
 function openEditor(section, post, point) {
+  // 已發布白板的便利貼由獨立請求維護。編輯貼文時不能以空草稿覆蓋同學剛加入的內容。
   if (state.busy) return;
   if (!state.board?.sections.some((s) => mayPostToSection(state.board, s.id))) {
     tell("目前沒有可投稿的欄位，請確認活動時間或聯絡老師分組。", true);
@@ -1852,6 +1862,7 @@ function readFile(file) {
  * submit：提交貼文草稿，等待伺服器確認保存後才更新成功畫面。
  */
 async function submit(e) {
+  // 先處理附件，再送出引用它們的貼文。失敗重試要區分原操作和使用者另一次投稿。
   e.preventDefault();
   if (state.busy || $("submitButton").disabled) return;
   setBusy(true);
@@ -2027,6 +2038,7 @@ async function removePost(input) {
  * reloadEditContent：遇到編輯衝突時重讀目前版本，避免舊草稿直接覆寫新內容。
  */
 async function reloadEditContent() {
+  // 先確認最新貼文仍可讀，再清除原草稿。連線失敗或他人已刪文時，使用者仍可能需要取回正在編輯的文字。
   $("confirmReload").disabled = true;
   $("cancelReload").disabled = true;
   try {
@@ -2569,6 +2581,7 @@ const previewUI = setupPreviews({
  * applyBoardChange：接收已保存的看板資料並同步相關功能畫面。
  */
 function applyBoardChange(board) {
+  // 寫入回覆和輪詢的抵達順序未必相同。若回覆已落後就重新查詢，接受新內容時則更新 refreshId，讓先前發出的讀取失效。
   syncActivityClock(board.serverNow);
   if (viewAccess.active || !state.board) return;
   if (board.version < state.board.version) {

@@ -10,6 +10,7 @@ export function isApplePhoto(file) {
 }
 
 export async function prepareAlbumPhoto(file) {
+  // 上傳前處理照片時須保留方向及比例。若改動輸出尺寸，要一起測試相簿和單張附件的顯示。
   const apple = isApplePhoto(file);
   if ((!apple && !/^image\/(jpeg|png|webp)$/.test(file.type)) || !file.size || file.size > 100 * 1024 * 1024)
     throw Error('請選擇 100 MB 以內的 JPG、PNG、WebP 或 HEIC／HEIF 照片。');

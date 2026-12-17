@@ -15,6 +15,7 @@ export const albumPhotos = (post) =>
  * movePhoto：在相片集中調整圖片順序，不更動附件內容。
  */
 export function movePhoto(items, id, direction) {
+  // 相簿排序使用附件清單的位置。調動一張照片時要保留它的檔案識別及其他附件的相對順序。
   const slots = items.map((a, i) => (isPhoto(a) ? i : -1)).filter((i) => i >= 0),
     photos = slots.map((i) => items[i]),
     at = photos.findIndex((a) => a.id === id);

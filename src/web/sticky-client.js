@@ -57,6 +57,7 @@ export function setupStickyBoard({
     message = (text) => ($('stickyStatus').textContent = text);
   const current = () => context().board?.posts.find((p) => p.id === selected);
   // 權限可能在白板開啟中改變，先以最新的看板投影停用工具，再讀取完整白板。
+  // 畫面提示要區分共貼關閉、分組限制與活動時間。實際寫入仍由後端依當下狀態裁決。
   const blocked = () => !draft && (
     (context().board?.locked && context().board.role !== 'teacher') ||
     !!current()?.stickyRestriction
@@ -173,6 +174,7 @@ export function setupStickyBoard({
     focus = null;
   }
   function accept(value) {
+    // 載入與儲存可能交錯完成。舊快照若蓋過新結果，畫面會暫時少掉其他人剛貼的內容。
     if (value.postId !== selected || (data && value.revision < data.revision)) return;
     data = value;
     if (!draft) {
@@ -266,6 +268,8 @@ export function setupStickyBoard({
     );
   }
   async function save(input) {
+    // 新貼文先改編輯器內的草稿，既有白板則只送單次操作。不要把目前畫面上的整份清單送回覆蓋。
+    // generation 分辨這次開啟的白板，token 分辨登入者。兩者都可能在等待時改變。
     if (busy || readOnly()) return false;
     busy = true;
     controls();
@@ -371,6 +375,7 @@ export function setupStickyBoard({
     return true;
   }
   function bindGesture(handle, card, note, edge = '') {
+    // 指標移動期間只預覽位置，結束時才提交。畫面位移須換回白板座標，特別要測試非原始縮放比例。
     handle.onpointerdown = (e) => {
       if (
         busy ||
@@ -457,6 +462,7 @@ export function setupStickyBoard({
     };
   }
   function paint() {
+    // 重畫時要區分能不能新增，以及目前這一張能不能編輯。共貼不授予修改別人內容的權限。
     if (!data || drag) return;
     for (const child of [...canvas.children]) if (child !== form) child.remove();
     if (form.parentElement !== canvas) canvas.append(form);
@@ -598,6 +604,7 @@ export function setupStickyBoard({
     message(statusText());
   }
   function sync() {
+    // 看板輪詢可能帶回調組、關閉白板或撤權。已開啟的視窗也要反映變化。
     if (!selected) return;
     if (draft) {
       paint();

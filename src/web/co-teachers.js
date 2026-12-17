@@ -53,6 +53,7 @@ export function teacherRoster(b, identity, profiles = {}) {
  * changeCoTeacher — 修改指定看板的協同教師名單，最多 20 位。比對 actor、操作內容及基準版號；不允許重複加入自己或變更原擁有者。
  */
 export function changeCoTeacher(b, identity, input, now) {
+  // 區分看板擁有者與受指派的協同教師。取消協同授課不能把原擁有者的管理權一起移除。
   requireTeacher(b, identity);
   const sub = typeof input?.sub === "string" ? input.sub : "";
   const email =

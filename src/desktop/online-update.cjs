@@ -15,6 +15,7 @@ function newer(next, current) {
   return false;
 }
 function verifyManifest(envelope, key, current) {
+  // 簽章對應收到的 payload 原文。若先解析再重新序列化，空白或欄位順序的差異就會改變驗簽用的位元組。
   if (!envelope || typeof envelope.payload !== 'string' || envelope.payload.length > 16384 || typeof envelope.signature !== 'string' || !/^[A-Za-z0-9+/]{86}==$/.test(envelope.signature)) throw Error('更新清單格式不正確。');
   if (!crypto.verify(null, Buffer.from(envelope.payload), key, Buffer.from(envelope.signature, 'base64'))) throw Error('更新清單簽章不正確，已拒絕下載。');
   const value = JSON.parse(envelope.payload);
@@ -146,6 +147,7 @@ class OnlineUpdate {
     });
   }
   cachedInstaller(info) {
+    // 更新目錄可能留有中斷下載或舊版安裝檔，查找時要以這次核准的清單為準，不能沿用第一個同名檔案。
     if (!fs.existsSync(this.directory)) return null;
     for (const name of fs.readdirSync(this.directory).filter(n => /^download-[A-Za-z0-9_-]+$/.test(n))) {
       try {

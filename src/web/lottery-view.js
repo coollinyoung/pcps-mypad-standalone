@@ -5,6 +5,7 @@
  * 閱讀索引：README.md、docs/ARCHITECTURE.md；沿用 MyPad 共用資料規則，Windows 持久化見 src/server。
  */
 export function wheelTarget(rotation, index, count) {
+  // 畫面轉動角度來自抽中項目在候選清單的位置。調整繪製起始角度時須同步校正指針。
   const target = (360 - ((index + 0.5) * 360) / count) % 360;
   return rotation + 5 * 360 + ((target - (rotation % 360) + 360) % 360);
 }

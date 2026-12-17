@@ -1,3 +1,4 @@
+# 與 update-launch.cjs 配對使用。通知主程式已接手後，才能等它釋放安裝目錄。失敗時請先看更新紀錄中的最後階段。
 # 等待教師確認後的正常結束，不終止任何 MyPad 程序。
 # 簽章已由主程序核對；真正啟動前再次核對完整檔案雜湊與大小。
 param([int]$ParentId,[string]$Installer,[string]$ExpectedHash,[long]$ExpectedSize,[string]$Executable,[ValidateSet('currentuser','allusers')][string]$Scope,[string]$Version,[string]$ResultFile,[string]$ReadyFile,[ValidateSet('--manage','--manage --test-random-port')][string]$LaunchArguments='--manage')

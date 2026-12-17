@@ -53,6 +53,7 @@ export function setupBlankBoards({ api, context, id, store, handle, onCreated = 
     $('blankBoardName').select();
   }
   async function create(e) {
+    // 建立成功和瀏覽器切換頁面是兩個步驟。已經取得看板的情況下，重開網址即可，不應再建立一次。
     e.preventDefault();
     if (!allowed() || busy) return;
     const title = $('blankBoardName').value.trim();

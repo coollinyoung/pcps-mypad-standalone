@@ -50,6 +50,7 @@ function activity(b, id) {
  * normalizeCloudWords — 把 1～3 個詞彙做 Unicode NFKC 正規化、去除多餘空白並以不分大小寫方式去重。逐碼點檢查每詞最多 20 字，拒絕不可見控制字元。
  */
 export function normalizeCloudWords(words) {
+  // 正規化全形、半形和連續空白後才去重。同一人輸入大小寫不同的同一個詞，統計時只計一次。
   if (!Array.isArray(words) || !words.length || words.length > 3)
     fail('INVALID_INPUT', '請填寫 1～3 個詞彙。');
   const found = new Set(),
@@ -199,6 +200,7 @@ export function setWordCloudOpen(b, identity, input) {
  * submitWordCloud — 每位成員維護自己的一份回答。先檢查清空世代，再檢查個人答案 revision；其他同學新增答案不會讓自己的保存衝突。
  */
 export function submitWordCloud(b, identity, input, now) {
+  // 回答版本屬於個別填答者。其他同學送出時活動版本也會增加，若用它判斷個人回答衝突，會讓全班互相阻擋。
   member(b, identity);
   operation(input);
   const a = activity(b, input.activityId),

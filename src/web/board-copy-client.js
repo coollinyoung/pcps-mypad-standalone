@@ -79,6 +79,7 @@ export function setupBoardCopies({
     (pending ? $('boardCopyCreate') : $('boardCopyTitleInput')).focus();
   }
   async function copy() {
+    // 複製可能需要等候附件處理。失去回應時要接續同一筆工作，以免多產生一份看板。
     if (!canCopy() || busy) return;
     if (!pending) {
       const title = $('boardCopyTitleInput').value.trim();

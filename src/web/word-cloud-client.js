@@ -71,6 +71,7 @@ export function setupWordCloud({ api, context, id, store, refresh, handle, polli
   }
   // 固定操作編號持續確認；不會因重試次數用完而丟棄未保存的答案。
   function scheduleRetry(initial = false) {
+    // 全班可能同時遇到網路中斷。每次退避加入隨機時間，避免連線恢復後所有平板在同一秒重送。
     stopRetry();
     if (!pending || busy || retryPaused || !context().token || context().board?.studentView) return;
     const delay = initial ? random() * 3000 :
@@ -115,6 +116,7 @@ export function setupWordCloud({ api, context, id, store, refresh, handle, polli
     fields.forEach((f, i) => (f.value = (draft?.words || current?.myWords || [])[i] || ''));
   }
   function acceptActivity(next) {
+    // 先擋掉同一活動較舊的回應。老師清空答案時，舊草稿和等待重送的回答都必須失效，否則會把答案補回去。
     if (current?.id === next.id && next.revision < current.revision) return false;
     const cleared = current?.id === next.id && answersEpoch(next) !== answersEpoch(current);
     current = next;
@@ -247,6 +249,7 @@ export function setupWordCloud({ api, context, id, store, refresh, handle, polli
     $('cloudTermCount').textContent = '完整詞彙統計（' + current.terms.length + ' 個詞）';
   }
   async function load(force = false) {
+    // 只有相同登入、同一次操作且仍選取該活動才可顯示回覆。強制讀取時不帶舊版本，讓服務端回傳完整狀態。
     if (!selected || !context().token) return;
     const token = context().token,
       selection = selected,
@@ -362,6 +365,7 @@ export function setupWordCloud({ api, context, id, store, refresh, handle, polli
     if (next) $('cloudActivity').value = next;
   }
   async function commit() {
+    // 暫存待送內容並暫停輪詢，等保存結果回來再核對登入狀態。伺服器若只回覆已排隊，仍要保留原操作等待確認。
     if (busy || !pending || !context().token || context().board?.studentView ||
         document.body.dataset.embed || (pending.method !== 'submitWordCloud' && !allowed(pending.method))) return;
     stopRetry();

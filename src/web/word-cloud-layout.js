@@ -6,6 +6,7 @@
  */
 // Deterministic placement with measured text bounds; the full counts remain available in a table.
 export function layoutCloud(terms, measure, width = 1000, height = 560) {
+  // 先放高頻詞，再沿螺旋尋找不重疊的位置。放不下才縮小，仍然放不下的詞計入 omitted，原始統計保留。
   const placed = [],
     ordered = terms
       .slice()

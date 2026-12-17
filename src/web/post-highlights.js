@@ -19,6 +19,7 @@ export function highlightRevision(post) {
  * highlightLabels：把置頂與推薦狀態轉成顯示名稱。
  */
 export function highlightLabels(post) {
+  // 徽章是貼文狀態的顯示結果。增加標示時仍須讓排序規則只依適用的置頂狀態運作。
   return [post.pinned === true ? '置頂' : '', post.recommended === true ? '教師推薦' : ''].filter(
     Boolean,
   );

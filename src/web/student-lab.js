@@ -49,6 +49,7 @@ function practicePost(p) {
 }
 
 function makeClass(view) {
+  // 從可公開的看板畫面建立練習副本。正式帳號、私有教師資料及後續練習異動都必須隔離。
   if (!view?.studentView || view.role !== 'student' || view.deleted)
     core.fail('FORBIDDEN', '未取得學生檢視，請以本看板教師身分重新開啟。');
   const a = view.appearance;
@@ -71,6 +72,7 @@ function makeClass(view) {
 }
 
 function localCall(lab, identity, method, input, time) {
+  // 新增練習功能時優先重用正式規則，只替換資料來源。未知寫入不能退回正式 API。
   const b = lab.board, view = () => core.publicBoard(b, identity);
   if (method === 'getBoard') {
     if (core.boardUnchanged(b, input, identity.displayNames.revision))
@@ -167,6 +169,7 @@ export function createStudentLab(send) {
       core.fail('GROUP_CHANGED', '組別已變更，請重新選擇。');
   }
   function enter(state, index, groupId, view) {
+    // 未指定組別表示沿用練習名單。臨時指定則暫換分組，離開時用 savedAssignments 還原。
     const student = testStudents[index];
     checkEntry(state, index, groupId, view);
     const sg = lab.board.studentGroups, key = studentKey(student);
@@ -184,6 +187,7 @@ export function createStudentLab(send) {
     state.token = token;
   }
   function leave(state) {
+    // 只還原登入者與原分組。保留同分頁的練習副本，讓教師切到下一位學生繼續測試。
     if (!session) return;
     lab.board.studentGroups.assignments = session.savedAssignments;
     state.token = lab.owner;
@@ -191,6 +195,8 @@ export function createStudentLab(send) {
     session = null;
   }
   async function call(method, ...params) {
+    // 練習 token 只在這個分頁有效。即使切回教師後才收到舊操作，也不能把它當正式授課請求。
+    // 少數讀取可借用原教師工作階段，必須先驗證練習學生的可見範圍與來源。
     const [token, ...args] = params;
     const current = session;
     if (!current) {

@@ -7,6 +7,7 @@ function teachingHomeUrl(service) {
     ? selected
     : networks[0] || service.localUrl;
   const url = new URL("/", base);
+  // 固定從「我的看板」開始。指定單一看板的邀請連結另有入口，不能共用這個導向參數。
   url.searchParams.set("view", "home");
   return url.href;
 }

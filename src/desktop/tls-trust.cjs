@@ -30,6 +30,7 @@ function installTrust(manager, consent, run = execFileSync) {
   } catch { throw Error('Windows 尚未信任 MyPad 憑證。請確認 Windows 對話框，或請資訊組協助安裝公開憑證。'); }
 }
 function removeOwnedTrust(directory, run = execFileSync) {
+  // 同一台電腦可能裝有多套 MyPad。先比對這個資料目錄的信任紀錄與憑證指紋，切勿用顯示名稱批次移除。
   const folder = path.join(directory, 'tls'), marker = path.join(folder, 'trusted.json');
   if (!fs.existsSync(marker)) return false;
   const saved = JSON.parse(fs.readFileSync(marker, 'utf8'));

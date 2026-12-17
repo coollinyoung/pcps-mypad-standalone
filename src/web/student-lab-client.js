@@ -65,6 +65,7 @@ export function setupStudentLab({ state, lab, fetchView, switchView, handle, ope
     (list.querySelector('[data-student-index="' + selected + '"]') || list.firstElementChild || $('testStudentGroups')).focus();
   }
   async function choose(index, groupId) {
+    // 切換前先核對目前練習名單。被移除的學生即使仍在舊選單中也不能再次進入。
     if (!dialog.open || $('testStudentFields').disabled || state.board?.role !== 'teacher') return;
     const key = ++generation, token = state.token;
     $('testStudentFields').disabled = true;
@@ -109,6 +110,7 @@ export function setupStudentLab({ state, lab, fetchView, switchView, handle, ope
   };
   menu.onclick = open;
   button.onclick = () => lab.active ? switchView() : open();
+  // 畫面清理和清除練習資料是不同操作。關閉選單不應誤刪其他測試學生的練習成果。
   return { sync, open, reset() {
     generation++;
     selected = -1;

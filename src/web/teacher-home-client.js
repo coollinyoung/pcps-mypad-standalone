@@ -67,6 +67,7 @@ export function setupTeacherHome({
     queued = [];
   }
   function pump() {
+    // 多個看板封面分批載入。離開首頁後的舊回應不能覆蓋新開啟的課程或其他帳號的首頁。
     while (loading < 2 && queued.length) {
       const { cover, b, run, token } = queued.shift();
       if (!current(run, token) || !cover.isConnected) continue;

@@ -11,6 +11,7 @@ export const pinColors = {
 };
 
 export function validMapPin(pin) {
+  // 未定位的舊貼文可以沒有圖釘。有圖釘時只接受這四個欄位，新增屬性也要核對 sameMapPin 的比對規則。
   return (
     pin == null ||
     (typeof pin === 'object' &&

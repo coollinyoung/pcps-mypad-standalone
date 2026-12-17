@@ -17,6 +17,7 @@ export function groupRevision(board) {
  * students：合併已加入與 Classroom 匯入的學生，供分組操作選擇。
  */
 function students(board) {
+  // 同一人可能同時出現在匯入名單與實際成員中。名單顯示、可分組人數及移除資格都要依合併後的身分判斷。
   const rows = new Map(),
     members = board.members || [];
   // 以首次加入這個看板的時間為準。同時加入或舊資料沒有時間時沿用成員寫入順序。
@@ -75,6 +76,8 @@ export function groupRoster(board, identity) {
 }
 // 自動分組只取本板已加入的學生。服務端在同一筆操作中驗證名單、分組及補建欄位。
 function autoGroup(board, input, groups, assignments, sections) {
+  // 順序模式切成連續區段，亂數模式先洗牌再切。例：10 人分 3 組依序取 4、3、3 人。
+  // 重新分配只替換本次參加者的紀錄，保留其他名單項目。
   const { count, method, createSections, joinedCount } = input;
   const joined = students(board).filter(s => s.status === 'joined');
   if (joinedCount !== joined.length)
@@ -129,6 +132,7 @@ function autoGroup(board, input, groups, assignments, sections) {
 
 // 只變更目前看板的入班資格。保留成員識別，避免以原班級代碼繞過移除。
 function changeEnrollment(board, input) {
+  // 先比對教師確認時的學生狀態。另一位教師已先處理時，要求重載，避免對不同狀態重複操作。
   const restore = input.action === 'restoreStudent', key = input.studentKey;
   if (typeof key !== 'string' || !key || key.length > 330)
     fail('INVALID_STUDENT', '請選擇一位學生。');
@@ -162,6 +166,7 @@ function changeEnrollment(board, input) {
  * manageGroups — 先驗證教師及基準版號，再執行分組與欄位設定。憑據讓斷線重送保持冪等，成功後遞增同步版號。
  */
 export function manageGroups(board, identity, input) {
+  // 自動分組含亂數，須先辨認重送，再進行分配。否則遺失回覆後再按一次會得到不同組別。
   requireTeacher(board, identity);
   if (
     !input ||

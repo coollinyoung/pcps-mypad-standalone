@@ -58,6 +58,8 @@ export class Store {
       PRAGMA user_version=1;`);
   }
   transaction(work) {
+    // 先取得寫入權，再讀取要更新的看板。work 必須同步完成，否則 Promise 返回時可能尚未寫完資料。
+    // SQLite 回滾只影響資料表，實體附件的中斷復原由 appendFile 自行處理。
     this.db.exec("BEGIN IMMEDIATE");
     try {
       const value = work();
@@ -83,6 +85,7 @@ export class Store {
       .run(key, JSON.stringify(value));
   }
   board(id = "") {
+    // 空字串是預設看板的有效 ID。每次讀回 JSON 都產生獨立物件，修改後必須明確呼叫 saveBoard。
     const row = this.db.prepare("SELECT * FROM boards WHERE id=?").get(id);
     return row
       ? { id, data: JSON.parse(row.data), meta: JSON.parse(row.meta) }
@@ -98,6 +101,7 @@ export class Store {
         meta: JSON.parse(r.meta),
       }));
   }
+  // 一次替換 data 與 meta。要先在同一交易中讀取最新資料，切勿以瀏覽器先前看到的快照直接更新整列。
   saveBoard({ id, data, meta }) {
     this.db
       .prepare(
@@ -106,6 +110,7 @@ export class Store {
       .run(id, JSON.stringify(data), JSON.stringify(meta));
   }
   record(kind, id) {
+    // 到期資料即使尚未被 prune 清除也不能使用。expires 為零時代表這筆紀錄沒有倒數期限。
     const r = this.db
       .prepare("SELECT value,expires FROM records WHERE kind=? AND id=?")
       .get(kind, id);
@@ -209,6 +214,8 @@ export class Store {
   }
   /** 續傳以資料庫記錄的 offset 為準。已收到的區塊必須逐位元相同才接受重送。 */
   appendFile(id, offset, bytes, expectedOffset, size, checksum) {
+    // offset 是這段資料聲稱的起點，expectedOffset 是已確認的進度。重送舊區段時比對內容，避免再次附加。
+    // 傳輸端校驗與 files 表保存的 SHA-256 用途不同，變更時要一併檢查看板上傳流程。
     const dest = this.filePath(id, true);
     // 若檔案改名完成、SQLite 提交前斷電，重試時從已校驗的 .bin 補回索引。
     // 不把「已移動檔案但尚未記錄完成」誤判成空的新檔，避免截斷最後一段。
@@ -260,6 +267,7 @@ export class Store {
   }
   /** 備份不包含 Google 密鑰、session 或登入 token，另一台電腦還原後需重新登入。 */
   backup(destination) {
+    // 從一致快照建立可攜副本。移除工作階段、授權及未完成匯入的動作只能作用在備份資料庫。
     mkdirSync(destination, { recursive: true });
     const dbPath = path.join(destination, "mypad.sqlite");
     if (existsSync(dbPath)) throw Error("請選擇新的備份目錄");

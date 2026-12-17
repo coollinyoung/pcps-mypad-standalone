@@ -36,6 +36,7 @@ export function nextPostChangeAt(board, now = Date.now()) {
 }
 
 export function pollVersion(version, changeAt, displayRevision) {
+  // 即使沒有寫入，看板也可能因排程到期而改變。比較版本時還須納入下次切換時間與顯示名稱版本。
   const key = changeAt ? version + '@' + changeAt : version;
   return displayRevision ? key + '#' + displayRevision : key;
 }

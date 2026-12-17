@@ -330,6 +330,7 @@ export function setupLottery({ api, context, id, store, handle }) {
     }
   }
   function animate(winner) {
+    // 動畫只呈現已決定的結果。中途重新整理或使用者關閉視窗，不應因此再抽一次。
     const entries = ui.data.entries,
       index = entries.findIndex((e) => e.id === winner.entryId);
     if (index < 0) return Promise.resolve();
@@ -373,6 +374,7 @@ export function setupLottery({ api, context, id, store, handle }) {
     });
   }
   async function mutate(kind, input) {
+    // 每次抽取沿用同一個操作識別碼直到取得結果，才能在回應遺失後取回原次抽籤。
     if (ui.busy) return;
     const epoch = ui.epoch,
       token = context().token;

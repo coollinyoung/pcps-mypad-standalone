@@ -209,6 +209,7 @@ export function createAiAssistant({ context, api, refresh, id }) {
     const allSections = () => context().board.sectionVisibility || context().board.sections;
     const visible = () => allSections().filter((s) => !s.hidden);
     function updateTargets() {
+      // 欄位選項取自目前看板。刷新或切換課程後，先前選擇的欄位可能已隱藏或刪除。
       const previous = $('Section').value;
       const sections = visible();
       $('Section').replaceChildren(...sections.map((s) => new Option(s.name, s.id)));
@@ -345,6 +346,7 @@ export function createAiAssistant({ context, api, refresh, id }) {
       }
     };
     function confirmBatch() {
+      // 讓教師確認的是整批變更，包括要新增的欄位。調整預覽時須保留每篇貼文與目標欄位的對應。
       const names = planned.map((p) => p.input.value.trim());
       const posts = cards.map((c) => {
         const { sectionId, ...post } = c.read();
@@ -392,6 +394,7 @@ export function createAiAssistant({ context, api, refresh, id }) {
       count();
     };
     function preview(items, source = null) {
+      // 模型輸出和手動貼上的 JSON 都屬於外部資料，預覽時要使用與實際寫入相同的格式規則。
       const fallback = tab === 'import' || (tab === 'compose' && kind === 'posts');
       const data = aiBatch(items, allSections(), fallback ? $('Section').value : undefined);
       origin = tab;
@@ -432,6 +435,7 @@ export function createAiAssistant({ context, api, refresh, id }) {
       parent.append(row);
     }
     async function reload() {
+      // 收件匣可能在另一分頁被處理。每次操作後重新取得狀態，不從目前清單長度推算結果。
       const status = await rpc('status');
       const { grant, drafts, history } = status;
       $('Endpoint').value = status.endpoint;

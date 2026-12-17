@@ -7,6 +7,7 @@ function parseInstallScope(value) {
   throw Error('無法確認安裝範圍，請改用新版安裝程式更新。');
 }
 async function waitForUpdateRunner(file, child, timeoutMs = 10000) {
+  // 讀到 ready 檔時要核對程序編號，避免誤用前次留下的信號。檔案剛寫到一半也可能暫時無法解析，允許在期限內重讀。
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
     if (child.exitCode !== null || child.signalCode) throw Error('Windows 更新程序未能啟動；原課程仍可使用，請重試或下載安裝程式覆蓋更新。');

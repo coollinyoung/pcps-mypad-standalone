@@ -42,6 +42,7 @@ function record(b, who, id, type, result, now, signature) {
   return result;
 }
 function prior(b, id, signature) {
+  // 相同的請求識別碼只有在內容也一致時才能重用結果，否則應讓呼叫端辨認衝突。
   const old = b.aiHistory?.find((v) => v.id === id);
   if (old && old.signature !== signature) aiError('同一識別碼的內容已變更，請重新建立請求。');
   return old?.result;
@@ -59,6 +60,7 @@ function untouched(p) {
   );
 }
 function publish(b, who, batch, batchId, source, now, signature) {
+  // 同批貼文可引用這一批建立的欄位。保存前須將欄名解析成真正的欄位 ID。
   // 先在副本跑完所有原生規則，最後才將結果交給保存層。
   const next = JSON.parse(JSON.stringify(b));
   const sections = batch.sections.map((name, i) => {
@@ -85,6 +87,7 @@ function publish(b, who, batch, batchId, source, now, signature) {
   );
 }
 export function teacherAi(b, who, input, env) {
+  // 教師可管理收件匣與授權。擴充動作時要和 externalAi 的對外權限清單分開。
   requireTeacher(b, who);
   const owner = isOwner(b, who),
     keyName = aiGrantName(env.id);
@@ -205,6 +208,7 @@ export function teacherAi(b, who, input, env) {
 
 // 外部金鑰沒有讀取貼文、學生、附件、其他看板或教師 RPC 的權限。
 export function externalAi(b, grant, input, hash) {
+  // 外部請求的識別包含金鑰來源，內容摘要另計。送審模式只建立待審草稿，直接發布須有對應授權。
   if (!active(grant) || grant.sub !== b.ownerSub) denied();
   const who = { sub: grant.sub, name: grant.name || '老師' };
   const { action, requestId, args = {} } = input;

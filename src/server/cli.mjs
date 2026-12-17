@@ -1,3 +1,4 @@
+// 命令列入口與 Electron 共用 server.mjs。排查資料差異時，先確認實際傳入的目錄及連接埠。
 /** 開發用入口，首次擁有者由原生管理程式建立。 */
 import path from "node:path";
 import { fileURLToPath } from "node:url";

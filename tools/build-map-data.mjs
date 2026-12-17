@@ -110,6 +110,7 @@ const arcs = topo.arcs.map((arc) => {
 });
 // 在最大面的橫截線上取內點，避免凹形里或外島的搜尋結果落在海上。
 function interior(rings) {
+  // 行政區形狀可能凹陷或帶有孔洞，外框中心不一定落在區內。取數條水平線與邊界的交點，從區內線段估計標籤位置。
   const ys = rings[0].map((p) => p[1]);
   const min = Math.min(...ys),
     max = Math.max(...ys);

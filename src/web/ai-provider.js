@@ -33,6 +33,7 @@ export function aiProviderRequest({ provider, key, model, topic, count, sectionC
   };
 }
 export function aiProviderResult(provider, status, response) {
+  // 供應者的回覆結構不同，先在這裡取出模型文字。後續格式驗證由 ai-format.js 處理。
   if (status !== 200)
     aiError(
       status === 429

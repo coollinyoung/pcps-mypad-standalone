@@ -145,6 +145,7 @@ export function documentLabel(name = "", mime = "") {
  * 記錄原文位置以保留換行、標點和網址片段，預覽才去重並限制數量。
  */
 export function commentLinks(body) {
+  // 中英文標點與括號可能緊接網址。修改切分規則時同時測試正文、回覆及同一網址出現多次。
   const text = String(body || '');
   const pattern = /(?:https?:\/\/|www\.)[^\s<>"'，。！？；：、（）【】「」『』《》〈〉“”‘’]+/gi;
   const seen = new Set(), links = [];

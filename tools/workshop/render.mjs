@@ -20,6 +20,7 @@ for(const [name,url] of Object.entries({course:menu,install:page})){
 }
 const labelQR=kind=>kind==='install'?'程式下載頁':'研習首頁';
 const qr=kind=>{
+ // 程式下載頁與研習首頁分開編碼。異動其中一個網址時，核對內嵌圖片、可點選連結以及投影時顯示的文字三者一致。
  const url=kind==='install'?page:menu;
  return `<div class="ws-qr"><strong>掃碼開啟${labelQR(kind)}</strong><button type="button" class="ws-picture" data-ws-qr="${kind}" data-url="${url}" aria-haspopup="dialog" aria-label="放大${labelQR(kind)} QR 碼"><img src="${images[kind]}" alt="${labelQR(kind)} QR 碼"></button><small>點圖放大投影，也可下載 PNG</small><a href="${url}" rel="noopener" target="_blank">${url.slice(8)}</a></div>`;
 };

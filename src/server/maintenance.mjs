@@ -18,6 +18,7 @@ export function maintenanceGate(app, busy = () => false) {
   }
   return {
     async drain(timeout = 30000) {
+      // 先停止接受新工作，再等回應與背景工作都歸零。修改逾時流程時要確認未升級的主機能恢復服務。
       blocked = true; const start = Date.now();
       while (responses || tasks || busy()) {
         if (Date.now() - start >= timeout) { blocked = false; throw Error('仍有投稿、教材或分享工作未完成，更新已暫停；請稍後重試。'); }

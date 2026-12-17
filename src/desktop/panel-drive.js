@@ -220,6 +220,7 @@ function setupDesktopDrive($, desktop, setupOwner, clearMessage) {
   window.addEventListener("focus", refresh);
   return {
     select(visible) {
+      // 離開面板時讓舊輪詢失效並關閉清單。回來後重新讀取主機狀態，因為背景授權或備份可能已經完成。
       active = visible;
       clearTimeout(timer);
       sequence++;

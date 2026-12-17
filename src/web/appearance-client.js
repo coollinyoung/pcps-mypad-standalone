@@ -73,6 +73,7 @@ export function setupAppearance({
     for (const value of BOARD_LAYOUTS) $('boardLayout-' + value).checked = value === layout;
   }
   function preview() {
+    // 選取後先呈現草稿，讓教師不用關閉設定就能比較外觀。這一步不表示遠端儲存已完成。
     const theme = draftTheme(),
       src = draft?.file ? dataURL(draft.file) : draft?.backgroundId === backgroundId ? backgroundURL : null;
     Object.assign($('backgroundPreviewSurface').style, backgroundStyle(theme, photos, src), {
@@ -100,6 +101,7 @@ export function setupAppearance({
     timer = null;
   }
   function schedule(delay) {
+    // 連續切換顏色與輸入文字會反覆觸發。重新計時合併寫入，避免每次按鍵都發出一次請求。
     cancelTimer();
     if (composing || !canEdit() || !draft?.dirty || draft.conflict) return;
     timer = setTimeout(() => {
@@ -182,6 +184,7 @@ export function setupAppearance({
       document.body.style.setProperty(name, value);
   }
   async function loadBackground() {
+    // 自訂圖片需要非同步載入。教師快速換圖時，較早下載完成的背景不能蓋掉後來的選擇。
     const { board, token } = context(),
       asset =
         appearanceTheme(board?.appearance).type === 'upload' ? board?.appearance?.background : null;
@@ -415,6 +418,8 @@ export function setupAppearance({
     };
   }
   async function save() {
+    // 送出時保留這一批的快照及檔案。等待期間草稿可以繼續變動，成功後只確認送出的部分。
+    // 若別的分頁已修改外觀，請讓使用者先處理衝突，不能以整份舊草稿強制覆寫。
     if (busy || saving || composing || !canEdit() || !draft?.dirty || draft.conflict) return;
     cancelTimer();
     if (!draft.pending && !draft.title.trim()) {

@@ -50,6 +50,8 @@ export function nearbyAddresses(data, point) {
 const saved = new Map();
 let nextAllowed = 0;
 export async function lookupAddresses(point, signal) {
+  // 快取以四位小數的經緯度為鍵。使用者微調圖釘時可以重用查詢結果，
+  // 但附近門牌仍按這一次實際落點計算，避免沿用上一個點的距離或排序。
   const lat = point.lat.toFixed(4),
     lon = point.lng.toFixed(4);
   const key = lat + ',' + lon;

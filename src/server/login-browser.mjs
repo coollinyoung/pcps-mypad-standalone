@@ -6,6 +6,7 @@
  */
 import { randomId } from "./database.mjs";
 export function loginBrowserCookie(port, secure = false) {
+  // 這份 Cookie 證明回呼回到發起登入的瀏覽器。它本身不能代替登入後才建立的課程工作階段。
   const name = "mypad_ntpc_browser_" + Number(port);
   const cookieName = (attempt) => attempt === undefined ? name : /^[a-f0-9]{64}$/.test(attempt || "") ? name + "_" + attempt : null;
   const read = (header = "", attempt) => {

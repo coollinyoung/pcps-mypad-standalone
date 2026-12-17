@@ -32,6 +32,7 @@ export function setupShareInvitation({ context, getURL }) {
     button.disabled = true;
   }
   function sync() {
+    // 邀請卡可能含班級代碼，切換帳號、離開教師畫面或進入嵌入模式時先清掉上一張卡片。
     const { board, identity } = context();
     if (board?.role !== 'teacher' || !identity || document.body.dataset.embed) {
       reset();

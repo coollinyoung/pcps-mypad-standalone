@@ -49,6 +49,7 @@ export function setupResponses({ api, askDelete, commentPreview, id, context, ap
     render(true);
   }
   async function mutate(kind, post, input) {
+    // 發表、編輯和刪除共用非同步處理。只清除已確認成功的草稿，等待期間新輸入的文字要保留。
     if (pending.has(post)) return;
     const { token } = context(),
       epoch = generation;
@@ -295,6 +296,7 @@ export function setupResponses({ api, askDelete, commentPreview, id, context, ap
       return form;
     }
     function item(c, deleted = false) {
+      // 原留言被刪除後仍以原 ID 留下佔位，讓既有回覆可保留上下文。一般討論串不能在這裡重新顯示已刪除的內容。
       if (c.deleted && !deleted) {
         const placeholder = el('div', 'comment-item comment-placeholder', '原留言已刪除');
         placeholder.dataset.commentId = c.id;
@@ -583,6 +585,7 @@ export function setupResponses({ api, askDelete, commentPreview, id, context, ap
   return {
     decorate,
     capture() {
+      // 定期刷新會換掉留言用的 DOM。重畫前擷取狀態，之後由 restore 找回對應的輸入位置。
       document
         .querySelectorAll('[data-comment-scroll]')
         .forEach((e) => scrolls.set(e.dataset.commentScroll, e.scrollTop));
@@ -600,6 +603,7 @@ export function setupResponses({ api, askDelete, commentPreview, id, context, ap
       reactions.capture();
     },
     restore() {
+      // 重畫後用貼文 ID 與控制項識別值找回焦點。若留言已被移除，請勿用原本的陣列索引改去聚焦別人的留言。
       document.querySelectorAll('[data-comment-scroll]').forEach((e) => {
         e.scrollTop = scrolls.get(e.dataset.commentScroll) || 0;
       });

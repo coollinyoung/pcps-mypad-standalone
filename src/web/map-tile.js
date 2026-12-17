@@ -193,6 +193,7 @@ export function decodeTile(bytes, { x, y, z }) {
 
 // 量至道路線段的最短距離；門牌數字不與相鄰道路自行拼接。
 export function nearestStreetItems(tiles, point) {
+  // 一條街可能跨越多張圖磚。這裡整理落點附近的候選項目，地圖上實際顯示的圖層則由 drawStreetTiles 處理。
   const seen = new Map();
   function add(label, kind, distance) {
     if (seen.has(label) && seen.get(label).distance <= distance) return;

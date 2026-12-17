@@ -15,6 +15,7 @@ export function wantsTeacherHome({ boardId = '', view = '', wordcloud = '', embe
 /**
  * filterTeacherBoards — 從已授權摘要中依分類與搜尋條件取出清單，排序不更動原陣列。
  */
+// 這層搜尋只篩選已取得的卡片。是否有權看見課程由服務端逐板判定。
 export function filterTeacherBoards(boards, { filter = 'all', query = '', sort = 'newest' } = {}) {
   const needle = query.trim().toLocaleLowerCase();
   return boards

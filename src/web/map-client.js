@@ -243,6 +243,8 @@ export function setupBoardMap() {
     }
 
     function select(id, fromList = false) {
+      // 清單列、圖釘與貼文卡片共用貼文 ID。從清單選取才主動移動地圖，
+      // 直接點圖釘時保留使用者剛調整好的視野，沒有座標的貼文也能從清單打開。
       const item = posts.get(id);
       if (!item) return;
       const { card, post, row, marker } = item;
@@ -315,6 +317,7 @@ export function setupBoardMap() {
     mount,
     detach,
     newPost(section) {
+      // 先記住發文欄位，等使用者選好地點再交給編輯器。這時還沒有寫入貼文。
       if (!surface) return false;
       if (compact.matches) showSections(false);
       surface.startPlacement(section);

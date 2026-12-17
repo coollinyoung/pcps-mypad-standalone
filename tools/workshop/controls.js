@@ -10,6 +10,7 @@
     first.classList.add('ws-cover');
   }
   const qr = (kind, target) => {
+    // 投影圖、複製網址和下載 PNG 都從同一個參照項目取得。切換程式下載和研習教材時要一起替換，防止畫面和掃碼目的地不一致。
     const reference = document.querySelector('[data-ws-qr="'+kind+'"]');
     if (!reference) return;
     const url = reference.dataset.url;

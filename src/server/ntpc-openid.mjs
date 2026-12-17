@@ -84,6 +84,7 @@ export function ntpcLoginURL(returnTo, origin) {
 
 /** 所有權限資料必須在 signed 清單內；未簽名的附加欄位一律不使用。 */
 export function inspectNtpcAssertion(params, returnTo, now = Date.now()) {
+  // 這一步核對回傳資料與登入要求的關係。欄位格式正確仍須經提供者核實，不能直接採信顯示名稱。
   if (!params || Object.values(params).some(v => typeof v !== "string" || v.length > 16384))
     fail("OPENID", "新北登入回傳格式不正確。");
   if (params["openid.mode"] === "cancel") fail("OPENID_CANCEL", "已取消新北帳號登入。");
@@ -126,6 +127,7 @@ export function inspectNtpcAssertion(params, returnTo, now = Date.now()) {
 
 /** 一律以官方端點直接確認簽章；claim discovery 仍由套件依規範驗證。 */
 export function verifyNtpcAssertion(params, returnTo) {
+  // 只有經確認的回覆才能交給身分連結層。改動回呼格式時也要驗證逾時、取消與重送情況。
   const rp = new openid.RelyingParty(returnTo, new URL(returnTo).origin + "/", true, true, []);
   const assertion = new URL(returnTo);
   for (const [k, v] of Object.entries(params)) if (k.startsWith("openid.")) assertion.searchParams.set(k, v);

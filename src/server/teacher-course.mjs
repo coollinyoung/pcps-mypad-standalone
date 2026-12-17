@@ -88,6 +88,7 @@ export class TeacherCourses {
     }
   }
   snapshot(row, identity) {
+    // 這條路徑只搬移指定課程。整台主機的使用者設定與授權不應跟著教材一起交付。
     this.owner(row, identity);
     const mapping = this.identityMap(),
       board = remapCourseIdentities(portableTeacherBoard(row.data), mapping);
@@ -166,6 +167,7 @@ export class TeacherCourses {
     };
   }
   begin(identity, input, origin) {
+    // 同一操作可能因網路中斷重來。先比對匯入者、清單與標題，分辨可續傳的工作及識別碼衝突。
     const op = C.boardCopyInput({ ...input, baseVersion: 1 }),
       m = validateTeacherCourse(input?.manifest);
     const signature = hash(JSON.stringify([identity.sub, m, op.title]));
@@ -256,6 +258,7 @@ export class TeacherCourses {
     return { saved: false, boardId: row.id };
   }
   stage(identity, id) {
+    // 匯入中的狀態屬於特定教師。後續即使知道看板 ID 也必須再次確認匯入資格。
     const row =
       typeof id === "string" &&
       /^[a-f0-9]{64}$/.test(id) &&
@@ -270,6 +273,7 @@ export class TeacherCourses {
     return row;
   }
   upload(row, key, input) {
+    // 附件落盤與課程切換分開處理。上傳時須沿用清單中原始檔案與目標識別碼的對應。
     if (row.meta.status !== "preparing")
       C.fail("COURSE_COMPLETE", "課程已匯入完成。");
     const a = row.data.assets.find((a) => a.courseKey === key);

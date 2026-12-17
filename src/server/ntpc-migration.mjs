@@ -11,6 +11,7 @@ export class NativeIdentityMigration {
     this.links = links;
   }
   candidates() {
+    // 這份清單用於人工辨認舊帳號。資料相似並不代表已通過外部驗證或同意轉移。
     const map = new Map(),
       owner = this.store.setting("owner");
     const add = (value) => {
@@ -67,6 +68,7 @@ export class NativeIdentityMigration {
       });
   }
   confirm(id) {
+    // 確認時再次比較身分及目前的連結狀態。不可直接以先前清單中的名稱替換擁有者。
     return this.store.transaction(() => {
       const pending = this.store.record("ntpc-migration-confirm", id);
       if (!pending) fail("OPENID", "轉換確認已過期，請重新驗證。");

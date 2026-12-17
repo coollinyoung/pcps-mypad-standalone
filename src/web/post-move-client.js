@@ -34,6 +34,7 @@ export function setupPostMovement({ context, api, id, apply, refresh, render, te
         (p) => p.sectionId === sectionId && (p.pinned === true) === (pin === true),
       ),
     );
+  // 畫面可能隱藏部分欄位或貼文。目的位置要以識別碼表示，不能直接當成原始陣列索引。
   const plan = (p, targetSectionId, beforePostId = null) => ({
     operationId: id(),
     postId: p.id,
@@ -280,6 +281,7 @@ export function setupPostMovement({ context, api, id, apply, refresh, render, te
     frame = requestAnimationFrame(tick);
   }
   function start(e, card, p) {
+    // 拖曳時記住原始卡片與指標，放開後才提交。取消手勢時要清除標記，避免下一次點擊被當成移動。
     if (
       card.closest('#postViewer') ||
       busy ||

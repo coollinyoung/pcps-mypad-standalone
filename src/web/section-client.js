@@ -173,6 +173,7 @@ export function setupSections({ context, api, id, apply, refresh, render, tell, 
     sync();
   }
   async function commit(input) {
+    // 調整欄位順序、名稱與可見性都可能使用同一份清單。發生衝突時不能用整份舊清單覆蓋新資料。
     if (busy || !teacher()) return;
     const focusedSection =
       input.action === 'reorder'
@@ -292,6 +293,7 @@ export function setupSections({ context, api, id, apply, refresh, render, tell, 
     if (old?.head.hasPointerCapture(old.pointerId)) old.head.releasePointerCapture(old.pointerId);
   }
   function targetOrder() {
+    // 拖曳只能看見螢幕上的欄位，原始資料中仍可能有隱藏欄位。重排時要保留它們的識別與相對關係。
     const board = $('board'),
       others = [...board.querySelectorAll('.column')].filter(
         (c) => c.dataset.sectionId !== drag.id,

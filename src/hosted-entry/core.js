@@ -2,7 +2,7 @@
  * 【繁體中文註解版】多帳號入口的訊息協定與儲存規則
  * 外殼頁與 Apps Script iframe 經 postMessage 溝通；驗證 origin、source、nonce 後才接受訊息。
  * 持久化資料依部署隔離，且只允許 session、草稿及限時 pending-login 等鍵，不能接受任意儲存要求。
- * 閱讀索引：README.md、docs/READING-GUIDE.md；本版保留 v0.2.66 的應用程式行為。
+ * 共用規則與本機服務的分工見 docs/ARCHITECTURE.md。
  */
 export const protocol = 'mypad-entry-v1';
 const hex = /^[a-f0-9]{64}$/;
@@ -110,6 +110,7 @@ export function validWrite(area, key, value, now = Date.now()) {
  * createPersistence — 以部署識別加前綴隔離各老師入口的瀏覽器資料；資料寫入仍需 validWrite 白名單檢查。
  */
 export function createPersistence(session, local, installation) {
+  // 同一個網站可能承載多個部署。儲存鍵先按 installation 分隔，讀回時再核對允許傳給內嵌頁面的鍵與值。
   const prefix = 'mypad-entry:' + installation + ':';
   let failed = false;
   function snapshot(area) {
@@ -150,6 +151,7 @@ export function createPersistence(session, local, installation) {
 /**
  * attachHost — 只接受符合協定、隨機 nonce、Google iframe origin 與實際來源視窗的訊息，再處理受限儲存及 Google 登入導向。
  */
+// 訊息通道同時核對此次載入的隨機值、來源網域與視窗關係，避免同一瀏覽器中另一個看板的訊息被誤收。
 export function attachHost(win, nonce, persistence, onReady = () => {}) {
   let source, origin;
   const handler = (e) => {

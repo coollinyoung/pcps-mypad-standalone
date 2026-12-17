@@ -88,6 +88,7 @@ export function classroomRoster(board, identity) {
  * mergeClassroomRoster：依學生識別資訊合併快照，保留既有作品與未被新快照涵蓋的學生。
  */
 export function mergeClassroomRoster(board, identity, snapshot, input, now) {
+  // 匯入名單是邀請與核對的來源。學生實際進入看板後的身分及加入順序另由成員紀錄管理。
   requireTeacher(board, identity);
   if (
     !input ||

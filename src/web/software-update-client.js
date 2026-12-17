@@ -15,6 +15,7 @@ export function setupSoftwareUpdates({ api, context }) {
     $('softwareUpdateOpen').disabled = true;
   }
   async function open() {
+    // 每次開啟都先停用舊的更新入口。等主機回報目前身分能否操作，再更新按鈕和這個版本的下載連結。
     if (!permitted()) return;
     const epoch = ++generation, token = context().token;
     snapshot = null; $('softwareUpdateOpen').disabled = true;

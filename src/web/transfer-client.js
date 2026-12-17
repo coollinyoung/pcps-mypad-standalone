@@ -34,6 +34,7 @@ export async function fileChecksum(file, check = () => {}) {
  * retry：辨識同一操作的重送，或在允許的傳輸錯誤下重試。
  */
 async function retry(work, check) {
+  // 網路中斷時可能已完成上一段。重送需保留傳輸識別與起始位置，不宜在迴圈內重新建立附件。
   for (let attempt = 0; ; attempt++) {
     check();
     try {
@@ -130,6 +131,7 @@ export async function attachmentBlob(
   assetId,
   { check = () => {}, progress = () => {} } = {},
 ) {
+  // 分段讀取要維持原始順序與長度。只在所有片段到齊後提供完整預覽或下載。
   const info = await retry(() => api('getAttachment', token, postId, assetId), check);
   if (!info.chunked) return new Blob([decode(info.base64)], { type: info.mime });
   if (!Number.isInteger(info.size) || info.size < 1 || info.size > 100 * 1024 * 1024)

@@ -16,6 +16,7 @@ export class DesktopDrive {
   }
 
   ownerFor(drive) {
+    // 桌面只能使用本機擁有者的備份。畫面選定的電子郵件只是核對值，真正身分從主機設定取得。
     const owner = this.#drive.store.setting("owner");
     if (
       drive !== this.#drive ||
@@ -67,6 +68,7 @@ export class DesktopDrive {
   }
 
   async authorize(email, pick = false) {
+    // 桌面授權與在瀏覽器登入課程分開。選取既有 ZIP 與一般授權共用入口，但後續操作不同。
     this.#check(email, pick);
     const { url } = await this.#drive.begin(this, {
       local: true,

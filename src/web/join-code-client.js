@@ -45,6 +45,7 @@ export function setupJoinCode({ context, api, id, store, apply, refresh, handle 
     if (!teacher) dialog.close();
   }
   async function commit() {
+    // 更新後舊代碼可能仍顯示在已開啟的分享視窗。代碼文字與 QR 碼要取自同一份最新資料。
     const { board, token } = context();
     if (busy || board?.role !== 'teacher' || document.body.dataset.embed) return;
     if (!pending) {

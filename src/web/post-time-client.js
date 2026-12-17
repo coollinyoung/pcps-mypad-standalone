@@ -76,6 +76,7 @@ export function createPostClock(current, onBoundary) {
     }
     // 即使重新讀取暫時失敗，已取得的貼文仍要按時撤下。
     function schedule(at) {
+      // 到達排程邊界時再向服務端取得可見內容，不能事先把尚未公開的貼文放在學生端等待顯示。
       if (!at) return;
       const check = () => {
         if (current() !== board) return;

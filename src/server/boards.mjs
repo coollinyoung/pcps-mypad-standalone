@@ -156,6 +156,7 @@ export class BoardService {
   }
   /** API 白名單由明確分派構成，不允許用請求字串任意執行共用模組函式。 */
   call(id, name, args, identity, origin) {
+    // 保持讀取、權限判斷、套用異動和保存都在同一交易中，讓第二位共貼者讀到第一位已提交的內容。
     return this.store.transaction(() =>
       this.dispatch(id, name, args, identity, origin),
     );
@@ -185,7 +186,9 @@ export class BoardService {
     return C.accountProfile(this.displayIdentity(identity));
   }
   dispatch(id, name, args, identity, origin) {
+    // 先處理跨看板操作，再按指定看板核對資格。新增分支時要確認會走過適用的成員及角色檢查。
     if (!identity) fail("LOGIN_REQUIRED", "請先使用新北市教育帳號登入。");
+    // 顯示名稱屬於這台主機上的帳號。改動 displayRevision 可令其他看板在內容未變時也刷新作者名稱。
     if (name === "setDisplayName") {
       const displayName = C.normalizeDisplayName(args[0]);
       const key = "displayName:" + hash(identity.sub);
@@ -427,6 +430,7 @@ export class BoardService {
       return C.studentPeerReviewState(b, identity);
     if (name === "getStudentGroups") return C.groupRoster(b, identity);
     if (name === "getLotteryState") return C.getLotteryState(b, identity);
+    // 同一白板有兩個讀取入口。教師切換唯讀預覽時，不可用教師本人的管理權限組裝結果。
     if (name === "getStickyBoard" || name === "getStudentStickyBoard")
       return C.publicStickyBoard(
         b,
@@ -630,6 +634,7 @@ export class BoardService {
         result: r.result || null,
       };
     }
+    // 共用規則在最新看板上套用單筆指令。相同請求重送可回傳現況，無須重寫整份資料。
     if (name === "saveStickyNote") {
       const r = C.mutateStickyNote(b, identity, input, now());
       if (r.changed) save();
@@ -691,6 +696,7 @@ export class BoardService {
     fail("INVALID_INPUT", "不支援這個操作。");
   }
   createBoard(source, identity, raw, origin, copy) {
+    // 空白看板和複製看板都會建立新識別。斷線後重試的同一筆建立操作不能產生第二間教室。
     if (copy && raw?.sourceBoardId !== undefined)
       source = this.entry(raw.sourceBoardId, true);
     if (copy) C.requireTeacher(source.data, identity);
@@ -740,6 +746,7 @@ export class BoardService {
       C.requireInteraction(row.data, source === "drive" ? "drive" : "uploads");
   }
   reserveAsset(row, identity, input, source, fingerprint) {
+    // 上傳前先確認看板、對象及容量。附件尚未完整保存時，不能當成可發布的既有檔案。
     const b = row.data,
       meta = C.fileMetadata(input);
     this.checkUpload(row, identity, source);
@@ -808,6 +815,7 @@ export class BoardService {
     return this.progress(asset);
   }
   uploadChunk(row, identity, input) {
+    // 進度以主機已確認的位元組為準。最後一段送達與索引提交可能分開失敗，復原邏輯在 Store.appendFile。
     const a = (row.data.assets || []).find((a) => a.id === input?.id);
     if (!a || a.ownerSub !== identity.sub)
       fail("FORBIDDEN", "無法寫入這份附件");
@@ -839,6 +847,7 @@ export class BoardService {
     return this.progress(a);
   }
   readAsset(row, identity, name, args) {
+    // 檔案 ID 只能定位檔案，不能證明請求者有權閱讀。先確認引用它的內容對目前身分可見。
     const b = row.data;
     C.requireMember(b, identity);
     let asset, offset;
@@ -904,6 +913,7 @@ export class BoardService {
     };
   }
   beginImport(source, identity, input, origin) {
+    // 先建立匯入中的看板。附件逐項完成前，不應讓其他人從「我的看板」看見半套教材。
     C.requireTeacher(source.data, identity);
     const manifest = C.validateCourse(input?.manifest),
       op = C.boardCopyInput({ ...input, baseVersion: 1 });
@@ -992,6 +1002,7 @@ export class BoardService {
     return this.progress(a);
   }
   finishImport(source, identity, id, origin) {
+    // 這裡是匯入結果對外可用的分界。新增教材欄位時要同時檢查清單驗證與收尾條件。
     const row = this.importEntry(source, identity, id);
     if (row.data.assets.some((a) => a.status !== "ready"))
       fail("COURSE_INCOMPLETE", "附件尚未全部保存");

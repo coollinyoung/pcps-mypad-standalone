@@ -178,6 +178,7 @@ $("backup").onclick = () =>
     );
   });
 async function storageRun(button, fn) {
+  // 匯入、還原與備份共用資料目錄，同步鎖住本機和 Drive 入口。取消檔案選擇也會走 finally 恢復操作。
   drivePanel?.storageBusy(true);
   for (const id of ["backup", "restore", "restoreFolder"])
     $(id).disabled = true;

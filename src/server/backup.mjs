@@ -14,6 +14,7 @@ function ordinary(file, directory = false) {
   return stat;
 }
 export function validateBackup(directory) {
+  // 先檢查檔案型態與清單，再以唯讀方式核對資料庫和附件。單靠 ZIP 解壓成功無法證明資料可還原。
   ordinary(directory, true);
   for (const name of readdirSync(directory)) {
     if (!["mypad.sqlite", "backup.json", "files"].includes(name))

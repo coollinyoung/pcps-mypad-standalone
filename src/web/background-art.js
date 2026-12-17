@@ -3,6 +3,7 @@
  * 構圖集中在右側與下緣，左上留給看板標題。
  */
 function scene(id, name, sky, ground, shapes, dark = false) {
+  // 圖庫預覽和看板背景共用插畫資料。改動構圖時同時檢查窄縮圖以及寬螢幕裁切。
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
     <defs><linearGradient id="sky" x2="0" y2="1">
       <stop stop-color="${sky}"/><stop offset="1" stop-color="${ground}"/>

@@ -12,6 +12,7 @@ import { zipSync } from "fflate";
 const root = path.resolve(import.meta.dirname, ".."),
   dist = path.join(root, "dist");
 await mkdir(dist, { recursive: true });
+// PDF 解析執行緒、字元對照表與字型要來自同一套 pdfjs-dist。瀏覽器會從建置檔解出它們，校內網路無須另外下載。
 const pdf = {
   "worker.mjs": new Uint8Array(
     await readFile(
@@ -56,6 +57,7 @@ const css = (
   )
 ).join("\n");
 let html = await readFile(path.join(root, "src/web/Index.html"), "utf8");
+// 把程式內嵌到 HTML 時需處理結束標籤，避免字串裡的內容提前關閉腳本。使用函式回傳內容也能原樣保留取代字串中的特殊符號。
 html = html
   .replace("/*MYPAD_STYLES*/", css)
   .replace("/*MYPAD_CLIENT*/", () =>

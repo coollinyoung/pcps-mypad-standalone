@@ -23,6 +23,7 @@ export function checkKeys(obj, allowed) {
     aiError('資料含有不支援的欄位，請依範例調整。');
 }
 export function parseAiText(raw) {
+  // 只解析可辨識的資料格式，不能把模型回傳文字當成 JavaScript 執行。解析後仍須檢查欄位及長度。
   if (typeof raw !== 'string' || raw.length > 64000) aiError('請提供 64,000 字以內的 JSON。');
   let data;
   try {
@@ -139,6 +140,7 @@ export function aiPosts(items, sections, fallback) {
 }
 // 新欄位以名稱連結貼文。正整數僅供驗證時區分新欄，資料庫識別碼由 addSection 產生。
 export function aiBatch(input, existing, fallback) {
+  // 舊格式的貼文陣列與同時建立欄位的新格式共用驗證。新增欄位名稱要和既有目標一起核對。
   const batch = Array.isArray(input) ? { posts: input } : input;
   checkKeys(batch, ['sections', 'posts']);
   const { sections = [], posts = [] } = batch;
@@ -172,6 +174,7 @@ export function aiBatch(input, existing, fallback) {
 }
 
 export function buildAiPrompt(topic, count, sectionCount = 0) {
+  // 提示詞用來引導模型產生可匯入的結構。若改變欄位名稱，需一起檢查 aiBatch 和預覽畫面。
   if (
     typeof topic !== 'string' ||
     !topic.trim() ||

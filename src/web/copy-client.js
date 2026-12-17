@@ -62,6 +62,7 @@ export function setupCopying({ context, api, id, apply, refresh, tell, handle, s
     sync();
   }
   async function commit() {
+    // 複製操作使用來源與目標兩組識別碼。若目標欄位在確認期間發生變動，仍須以最新權限為準。
     if (busy || !pending) return;
     const { token, identity: person } = context(),
       input = pending,

@@ -145,6 +145,7 @@ export function setupLogin({
    * finish — 使用短期交接碼與瀏覽器 Cookie（舊入口為 verifier）交換 MyPad session，清除待登入資料後載入看板。不能只因回到頁面就假設已登入。
    */
   async function finish(code) {
+    // 回跳後要找回這一次登入的分頁資料。重整或已取消的流程不能覆蓋另一個帳號的新工作階段。
     if (phase === "finishing") return;
     const request = ++generation;
     cancel();

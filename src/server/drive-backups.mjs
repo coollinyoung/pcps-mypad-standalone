@@ -9,6 +9,7 @@ export const backupFields =
   "id,name,mimeType,size,createdTime,ownedByMe,trashed,capabilities(canDownload),appProperties,sha256Checksum,md5Checksum";
 
 export function backupDatePrefix(date = new Date()) {
+  // 檔名以臺灣日期分日。不能直接截 UTC 日期，否則臺灣凌晨會延用前一天的序號。
   const day = new Intl.DateTimeFormat("sv-SE", {
     timeZone: "Asia/Taipei",
     year: "numeric",
@@ -61,6 +62,7 @@ export async function downloadBackup({
   report,
   signal,
 }) {
+  // 先下載到暫存位置並檢查長度及校驗，通過後仍須交給備份模組核對內容與擁有者。
   ensureSpace(stage, file.size);
   const response = await request("files/" + file.fileId + "?alt=media", {
     signal: AbortSignal.any([signal, AbortSignal.timeout(30 * 60 * 1000)]),

@@ -28,6 +28,7 @@ export class LoginDiagnostics {
     return (Array.isArray(saved) ? saved : []).slice(-limit)
       .map((event) => clean(event, now)).filter(Boolean);
   }
+  // 診斷報告可能由老師複製給維護人員。新增欄位時只留下步驟與判斷結果，避免記錄登入內容。
   record(stage, details = {}) {
     try {
       const now = Date.now(), event = clean({ ...details, stage, at: now }, now);

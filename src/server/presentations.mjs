@@ -148,6 +148,7 @@ export class Presentations {
       return { stopped: true };
     }
   }
+  // 先按教師資格整理可用內容及附件，再交給畫面製作簡報。輸出下載資料時須另檢查公開範圍。
   prepare(token, boardId, options = {}, origin) {
     this.prune();
     const { row, identity } = this.owner(token, boardId),
@@ -321,6 +322,7 @@ export class Presentations {
     return { offset: entry.size, done: entry.done };
   }
   publicJob(id) {
+    // 學員從 QR 碼進入，只需要可下載的教材資訊。教師用的工作資料不得整筆回傳。
     this.dir(id);
     const job = this.store.record(KIND, id);
     if (!job || job.status !== "ready" || job.expiresAt <= Date.now())
@@ -350,6 +352,7 @@ export class Presentations {
     fs.rmSync(dir, { recursive: true, force: true });
   }
   prune() {
+    // 教材可能仍在產生或供學員下載。清理時依工作期限判斷，且避免刪除看板原始附件。
     for (const job of this.rows())
       if (
         (job.status === "preparing" &&

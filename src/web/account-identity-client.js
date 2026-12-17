@@ -56,6 +56,7 @@ export function setupDisplayName({ document, context, api, apply, handle }) {
     problem('');
   }
   async function submit(value) {
+    // 自訂名稱只影響畫面。完成非同步儲存後要確認仍是原帳號，登入與分組繼續使用穩定識別碼。
     const current = owner;
     const active = () => current && owner === current && current.token === context().token &&
       current.sub === context().identity?.sub;

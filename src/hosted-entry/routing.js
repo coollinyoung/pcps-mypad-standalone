@@ -2,7 +2,7 @@
  * 【繁體中文註解版】根據部署網址推導 app 與 OAuth 入口
  * 預設使用共用 HTTPS 靜態入口，亦可換成教師自行代管的入口；部署 ID 是公開路由資訊，不是密鑰。
  * Google 用戶端的重新導向 URI 必須精確對應產生的 callback，包含需要的 deployment 查詢參數。
- * 閱讀索引：README.md、docs/READING-GUIDE.md；本版保留 v0.2.66 的應用程式行為。
+ * 共用規則與本機服務的分工見 docs/ARCHITECTURE.md。
  */
 // Public routing information only. Never accept arbitrary callback destinations.
 export const DEFAULT_ENTRY_BASE = 'https://coollinyoung.github.io/Google-padlet/mypad-entry/v1/';
@@ -66,6 +66,7 @@ export function configuredEntry(app, callback, deployment) {
  * resolveEntry：解析入口參數與預設設定，避免分享網址誤用其他教師部署。
  */
 export function resolveEntry(location) {
+  // 入口僅接收一個部署識別碼，由程式組成固定的 Apps Script 網址，避免解析歧義或被導向任意網站。
   const u = new URL(location),
     ids = u.searchParams.getAll('deployment');
   if (ids.length !== 1 || !/^[A-Za-z0-9_-]{1,200}$/.test(ids[0]))

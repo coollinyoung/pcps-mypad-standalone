@@ -49,6 +49,7 @@ export function createBoardPolling({
     const result = Promise.resolve().then(run);
     flight = result;
     const finish = () => {
+      // 輪詢等待前一個請求收尾。若改為固定間隔重複發送，慢速網路下會累積過期請求。
       flight = null;
       if (queued) {
         const next = queued;

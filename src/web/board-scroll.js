@@ -10,6 +10,7 @@ export function setupBoardScroll({ board, dock, track, spacer, previous, next })
   const maximum = () => Math.max(0, board.scrollWidth - board.clientWidth);
   let programmaticTrackPosition = null;
   function followBoard() {
+    // 水平捲動的目標可能隨版面切換而替換，重新綁定時須避免舊容器再控制左右按鈕。
     if (Math.abs(track.scrollLeft - board.scrollLeft) > 0.5) {
       track.scrollLeft = board.scrollLeft;
       programmaticTrackPosition = track.scrollLeft;

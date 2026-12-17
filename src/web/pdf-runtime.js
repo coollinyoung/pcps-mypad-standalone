@@ -33,6 +33,7 @@ class BundledBinaryDataFactory {
  * loadPrivatePdf：把已授權取得的 PDF 位元組交給閱讀器，管理載入與釋放。
  */
 export function loadPrivatePdf(bytes) {
+  // PDF 附件和解析資源分開載入。更新 PDF.js 時要連同建置腳本內的 worker、字型及字元對照表一起測試。
   bundledResources();
   // Only render document data. Do not execute document JavaScript or load remote URLs.
   return getDocument({

@@ -42,6 +42,7 @@ export function boardCopyInput(input) {
  * cloneTeachingBoard — 建立副本的教學資料骨架，重新編號並清除班級互動紀錄；這一步還沒有複製 Drive 二進位檔，storage.gs 驗證實體副本後才能發布。
  */
 export function cloneTeachingBoard(source, identity, raw, now) {
+  // 複製後須重新建立物件之間的引用。增加新資源類型時同時檢查欄位、貼文、附件及便利貼的識別碼。
   checkBoard(source);
   requireTeacher(source, identity);
   const input = boardCopyInput(raw);
@@ -200,6 +201,7 @@ export function cloneTeachingBoard(source, identity, raw, now) {
  * createBlankTeachingBoard — 沿用資料擁有者建立全新結構，再清空說明並留下單一新欄位。若由協同教師建立，僅將這位建立者帶入新板教師名單。
  */
 export function createBlankTeachingBoard(source, identity, raw, now) {
+  // 空白看板與複製看板的資料來源不同。新增預設值時，請檢查是否會意外帶入來源班級的學生或作品。
   requireTeacher(source, identity);
   const input = boardCopyInput({ ...raw, baseVersion: 1 });
   const next = createBoard(

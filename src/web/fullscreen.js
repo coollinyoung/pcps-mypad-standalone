@@ -12,6 +12,7 @@ export function setupFullscreen({ doc = document, tell }) {
   let busy = false;
   const current = () => doc.fullscreenElement || doc.webkitFullscreenElement;
   function sync() {
+    // 使用者可以從系統按鍵離開全螢幕。按鈕狀態應跟隨實際畫面，不能只在按鈕點擊時切換。
     const active = current() === root;
     label.textContent = active ? '縮回正常' : '全螢幕';
     button.setAttribute('aria-pressed', String(active));
