@@ -31,6 +31,7 @@ function setupDesktopDrive($, desktop, setupOwner, clearMessage) {
   function controls() {
     const locked = working || localBusy || state?.busy;
     const disabled = locked || waiting(state) || !state?.available;
+    $("driveSetup").disabled = !!locked;
     $("driveCancel").disabled = working;
     $("driveAuthorize").disabled = $("driveFolder").disabled = disabled;
     $("driveImport").disabled =
@@ -48,27 +49,36 @@ function setupDesktopDrive($, desktop, setupOwner, clearMessage) {
     const changed = old?.email !== next.email;
     if (changed || !connected) closeList();
     if (changed || old?.failed) say("");
-    $("driveSetup").hidden = !next.setup;
-    $("driveSetup").textContent =
-      next.setup === "migration" ? "前往舊帳號轉換" : "新北教師登入 ↗";
-    $("driveBadge").textContent = pending
-      ? "等待 Google 回應"
-      : connected
-        ? "已連接"
-        : "尚未授權";
-    $("driveBadge").classList.toggle("connected", connected && !pending);
-    $("driveAccount").textContent = next.setup
-      ? "請先完成新北教師登入或舊帳號轉換，再為這個教學空間授權。"
-      : !next.available
-        ? "此安裝包尚未啟用 Google Drive，請聯絡維護者。"
-        : connected
-          ? [next.ownerName, next.email].filter(Boolean).join(" · ")
-          : "請使用要存放完整教材備份的 Google 帳號授權。";
+    // 只顯示當下可執行的步驟。完成登入或轉換後，輪詢會自動換成授權按鈕。
+    const setup = $("driveSetup"), badge = $("driveBadge"), account = $("driveAccount");
+    setup.hidden = !next.setup && !next.failed;
+    badge.classList.toggle("connected", connected && !pending && !!next.available);
+    if (next.failed) {
+      badge.textContent = "讀取失敗";
+      account.textContent = "正在重新取得 Google Drive 連接狀態。";
+      setup.textContent = "重新讀取";
+    } else if (next.setup === "migration") {
+      badge.textContent = "待轉換舊帳號";
+      account.textContent = "請先核對原授課教師並完成新北帳號轉換，再回來授權 Google Drive。原看板與作品會保留。";
+      setup.textContent = "前往舊帳號轉換";
+    } else if (next.setup === "login") {
+      badge.textContent = "待教師登入";
+      account.textContent = "請先用新北市教育帳號建立教學空間，登入完成後即可授權 Google Drive。";
+      setup.textContent = "新北教師登入 ↗";
+    } else if (!next.available) {
+      badge.textContent = "未啟用";
+      account.textContent = "此安裝包尚未啟用 Google Drive，請聯絡維護者。";
+    } else {
+      badge.textContent = pending ? "等待 Google 回應" : connected ? "已連接" : "尚未授權";
+      account.textContent = connected
+        ? [next.ownerName, next.email].filter(Boolean).join(" · ")
+        : "請使用要存放完整教材備份的 Google 帳號授權。";
+    }
     $("driveAuthorize").textContent = connected
       ? "重新授權 Google Drive ↗"
       : "授權 Google Drive ↗";
     $("driveAuthorize").className = connected ? "secondary" : "primary";
-    $("driveAuthorize").hidden = pending;
+    $("driveAuthorize").hidden = pending || !next.available;
     $("driveCancel").hidden = !pending;
     $("driveImport").hidden = $("driveExport").hidden = !connected;
     $("driveFolder").hidden = !next.backup?.hasFolder;
@@ -117,8 +127,6 @@ function setupDesktopDrive($, desktop, setupOwner, clearMessage) {
     } catch (e) {
       if (id === sequence) {
         render({ available: false, failed: true });
-        $("driveBadge").textContent = "讀取失敗";
-        $("driveAccount").textContent = "正在重新取得 Google Drive 連接狀態。";
         say(errorText(e), true);
       }
     } finally {
@@ -206,7 +214,7 @@ function setupDesktopDrive($, desktop, setupOwner, clearMessage) {
       if (id === listRun) label.textContent = errorText(e);
     }
   }
-  $("driveSetup").onclick = setupOwner;
+  $("driveSetup").onclick = () => state?.failed ? refresh() : action(setupOwner);
   $("driveAuthorize").onclick = () =>
     action((email) => desktop.driveAuthorize(email));
   $("driveCancel").onclick = () => action(() => desktop.driveCancel());

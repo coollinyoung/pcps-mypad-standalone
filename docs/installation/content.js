@@ -1,8 +1,8 @@
 /* 純本機的教學內容；不讀取帳號、金鑰或看板資料。兩套樣式共用此檔。 */
 const RELEASE =
-  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.30";
+  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.31";
 const DOWNLOAD =
-  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.30/";
+  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.31/";
 const GUIDE = "https://coollinyoung.github.io/pcps-mypad-standalone/installation/";
 
 const external = (href, text, cls = "") =>
@@ -28,7 +28,7 @@ const SLIDES = [
     "讓每個想法，<br><em>在課堂相遇。</em>",
     "",
     split(
-      `<p class="eyebrow">PCPS MyPad / Windows 11</p><h1>讓每個想法，<br><em>在課堂相遇。</em></h1><p class="intro">從安裝到第一堂共學課。<br>板橋國小專用，新北教育帳號登入。</p>${qr}<span class="edition">v1.0.30 正式版　／　2026.12.14</span>`,
+      `<p class="eyebrow">PCPS MyPad / Windows 11</p><h1>讓每個想法，<br><em>在課堂相遇。</em></h1><p class="intro">從安裝到第一堂共學課。<br>板橋國小專用，新北教育帳號登入。</p>${qr}<span class="edition">v1.0.31 正式版　／　2026.12.14</span>`,
       `<div class="cover-art" aria-label="共學牆版型示意"><p class="label">MY TEACHING SPACE</p><div class="mini-title">今天，我們一起探索。</div><div class="mini-board"><div class="mini-column">觀察與提問<div class="mini-post">一個問題，<br>打開新的世界。<small>留下你的第一個想法</small></div></div><div class="mini-column">我們的發現<div class="mini-post">讓不同觀點<br>彼此連結。<small>傾聽・回應・一起學習</small></div></div></div><div class="stamp">Windows 電腦安裝<br>學生用瀏覽器加入</div></div>`,
     ),
     { cover: true },
@@ -57,18 +57,18 @@ const SLIDES = [
   section(
     "安裝",
     "01　下載同一版本的安裝程式",
-    "v1.0.30 正式版；更新保留課程與設定",
+    "v1.0.31 正式版；更新保留課程與設定",
     split(
       steps([
         ["開啟 Release", "下載 Windows x64 EXE 與 SHA256SUMS.txt。"],
         [
           "核對版本與校驗碼",
-          "檔名含 1.0.30；資訊組可協助核對 SHA-256。",
+          "檔名含 1.0.31；資訊組可協助核對 SHA-256。",
         ],
         ["執行安裝", "一般安裝保留資料；更新前自動備份，不要先解除安裝。"],
       ]),
       '<div class="diagram"><p class="label">官方下載</p><h3>先安裝，再開啟教學空間</h3><div class="actions">' +
-        external(DOWNLOAD + "MyPad-PCPS-Setup-1.0.30-x64.exe", "下載 Windows 安裝程式", "button") + '<button type="button" data-ws-open class="button secondary">程式下載碼</button>' + external(RELEASE, "校驗清單 ↗", "button secondary") +
+        external(DOWNLOAD + "MyPad-PCPS-Setup-1.0.31-x64.exe", "下載 Windows 安裝程式", "button") + '<button type="button" data-ws-open class="button secondary">程式下載碼</button>' + external(RELEASE, "校驗清單 ↗", "button secondary") +
         "</div></div>",
     ),
   ),
@@ -93,7 +93,7 @@ const SLIDES = [
     "首次做一次；重新啟動與一般更新沿用原憑證",
     split(
       steps([
-        ["開啟桌面「HTTPS 連線」", "確認版本為 v1.0.30，查看公開憑證指紋。"],
+        ["開啟桌面「HTTPS 連線」", "確認版本為 v1.0.31，查看公開憑證指紋。"],
         ["本人確認信任", "按「信任此電腦的 HTTPS 憑證」，核對 Windows 提示後確認。"],
         ["開啟看板", "顯示已信任後，使用 HTTPS 網址，確認瀏覽器沒有憑證警告。"],
       ]),
@@ -328,7 +328,7 @@ const SLIDES = [
       ["原教師開啟「協同教師」", "從已加入課程、官方驗證為教師的名單選取。"],
       [
         "核對後授予管理權",
-        "核對帳號後再授權，請對方重新整理。",
+        "核對「目前看板」和帳號，再按確認。",
       ],
       ["刪除學生貼文、留言與回覆", "按貼文上方的垃圾桶或姓名旁的刪除按鈕。先核對內容再確認。"],
     ]),
@@ -423,11 +423,11 @@ const SLIDES = [
   section(
     "教師 Google Drive",
     "在桌面授權 Google Drive",
-    "先用新北教師帳號建立教學空間，再選擇存放備份的 Google 帳號。",
+    "首次選「新北教師登入」，舊教室選「前往舊帳號轉換」核對原授課教師。",
     split(
       steps([
-        ["開啟「資料與備份」", "在 Windows 管理視窗按「授權 Google Drive」。"],
-        ["到 Google 頁面確認", "選擇帳號並允許。選錯時可回到 MyPad 取消後重試。"],
+        ["開啟「資料與備份」", "登入或轉換完成後按「授權 Google Drive」。"],
+        ["到 Google 頁面確認", "選擇備份帳號並允許。選錯可取消，讀取失敗可按「重新讀取」。"],
         ["回到桌面核對信箱", "顯示「已連接」即可備份。換帳號請按「重新授權 Google Drive」。"],
       ]) + note("要在貼文加入教材，按「Drive 教材」選檔，再按「加入這篇貼文」。"),
       shot("drive-authorize.png", "桌面管理視窗的授權入口"),
@@ -479,7 +479,7 @@ const SLIDES = [
     steps([
       ["邀請另一位教師", "將課程網址及六位班級代碼交給對方。"],
       ["對方登入並加入", "先取得參與資格；尚未成為協同教師。"],
-      ["主功能表 → 班級與資料 → 協同教師", "核對名單中的教師姓名與帳號，授予協同權限。"],
+      ["主功能表 → 班級與資料 → 協同教師", "在名單及確認視窗核對「目前看板」、姓名與帳號。"],
       ["重新整理，開始共同教學", "授權後可管理及投稿；撤回協同權限後，原有貼文仍保留。"],
     ]),
   ),
@@ -736,12 +736,12 @@ const SLIDES = [
     split(
       '<div class="actions">' +
         external(
-          DOWNLOAD + "MyPad-PCPS-Setup-1.0.30-x64.exe",
+          DOWNLOAD + "MyPad-PCPS-Setup-1.0.31-x64.exe",
           "Windows 安裝程式 ↓",
           "button",
         ) +
         external(
-          DOWNLOAD + "MyPad-PCPS-Guide-1.0.30.docs.3.zip",
+          DOWNLOAD + "MyPad-PCPS-Guide-1.0.31.docs.1.zip",
           "完整離線指南 ↓",
           "button secondary",
         ) +

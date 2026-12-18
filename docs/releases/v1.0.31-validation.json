@@ -1,0 +1,26 @@
+{
+  "release": "v1.0.31",
+  "edition": "板橋國小版",
+  "date": "2026-12-18",
+  "documentationRevision": 1,
+  "tests": {
+    "windows": 286
+  },
+  "passed": 286,
+  "failed": 0,
+  "drive": {
+    "v": "1.0.31",
+    "enabled": true,
+    "googleAuthorized": true,
+    "buttonsReady": true,
+    "driveListRead": true,
+    "unchanged": true
+  },
+  "installer": {
+    "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.31/MyPad-PCPS-Setup-1.0.31-x64.exe",
+    "sha256": "94b7e0c57aa09e39a0502d119864877b4b9079843750ec4da3459d1c1a8d5fc0"
+  },
+  "preserveOriginal": true,
+  "productionClassroomTest": false,
+  "studentCrossDevice": false
+}

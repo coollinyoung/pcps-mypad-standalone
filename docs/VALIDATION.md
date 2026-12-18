@@ -1,3 +1,11 @@
+# MyPad 板橋國小版 v1.0.31 · 文件修訂 1
+
+286 項自動測試通過。隔離教室以成人帳號完成 Google Drive 授權並讀取備份清單，確認匯入、匯出入口及原擁有者與看板名稱。未還原或覆寫正式課程。 本次未安排真人學生跨裝置測試。
+
+[公開下載和線上更新驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.31-docs-r1-publication.json)
+
+## 歷次驗收紀錄
+
 # 板橋國小 MyPad 驗收紀錄 · 板橋國小 MyPad v1.0.30 · 文件修訂 3
 
 ## 便利貼多人共貼與分組權限

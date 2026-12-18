@@ -2,7 +2,7 @@
 const $ = (id) => document.getElementById(id);
 let state;
 const drivePanel = window.desktop.driveStatus
-  ? setupDesktopDrive($, window.desktop, () => $("openBoard").click(), () => tell(""))
+  ? setupDesktopDrive($, window.desktop, openTeachingSpace, () => tell(""))
   : null;
 let updateSequence = -1, updateActionPending = false;
 function tell(message, error = false) {
@@ -118,16 +118,20 @@ document.querySelectorAll("[data-panel]").forEach(
       reload().catch((e) => tell(e.message, true));
     }),
 );
-$("openBoard").onclick = () =>
-  run($("openBoard"), async () => {
-    if (state.migrationCandidates.some((x) => x.owner)) {
-      selectPanel("migration");
-      return;
-    }
-    const result = await window.desktop.setupNtpc();
-    if (result?.canceled) { selectPanel('https'); tell('請先完成 HTTPS 信任，再開始登入。'); return; }
-    tell("已開啟瀏覽器，請完成新北本人驗證。");
-  });
+async function openTeachingSpace() {
+  // 教學空間與 Drive 共用入口。重新核對擁有者，避免沿用上次選取的課程成員。
+  await reload();
+  const owner = state.migrationCandidates.find((account) => account.owner);
+  if (owner) {
+    $("migrationAccount").value = owner.sub;
+    selectPanel("migration");
+    return;
+  }
+  const result = await window.desktop.setupNtpc();
+  if (result?.canceled) { selectPanel('https'); tell('請先完成 HTTPS 信任，再開始登入。'); return; }
+  tell("已開啟瀏覽器，請完成新北本人驗證。");
+}
+$("openBoard").onclick = () => run($("openBoard"), openTeachingSpace);
 $("openMigration").onclick = () =>
   run($("openMigration"), () =>
     window.desktop.openMigration($("migrationAccount").value),

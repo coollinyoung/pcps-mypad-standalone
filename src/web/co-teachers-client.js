@@ -24,9 +24,15 @@ export function setupCoTeachers({ api, context, id, store, apply, handle }) {
     !context().board?.deleted &&
     !document.body.dataset.embed;
   const key = () => "mypad:co-teacher:" + context().identity?.sub;
+  // 名單與確認視窗都沿用看板上的標題。看板識別碼只用於資料操作。
+  function showBoardName(board) {
+    const name = board ? "目前看板　" + (board.title?.trim() || "未命名看板") : "";
+    $("coTeacherBoard").textContent = $("coTeacherConfirmBoard").textContent = name;
+  }
   // 切換帳號時只讀取該帳號尚未確認的操作；角色或檢視模式不允許時立即關閉管理視窗。
   function sync() {
     $("coTeachersButton").hidden = !allowed();
+    showBoardName(allowed() ? context().board : null);
     if (sub !== context().identity?.sub) {
       sub = context().identity?.sub;
       try {
@@ -272,6 +278,7 @@ export function setupCoTeachers({ api, context, id, store, apply, handle }) {
       $("coTeacherLink").value = "";
       $("coTeacherStatus").textContent = "";
       $("coTeacherConfirmText").textContent = "";
+      showBoardName(null);
       $("coTeachersButton").hidden = true;
     },
   };
