@@ -63,6 +63,8 @@ class OnlineUpdate {
     if (this.busy) throw Error('更新檢查或下載正在進行。');
     this.busy = true;
     try { return await fn(); } catch (e) {
+      // 連線失敗可能帶出原始下載網址。狀態推播與 IPC 錯誤都只回傳操作建議。
+      if (/https?:\/\/|github|coollinyoung\//i.test(e.message)) e = Error('更新連線失敗，請檢查網路後重試。');
       this.setStatus({ phase: 'error', message: e.message, canRetry: Boolean(this.info && this.envelope) });
       throw e;
     } finally { this.busy = false; }

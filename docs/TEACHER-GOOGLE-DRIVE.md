@@ -1,6 +1,14 @@
 # 教師 Google Drive 教材與 ZIP 備份
 
-[完整離線部署包（含 Windows 安裝程式）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.33/MyPad-PCPS-Offline-v1.0.33.zip) · [獨立 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.33/MyPad-PCPS-Offline-v1.0.33.zip.sha256) · [協同教師與 Google 授權說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/CO-TEACHING-DRIVE.md)
+[完整離線部署包（含 Windows 安裝程式）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.34/MyPad-PCPS-Offline-v1.0.34.zip) · [獨立 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.34/MyPad-PCPS-Offline-v1.0.34.zip.sha256) · [協同教師與 Google 授權說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/CO-TEACHING-DRIVE.md)
+
+## 軟體更新與版本資訊
+
+開啟「軟體更新」查看目前版本並檢查新版。下載完成後，請等下課再確認安裝。
+
+在「我的看板」或看板的「功能與設定」選擇「軟體更新」，管理教師可從授課電腦開啟桌面更新頁。
+
+更新時會核對檔案完整性。連線失敗請稍後重試，原有課程和附件保留。
 
 ## iPad 掃碼直達指定看板
 

@@ -14,7 +14,6 @@ export class SoftwareUpdates {
       version: this.metadata.version,
       label: this.metadata.releaseLabel || 'v' + this.metadata.version,
       product: this.metadata.productName,
-      releaseUrl: 'https://github.com/coollinyoung/' + this.metadata.name + '/releases/latest',
       canOpen: owner && local && desktop,
       message: !owner ? '請由這台授課電腦的管理教師執行更新。'
         : !local ? '請回到安裝 MyPad 的授課電腦，開啟看板的「軟體更新」。'

@@ -15,13 +15,12 @@ export function setupSoftwareUpdates({ api, context }) {
     $('softwareUpdateOpen').disabled = true;
   }
   async function open() {
-    // 每次開啟都先停用舊的更新入口。等主機回報目前身分能否操作，再更新按鈕和這個版本的下載連結。
+    // 每次開啟都先停用舊的更新入口。等主機回報目前身分能否操作，再更新按鈕狀態。
     if (!permitted()) return;
     const epoch = ++generation, token = context().token;
     snapshot = null; $('softwareUpdateOpen').disabled = true;
     $('softwareUpdateVersion').textContent = '';
     $('softwareUpdateStatus').textContent = '正在確認版本與更新權限…';
-    $('softwareUpdateDownload').hidden = true;
     $('functionDrawer').close(); dialog.showModal();
     try {
       const result = await api('getSoftwareUpdateInfo', token);
@@ -30,8 +29,6 @@ export function setupSoftwareUpdates({ api, context }) {
       $('softwareUpdateVersion').textContent = result.product + ' · ' + result.label;
       $('softwareUpdateStatus').textContent = result.message;
       $('softwareUpdateOpen').disabled = !result.canOpen;
-      $('softwareUpdateDownload').href = result.releaseUrl;
-      $('softwareUpdateDownload').hidden = false;
     } catch (error) {
       if (epoch === generation) $('softwareUpdateStatus').textContent = error.message || '無法確認更新，請稍後重試。';
     }

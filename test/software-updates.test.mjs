@@ -28,6 +28,7 @@ test('update menu RPC verifies owner, real network source, session and origin wi
     }); req.on('error', reject); req.end(JSON.stringify({ name, args: [token, true], boardId: '' }));
   });
   const status = await rpc('getSoftwareUpdateInfo', tokens[0]);
+  assert.equal('releaseUrl' in status.value, false); assert.doesNotMatch(JSON.stringify(status.value), /github|coollinyoung\//i);
   assert.equal(status.ok, true); assert.equal(status.value.label, pkg.releaseLabel || pkg.version); assert.equal(status.value.canOpen, true);
   assert.equal((await rpc('openSoftwareUpdate', tokens[0])).value.opened, true); assert.equal(opened, 1);
   assert.equal((await rpc('getSoftwareUpdateInfo', tokens[2])).value.canOpen, false);
@@ -57,6 +58,7 @@ test('browser menu hides for students and ignores a response after logout', asyn
   assert.equal(el('homeSoftwareUpdate').hidden, true); assert.equal(el('softwareUpdateButton').hidden, true);
   state.identity = teacher; state.board = { role: 'teacher' }; ui.syncHome(true);
   pending = el('softwareUpdateButton').onclick(); resolve({ canOpen: true, product: 'MyPad', label: '1.04', message: '可檢查更新', releaseUrl: 'https://github.com/' }); await pending;
+  assert.equal(el('softwareUpdateDownload'), null);
   await el('softwareUpdateOpen').onclick(); assert.equal(opened, 1); assert.match(el('softwareUpdateStatus').textContent, /桌面/);
   state.board.studentView = true; ui.sync(); assert.equal(el('softwareUpdateButton').hidden, true); assert.equal(el('softwareUpdateDialog').open, false);
 });
