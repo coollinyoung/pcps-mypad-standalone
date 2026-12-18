@@ -1766,6 +1766,19 @@ summary {
 .column-header h2 {
   overflow-wrap: anywhere;
 }
+/* 標準／寬版是基本寬度。欄名、貼文數和操作鈕放不下時，只加寬該欄。 */
+.board[data-layout="columns"] > .column {
+  min-width: max-content;
+}
+/* 貼文、排程和分組提示跟隨欄寬，不讓長文或圖片決定整欄寬度。 */
+.board[data-layout="columns"] > .column > :not(.column-header),
+.board[data-layout="columns"] .column-header > .group-column-badge {
+  contain: inline-size;
+}
+.board[data-layout="columns"] .column-header > h2 {
+  white-space: nowrap;
+  flex: 1 0 auto;
+}
 .add-column-slot {
   align-self: start;
   flex: 0 0 180px;

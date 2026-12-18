@@ -1,8 +1,8 @@
 /* 純本機的教學內容；不讀取帳號、金鑰或看板資料。兩套樣式共用此檔。 */
 const RELEASE =
-  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.31";
+  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.32";
 const DOWNLOAD =
-  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.31/";
+  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.32/";
 const GUIDE = "https://coollinyoung.github.io/pcps-mypad-standalone/installation/";
 
 const external = (href, text, cls = "") =>
@@ -28,7 +28,7 @@ const SLIDES = [
     "讓每個想法，<br><em>在課堂相遇。</em>",
     "",
     split(
-      `<p class="eyebrow">PCPS MyPad / Windows 11</p><h1>讓每個想法，<br><em>在課堂相遇。</em></h1><p class="intro">從安裝到第一堂共學課。<br>板橋國小專用，新北教育帳號登入。</p>${qr}<span class="edition">v1.0.31 正式版　／　2026.12.14</span>`,
+      `<p class="eyebrow">PCPS MyPad / Windows 11</p><h1>讓每個想法，<br><em>在課堂相遇。</em></h1><p class="intro">從安裝到第一堂共學課。<br>板橋國小專用，新北教育帳號登入。</p>${qr}<span class="edition">v1.0.32 正式版　／　2026.12.14</span>`,
       `<div class="cover-art" aria-label="共學牆版型示意"><p class="label">MY TEACHING SPACE</p><div class="mini-title">今天，我們一起探索。</div><div class="mini-board"><div class="mini-column">觀察與提問<div class="mini-post">一個問題，<br>打開新的世界。<small>留下你的第一個想法</small></div></div><div class="mini-column">我們的發現<div class="mini-post">讓不同觀點<br>彼此連結。<small>傾聽・回應・一起學習</small></div></div></div><div class="stamp">Windows 電腦安裝<br>學生用瀏覽器加入</div></div>`,
     ),
     { cover: true },
@@ -57,18 +57,18 @@ const SLIDES = [
   section(
     "安裝",
     "01　下載同一版本的安裝程式",
-    "v1.0.31 正式版；更新保留課程與設定",
+    "v1.0.32 正式版；更新保留課程與設定",
     split(
       steps([
         ["開啟 Release", "下載 Windows x64 EXE 與 SHA256SUMS.txt。"],
         [
           "核對版本與校驗碼",
-          "檔名含 1.0.31；資訊組可協助核對 SHA-256。",
+          "檔名含 1.0.32；資訊組可協助核對 SHA-256。",
         ],
         ["執行安裝", "一般安裝保留資料；更新前自動備份，不要先解除安裝。"],
       ]),
       '<div class="diagram"><p class="label">官方下載</p><h3>先安裝，再開啟教學空間</h3><div class="actions">' +
-        external(DOWNLOAD + "MyPad-PCPS-Setup-1.0.31-x64.exe", "下載 Windows 安裝程式", "button") + '<button type="button" data-ws-open class="button secondary">程式下載碼</button>' + external(RELEASE, "校驗清單 ↗", "button secondary") +
+        external(DOWNLOAD + "MyPad-PCPS-Setup-1.0.32-x64.exe", "下載 Windows 安裝程式", "button") + '<button type="button" data-ws-open class="button secondary">程式下載碼</button>' + external(RELEASE, "校驗清單 ↗", "button secondary") +
         "</div></div>",
     ),
   ),
@@ -93,7 +93,7 @@ const SLIDES = [
     "首次做一次；重新啟動與一般更新沿用原憑證",
     split(
       steps([
-        ["開啟桌面「HTTPS 連線」", "確認版本為 v1.0.31，查看公開憑證指紋。"],
+        ["開啟桌面「HTTPS 連線」", "確認版本為 v1.0.32，查看公開憑證指紋。"],
         ["本人確認信任", "按「信任此電腦的 HTTPS 憑證」，核對 Windows 提示後確認。"],
         ["開啟看板", "顯示已信任後，使用 HTTPS 網址，確認瀏覽器沒有憑證警告。"],
       ]),
@@ -592,24 +592,24 @@ const SLIDES = [
   ),
   section(
     "看板外觀",
-    "依教材調整欄寬和字型",
-    "在「看板外觀」點選選項，畫面立即套用，系統自動儲存。",
+    "欄寬隨欄名自動調整",
+    "「看板外觀」設定基本寬度。長欄名只加寬自己的欄位。",
     split(
       steps([
         [
-          "想多看幾組作品",
-          "選「標準」，每欄 230 像素，方便同時比較各組的想法。"
+          "先選基本寬度",
+          "短欄名維持「標準」230 或「寬」340 像素。"
         ],
         [
-          "想看清楚圖片",
-          "選「寬」，每欄 340 像素。窄螢幕會配合可用空間調整。"
+          "試改欄名",
+          "按「⋯」選「修改名稱」。把「提問」改成「結構化提示詞」，再改回來。"
         ],
         [
-          "配合教室投影",
-          "切換佈景，試用黑體、明體或楷體。實際字型依裝置而定。"
+          "左右移動",
+          "按底部箭頭逐欄移動。超出畫面的欄位會分段捲動。"
         ]
       ]),
-      "<div style=\"background:#eef4f9;color:#193d50;padding:22px;border-radius:18px;font-size:18px\"><strong style=\"font-size:23px\">貼文寬度</strong><div style=\"padding:16px 0\">標準　230 px</div><div style=\"height:48px;width:67.65%;background:#8abdb6;border-radius:9px\"></div><div style=\"padding:16px 0\">寬　340 px</div><div style=\"height:48px;background:#196b72;border-radius:9px\"></div><div style=\"margin-top:18px\">字型　預設　黑體　明體　楷體</div></div>",
+      "<div style=\"background:#eef4f9;color:#193d50;padding:22px;border-radius:18px;font-size:18px\"><strong style=\"font-size:23px\">貼文寬度</strong><div style=\"padding:16px 0\">標準　230 px</div><div style=\"height:48px;width:67.65%;background:#8abdb6;border-radius:9px\"></div><div style=\"padding:16px 0\">寬　340 px</div><div style=\"height:48px;background:#196b72;border-radius:9px\"></div><div style=\"margin-top:18px\">長欄名保持一行，改短後恢復原寬。</div></div>",
     ),
   ),
   section(
@@ -736,12 +736,12 @@ const SLIDES = [
     split(
       '<div class="actions">' +
         external(
-          DOWNLOAD + "MyPad-PCPS-Setup-1.0.31-x64.exe",
+          DOWNLOAD + "MyPad-PCPS-Setup-1.0.32-x64.exe",
           "Windows 安裝程式 ↓",
           "button",
         ) +
         external(
-          DOWNLOAD + "MyPad-PCPS-Guide-1.0.31.docs.1.zip",
+          DOWNLOAD + "MyPad-PCPS-Guide-1.0.32.docs.1.zip",
           "完整離線指南 ↓",
           "button secondary",
         ) +

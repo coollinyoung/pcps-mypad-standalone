@@ -55,7 +55,24 @@ export function setupBoardScroll({ board, dock, track, spacer, previous, next })
     },
     { passive: true },
   );
-  const step = () => {
+  const step = (direction) => {
+    if (board.dataset.layout === 'columns') {
+      // 依各欄實際位置移動，包含縮放後的欄寬、欄距及窄螢幕留白。
+      const style = getComputedStyle(board);
+      const inset = parseFloat(style.paddingLeft);
+      const start = board.getBoundingClientRect().left + inset;
+      const available = Math.max(1, board.clientWidth - inset - parseFloat(style.paddingRight));
+      let distance = Infinity;
+      for (const column of board.children) {
+        if (!column.matches('.column, .add-column-slot')) continue;
+        const offset = (column.getBoundingClientRect().left - start) * direction;
+        if (offset > 1) distance = Math.min(distance, offset);
+      }
+      // 欄位放得下就跳到下一個欄首，欄距與像素取整不應多佔一次翻頁。
+      // 只有超寬欄位需要分段捲動，避免跳過畫面外的內容。
+      const gap = parseFloat(style.columnGap) || 0;
+      return distance <= available + gap + 1 ? distance : available;
+    }
     // 時間軸的每一欄含多張貼文，左右鍵一次前進一張。
     const entry = board.querySelector('.timeline-entry');
     const item = entry || board.querySelector('.column');
@@ -63,18 +80,20 @@ export function setupBoardScroll({ board, dock, track, spacer, previous, next })
     const gap = entry ? 20 * width / (entry.offsetWidth || width) : 24;
     return Math.min(board.clientWidth, width + gap);
   };
-  previous.onclick = () => {
-    board.scrollLeft -= step();
+  const move = (direction) => {
+    board.scrollLeft += direction * step(direction);
   };
-  next.onclick = () => {
-    board.scrollLeft += step();
-  };
+  previous.onclick = () => move(-1);
+  next.onclick = () => move(1);
   track.addEventListener('keydown', (e) => {
+    if (e.key === 'PageUp' || e.key === 'PageDown') {
+      e.preventDefault();
+      move(e.key === 'PageUp' ? -1 : 1);
+      return;
+    }
     const targets = {
       ArrowLeft: board.scrollLeft - 80,
       ArrowRight: board.scrollLeft + 80,
-      PageUp: board.scrollLeft - step(),
-      PageDown: board.scrollLeft + step(),
       Home: 0,
       End: maximum(),
     };
