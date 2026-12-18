@@ -13,3 +13,9 @@ resources/drive-desktop.json
 resources/update-signing-private.pem
 
 release-ntpc-only/
+
+# 個人工作筆記只保留於本機
+**/AI-[Hh][Aa][Nn][Dd][Oo][Ff][Ff]*
+**/*-prompt.md
+**/AI-私人工作區/
+**/private-notes/
