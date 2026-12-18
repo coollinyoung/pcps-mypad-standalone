@@ -5367,7 +5367,6 @@ body.sticky-viewing {
   #teacherCourseDialog,
   #presentationDialog,
   #teacherDriveDialog,
-  #softwareUpdateDialog,
   #accountLinksDialog {
     margin-right: 2vw;
     margin-left: auto;
@@ -7251,7 +7250,7 @@ body.testing-student .topbar #testStudentButton {
   color: #48340b;
   max-width: 100%;
 }
-body.testing-student :is(#driveTool,#driveMaterialTool,#logoutButton,#accountLinksButton,#softwareUpdateButton,#teacherDriveButton,#shareButton,#demoSwitch) { display: none !important; }
+body.testing-student :is(#driveTool,#driveMaterialTool,#logoutButton,#accountLinksButton,#teacherDriveButton,#shareButton,#demoSwitch) { display: none !important; }
 @media (max-width: 540px) {
   #testStudentList { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   #testStudentList .test-student-row { padding: 10px; font-size: .94rem; }

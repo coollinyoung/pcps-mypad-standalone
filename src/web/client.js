@@ -9,7 +9,6 @@ import { setupPinEditor, setupBoardMap } from './map-client.js';
  */
 import { setupPostTime, appendScheduled, appendTimeBadge, createPostClock } from './post-time-client.js';
 import { pollVersion, postVisibleAt } from './post-time.js';
-import { setupSoftwareUpdates } from "./software-update-client.js";
 import { setupTeacherHome } from "./teacher-home-client.js";
 import { setupTeacherDrive } from "./teacher-drive-client.js";
 import { classCodeText } from "./class-code.js";
@@ -656,7 +655,6 @@ function resetLogin() {
   loginUI.reset();
   accountLinksUI.reset();
   teacherDriveUI.reset();
-  softwareUpdateUI.reset();
   [
     "board",
     "boardTools",
@@ -1079,7 +1077,6 @@ function renderDeletedBoard() {
 function render(force = false) {
   // 重建卡片也會替換原來的 DOM。要跨刷新保留的輸入及焦點，請參考留言模組的 capture 與 restore。
   teacherDriveUI.sync();
-  softwareUpdateUI.sync();
   if (homeUI.active) return;
   syncStudentView();
   const b = state.board;
@@ -2761,7 +2758,6 @@ const homeUI = setupTeacherHome({
   onReady: (teacher) => {
     teacherCourseUI.sync();
     presentationUI.sync();
-    softwareUpdateUI.syncHome(teacher);
     return teacherDriveUI.syncHome(teacher);
   },
   handle,
@@ -2909,7 +2905,6 @@ const menuUI = setupMenu({
   addSection: openSectionDialog,
   newPost: () => openEditor(),
 });
-const softwareUpdateUI = setupSoftwareUpdates({ api, context: () => state });
 const teacherDriveUI = setupTeacherDrive({
   api,
   id,

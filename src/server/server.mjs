@@ -1,7 +1,6 @@
 /** LAN 入口（Windows 預設 HTTPS）。僅接受本機網卡 Host、同源 JSON POST 與明確 RPC；不暴露資料目錄。 */
 import express from "express";
 import { aiEndpoint, generateAi } from "./ai.mjs";
-import { SoftwareUpdates } from "./software-updates.mjs";
 import { maintenanceGate } from './maintenance.mjs';
 import http from "node:http";
 import https from "node:https";
@@ -74,7 +73,6 @@ export async function startServer({
   authOptions = {},
   driveOptions = {},
   tls = null,
-  openUpdates = null,
 }) {
   // 讀取主機設定後組合資料庫、登入、看板與背景工作。新增長時間操作時要讓維護模式知道何時可以關機。
   const store = new Store(directory),
@@ -84,7 +82,6 @@ export async function startServer({
   const presentations = new Presentations(store, boards, auth);
   const presentationDrive = new PresentationDrive(presentations, drive);
   const previews = new LinkPreviews();
-  const softwareUpdates = new SoftwareUpdates({ store, boards, auth, metadata: METADATA, openUpdates });
   const app = express();
   const maintenance = maintenanceGate(app, () => drive.jobs.size || drive.starting.size || drive.imports.size || presentationDrive.busy.size);
   app.disable("x-powered-by");
@@ -263,10 +260,6 @@ export async function startServer({
           args[1],
           name === "stopPresentationDrive",
         );
-      else if (name === "getSoftwareUpdateInfo")
-        value = softwareUpdates.status(args[0], localDrive);
-      else if (name === "openSoftwareUpdate")
-        value = softwareUpdates.open(args[0], localDrive);
       else if (name === "getTeacherDrive")
         value = drive.status(args[0], localDrive);
       else if (name === "beginTeacherDrive")

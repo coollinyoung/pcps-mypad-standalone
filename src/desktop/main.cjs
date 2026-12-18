@@ -22,7 +22,6 @@ let window,
   service,
   pendingLaunch = false;
 let tlsManager, refreshHttps, ensureHttpsTrust, tlsRefreshTimer;
-let openUpdates = () => { throw Error("桌面更新頁尚未就緒，請稍後再試。"); };
 const managementOnly = process.argv.includes("--manage");
 let backupBusy = false;
 function backupJob(input, report) {
@@ -131,7 +130,6 @@ if (!app.requestSingleInstanceLock()) {
           restoreBackup: (input) => restoreBackup(false, input),
         },
         tls,
-        openUpdates: () => openUpdates(),
       });
     } catch (error) {
       dialog.showErrorBox(
@@ -264,15 +262,6 @@ if (!app.requestSingleInstanceLock()) {
         updater.setStatus({ phase: 'idle', message: previous.ok && previous.version === app.getVersion() ? '已完成更新至 ' + (releaseLabel || 'v' + app.getVersion()) + '，原課程與設定已保留。' : '上次更新未完成。原資料已保留，請檢查磁碟空間及是否仍有其他 MyPad，再重新檢查更新。' });
       } catch { /* 損壞結果不影響課程或後續檢查。 */ }
     }
-    openUpdates = () => {
-      if (backupBusy) throw Error('備份或還原正在進行，請等待完成。');
-      if (!window || window.isDestroyed()) throw Error('桌面更新視窗尚未就緒。');
-      if (window.isMinimized()) window.restore();
-      window.show(); window.focus();
-      window.webContents.send('show-updates');
-      // 已下載或正在下載時保留進度，不因重開入口丟棄已校驗的安裝檔。
-      if (!updater.busy && updater.status.phase !== 'ready') void updater.check().catch(() => {});
-    };
     handler('update-state', () => updater.status);
     handler('update-check', () => updater.check());
     handler('update-download', () => updater.download());

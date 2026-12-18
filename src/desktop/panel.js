@@ -219,10 +219,6 @@ function showUpdate(value) {
   for (const name of ['checkUpdate', 'downloadUpdate', 'installUpdate']) $(name).disabled = updateActionPending || ['checking', 'downloading', 'verifying'].includes(value.phase);
 }
 window.desktop.onUpdateProgress(showUpdate);
-window.desktop.onShowUpdates(() => {
-  selectPanel('updates');
-  window.desktop.updateState().then(showUpdate).catch(e => tell(e.message, true));
-});
 for (const id of ['checkUpdate', 'downloadUpdate', 'installUpdate']) $(id).onclick = () => run($(id), async () => {
   updateActionPending = true;
   tell('');

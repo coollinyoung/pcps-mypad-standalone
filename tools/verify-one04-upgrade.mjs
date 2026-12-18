@@ -125,15 +125,14 @@ if(phase==='prepare'||phase==='prepare-new') {
     const context=await browser.newContext({ignoreHTTPSErrors:true,viewport:{width:1440,height:1000}});
     const evidence=JSON.parse(fs.readFileSync(path.join(base,'private.json')));
     await context.addCookies([{name:'mypad_session',value:evidence.token,url:state.localUrl,httpOnly:true,secure:true,sameSite:'Lax'}]);
-    const page=await context.newPage();page.setDefaultTimeout(30000);await page.goto(state.localUrl+'?view=home');await page.locator('#homeSoftwareUpdate').waitFor();
-    await page.locator('#homeSoftwareUpdate').click();await page.getByText('MyPad 104 Lab '+(school?'PCPS':'NTPC')+' · '+pkg.releaseLabel,{exact:true}).waitFor();
-    await page.locator('#softwareUpdateOpen').click();await nextPanel.getByText('目前已是最新正式版。',{exact:true}).waitFor();
-    assert.equal(await nextPanel.locator('#checkUpdate').isVisible(),true);
-    await page.screenshot({path:path.join(base,'browser-update-menu.png')});
-    await page.locator('#softwareUpdateClose').click();await page.goto(state.localUrl+'?board='+encodeURIComponent(evidence.boards.find(b=>b.id).id));
-    await page.locator('#menuButton').click();await page.locator('#softwareUpdateButton').click();
-    await page.waitForFunction(()=>!document.getElementById('softwareUpdateOpen').disabled);assert.equal(await page.locator('#softwareUpdateOpen').isEnabled(),true);
+    const page=await context.newPage();page.setDefaultTimeout(30000);await page.goto(state.localUrl+'?view=home');await page.locator('#homeLogout').waitFor();
+    assert.equal(await page.locator('#homeSoftwareUpdate').count(),0);
+    await page.goto(state.localUrl+'?board='+encodeURIComponent(evidence.boards.find(b=>b.id).id));
+    await page.locator('#menuButton').click();
+    assert.equal(await page.locator('#softwareUpdateButton,#softwareUpdateDialog').count(),0);
+    await nextPanel.locator('[data-panel="updates"]').first().click();
+    await nextPanel.locator('#checkUpdate').click();await nextPanel.getByText('目前已是最新正式版。',{exact:true}).waitFor();
   } finally {await browser.close();await next.close();}
-  const report={version:pkg.version,releaseLabel:pkg.releaseLabel,from:beforeVersion,actualOldDesktopDownload:true,legacyScopeReceiptNormalizedForLab:true,transport:'isolated signed stream fixture, not public GitHub',cancelKeptClass:true,runnerHarness:'Real PowerShell/NSIS run independently after Playwright closes the old Electron process; launch acknowledgement verified',actualNsisExitCode:result.code,updated:true,backups:backups.length,newBrowserHomeAndCourseMenuOpenedDesktop:true,...JSON.parse(fs.readFileSync(path.join(base,'runtime.json'))),studentHumanCrossDevice:'skipped'};
+  const report={version:pkg.version,releaseLabel:pkg.releaseLabel,from:beforeVersion,actualOldDesktopDownload:true,legacyScopeReceiptNormalizedForLab:true,transport:'isolated signed stream fixture, not public GitHub',cancelKeptClass:true,runnerHarness:'Real PowerShell/NSIS run independently after Playwright closes the old Electron process; launch acknowledgement verified',actualNsisExitCode:result.code,updated:true,backups:backups.length,browserUpdatesRemoved:true,...JSON.parse(fs.readFileSync(path.join(base,'runtime.json'))),studentHumanCrossDevice:'skipped'};
   fs.writeFileSync(path.join(base,'report.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report));
 } else throw Error('prepare or run required');
