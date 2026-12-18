@@ -6,6 +6,10 @@
 
 [搜尋板橋國小版程式註解](https://coollinyoung.github.io/pcps-mypad-standalone/MyPad-source-index.html?edition=P) · [四版維護導讀](docs/MyPad-maintenance.md) · [1,577 項測試紀錄](docs/maintenance/annotations-20261217.json)
 
+[背景照片與插畫商用授權查核報告](https://coollinyoung.github.io/pcps-mypad-standalone/MyPad-background-licenses.html) · [HTML 原檔](docs/MyPad-background-licenses.html) · [授權紀錄與新增範本](docs/BACKGROUND-LICENSES.md)
+
+新增或替換內建背景圖片前，須逐張確認可供商用及隨軟體散布，並保存來源與授權證明。
+
 ## 便利貼多人共貼與分組權限
 
 老師在「功能表 → 功能開關 → 教學活動」開啟「多人共貼便利貼」。新增或打開一篇便利貼白板，確認「這篇開放多人共貼」已勾選。請同組學生各自打開同一篇白板，輸入想法並按「保存便利貼」。
