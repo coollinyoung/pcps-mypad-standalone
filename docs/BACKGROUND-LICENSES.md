@@ -13,8 +13,8 @@
 | 本機版 v1.0.48 | [開啟報告](https://coollinyoung.github.io/mypad-standalone/MyPad-background-licenses.html) |
 | 板橋國小版 v1.0.30 | [開啟報告](https://coollinyoung.github.io/pcps-mypad-standalone/MyPad-background-licenses.html) |
 
-- **20 張照片**。依[原始來源清單](https://github.com/coollinyoung/mypad/blob/7d031d38005b66000415e7383c1b745f90fcd715/src/assets/backgrounds/CREDITS.txt)記載，2026 年 12 月 4 日下載並轉製為 JPG。查核時各作品頁均標示 [Unsplash License](https://unsplash.com/license)。保留攝影者與連結，限本次查核的看板背景用途。其他用途應另查[使用條款](https://unsplash.com/terms)與第三方權利。
-- **12 幅插畫**。由[專案繪圖程式](https://github.com/coollinyoung/mypad/blob/7d031d38005b66000415e7383c1b745f90fcd715/src/background-art.js)產生。查核未發現外部圖檔。若要對外收費，仍須確認著作財產權歸屬及相關約定。
+- **20 張照片**。依[原始來源清單](https://github.com/coollinyoung/mypad/blob/3963ee5f1db3c92d5748ebbd087b45e6d926d7da/src/assets/backgrounds/CREDITS.txt)記載，2026 年 12 月 4 日下載並轉製為 JPG。查核時各作品頁均標示 [Unsplash License](https://unsplash.com/license)。保留攝影者與連結，限本次查核的看板背景用途。其他用途應另查[使用條款](https://unsplash.com/terms)與第三方權利。
+- **12 幅插畫**。由[專案繪圖程式](https://github.com/coollinyoung/mypad/blob/3963ee5f1db3c92d5748ebbd087b45e6d926d7da/src/background-art.js)產生。查核未發現外部圖檔。若要對外收費，仍須確認著作財產權歸屬及相關約定。
 - 本次只核對這 32 項素材。報告的 SHA-256 為 `3a4ebe6eb11cbdfb22b585bde43f9efdf9901755a62f3d4d4dde29e6f8f0d4aa`。
 
 ## 新增或替換圖片

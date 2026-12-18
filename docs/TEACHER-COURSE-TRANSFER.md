@@ -67,7 +67,7 @@ ZIP 含課程成員及學生作品，請由授課或接手教師保管。已驗�
 
 本學校版結果統一記錄於 [VALIDATION](VALIDATION.md)，已完成 154 項自動回歸，包括教師資格、協同權限與課程轉移。未重新安排兩位教師真人登入；學生真人跨裝置仍略過。
 
-[上游兩位教師實測](https://github.com/coollinyoung/mypad-standalone/tree/a333610a725055ec36e96a58488eefdfc1ce7d4b/docs/TEACHER-COURSE-TRANSFER.md) 僅供歷史參考。機器可讀紀錄在 [本版驗收](releases/v1.0.0-validation.json)，下載見 [交付清單](FINAL-DELIVERY-v1.0.0.md)。
+[上游兩位教師實測](https://github.com/coollinyoung/mypad-standalone/tree/0691121fa304656614534c0228b1380374b1a53b/docs/TEACHER-COURSE-TRANSFER.md) 僅供歷史參考。機器可讀紀錄在 [本版驗收](releases/v1.0.0-validation.json)，下載見 [交付清單](FINAL-DELIVERY-v1.0.0.md)。
 
 ## 維護者入口
 

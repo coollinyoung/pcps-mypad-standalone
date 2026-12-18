@@ -6,4 +6,4 @@
 
 移轉不複製 session、Google 權杖或 TLS 私鑰。教師 Drive 需重新授權校方用戶端，舊檔案權限不會因 Email 相同而自動轉移。[教師 Drive](TEACHER-GOOGLE-DRIVE.md)。
 
-[上游歷史文件](https://github.com/coollinyoung/mypad-standalone/tree/a333610a725055ec36e96a58488eefdfc1ce7d4b/docs/history) 僅供研究，不能作為本學校版操作步驟。
+[上游歷史文件](https://github.com/coollinyoung/mypad-standalone/tree/0691121fa304656614534c0228b1380374b1a53b/docs/history) 僅供研究，不能作為本學校版操作步驟。

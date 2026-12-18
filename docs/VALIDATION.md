@@ -974,10 +974,10 @@ v1.0.1 已通過 154 項自動測試、129 個封裝來源一致性檢查，以�
 - 包內 129 份程式檔與來源一致；學校 projectId／clientId 比對通過，未夾帶資料庫、課程、權杖、TLS 私鑰或更新簽章私鑰。
 - 四個 ZIP（資訊組派送、完整指南、雙配色簡報）靜態校驗涵蓋 39 頁內容、相對資源、AI 文件原文與六個資產 SHA-256。靜態檢查不是逐頁離線瀏覽器人工驗收。
 - 新倉庫 Pages 的介紹、隱私與條款頁已匿名瀏覽；雙配色簡報已開啟與切換。正式資產見 [目前交付清單](FINAL-DELIVERY-v1.0.1.md)，下載後依同版 SHA256SUMS.txt 核對。發布工具會先下載驗證草稿資產，再公開並檢查匿名下載。
-- 原本機版與雲端版不修改；驗收前後工作目錄維持乾淨，HEAD 分別為 a333610a725055ec36e96a58488eefdfc1ce7d4b 與 5a97158fcecd0472fb6b29ce72766860a2fcf563。
+- 原本機版與雲端版不修改；驗收前後工作目錄維持乾淨，HEAD 分別為 0691121fa304656614534c0228b1380374b1a53b 與 5a97158fcecd0472fb6b29ce72766860a2fcf563。
 
 ## 保留的限制
 
 **學生真人跨裝置登入依使用者指示略過。** 教師登入、合成測試、舊版手機下載不能替代。全校派送、手機 HTTPS 信任、第二台實體 Windows 與 250 人負載仍未驗收。本次沒有重新驗收校方 Google 專案的課後公開分享與停止分享；原功能保留，歷史結果不能冒充本校測試。
 
-Google 帳單與品牌查核見 [GOOGLE-PROJECT-AUDIT](GOOGLE-PROJECT-AUDIT.md)。[原版歷史證據](https://github.com/coollinyoung/mypad-standalone/tree/a333610a725055ec36e96a58488eefdfc1ce7d4b/docs/VALIDATION.md) 僅供回歸範圍參考。
+Google 帳單與品牌查核見 [GOOGLE-PROJECT-AUDIT](GOOGLE-PROJECT-AUDIT.md)。[原版歷史證據](https://github.com/coollinyoung/mypad-standalone/tree/0691121fa304656614534c0228b1380374b1a53b/docs/VALIDATION.md) 僅供回歸範圍參考。

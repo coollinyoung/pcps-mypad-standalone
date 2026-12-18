@@ -2,7 +2,7 @@
 
 目前使用服務端 HttpOnly Cookie 與每次請求專用綁定，保留官方簽章、state、nonce、return_to 及一次性檢查。先讀 [HTTPS](HTTPS.md)，本校實測見 [VALIDATION](VALIDATION.md)。
 
-上游曾出現約 10 秒內 NTPC-H03，官方驗證成功但交接證明不一致；不能一概歸因於重複點擊或逾時。[歷史演進](https://github.com/coollinyoung/mypad-standalone/tree/a333610a725055ec36e96a58488eefdfc1ce7d4b/docs/LOGIN-DIAGNOSTICS.md)。
+上游曾出現約 10 秒內 NTPC-H03，官方驗證成功但交接證明不一致；不能一概歸因於重複點擊或逾時。[歷史演進](https://github.com/coollinyoung/mypad-standalone/tree/0691121fa304656614534c0228b1380374b1a53b/docs/LOGIN-DIAGNOSTICS.md)。
 
 ## v1.0.2 首次設定的成功判讀
 

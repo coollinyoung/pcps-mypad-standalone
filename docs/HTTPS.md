@@ -42,6 +42,6 @@
 
 2026-12-11 的[首次設定真人驗收](releases/v1.0.2-first-setup.md)已確認管理程式顯示「目前 Windows 使用者已信任此 MyPad」、Windows 信任清單有相符根憑證、Chrome HTTPS 首頁及重整保存正常。僅代表本台教師電腦；學生真人跨裝置測試仍略過。
 
-其他範圍見 [VALIDATION](VALIDATION.md)。自動測試涵蓋真實 Node HTTPS、主機名稱及 CA 驗證、加密私鑰與重啟保存；不能替代 Windows 本人確認或手機信任操作。[上游 HTTPS 歷史](https://github.com/coollinyoung/mypad-standalone/tree/a333610a725055ec36e96a58488eefdfc1ce7d4b/docs/HTTPS.md) 僅供參考。
+其他範圍見 [VALIDATION](VALIDATION.md)。自動測試涵蓋真實 Node HTTPS、主機名稱及 CA 驗證、加密私鑰與重啟保存；不能替代 Windows 本人確認或手機信任操作。[上游 HTTPS 歷史](https://github.com/coollinyoung/mypad-standalone/tree/0691121fa304656614534c0228b1380374b1a53b/docs/HTTPS.md) 僅供參考。
 
 技術依據：[Microsoft certutil](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/certutil)、[Windows 憑證儲存區](https://learn.microsoft.com/en-us/windows/win32/seccrypto/system-store-locations)、[Apple 手動憑證信任](https://support.apple.com/en-us/102390)、[Node X509Certificate](https://nodejs.org/api/crypto.html#class-x509certificate)。
