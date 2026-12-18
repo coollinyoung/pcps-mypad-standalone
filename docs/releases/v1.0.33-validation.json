@@ -1,0 +1,44 @@
+{
+  "boardQR": {
+    "version": "1.0.33",
+    "device": "WebKit iPad Mini",
+    "pageErrors": 0,
+    "realDevice": false,
+    "simulatedLogin": "NTPC",
+    "testedBoards": [
+      "specified",
+      "default"
+    ],
+    "decoded": [
+      "canvas",
+      "projection",
+      "PNG",
+      "PDF image"
+    ],
+    "linkMatched": true,
+    "freshBrowser": true,
+    "wrongCodeDenied": true,
+    "joinedAndReloaded": true,
+    "htmlDigest": "e6c002a2b2b82954c9a18387fcd653adc9d932343d1d0766e84328fdd3b506a0"
+  },
+  "release": "v1.0.33",
+  "edition": "板橋國小版",
+  "date": "2026-12-18",
+  "documentationRevision": 1,
+  "tests": {
+    "windows": 287
+  },
+  "passed": 287,
+  "failed": 0,
+  "drive": {
+    "newGoogleAuthorization": false,
+    "scope": "本次驗證直接掃碼，未要求新的真人授權。"
+  },
+  "installer": {
+    "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.33/MyPad-PCPS-Setup-1.0.33-x64.exe",
+    "sha256": "e88fa4cc61b38cfc8fe96accc6640cc1ff72dba612127c5d31e3fab76212d886"
+  },
+  "preserveOriginal": true,
+  "productionClassroomTest": false,
+  "studentCrossDevice": false
+}

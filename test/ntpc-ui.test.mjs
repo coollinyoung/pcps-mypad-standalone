@@ -111,19 +111,22 @@ test("browser: simulated NTPC student joins by code, submits and keeps post afte
   const privateCourse = service.boards.call("", "createBlankBoard",
     [{ operationId: randomId(), title: "未加入的私人課程" }], owner, service.localUrl);
   const originalPrivate = JSON.stringify(service.store.board(privateCourse.boardId));
-  // 全新學生從班級 QR／課程網址登入，也應先到我的看板，再自行加入課程。
+  // 從指定課程登入時保留看板目的地，錯誤的課程代碼不能跨板加入。
   await page.goto(course.url);
   assert.equal(await page.locator("#loginButton").isVisible(), false);
   await page.locator("#ntpcLoginButton").click();
   await page.locator("#test-return").click();
-  await page.locator("#homeEmpty:not([hidden])").waitFor();
-  assert.equal(new URL(page.url()).search, "?view=home");
+  await page.locator("#joinPanel:not([hidden])").waitFor();
+  assert.equal(new URL(page.url()).searchParams.get("board"), course.boardId);
   assert.equal(new URL(page.url()).hash, "");
-  assert.equal(await page.locator("#accountName").innerText(), "新北測試學生");
-  assert.equal(await page.locator("#homeCreate").isVisible(), false);
-  await page.locator("#homeJoin").click();
-  await page.locator("#homeJoinCode").fill(course.joinCode);
-  await page.locator("#homeJoinSubmit").click();
+  assert.equal(await page.locator("#teacherHome").isVisible(), false);
+  await page.fill("#joinCode", second.joinCode);
+  await page.click("#joinForm button");
+  await page.locator("#joinForm button:enabled").waitFor();
+  assert.equal(service.store.board(second.boardId).data.members.length, 0);
+  assert.equal(service.store.board(course.boardId).data.members.length, 0);
+  await page.fill("#joinCode", course.joinCode);
+  await page.click("#joinForm button");
   await page.waitForURL(
     (url) => url.searchParams.get("board") === course.boardId,
   );
@@ -162,6 +165,11 @@ test("browser: simulated NTPC student joins by code, submits and keeps post afte
   await page.goto(course.url);
   await page.locator("#ntpcLoginButton").click();
   await page.locator("#test-return").click();
+  await heading.waitFor();
+  assert.equal(new URL(page.url()).searchParams.get("board"), course.boardId);
+  assert.equal(await page.locator("#joinPanel").isVisible(), false);
+  await page.click("#teacherHomeButton");
+  await page.waitForURL((url) => url.searchParams.get("view") === "home");
   await page.locator("#homeGrid .home-card").nth(1).waitFor();
   assert.equal(new URL(page.url()).search, "?view=home");
   await page.reload();

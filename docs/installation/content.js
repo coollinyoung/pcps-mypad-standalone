@@ -1,8 +1,8 @@
 /* 純本機的教學內容；不讀取帳號、金鑰或看板資料。兩套樣式共用此檔。 */
 const RELEASE =
-  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.32";
+  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.33";
 const DOWNLOAD =
-  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.32/";
+  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.33/";
 const GUIDE = "https://coollinyoung.github.io/pcps-mypad-standalone/installation/";
 
 const external = (href, text, cls = "") =>
@@ -28,7 +28,7 @@ const SLIDES = [
     "讓每個想法，<br><em>在課堂相遇。</em>",
     "",
     split(
-      `<p class="eyebrow">PCPS MyPad / Windows 11</p><h1>讓每個想法，<br><em>在課堂相遇。</em></h1><p class="intro">從安裝到第一堂共學課。<br>板橋國小專用，新北教育帳號登入。</p>${qr}<span class="edition">v1.0.32 正式版　／　2026.12.14</span>`,
+      `<p class="eyebrow">PCPS MyPad / Windows 11</p><h1>讓每個想法，<br><em>在課堂相遇。</em></h1><p class="intro">從安裝到第一堂共學課。<br>板橋國小專用，新北教育帳號登入。</p>${qr}<span class="edition">v1.0.33 正式版　／　2026.12.14</span>`,
       `<div class="cover-art" aria-label="共學牆版型示意"><p class="label">MY TEACHING SPACE</p><div class="mini-title">今天，我們一起探索。</div><div class="mini-board"><div class="mini-column">觀察與提問<div class="mini-post">一個問題，<br>打開新的世界。<small>留下你的第一個想法</small></div></div><div class="mini-column">我們的發現<div class="mini-post">讓不同觀點<br>彼此連結。<small>傾聽・回應・一起學習</small></div></div></div><div class="stamp">Windows 電腦安裝<br>學生用瀏覽器加入</div></div>`,
     ),
     { cover: true },
@@ -57,18 +57,18 @@ const SLIDES = [
   section(
     "安裝",
     "01　下載同一版本的安裝程式",
-    "v1.0.32 正式版；更新保留課程與設定",
+    "v1.0.33 正式版；更新保留課程與設定",
     split(
       steps([
         ["開啟 Release", "下載 Windows x64 EXE 與 SHA256SUMS.txt。"],
         [
           "核對版本與校驗碼",
-          "檔名含 1.0.32；資訊組可協助核對 SHA-256。",
+          "檔名含 1.0.33；資訊組可協助核對 SHA-256。",
         ],
         ["執行安裝", "一般安裝保留資料；更新前自動備份，不要先解除安裝。"],
       ]),
       '<div class="diagram"><p class="label">官方下載</p><h3>先安裝，再開啟教學空間</h3><div class="actions">' +
-        external(DOWNLOAD + "MyPad-PCPS-Setup-1.0.32-x64.exe", "下載 Windows 安裝程式", "button") + '<button type="button" data-ws-open class="button secondary">程式下載碼</button>' + external(RELEASE, "校驗清單 ↗", "button secondary") +
+        external(DOWNLOAD + "MyPad-PCPS-Setup-1.0.33-x64.exe", "下載 Windows 安裝程式", "button") + '<button type="button" data-ws-open class="button secondary">程式下載碼</button>' + external(RELEASE, "校驗清單 ↗", "button secondary") +
         "</div></div>",
     ),
   ),
@@ -93,7 +93,7 @@ const SLIDES = [
     "首次做一次；重新啟動與一般更新沿用原憑證",
     split(
       steps([
-        ["開啟桌面「HTTPS 連線」", "確認版本為 v1.0.32，查看公開憑證指紋。"],
+        ["開啟桌面「HTTPS 連線」", "確認版本為 v1.0.33，查看公開憑證指紋。"],
         ["本人確認信任", "按「信任此電腦的 HTTPS 憑證」，核對 Windows 提示後確認。"],
         ["開啟看板", "顯示已信任後，使用 HTTPS 網址，確認瀏覽器沒有憑證警告。"],
       ]),
@@ -189,11 +189,11 @@ const SLIDES = [
   ),
   section(
     "學生登入",
-    "登入後，先到我的看板",
+    "從主入口選課，或掃碼直達看板",
     "已加入的課程集中顯示，選擇今天要上的課",
     split(
       steps([
-        ["用自己的新北帳號登入", "從主入口或班級 QR 碼開始，完成登入後先看課程清單。"],
+        ["用自己的新北帳號登入", "主入口顯示課程清單。掃班級 QR 碼可直達該課程。"],
         ["第一次加入課程", "按「加入看板」，輸入老師提供的六位班級代碼。"],
         ["選擇已加入的課程", "點選課程卡片進入，不需重填班級代碼。"],
         ["切換課程", "在「我的帳號」分開操作更改顯示名稱與登入帳號資訊。"],
@@ -209,7 +209,7 @@ const SLIDES = [
       steps([
         ["打開齒輪主功能表", "選第一項「班級 QR 碼」。"],
         ["投影或分享", "全螢幕投影、下載圖片／PDF，將班級代碼交給學生。"],
-        ["提醒學生登入加入", "未登入者先完成登入，再從「我的看板」加入或選擇課程。"],
+        ["提醒學生登入加入", "iPad 用 Safari 登入新北帳號。首次加入輸入這張碼旁的六位數代碼。"],
       ]),
       shot("board-qr.png", "隔離課程示例 QR；請勿掃此圖加入正式課程", [
         [53, 25, 1],
@@ -736,12 +736,12 @@ const SLIDES = [
     split(
       '<div class="actions">' +
         external(
-          DOWNLOAD + "MyPad-PCPS-Setup-1.0.32-x64.exe",
+          DOWNLOAD + "MyPad-PCPS-Setup-1.0.33-x64.exe",
           "Windows 安裝程式 ↓",
           "button",
         ) +
         external(
-          DOWNLOAD + "MyPad-PCPS-Guide-1.0.32.docs.1.zip",
+          DOWNLOAD + "MyPad-PCPS-Guide-1.0.33.docs.1.zip",
           "完整離線指南 ↓",
           "button secondary",
         ) +

@@ -2983,9 +2983,8 @@ const loginUI = setupLogin({
     $("logoutButton").hidden = false;
   },
   async afterLogin(result) {
-    // 學生從課程網址登入也先選課；完成交接、保存 session 後才換路由，
-    // 避免破壞綁定原課程的登入驗證。文字雲及嵌入活動維持指定目的地。
-    if (result?.landingView === "home" && !embedMode && !wordCloudUI.pendingTarget()) {
+    // 登入交接完成後只讓一般入口回首頁。掃碼指定的課程由 refresh 檢查資格，未加入者仍需班級代碼。
+    if (result?.landingView === "home" && homeIntent && !wordCloudUI.pendingTarget()) {
       location.replace(new URL("/?view=home", location.href).href);
       return;
     }

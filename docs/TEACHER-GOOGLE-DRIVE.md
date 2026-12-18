@@ -1,6 +1,14 @@
 # 教師 Google Drive 教材與 ZIP 備份
 
-[完整離線部署包（含 Windows 安裝程式）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.32/MyPad-PCPS-Offline-v1.0.32.zip) · [獨立 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.32/MyPad-PCPS-Offline-v1.0.32.zip.sha256) · [協同教師與 Google 授權說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/CO-TEACHING-DRIVE.md)
+[完整離線部署包（含 Windows 安裝程式）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.33/MyPad-PCPS-Offline-v1.0.33.zip) · [獨立 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.33/MyPad-PCPS-Offline-v1.0.33.zip.sha256) · [協同教師與 Google 授權說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/CO-TEACHING-DRIVE.md)
+
+## iPad 掃碼直達指定看板
+
+老師開啟要上課的看板，從「功能與設定」開啟班級 QR 碼，投影或下載圖片、PDF。
+
+學生用 iPad 相機掃碼，在 Safari 以新北市教育帳號登入。第一次加入，請輸入該看板的六位數班級代碼。已加入的學生會直接看到看板。
+
+從一般入口登入仍會看到「我的看板」。要改上其他課程，請回到「我的看板」選課。教師主機換網卡或 IP 後，請重新分享看板 QR 碼。
 
 ## 欄寬隨欄名自動調整
 
