@@ -1996,9 +1996,9 @@ function sketchAccess(b, identity, p) {
 }
 
 function publicSketch(b, p, identity) {
-  if (b.interactions?.sketchBoard !== true) return { disabled: true };
+  // 依原貼文的可見範圍提供筆跡。關閉共作只停用書寫，所有變更仍須通過 saveSketch 的檢查。
   const { rev, epoch, mode, marks, next, groupId, height } = p.sketch;
-  const write = sketchAccess(b, identity, p);
+  const write = b.interactions?.sketchBoard === true && sketchAccess(b, identity, p);
   const groupName = (b.studentGroups?.groups || []).find((g) => g.id === groupId)?.name;
   return {
     rev,

@@ -1,14 +1,14 @@
 # 教師 Google Drive 教材與 ZIP 備份
 
-[完整離線部署包（含 Windows 安裝程式）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.39/MyPad-PCPS-Offline-v1.0.39.zip) · [獨立 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.39/MyPad-PCPS-Offline-v1.0.39.zip.sha256) · [協同教師與 Google 授權說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/CO-TEACHING-DRIVE.md)
+[完整離線部署包（含 Windows 安裝程式）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.40/MyPad-PCPS-Offline-v1.0.40.zip) · [獨立 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.40/MyPad-PCPS-Offline-v1.0.40.zip.sha256) · [協同教師與 Google 授權說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/CO-TEACHING-DRIVE.md)
 
-## 共作白板
+## 共作白板關閉後仍可放大唯讀檢視
 
-授課教師在「功能與設定 → 功能開關 → 教學活動」開啟「共作白板」。每個看板預設關閉，停用後保留作品，原本的牆面畫筆仍可使用。
+授課教師可在「功能與設定 → 功能開關 → 教學活動」切換「共作白板」，每個看板預設關閉。關閉後，原本看得到白板貼文的師生仍可點縮圖或「開啟白板 · 唯讀」放大檢視，按「關閉」返回。
 
-按「畫筆 → 共作白板」，選發文欄位和共作範圍。指定小組欄位可讓同組一起畫，其他組唯讀。共用欄位可選「全班共作」，也能只開放教師書寫。學生只能擦除自己的筆跡，仍須符合投稿權限和活動時間。
+關閉時，已開啟的作品也會轉為唯讀。師生都不能新增白板或修改筆跡，畫筆、橡皮擦、復原、清空及共作範圍等工具會隱藏。原有作品與貼文可見範圍不變。牆面畫筆仍可獨立使用。
 
-在白板畫圖或留白，按「收回並發文」。點貼文縮圖可放大續畫，已發布的筆跡會逐筆儲存。等「已儲存」再收回。匯出課程 ZIP 前先完成儲存，匯入時請用支援共作白板的版本，核對作品並由授課教師重新指定共作範圍。
+要繼續共作，請由授課教師重新開啟功能。按「畫筆 → 共作白板」，選欄位及共作範圍，按「收回並發文」。指定小組的白板只讓該組和有權限的教師書寫，學生仍須符合投稿權限及活動時間。等「已儲存」再匯出課程 ZIP，匯入後核對作品並重新指定共作範圍。
 
 ## 單列工具列與全頁畫布
 

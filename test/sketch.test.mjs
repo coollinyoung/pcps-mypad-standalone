@@ -69,12 +69,40 @@ test('預設關閉且獨立於牆面畫筆，只有授課教師能切換和建�
   assert.equal(create(teacher).saved, false);
   assert.throws(() => core.saveWallInk(board, a, emptyInk()), { code: 'FORBIDDEN' });
   toggle(teacher, false);
-  assert.deepEqual(view(a), { disabled: true });
-  for (const u of [teacher, co, a]) assert.throws(() => write(u));
+  for (const u of [teacher, co, a, c]) {
+    const paper = view(u);
+    assert.equal(paper.write, false);
+    assert.equal(paper.height, 750);
+    assert.deepEqual(paper.marks.map((mark) => mark.points), [step.points]);
+    assert.ok(!('by' in paper.marks[0]) && !('receipts' in paper));
+    for (const sketchAction of ['append', 'erase', 'clear', 'scope']) {
+      assert.throws(
+        () => write(u, { sketchAction, settingRevision: 3, rev: 1, markId: paper.marks[0].id }),
+        { code: 'FEATURE_DISABLED' },
+      );
+    }
+  }
+  assert.throws(() => create(teacher), { code: 'FEATURE_DISABLED' });
   toggle(teacher, true);
   assert.equal(view(a).marks.length, 1);
   assert.throws(() => write(a), { code: 'SETTINGS_CONFLICT' });
   write(a, { settingRevision: 4 });
+});
+test('關閉共作後保留白板與縮圖所需筆跡，仍遵守原貼文可見範圍', () => {
+  const { board, toggle, create, write, view } = fixture();
+  toggle(teacher, true);
+  create(teacher, 1550);
+  write(a, { mark: { ...step, points: [[100, 1400]] } });
+  const original = view(a);
+  toggle(teacher, false);
+  assert.deepEqual(view(a), { ...original, write: false });
+  assert.equal(core.publicStudentBoard(board, teacher).posts[0].sketch.write, false);
+  board.sections.find((s) => s.id === 'share').hidden = true;
+  assert.equal(view(a), undefined);
+  board.sections.find((s) => s.id === 'share').hidden = false;
+  board.posts[0].deletedAt = when;
+  assert.equal(view(teacher), undefined);
+  assert.equal(view(a), undefined);
 });
 test('同組增量合併與重送、學生只能擦自己的筆跡，關閉投稿、換組及移除均立即生效', () => {
   const { board, toggle, create, write, view } = fixture();

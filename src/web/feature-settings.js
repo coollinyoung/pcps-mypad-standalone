@@ -81,7 +81,7 @@ export const FEATURES = [
     label: '共作白板',
     group: 'activities',
     icon: '✎',
-    hint: '僅授課教師可切換。開啟後，從「畫筆」建立白板貼文並指定共作範圍。關閉會暫停使用並保留作品。',
+    hint: '僅授課教師可切換。開啟後，從「畫筆」建立白板貼文並指定共作範圍。關閉後仍可點開舊作品檢視，無法新增白板或修改筆跡。',
   },
   {
     key: 'stickyCollaboration',

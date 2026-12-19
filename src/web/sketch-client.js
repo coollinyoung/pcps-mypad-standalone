@@ -113,6 +113,8 @@ export function setupSketch({
     color = 0;
   const isOwner = () => board()?.role === 'teacher' && board().isBoardOwner && !board().studentView;
   const enabled = () => getContext().valid && board()?.settings?.sketchBoard === true;
+  const canWrite = (state) => enabled() && state?.write === true;
+  const accessNotice = (state) => (canWrite(state) ? '每筆自動儲存' : '目前僅供檢視');
   function fit() {
     const s = session;
     if (!s || !paper.clientWidth || !paper.clientHeight) return;
@@ -161,17 +163,18 @@ export function setupSketch({
   function renderTools() {
     const s = session;
     if (!s) return;
-    const view = !s.state.write,
+    const view = !canWrite(s.state),
       busy = s.publishing || s.blocked || !!s.pending.length;
     el('Tools').hidden = el('Options').hidden = view;
-    el('Mode').hidden = !isOwner();
+    el('Mode').hidden = view || !isOwner();
     el('Mode').disabled = busy;
-    el('Clear').hidden = !isOwner();
+    el('Clear').hidden = view || !isOwner();
     el('Clear').disabled = busy || !s.marks.length;
     el('Undo').disabled = !s.marks.some((m) => m.mine) || s.publishing;
     el('Badge').hidden = tool !== 'stamp';
     el('Colors').hidden = tool === 'stamp' || tool === 'eraser';
     el('Width').hidden = tool === 'eraser';
+    el('Save').textContent = !s.postId ? '收回並發文' : view ? '關閉' : '收回白板';
     el('Save').disabled = s.publishing || (!!s.pending.length && !s.blocked);
     el('Cancel').hidden = !!s.postId;
     el('Cancel').disabled = el('Title').disabled = el('Section').disabled = s.publishing;
@@ -251,37 +254,40 @@ export function setupSketch({
     const s = session;
     if (!s) return;
     const b = board();
-    if (!enabled() || s.key !== getContext().key || s.settingRevision !== b.settingRevisions.sketchBoard) {
-      reset();
-      return;
-    }
+    if (!getContext().valid || !b || s.key !== getContext().key) return reset();
+    const revision = b.settingRevisions.sketchBoard;
+    const changed = s.settingRevision !== revision;
     if (!s.postId) {
-      if (!isOwner()) reset();
+      if (!enabled() || !isOwner() || changed) reset();
       return;
     }
     const p = b.posts.find((p) => p.id === s.postId),
       x = p?.sketch;
-    if (!x || x.disabled) {
-      reset();
-      return;
-    }
-    if (x.rev < s.state.rev) return;
-    if (x.epoch !== s.state.epoch || !x.write) {
+    if (!Array.isArray(x?.marks)) return reset();
+    if (x.rev < s.state.rev && !changed) return;
+    // 開關或權限變更時保留已開啟的作品。換掉操作佇列，讓舊的儲存回應無法恢復畫筆。
+    if (changed || x.epoch !== s.state.epoch || x.write !== s.state.write) {
+      const interrupted = !!gesture || !!s.pending.length;
       gesture = null;
       el('Live').replaceChildren();
-      if (s.pending.length) report('共作範圍已變更，未確認的筆跡未儲存。', true);
-      s.pending = [];
-      s.blocked = false;
+      session = { ...s, settingRevision: revision, pending: [], blocked: false, writing: false };
+      report(
+        interrupted ? '共作權限已變更，請確認畫面上的筆跡。' : accessNotice(x),
+        interrupted,
+      );
     }
-    s.state = x;
-    s.sectionId = p.sectionId;
+    session.state = x;
+    session.sectionId = p.sectionId;
     el('Label').textContent = p.title;
     scopes();
     draw();
   }
-  function open(p) {
-    if (!enabled() || (!p && !isOwner()) || p?.sketch?.disabled || session) return;
+  function open(postId) {
     const b = board();
+    if (session || !getContext().valid || !b || b.deleted) return;
+    // 點擊時重新查詢可見貼文，避免使用切換權限或隱藏貼文前的縮圖資料。
+    const p = postId ? b.posts.find((post) => post.id === postId) : null;
+    if (postId ? !Array.isArray(p?.sketch?.marks) : !enabled() || !isOwner()) return;
     session = {
       key: getContext().key,
       settingRevision: b.settingRevisions.sketchBoard,
@@ -300,11 +306,8 @@ export function setupSketch({
     el('Section').hidden = el('Title').hidden = !!p;
     el('Title').value = '';
     el('Section').replaceChildren(...b.sections.map((s) => new Option(s.name, s.id)));
-    el('Save').textContent = p ? '收回白板' : '收回並發文';
     scopes(!p);
-    report(
-      !p ? '選擇欄位及共作範圍，也可以發出空白白板。' : p.sketch.write ? '每筆自動儲存' : '目前僅供檢視',
-    );
+    report(p ? accessNotice(p.sketch) : '選擇欄位及共作範圍，也可以發出空白白板。');
     draw();
     dialog.showModal();
     fit();
@@ -354,7 +357,7 @@ export function setupSketch({
   };
   function enqueue(action, data = {}) {
     const s = session;
-    if (!s || !s.state.write || s.publishing || s.blocked) return;
+    if (!canWrite(s?.state) || s.publishing || s.blocked) return;
     if (!s.postId) {
       if (action === 'append') s.state.marks.push({ ...data.mark, mine: true, id: uid() });
       if (action === 'erase') s.state.marks = s.state.marks.filter((m) => m.id !== data.markId);
@@ -442,7 +445,7 @@ export function setupSketch({
   surface.onpointerdown = (e) => {
     const s = session;
     if (
-      !s?.state.write ||
+      !canWrite(s?.state) ||
       s.blocked ||
       s.publishing ||
       gesture ||
@@ -519,9 +522,9 @@ export function setupSketch({
     b.className = 'sketchCard';
     b.style.cssText =
       'display:grid;width:100%;min-width:0;padding:8px;gap:8px;background:#f1f8f6;color:#145451;border:1px solid #c8ded9;border-radius:12px;overflow:hidden;font-size:15px;white-space:normal';
-    if (p.sketch.disabled) {
+    if (!Array.isArray(p.sketch.marks)) {
       b.disabled = true;
-      b.textContent = '共作白板已暫停，作品已保留';
+      b.textContent = '未取得白板內容，請重新整理看板。';
       return b;
     }
     const thumb = document.createElementNS(svgNS, 'svg');
@@ -533,12 +536,12 @@ export function setupSketch({
     thumb.style.cssText =
       'background:white;border-radius:6px;width:100%;height:auto;max-height:300px;pointer-events:none';
     thumb.replaceChildren(...p.sketch.marks.map(path));
-    const label = p.sketch.write ? '開啟白板 · 可書寫' : '開啟白板 · 唯讀';
+    const label = canWrite(p.sketch) ? '開啟白板 · 可書寫' : '開啟白板 · 唯讀';
     b.append(thumb, document.createTextNode(label));
     if (!getContext().valid) b.disabled = true;
     b.onclick = (e) => {
       e.stopPropagation();
-      open(p);
+      open(p.id);
     };
     return b;
   }
