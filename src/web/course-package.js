@@ -1,3 +1,4 @@
+import { portableSketch, copySketch } from './sketch-board.js';
 import {packInk,unpackInk} from './wall-ink.js';
 import { validMapPin } from './map-pin.js';
 /**
@@ -109,6 +110,7 @@ export function courseSnapshot(board, identity) {
           ? { options: p.poll.options.map((o) => ({ label: o.label })) }
           : null,
         whiteboardEnabled: !!p.whiteboardEnabled,
+        ...(p.sketch ? { sketch: portableSketch(p.sketch) } : {}),
         ...(p.stickyCollaboration === false ? { stickyCollaboration: false } : {}),
         notes: p.whiteboardEnabled
           ? (p.stickyNotes || [])
@@ -274,6 +276,7 @@ export function validateCourse(raw) {
                 },
           ),
           whiteboardEnabled: bool(p.whiteboardEnabled),
+          ...(p.sketch ? { sketch: portableSketch(p.sketch) } : {}),
           stickyCollaboration: p.stickyCollaboration === undefined ? true : bool(p.stickyCollaboration),
           notes,
         };
@@ -284,7 +287,7 @@ export function validateCourse(raw) {
     for (const k of FEATURE_KEYS)
       interactions[k] = field("功能開關 " + k, () =>
         bool(
-          (['studentMedia','studentMediaDownload'].includes(k) && raw.interactions?.[k] === undefined) ? false : (k === 'teacherMedia' || ['peerReview', 'stickyCollaboration'].includes(k)) && raw.interactions?.[k] === undefined
+          (['studentMedia','studentMediaDownload','sketchBoard'].includes(k) && raw.interactions?.[k] === undefined) ? false : (k === 'teacherMedia' || ['peerReview', 'stickyCollaboration'].includes(k)) && raw.interactions?.[k] === undefined
             ? true
             : raw.interactions?.[k],
         ),
@@ -414,6 +417,7 @@ export function buildCourseBoard(
     r.post.recommended = p.recommended;
     r.post.status = p.status;
     delete r.post.stickyDraftSignature;
+    if (p.sketch) r.post.sketch = copySketch(p.sketch);
   }
   // 先在記憶體重建貼文，整份看板保存前再套用欄位顯示設定。
   if(m.wallInk)b.wallInk=unpackInk(m.wallInk,b.sections,inkPosts);

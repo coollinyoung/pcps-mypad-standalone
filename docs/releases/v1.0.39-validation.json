@@ -1,0 +1,23 @@
+{
+  "release": "v1.0.39",
+  "edition": "板橋國小版",
+  "date": "2026-12-20",
+  "documentationRevision": 1,
+  "tests": {
+    "windows": 303
+  },
+  "passed": 303,
+  "failed": 0,
+  "sketchBoard": "隔離教室中以兩位同組模擬成員同時書寫，步驟依序編號，其他組唯讀。教師關閉開關後共作停止，重開後作品保留。課程 ZIP 匯入後筆跡仍在，新班級由授課教師重新指定共作範圍。另以本機完整 ZIP 匯出並還原，核對欄位分組、共作權限、畫幅和筆跡。",
+  "drive": {
+    "newGoogleAuthorization": false,
+    "scope": "隔離環境驗證，未使用真人授權。"
+  },
+  "installer": {
+    "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.39/MyPad-PCPS-Setup-1.0.39-x64.exe",
+    "sha256": "bd98a4819d5c18047f1d7c02c2ca1a27eec3cf87ad03117427f302b2d59174eb"
+  },
+  "preserveOriginal": true,
+  "productionClassroomTest": false,
+  "studentCrossDevice": false
+}

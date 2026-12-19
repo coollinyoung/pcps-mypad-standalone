@@ -1,0 +1,546 @@
+import { inkWidths } from './wall-ink.js';
+import { sketchMarks, nextStep, pageWidth, pageHeight } from './sketch-board.js';
+
+const uid = () =>
+  Array.from(crypto.getRandomValues(new Uint8Array(32)), (n) => n.toString(16).padStart(2, '0')).join('');
+const svgNS = 'http://www.w3.org/2000/svg';
+const viewBox = (height = pageHeight) => '0 0 ' + pageWidth + ' ' + height;
+const style = `
+#sketchDialog {position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;
+  margin:0;border:0;padding:0;border-radius:0;background:white;color:#193e3c;box-sizing:border-box;
+  font:500 15px/1.4 system-ui,sans-serif;overscroll-behavior:contain;}
+#sketchDialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#sketchDialog [hidden]{display:none!important}
+#sketchDialog header,#sketchDialog footer,#sketchTools,#sketchDialog .sketchControls{
+  display:flex;align-items:center;flex-wrap:wrap;gap:6px;position:static;margin:0;min-width:0}
+#sketchDialog header,#sketchDialog footer{padding:10px 14px;background:#f3f8f7;color:#193e3c}
+#sketchDialog header{border-bottom:1px solid #cee1de}
+#sketchDialog footer{justify-content:center;border-top:1px solid #cee1de;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+#sketchDialog :is(input,button,select){font:inherit;line-height:1.35;height:auto;width:auto;min-height:40px;
+  box-sizing:border-box;max-width:100%;padding:7px 11px;border:1px solid #c5d9d5;border-radius:11px;
+  background:white;color:#193e3c;box-shadow:none;margin:0;white-space:nowrap}
+#sketchDialog button{cursor:pointer;font-weight:600}
+#sketchDialog :is(button,select):disabled{opacity:.46;cursor:default}
+#sketchDialog :is(button,select):focus-visible{outline:3px solid #9864dd;outline-offset:1px}
+#sketchDialog button[aria-pressed=true],#sketchDialog #sketchSave{background:#116e68;color:#fff;border-color:#116e68}
+#sketchDialog #sketchTitle{flex:1 1 150px;min-width:90px;font-weight:700}
+#sketchDialog #sketchSection{max-width:min(40vw,240px)}
+#sketchInfo{flex:1 1 130px;overflow-wrap:anywhere}
+#sketchLabel{max-width:40vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#sketchDialog #sketchNotice{font-size:14px;color:#356563;line-height:1.45;overflow-wrap:anywhere}
+#sketchDialog #sketchNotice[data-error=true]{color:#ac2517}
+#sketchDialog main{display:grid;place-items:center;min-height:0;min-width:0;max-width:none;width:auto;
+  position:static;margin:0;padding:0;background:#e4edeb;overflow:hidden}
+#sketchSurface{display:block;touch-action:none;user-select:none;background:white;width:100%;height:100%;cursor:crosshair;outline:none}
+#sketchDialog #sketchTools{justify-content:center}
+#sketchDialog #sketchTools svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;
+  stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;margin-right:4px}
+#sketchDialog #sketchColors{gap:3px}
+#sketchDialog #sketchColors button{border-radius:50%;background:var(--ink);border:5px solid white;min-height:34px;
+  width:34px;padding:0;box-shadow:0 0 0 1px #c6d7d5}
+#sketchDialog #sketchColors [aria-pressed=true]{box-shadow:0 0 0 2px #214442}
+#sketchDialog #sketchClear{color:#a63825}
+#sketchDialog footer>div:last-child{justify-content:center}
+@media(max-width:1000px){
+ #sketchDialog header #sketchInfo:empty,#sketchDialog header #sketchLabel:empty{display:none}
+ #sketchDialog header #sketchSection,#sketchDialog header #sketchMode{max-width:25vw}
+ #sketchDialog header #sketchTitle{flex-basis:100px}
+ #sketchDialog #sketchSave{margin-left:auto}
+}
+@media(max-width:760px){
+ #sketchDialog header,#sketchDialog footer{padding:6px;gap:4px}
+ #sketchDialog :is(button,select,input){font-size:14px;padding:6px;min-height:36px}
+ #sketchDialog #sketchTools svg{display:none}
+ #sketchDialog .sketchControls,#sketchDialog #sketchTools{gap:4px}
+}
+body:has(#sketchDialog[open]){overflow:hidden}
+`;
+
+// 使用與牆面相同的 SVG 繪製函式。對話框獨立於看板重繪，輪詢不會中斷筆勢。
+export function setupSketch({
+  api,
+  getContext,
+  refresh,
+  path,
+  tools,
+  palette,
+  badges,
+  icon,
+  choices,
+  closeTools,
+}) {
+  const launch = document.createElement('button');
+  launch.type = 'button';
+  launch.id = 'sketchLaunch';
+  launch.className = 'tool';
+  launch.hidden = true;
+  launch.innerHTML =
+    '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="15" rx="2"/><path d="M12 18v4m-5 0h10M6 13l4-5 3 4 4-5"/></svg>共作白板';
+  launch.style.whiteSpace = 'nowrap';
+  choices.append(launch);
+  const dialog = document.createElement('dialog');
+  dialog.id = 'sketchDialog';
+  dialog.setAttribute('aria-label', '共作白板');
+  dialog.innerHTML = `<style>${style}</style>
+    <header><strong id="sketchLabel">共作白板</strong>
+      <input id="sketchTitle" maxlength="120" aria-label="白板標題" placeholder="白板標題">
+      <select id="sketchSection" aria-label="發文欄位"></select>
+      <select id="sketchMode" aria-label="共作範圍"></select>
+      <span id="sketchInfo"></span>
+      <button id="sketchCancel">取消</button><button id="sketchSave">收回並發文</button>
+    </header>
+    <main><svg id="sketchSurface" tabindex="-1" autofocus viewBox="${viewBox()}" aria-label="白板畫布" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <g id="sketchDrawn"></g><g id="sketchLive"></g>
+    </svg></main>
+    <footer>
+      <div id="sketchTools" role="group" aria-label="白板工具"></div>
+      <div class="sketchControls" id="sketchOptions">
+        <div id="sketchColors" class="sketchControls" aria-label="顏色"></div>
+        <select id="sketchBadge" aria-label="獎勵圖章"></select>
+        <select id="sketchWidth" aria-label="筆畫粗細"><option>細</option><option selected>中</option><option>粗</option></select>
+        <button id="sketchUndo">復原</button><button id="sketchClear">清空</button>
+      </div>
+      <div class="sketchControls"><span id="sketchNotice" role="status" aria-live="polite"></span><button id="sketchRetry" hidden>重試</button></div>
+    </footer>`;
+  document.body.append(dialog);
+  const el = (key) => dialog.querySelector('#sketch' + key);
+  const surface = el('Surface'),
+    paper = surface.parentElement;
+  const board = () => getContext().board;
+  let session = null,
+    gesture = null,
+    tool = 'pen',
+    color = 0;
+  const isOwner = () => board()?.role === 'teacher' && board().isBoardOwner && !board().studentView;
+  const enabled = () => getContext().valid && board()?.settings?.sketchBoard === true;
+  function fit() {
+    const s = session;
+    if (!s || !paper.clientWidth || !paper.clientHeight) return;
+    if (!s.postId && !s.marks.length && !gesture && !s.publishing) {
+      const ratio = paper.clientHeight / paper.clientWidth;
+      s.state.height = Math.max(400, Math.min(2000, Math.round(pageWidth * ratio)));
+    }
+    const height = s.state.height || pageHeight;
+    const scale = Math.min(paper.clientWidth / pageWidth, paper.clientHeight / height);
+    surface.setAttribute('viewBox', viewBox(height));
+    surface.style.width = pageWidth * scale + 'px';
+    surface.style.height = height * scale + 'px';
+  }
+  new ResizeObserver(fit).observe(paper);
+  function report(text, error = false) {
+    el('Notice').textContent = text;
+    el('Notice').dataset.error = String(error);
+  }
+  function currentSection() {
+    return board().sections.find(
+      (s) => s.id === (session.postId ? session.sectionId : el('Section').value),
+    );
+  }
+  function scopes(selectDefault = false) {
+    const section = currentSection(),
+      group = section?.postingGroupId;
+    const options = [new Option('僅教師書寫', 'teacher')];
+    if (group && section.postingGroupName)
+      options.push(new Option('小組共作 · ' + section.postingGroupName, 'group'));
+    if (section && !group) options.push(new Option('全班共作', 'class'));
+    el('Mode').replaceChildren(...options);
+    const mode = selectDefault ? (group ? 'group' : 'teacher') : session.state.mode;
+    if (
+      !selectDefault &&
+      ((mode === 'group' && group !== session.state.groupId) || (mode === 'class' && group))
+    ) {
+      const changed = new Option('欄位已改組 · 請重新指定', 'changed');
+      changed.disabled = true;
+      el('Mode').add(changed);
+      el('Mode').value = 'changed';
+    } else el('Mode').value = options.some((o) => o.value === mode) ? mode : 'teacher';
+  }
+  function selectedScope() {
+    return { mode: el('Mode').value, groupId: currentSection()?.postingGroupId || null };
+  }
+  function renderTools() {
+    const s = session;
+    if (!s) return;
+    const view = !s.state.write,
+      busy = s.publishing || s.blocked || !!s.pending.length;
+    el('Tools').hidden = el('Options').hidden = view;
+    el('Mode').hidden = !isOwner();
+    el('Mode').disabled = busy;
+    el('Clear').hidden = !isOwner();
+    el('Clear').disabled = busy || !s.marks.length;
+    el('Undo').disabled = !s.marks.some((m) => m.mine) || s.publishing;
+    el('Badge').hidden = tool !== 'stamp';
+    el('Colors').hidden = tool === 'stamp' || tool === 'eraser';
+    el('Width').hidden = tool === 'eraser';
+    el('Save').disabled = s.publishing || (!!s.pending.length && !s.blocked);
+    el('Cancel').hidden = !!s.postId;
+    el('Cancel').disabled = el('Title').disabled = el('Section').disabled = s.publishing;
+    el('Retry').hidden = !s.blocked;
+    for (const b of el('Tools').children) b.setAttribute('aria-pressed', b.dataset.kind === tool);
+    for (const [i, b] of Array.from(el('Colors').children).entries())
+      b.setAttribute('aria-pressed', i === color);
+    surface.style.cursor = view ? 'default' : 'crosshair';
+    const group = s.state.groupName;
+    el('Info').textContent = s.postId
+      ? (s.state.mode === 'group' ? group || '原組別' : s.state.mode === 'class' ? '全班' : '教師') +
+        (view ? ' · 唯讀' : ' · 可書寫')
+      : '';
+  }
+  for (const [key, label] of tools) {
+    if (key === 'hand') continue;
+    const b = document.createElement('button');
+    b.dataset.kind = key;
+    b.innerHTML = (key === 'step' ? '' : icon(key)) + label;
+    b.onclick = () => {
+      tool = key;
+      if (key === 'hi') color = 3;
+      renderTools();
+    };
+    el('Tools').append(b);
+  }
+  palette.forEach(([c, name], i) => {
+    const b = document.createElement('button');
+    b.style.setProperty('--ink', c);
+    b.setAttribute('aria-label', name + '色');
+    b.onclick = () => {
+      color = i;
+      renderTools();
+    };
+    el('Colors').append(b);
+  });
+  badges.forEach(([label], i) => el('Badge').add(new Option(label + '章', String(i))));
+
+  // 本機尚未確認的操作套到最新投影。即使另一組員先寫入，也不會用舊畫面覆蓋新作品。
+  function draw() {
+    const s = session;
+    let marks = [...s.state.marks];
+    for (const op of s.pending) {
+      if (op.sketchAction === 'append' && !marks.some((m) => m.id === op.operationId))
+        marks.push({ ...op.mark, id: op.operationId, mine: true });
+      if (op.sketchAction === 'erase') marks = marks.filter((m) => m.id !== op.markId);
+    }
+    s.marks = marks;
+    el('Drawn').replaceChildren(
+      ...marks.map((m) => {
+        const node = path(m);
+        node.dataset.mark = m.id;
+        node.style.pointerEvents = 'painted';
+        return node;
+      }),
+    );
+    renderTools();
+  }
+  function reset() {
+    launch.hidden = true;
+    session = gesture = null;
+    el('Live').replaceChildren();
+    el('Drawn').replaceChildren();
+    el('Title').value = '';
+    el('Section').replaceChildren();
+    el('Mode').replaceChildren();
+    el('Label').textContent = el('Info').textContent = '';
+    report('');
+    if (dialog.open) dialog.close();
+  }
+  function leave() {
+    reset();
+    update();
+  }
+  function update() {
+    launch.hidden = !enabled() || !isOwner();
+    const s = session;
+    if (!s) return;
+    const b = board();
+    if (!enabled() || s.key !== getContext().key || s.settingRevision !== b.settingRevisions.sketchBoard) {
+      reset();
+      return;
+    }
+    if (!s.postId) {
+      if (!isOwner()) reset();
+      return;
+    }
+    const p = b.posts.find((p) => p.id === s.postId),
+      x = p?.sketch;
+    if (!x || x.disabled) {
+      reset();
+      return;
+    }
+    if (x.rev < s.state.rev) return;
+    if (x.epoch !== s.state.epoch || !x.write) {
+      gesture = null;
+      el('Live').replaceChildren();
+      if (s.pending.length) report('共作範圍已變更，未確認的筆跡未儲存。', true);
+      s.pending = [];
+      s.blocked = false;
+    }
+    s.state = x;
+    s.sectionId = p.sectionId;
+    el('Label').textContent = p.title;
+    scopes();
+    draw();
+  }
+  function open(p) {
+    if (!enabled() || (!p && !isOwner()) || p?.sketch?.disabled || session) return;
+    const b = board();
+    session = {
+      key: getContext().key,
+      settingRevision: b.settingRevisions.sketchBoard,
+      createId: uid(),
+      postId: p?.id,
+      sectionId: p?.sectionId,
+      state: p?.sketch || { marks: [], write: true, mode: 'teacher', next: 1 },
+      pending: [],
+      blocked: false,
+      publishing: false,
+      writing: false,
+    };
+    tool = 'pen';
+    color = 0;
+    el('Label').textContent = p?.title || '';
+    el('Section').hidden = el('Title').hidden = !!p;
+    el('Title').value = '';
+    el('Section').replaceChildren(...b.sections.map((s) => new Option(s.name, s.id)));
+    el('Save').textContent = p ? '收回白板' : '收回並發文';
+    scopes(!p);
+    report(
+      !p ? '選擇欄位及共作範圍，也可以發出空白白板。' : p.sketch.write ? '每筆自動儲存' : '目前僅供檢視',
+    );
+    draw();
+    dialog.showModal();
+    fit();
+  }
+  launch.onclick = (e) => {
+    e.stopPropagation();
+    closeTools();
+    open();
+  };
+  el('Section').onchange = () => scopes(true);
+  el('Mode').onchange = () => {
+    if (session?.postId && isOwner()) enqueue('scope', selectedScope());
+  };
+  async function flush() {
+    const s = session;
+    if (!s || s.writing || s.blocked || !s.pending.length) return;
+    s.writing = true;
+    report('儲存中…');
+    try {
+      while (session === s && s.pending.length && !s.blocked) {
+        const op = s.pending[0];
+        const response = await api('saveWallInk', getContext().token, op);
+        if (session !== s || s.pending[0] !== op) return;
+        if (response.sketch.rev >= s.state.rev) s.state = response.sketch;
+        if (op.sketchAction === 'scope') scopes();
+        s.pending.shift();
+        draw();
+      }
+      if (session === s) {
+        report('已儲存');
+        refresh();
+      }
+    } catch (error) {
+      if (session !== s) return;
+      s.blocked = true;
+      report(error.message || '無法儲存，請重試。', true);
+      renderTools();
+      refresh();
+    } finally {
+      s.writing = false;
+    }
+  }
+  el('Retry').onclick = () => {
+    session.blocked = false;
+    renderTools();
+    flush();
+  };
+  function enqueue(action, data = {}) {
+    const s = session;
+    if (!s || !s.state.write || s.publishing || s.blocked) return;
+    if (!s.postId) {
+      if (action === 'append') s.state.marks.push({ ...data.mark, mine: true, id: uid() });
+      if (action === 'erase') s.state.marks = s.state.marks.filter((m) => m.id !== data.markId);
+      if (action === 'clear') s.state.marks = [];
+      s.state.next = nextStep(s.state.marks);
+      draw();
+      return;
+    }
+    s.pending.push({
+      operationId: uid(),
+      sketchAction: action,
+      postId: s.postId,
+      epoch: s.state.epoch,
+      rev: s.state.rev,
+      settingRevision: s.settingRevision,
+      ...data,
+    });
+    draw();
+    flush();
+  }
+  function cancel() {
+    const s = session;
+    if (!s || s.publishing) return;
+    if (s.pending.length && !confirm('仍有筆跡未確認儲存。確定要離開嗎？')) return;
+    if (!s.postId && s.marks.length && !confirm('捨棄這份尚未發文的白板嗎？')) return;
+    leave();
+  }
+  dialog.oncancel = (e) => {
+    e.preventDefault();
+    cancel();
+  };
+  el('Cancel').onclick = cancel;
+  el('Save').onclick = async () => {
+    const s = session;
+    if (!s || s.publishing) return;
+    if (s.postId) {
+      cancel();
+      return;
+    }
+    const title = el('Title').value.trim() || '共作白板';
+    if (!currentSection()) {
+      report('請先新增發文欄位。', true);
+      return;
+    }
+    s.publishing = true;
+    renderTools();
+    report('發文中…');
+    try {
+      await api('saveWallInk', getContext().token, {
+        sketchAction: 'create',
+        operationId: s.createId,
+        settingRevision: s.settingRevision,
+        sectionId: el('Section').value,
+        title,
+        ...selectedScope(),
+        height: s.state.height,
+        marks: sketchMarks(s.marks, s.state.height),
+      });
+      if (session !== s) return;
+      leave();
+      refresh();
+    } catch (error) {
+      if (session !== s) return;
+      s.publishing = false;
+      report(error.message || '未能發文，請重試。', true);
+      renderTools();
+    }
+  };
+  el('Undo').onclick = () => {
+    const mark = [...session.marks].reverse().find((m) => m.mine);
+    if (mark) enqueue('erase', { markId: mark.id });
+  };
+  el('Clear').onclick = () => {
+    if (isOwner() && confirm('清空這張白板的所有筆跡？')) enqueue('clear');
+  };
+
+  function point(e) {
+    const r = surface.getBoundingClientRect();
+    const clamp = (v, size) => Math.max(0, Math.min(size, Math.round(v * 10) / 10));
+    return [
+      clamp(((e.clientX - r.left) * pageWidth) / r.width, pageWidth),
+      clamp(((e.clientY - r.top) * session.state.height) / r.height, session.state.height),
+    ];
+  }
+  surface.onpointerdown = (e) => {
+    const s = session;
+    if (
+      !s?.state.write ||
+      s.blocked ||
+      s.publishing ||
+      gesture ||
+      e.button !== 0 ||
+      s.pending.some((op) => ['scope', 'clear'].includes(op.sketchAction))
+    )
+      return;
+    e.preventDefault();
+    if (tool === 'eraser') {
+      const id = e.target.closest('[data-mark]')?.dataset.mark;
+      const mark = s.marks.find((m) => m.id === id);
+      if (!mark) return;
+      if (mark.mine || board().role === 'teacher') enqueue('erase', { markId: id });
+      else report('只能擦除自己的筆跡。', true);
+      return;
+    }
+    const p = point(e);
+    const mark = {
+      type: tool,
+      a: '',
+      points: [p],
+      w: inkWidths[tool][el('Width').selectedIndex],
+      c: palette[color][0],
+    };
+    if (tool === 'stamp') mark.badge = el('Badge').selectedIndex;
+    if (tool === 'step') mark.number = Math.max(s.state.next, nextStep(s.marks));
+    if (tool === 'arrow') {
+      mark.end = '';
+      mark.points.push(p);
+    }
+    surface.setPointerCapture(e.pointerId);
+    gesture = { id: e.pointerId, mark };
+    el('Live').replaceChildren(path(mark));
+  };
+  surface.onpointermove = (e) => {
+    if (gesture?.id !== e.pointerId) return;
+    const { mark } = gesture,
+      pts = mark.points;
+    if (mark.type === 'step' || mark.type === 'stamp') return;
+    const p = point(e),
+      last = pts[pts.length - 1];
+    if (mark.type === 'arrow') pts[1] = p;
+    else if (pts.length < 5000 && Math.hypot(last[0] - p[0], last[1] - p[1]) >= 1.5) pts.push(p);
+    el('Live').replaceChildren(path(mark));
+  };
+  surface.onpointerup = (e) => {
+    if (gesture?.id !== e.pointerId) return;
+    surface.onpointermove(e);
+    const { mark } = gesture;
+    gesture = null;
+    el('Live').replaceChildren();
+    if (mark.type === 'arrow' && mark.points[0].every((v, i) => v === mark.points[1][i])) {
+      const [x, y] = mark.points[0];
+      mark.points[0] = [x + (x < 80 ? 70 : -70), y + (y < 60 ? 50 : -50)];
+    }
+    try {
+      sketchMarks([...session.marks, mark], session.state.height);
+    } catch {
+      report('白板容量已滿，請復原部分筆跡或另開白板。', true);
+      return;
+    }
+    enqueue('append', { mark });
+  };
+  surface.onpointercancel = surface.onlostpointercapture = (e) => {
+    if (gesture?.id === e.pointerId) {
+      gesture = null;
+      el('Live').replaceChildren();
+    }
+  };
+
+  function card(p) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'sketchCard';
+    b.style.cssText =
+      'display:grid;width:100%;min-width:0;padding:8px;gap:8px;background:#f1f8f6;color:#145451;border:1px solid #c8ded9;border-radius:12px;overflow:hidden;font-size:15px;white-space:normal';
+    if (p.sketch.disabled) {
+      b.disabled = true;
+      b.textContent = '共作白板已暫停，作品已保留';
+      return b;
+    }
+    const thumb = document.createElementNS(svgNS, 'svg');
+    thumb.setAttribute('viewBox', viewBox(p.sketch.height));
+    thumb.setAttribute('aria-hidden', 'true');
+    thumb.setAttribute('fill', 'none');
+    thumb.setAttribute('stroke-linecap', 'round');
+    thumb.setAttribute('stroke-linejoin', 'round');
+    thumb.style.cssText =
+      'background:white;border-radius:6px;width:100%;height:auto;max-height:300px;pointer-events:none';
+    thumb.replaceChildren(...p.sketch.marks.map(path));
+    const label = p.sketch.write ? '開啟白板 · 可書寫' : '開啟白板 · 唯讀';
+    b.append(thumb, document.createTextNode(label));
+    if (!getContext().valid) b.disabled = true;
+    b.onclick = (e) => {
+      e.stopPropagation();
+      open(p);
+    };
+    return b;
+  }
+  return { card, update, reset };
+}

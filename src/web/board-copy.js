@@ -1,3 +1,4 @@
+import { copySketch } from './sketch-board.js';
 /**
  * 【繁體中文註解版】新空白牆與整板複製的資料轉換
  * 先在記憶體建立新看板結構、重編欄位與貼文 ID，之後交給 storage.gs 複製真正檔案。
@@ -135,6 +136,7 @@ export function cloneTeachingBoard(source, identity, raw, now) {
         operationId: id,
         authorSub: identity.sub,
         authorName: identity.name || p.authorName,
+        ...(p.sketch ? { sketch: copySketch(p.sketch) } : {}),
         ...cloneStickyNotes(p, identity, id, now),
         copiedFromName: p.copiedFromName || p.authorName,
         title: p.title,

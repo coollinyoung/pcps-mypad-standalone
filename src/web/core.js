@@ -1,3 +1,4 @@
+import { nextStep, sketchMarks, sketchHeight } from './sketch-board.js';
 import {projectInk,cleanInk,emptyInk} from './wall-ink.js';
 import { MEDIA_BYTES,BOARD_BYTES,mediaType,mediaAccess,mediaDefaults,usage,matchesMediaHeader } from './media-policy.js';
 import { validMapPin, sameMapPin } from './map-pin.js';
@@ -1171,7 +1172,7 @@ export function boardSettings(b) {
         ? !b.locked
         : key === "moderation"
           ? requiresModeration(b)
-          : (b.interactions?.[key] ?? mediaDefaults[key] ?? true) === true,
+          : (b.interactions?.[key] ?? mediaDefaults[key] ?? (key !== 'sketchBoard')) === true,
     ]),
   );
 }
@@ -1209,6 +1210,8 @@ export function requireInteraction(b, key) {
  * setBoardSetting — 老師修改單一功能開關，使用該設定自己的版號及操作憑據。關閉只暫停互動，不抹去舊留言、讚或投票。
  */
 export function setBoardSetting(b, identity, input) {
+  if (input?.key === 'sketchBoard' && !isOwner(b, identity))
+    fail('FORBIDDEN', '只有授課教師可以切換共作白板。');
   checkBoard(b);
   if (!isTeacher(b, identity)) fail("FORBIDDEN", "只有老師可以調整全班功能。");
   operation(input);
@@ -1622,6 +1625,7 @@ function boardView(board, identity, owner) {
         } : {}),
         whiteboardRevision: p.whiteboardRevision || 0,
         stickyPreview: stickyPreview(p.stickyNotes),
+        ...(p.sketch ? { sketch: publicSketch(b, p, identity) } : {}),
         stickyCount: (p.stickyNotes || []).filter((n) => !n.deletedAt).length,
         stickyStoredCount: (p.stickyNotes || []).length,
         poll: publicPoll(p, identity),
@@ -1951,6 +1955,7 @@ export { mediaType };
 
 // 共用寫入關卡。Windows 在 SQLite 交易內執行，雲端在 Script Lock 內重新讀取並核對。
 export function saveWallInk(board,identity,input){
+  if (input?.sketchAction) return saveSketch(board, identity, input);
   requireTeacher(board,identity);
   const current=board.wallInk||emptyInk();
   if(!isOwner(board,identity)&&(!current.co||input?.co!==current.co||input?.visible!==current.visible))
@@ -1969,4 +1974,132 @@ export function saveWallInk(board,identity,input){
   board.inkBaseVersion=board.inkLastVersion===board.version?board.inkBaseVersion:board.version;
   board.inkLastVersion=++board.version;
   return {saved:true,wallInk:next};
+}
+// 共作白板與牆面畫筆共用已驗證、加鎖的儲存通道，分別驗證可用的操作。
+// 群組必須同時符合建立時的範圍與當下的欄位資格，移欄或解散小組不會自動擴權。
+function sketchAccess(b, identity, p) {
+  const teacher = isTeacher(b, identity);
+  if (teacher) return isOwner(b, identity) || b.wallInk?.co !== false;
+  if (!identity?.sub || p.status !== 'published') return false;
+  const s = b.sections.find((s) => s.id === p.sectionId);
+  if (!s) return false;
+  const group = postingGroup(b, s);
+  if (p.sketch.mode === 'group') {
+    if (!group || p.sketch.groupId !== group || assignedGroup(b, identity) !== group) return false;
+  } else if (p.sketch.mode !== 'class' || group) return false;
+  try {
+    assertCanPostInSection(b, identity, s.id);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function publicSketch(b, p, identity) {
+  if (b.interactions?.sketchBoard !== true) return { disabled: true };
+  const { rev, epoch, mode, marks, next, groupId, height } = p.sketch;
+  const write = sketchAccess(b, identity, p);
+  const groupName = (b.studentGroups?.groups || []).find((g) => g.id === groupId)?.name;
+  return {
+    rev,
+    epoch,
+    mode,
+    next,
+    height,
+    write,
+    groupId: groupId || null,
+    groupName: groupName || '',
+    // 只回傳驗證過的繪圖資料和本人的所有權，原始身分與重送紀錄留在伺服器。
+    marks: sketchMarks(marks, height).map((mark, i) => ({
+      ...mark,
+      id: marks[i].id,
+      mine: !!marks[i].by && marks[i].by === identity.sub,
+    })),
+  };
+}
+
+function sketchScope(b, sectionId, input) {
+  const section = b.sections.find((s) => s.id === sectionId && !s.hidden);
+  if (!section) fail('SECTION_NOT_FOUND', '請重新選擇發文欄位。');
+  const groupId = postingGroup(b, section);
+  if (input.mode === 'teacher') return { mode: 'teacher', groupId: null };
+  if (input.mode === 'class' && !groupId) return { mode: 'class', groupId: null };
+  if (
+    input.mode === 'group' &&
+    groupId &&
+    groupId === input.groupId &&
+    b.studentGroups?.groups?.some((g) => g.id === groupId)
+  )
+    return { mode: 'group', groupId };
+  fail('FORBIDDEN', '欄位分組已變動，請確認共作範圍。');
+}
+
+function saveSketch(b, identity, input) {
+  checkBoard(b);
+  requireMember(b, identity);
+  requireInteraction(b, 'sketchBoard');
+  operation(input);
+  if (input.settingRevision !== settingRevision(b, 'sketchBoard'))
+    fail('SETTINGS_CONFLICT', '共作白板設定已變更，請重新開啟。');
+  const { sketchAction: action, operationId: id } = input;
+  const owner = isOwner(b, identity);
+  if (action === 'create') {
+    if (!owner) fail('FORBIDDEN', '只有授課教師可以建立共作白板。');
+    const scope = sketchScope(b, input.sectionId, input);
+    const height = sketchHeight(input.height);
+    const marks = sketchMarks(input.marks, height).map((m, i) => ({
+      ...m,
+      id: 'start-' + i,
+      by: identity.sub,
+    }));
+    const { post, changed } = submitPost(
+      b,
+      identity,
+      {
+        operationId: id,
+        sectionId: input.sectionId,
+        title: input.title,
+        body: '點選白板即可放大檢視，有共作權限的成員可繼續書寫。',
+      },
+      new Date().toISOString(),
+    );
+    if (changed)
+      post.sketch = { ...scope, height, rev: 1, epoch: 1, next: nextStep(marks), marks, receipts: [] };
+    if (!post.sketch) fail('OPERATION_CONFLICT', '請重新建立白板。');
+    return { saved: changed, postId: post.id, sketch: publicSketch(b, post, identity) };
+  }
+  const p = b.posts.find((p) => p.id === input.postId);
+  if (!p?.sketch || !canReadPost(b, identity, p) || !sketchAccess(b, identity, p))
+    fail('FORBIDDEN', '此白板目前無法編輯，請確認組別及教師設定。');
+  const x = p.sketch;
+  const result = (saved) => ({ saved, postId: p.id, sketch: publicSketch(b, p, identity) });
+  // 斷線重送不可重複加入同一筆，或把橡皮擦已刪除的筆畫加回去。
+  if (x.receipts.includes(id)) return result(false);
+  if (input.epoch !== x.epoch) fail('SETTINGS_CONFLICT', '白板已清空或調整共作範圍，請重新開啟。');
+  if (action === 'append') {
+    if (x.marks.some((m) => m.id === id)) return result(false);
+    const [mark] = sketchMarks([input.mark], x.height);
+    if (mark.type === 'step') mark.number = x.next;
+    // 只追加這次傳來的筆畫，依服務端順序編號，保留其他裝置已提交的作品。
+    sketchMarks([...x.marks, mark], x.height);
+    x.marks.push({ ...mark, id, by: identity.sub });
+    if (mark.type === 'step') x.next++;
+  } else if (action === 'erase') {
+    const mark = x.marks.find((m) => m.id === input.markId);
+    if (!mark) return result(false);
+    if (mark.by !== identity.sub && !isTeacher(b, identity)) fail('FORBIDDEN', '只能擦除自己的筆跡。');
+    x.marks = x.marks.filter((m) => m !== mark);
+  } else if (action === 'clear' || action === 'scope') {
+    if (!owner) fail('FORBIDDEN', '只有授課教師可以清空白板或變更共作範圍。');
+    if (action === 'clear') {
+      if (input.rev !== x.rev) fail('OPERATION_CONFLICT', '剛有新筆跡，請先確認再清空。');
+      x.marks = [];
+      x.next = 1;
+    } else Object.assign(x, sketchScope(b, p.sectionId, input));
+    x.epoch++;
+  } else fail('INVALID_INPUT', '不支援的白板操作。');
+  x.receipts = [...x.receipts.slice(-127), id];
+  x.rev++;
+  b.version++;
+  return result(true);
 }

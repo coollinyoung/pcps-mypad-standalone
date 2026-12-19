@@ -1261,6 +1261,7 @@ function render(force = false) {
       card.append(el("h3", "", p.title));
       const sticky = stickyUI.card(p);
       if (sticky) card.append(sticky);
+      if (p.sketch) card.append(inkUI.sketchCard(p));
       const gallery = albumUI.card(p);
       if (gallery) card.append(gallery);
       (p.attachments || [])

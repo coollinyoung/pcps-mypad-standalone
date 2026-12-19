@@ -1,3 +1,4 @@
+import { copySketch } from './sketch-board.js';
 /**
  * 【繁體中文註解版】同一看板內複製欄位與貼文的規則
  * 複製教學內容並產生新的貼文／欄位 ID，插入原項目附近，避免重新建置。
@@ -208,6 +209,7 @@ export function copyItem(b, identity, input, now) {
               votes: [],
             }
           : null,
+        ...(source.sketch ? { sketch: copySketch(source.sketch) } : {}),
         ...cloneStickyNotes(source, identity, id, now),
         copiedFromName: source.copiedFromName || source.authorName,
       };

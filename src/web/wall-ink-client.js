@@ -1,3 +1,4 @@
+import { setupSketch } from './sketch-client.js';
 import {emptyInk,cleanInk} from './wall-ink.js';
 export function setupWallInk(api,getContext,refresh){
 const root=document.createElement('div');
@@ -208,6 +209,7 @@ $('retry').onclick=flush;
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
 window.addEventListener('online',flush);
 function reset(){
+ sketch.reset();
  document.body.style.removeProperty('--ink-page-height');
  board.classList.remove('has-ink');board.style.removeProperty('--ink-height');board.style.removeProperty('--ink-width');
  $('visible').checked=true;
@@ -221,6 +223,7 @@ function update(){
  // 避免較舊的輪詢結果讓已被收回權限的協同教師重新開啟畫筆。
  if(c.key===scope&&x.rev<rev)return;
  if(c.key!==scope){reset();scope=c.key;receive(x)}
+ sketch.update();
  active=true;
  owner=b.role==='teacher'&&b.isBoardOwner===true&&!b.studentView;
  teacher=b.role==='teacher'&&!b.studentView&&(owner||x.co);
@@ -476,6 +479,8 @@ document.addEventListener('keydown',e=>{
   e.preventDefault();historyMove(key==='z'&&!e.shiftKey)
  }
 });
+const sketch = setupSketch({ api, getContext, refresh, path, tools, palette, badges, icon,
+ choices: $('choices'), closeTools: () => edit(false) });
 sync();
-return {update,reset};
+return {update,reset,sketchCard:sketch.card};
 }

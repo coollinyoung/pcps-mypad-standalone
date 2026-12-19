@@ -77,6 +77,13 @@ export const FEATURES = [
     hint: "關閉時白板變成唯讀，不能新增、編輯、移動或縮放便利貼。",
   },
   {
+    key: 'sketchBoard',
+    label: '共作白板',
+    group: 'activities',
+    icon: '✎',
+    hint: '僅授課教師可切換。開啟後，從「畫筆」建立白板貼文並指定共作範圍。關閉會暫停使用並保留作品。',
+  },
+  {
     key: 'stickyCollaboration',
     label: '多人共貼便利貼',
     group: 'activities',
@@ -109,4 +116,5 @@ export const FEATURE_KEYS = FEATURES.map((f) => f.key);
 export const FEATURE_NAMES = Object.fromEntries(
   FEATURES.map((f) => [f.key, f.label]),
 );
-export const enabledFeature = (board, key) => board?.settings?.[key] !== false;
+export const enabledFeature = (board, key) =>
+  key === 'sketchBoard' ? board?.settings?.[key] === true : board?.settings?.[key] !== false;

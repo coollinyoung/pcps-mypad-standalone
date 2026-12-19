@@ -121,10 +121,11 @@ export function setupMenu({
             ? !board?.locked
             : key === 'moderation'
               ? board?.moderationRequired !== false
-              : true);
+              : key !== 'sketchBoard');
       button.setAttribute('aria-checked', String(enabled));
       button.querySelector('.setting-value').textContent = enabled ? '開啟' : '關閉';
-      button.disabled = busy || !!pending || !teacher;
+      button.disabled = busy || !!pending || !teacher ||
+        (key === 'sketchBoard' && !board?.isBoardOwner);
     }
     $('settingRetry').hidden = !pending || busy;
     $('settingStatus').textContent = message;
@@ -194,6 +195,7 @@ export function setupMenu({
       const { board } = context(),
         key = button.dataset.setting;
       if (busy || pending || board?.role !== 'teacher') return;
+      if (key === 'sketchBoard' && !board.isBoardOwner) return;
       pending = {
         key,
         enabled: !board.settings[key],

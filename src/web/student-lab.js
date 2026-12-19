@@ -42,6 +42,9 @@ function practicePost(p) {
   };
   return {
     ...p, poll, authorSub: 'source', likes: likes(p.responses),
+    // 練習白板使用獨立的向量與操作紀錄，不會寫回正式看板。
+    ...(p.sketch?.marks ? { sketch: { ...p.sketch, receipts: [],
+      marks: p.sketch.marks.map(m => ({ ...m, by: 'source' })) } } : {}),
     comments: (p.responses?.comments || []).map(c => ({
       ...c, authorSub: 'source', deletedAt: c.deleted ? 'deleted' : null, likes: likes(c),
     })),
@@ -107,6 +110,8 @@ function localCall(lab, identity, method, input, time) {
   if (method === 'getPeerReviews')
     return { role: 'student', boardVersion: b.version, enabled: b.interactions.peerReview, activities: [] };
   if (method === 'getStickyBoard') return publicStickyBoard(b, identity, input);
+  if (method === 'saveWallInk' && input?.sketchAction)
+    return core.saveWallInk(b, identity, input);
   if (method === 'saveStickyNote') {
     mutateStickyNote(b, identity, input, time);
     return { saved: true, whiteboard: publicStickyBoard(b, identity, input.postId) };
