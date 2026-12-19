@@ -8,12 +8,14 @@
 export function showAccountIdentity(nameElement, emailElement, identity, placeholder = '尚未登入') {
   const profile = identity?.loginProfile || identity;
   nameElement.textContent = identity?.displayName || profile?.name || identity?.name || identity?.email || placeholder;
+  nameElement.title = nameElement.textContent;
   if (emailElement) {
     const google = identity?.googleDriveAccount;
     // 保留新北登入來源。Google 是選用的教材帳號，不以同名或信箱合併兩個 MyPad 身分。
     emailElement.textContent = google?.email
       ? 'Google Drive：' + google.email + (profile?.email ? ' · 新北：' + profile.email : ' · 新北帳號登入')
       : profile?.email || (identity?.authProvider === 'ntpc' ? '新北教育帳號登入' : '');
+    emailElement.title = emailElement.textContent;
     emailElement.hidden = !emailElement.textContent;
   }
 }

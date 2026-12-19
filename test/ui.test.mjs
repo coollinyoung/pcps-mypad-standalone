@@ -1065,16 +1065,22 @@ test("12 位測試學生切換、投稿、返回教師與窄螢幕排版", async
   const errors = [];
   page.on('pageerror', error => { errors.push(error.message); t.diagnostic(error.stack); });
   page.setDefaultTimeout(10000);
-  const widths = [1440, 820, 681, 680, 375, 320];
+  const widths = [1440, 1024, 820, 768, 681, 680, 375, 320];
   async function checkSwitch() {
     for (const width of widths) {
       await page.setViewportSize({width, height: 800});
+      // 旋轉或縮小視窗後，等候「更多」選單移動原按鈕。
+      await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
       const issue = await page.locator('#testStudentButton').evaluate(el => {
         const a = el.getBoundingClientRect();
         if (a.left < 0 || a.right > innerWidth+1 || el.scrollWidth > el.clientWidth+1) return '按鈕超出範圍';
         for (const other of document.querySelectorAll('.topbar button, .topbar .account-identity')) {
           if (other === el || !other.getClientRects().length) continue;
           const b = other.getBoundingClientRect();
+          if (other.matches('button')) {
+            if (Math.abs(a.y + a.height/2 - b.y - b.height/2) > 1) return '功能按鈕換行 ' + other.id;
+            if (b.left < 0 || b.right > innerWidth+1) return '功能按鈕超出範圍 ' + other.id;
+          }
           if (Math.min(a.right,b.right) > Math.max(a.left,b.left) &&
               Math.min(a.bottom,b.bottom) > Math.max(a.top,b.top)) return other.innerText;
         }
@@ -1086,6 +1092,25 @@ test("12 位測試學生切換、投稿、返回教師與窄螢幕排版", async
   await page.waitForSelector('#testStudentButton:visible');
   await checkSwitch();
   await page.setViewportSize({width: 1200, height: 800});
+  await page.waitForSelector('#teacherHomeButton:visible');
+  // 長帳號仍只佔姓名下方的一行，且畫布可從頁首一直落筆到頁尾。
+  assert.ok(await page.evaluate(() => {
+    const name = document.getElementById('accountName'), email = document.getElementById('accountEmail');
+    const saved = [email.textContent, email.hidden];
+    email.textContent = 'Google Drive：' + 'teacher@example.test'.repeat(5);
+    email.hidden = false;
+    const a = name.getBoundingClientRect(), b = email.getBoundingClientRect();
+    const fits = a.height > 0 && a.bottom <= b.top && b.height > 0 && b.height <= 20 &&
+      b.right <= document.getElementById('teacherHomeButton').getBoundingClientRect().left;
+    [email.textContent, email.hidden] = saved;
+    return fits;
+  }));
+  await page.click('#wallInkButton');
+  assert.ok(await page.evaluate(() => {
+    const root = document.getElementById('wallInkLayer').shadowRoot;
+    return [3, innerWidth-3].every(x => [3, innerHeight-3].every(y => root.elementFromPoint(x,y)?.id === 'ink'));
+  }));
+  await page.click('#wallInkButton');
   const teacherName = await page.innerText('#accountName');
   const stored = await page.evaluate(() => sessionStorage.getItem('mypad:session'));
   await page.click('#menuButton');

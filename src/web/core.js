@@ -1961,7 +1961,7 @@ export function saveWallInk(board,identity,input){
     return {conflict:true,wallInk:cleanInk(current)};
   }
   // 刪除或隱藏的舊標記可保留於教師端，以便還原時重新定位。
-  const possible=new Set(['',...board.sections.map(s=>'s:'+s.id),...board.posts.map(p=>'p:'+p.id)]);
+  const possible=new Set(['','page',...board.sections.map(s=>'s:'+s.id),...board.posts.map(p=>'p:'+p.id)]);
   for(const m of current.marks){possible.add(m.a);if(m.end)possible.add(m.end)}
   if(next.marks.some(m=>!possible.has(m.a)||!possible.has(m.end??'')))fail("INVALID_INPUT","找不到標註位置，請重新整理看板。");
   next.rev++;

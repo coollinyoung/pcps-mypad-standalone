@@ -44,14 +44,22 @@ test('課程 ZIP 保留編號、圖章及貼文箭頭定位，兼容無筆跡舊
  for(const enabled of [false,true]){
   const b=board();
   const {post}=core.submitPost(b,teacher,{operationId:'post-ink-01234567',sectionId:'share',title:'test',body:'教材',attachmentIds:[]},when);
-  const x=ink();x.marks[1].end='p:'+post.id;
+  const x=ink();x.marks[1]={...arrow,a:'page',end:'p:'+post.id};
   if(enabled)core.saveWallInk(b,teacher,x);
   const shot=courseSnapshot(b,teacher);
   const zip=await createCourseArchive(shot,async()=>{});const {manifest}=await openCourseArchive(zip);
   const next=buildCourseBoard(manifest,b,teacher,'f'.repeat(64),'新看板',when);
   if(!enabled){assert.equal(next.wallInk,undefined);continue}
   assert.equal(next.wallInk.marks.length,8);
+  assert.equal(next.wallInk.marks[1].a,'page');
   assert.equal(next.wallInk.marks[1].end,'p:'+next.posts[0].id);
   assert.equal(next.wallInk.next,2);
  }
+});
+test('頁首和頁尾可存取，跨頁箭頭仍須檢查另一端的貼文權限',()=>{
+ const b=board(),x={...emptyInk(),marks:[{...step,a:'page'},{...arrow,end:'page'},{...arrow,a:'page'}]};
+ core.saveWallInk(b,teacher,x);
+ assert.deepEqual(core.publicBoard(b,learner).wallInk.marks,x.marks);
+ assert.deepEqual(projectInk(b.wallInk,{sections:[],posts:[]},false).marks,x.marks.slice(0,2));
+ assert.throws(()=>cleanInk({...x,marks:[{...step,a:'page:fake'}]}));
 });

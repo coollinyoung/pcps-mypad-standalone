@@ -135,16 +135,41 @@ function summaryRow(post, observeImage, select) {
   return row;
 }
 
-// 手機保留看板切換、學生檢視及齒輪。次要操作沿用原按鈕與權限。
-function compactActions() {
+// 在所有看板共用同一個「更多」選單。移動原按鈕以保留事件、權限及隱藏狀態。
+function compactActions(narrow) {
   const controls = document.querySelector('.topbar .header-view-controls');
-  if (!controls || !('showPopover' in HTMLElement.prototype)) return;
-  const items = document.querySelectorAll('.topbar :is(#demoSwitch,#newBoardButton,#copyBoardButton,#presentationButton)');
+  if (!controls) return;
+  const ids = ['demoSwitch','newBoardButton','copyBoardButton','presentationButton'];
+  if (narrow) ids.unshift('teacherHomeButton');
+  const items = ids.map(id => document.getElementById(id)).filter(Boolean);
   const menu = make('div', 'map-more-menu');
-  menu.popover = 'auto';
   const more = button('map-more', '⋯');
   more.setAttribute('aria-label', '更多看板操作');
-  more.popoverTargetElement = menu;
+  let cleanup;
+  if ('showPopover' in HTMLElement.prototype) {
+    menu.popover = 'auto';
+    more.popoverTargetElement = menu;
+    menu.onclick = () => menu.hidePopover();
+  } else {
+    // 舊版 Safari 沒有原生 popover，仍須能展開與關閉。
+    menu.setAttribute('role', 'group');
+    const show = open => {
+      menu.hidden = !open;
+      more.setAttribute('aria-expanded', String(open));
+    };
+    show(false);
+    more.onclick = () => show(menu.hidden);
+    const outside = e => { if (!more.contains(e.target)) show(false); };
+    const escape = e => {
+      if (e.key === 'Escape' && !menu.hidden) { show(false); more.focus(); }
+    };
+    document.addEventListener('click', outside);
+    document.addEventListener('keydown', escape);
+    cleanup = () => {
+      document.removeEventListener('click', outside);
+      document.removeEventListener('keydown', escape);
+    };
+  }
   const slots = [];
   for (const item of items) {
     const slot = document.createComment(item.id);
@@ -152,9 +177,9 @@ function compactActions() {
     slots.push([item, slot]);
     menu.append(item);
   }
-  menu.onclick = () => menu.hidePopover();
   controls.before(more, menu);
   return () => {
+    cleanup?.();
     for (const [item, slot] of slots) slot.replaceWith(item);
     menu.remove();
     more.remove();
@@ -170,9 +195,18 @@ export function setupBoardMap() {
   const compact = window.matchMedia('(max-width: 820px)');
   let surface, panel, active, previous, pendingId, showSections, panelObserver;
   let expanded, restoreActions, offset = 0;
-  function resizeList() {
+  const small = window.matchMedia('(max-width: 740px)');
+  const narrow = window.matchMedia('(max-width: 440px)');
+  function resizeHeader() {
     restoreActions?.();
-    restoreActions = compact.matches ? compactActions() : null;
+    restoreActions = small.matches || (compact.matches && (surface || window.MYPAD_DEMO))
+      ? compactActions(narrow.matches) : null;
+  }
+  small.addEventListener('change', resizeHeader);
+  narrow.addEventListener('change', resizeHeader);
+  compact.addEventListener('change', resizeHeader);
+  resizeHeader();
+  function resizeList() {
     showSections(!compact.matches);
   }
   function detach(reset = false) {
@@ -180,14 +214,14 @@ export function setupBoardMap() {
       if (!panel.hidden) offset = panel.scrollTop;
       previous = surface.view;
       compact.removeEventListener('change', resizeList);
-      restoreActions?.();
-      restoreActions = null;
       anchor.before(add);
       home.prepend(heading);
       panelObserver.disconnect();
       surface.destroy();
     }
+    const wasMap = !!surface;
     surface = panel = showSections = panelObserver = null;
+    if (wasMap) resizeHeader();
     if (reset) {
       active = pendingId = null;
       previous = expanded = undefined;
@@ -299,7 +333,7 @@ export function setupBoardMap() {
       if (!panel.hidden && !compact.matches) surface.inset(panel.offsetLeft + panel.offsetWidth);
     });
     panelObserver.observe(panel);
-    if (compact.matches) restoreActions = compactActions();
+    resizeHeader();
     compact.addEventListener('change', resizeList);
     root.addEventListener('pointerdown', (e) => {
       if (compact.matches && !panel.hidden && !panel.contains(e.target) && !toggle.contains(e.target))

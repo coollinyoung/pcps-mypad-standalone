@@ -4,7 +4,7 @@ export const inkWidths={step:[28,38,52],stamp:[62,88,116],hi:[12,22,34],pen:[2.5
 export function emptyInk(){return {rev:0,next:1,co:true,visible:true,marks:[]}}
 function reject(){throw Object.assign(new Error('筆跡格式或大小不符，請檢查資料。'),{code:'INVALID_INPUT'})}
 function validAnchor(a){
- return typeof a==='string' && (a==='' || /^[ps]:[^\s\x00-\x1F]{1,180}$/.test(a));
+ return typeof a==='string' && (a==='' || a==='page' || /^[ps]:[^\s\x00-\x1F]{1,180}$/.test(a));
 }
 export function cleanInk(x){
  if(!x||!Number.isSafeInteger(x.rev)||x.rev<0||!Number.isSafeInteger(x.next)||x.next<1||x.next>1000000||
@@ -45,7 +45,7 @@ export function cleanInk(x){
 export function projectInk(raw,view,teacher){
  const x=cleanInk(raw);
  if(teacher)return x;
- const anchors=new Set(['',...view.sections.map(s=>'s:'+s.id),...view.posts.map(p=>'p:'+p.id)]);
+ const anchors=new Set(['','page',...view.sections.map(s=>'s:'+s.id),...view.posts.map(p=>'p:'+p.id)]);
  return {...emptyInk(),rev:x.rev,co:false,visible:x.visible,
   marks:x.visible?x.marks.filter(m=>anchors.has(m.a)&&anchors.has(m.end??'')):[]};
 }
@@ -61,10 +61,10 @@ function remap(source,anchors,strict){
  return {...raw,marks,rev:1};
 }
 export function packInk(board){
- return remap(board.wallInk,new Map([['',''],...board.sections.map((s,i)=>['s:'+s.id,'s:'+i]),
+ return remap(board.wallInk,new Map([['',''],['page','page'],...board.sections.map((s,i)=>['s:'+s.id,'s:'+i]),
    ...board.posts.filter(p=>!p.deletedAt).map((p,i)=>['p:'+p.id,'p:'+i])]),false);
 }
 export function unpackInk(ink,sections,posts){
- return remap(ink,new Map([['',''],...sections.map((s,i)=>['s:'+i,'s:'+(s.id??i)]),
+ return remap(ink,new Map([['',''],['page','page'],...sections.map((s,i)=>['s:'+i,'s:'+(s.id??i)]),
    ...posts.map((p,i)=>['p:'+i,'p:'+(p.id??i)])]),true);
 }

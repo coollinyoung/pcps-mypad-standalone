@@ -1,0 +1,23 @@
+{
+  "release": "v1.0.38",
+  "edition": "板橋國小版",
+  "date": "2026-12-20",
+  "documentationRevision": 1,
+  "tests": {
+    "windows": 297
+  },
+  "passed": 297,
+  "failed": 0,
+  "wallInk": "在隔離看板以 Chromium 檢查 32 種視窗寬度，核對單列功能按鈕和兩列帳號、四角畫記、從頁面指向貼文的箭頭、捲動、儲存重載及模擬師生端筆跡顯示與隱藏。本機 ZIP 匯出後在隔離目錄還原，比對全頁筆跡和設定。",
+  "drive": {
+    "newGoogleAuthorization": false,
+    "scope": "隔離環境驗證，未使用真人授權。"
+  },
+  "installer": {
+    "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.38/MyPad-PCPS-Setup-1.0.38-x64.exe",
+    "sha256": "ef21cc60f3589a28df1cb477dfb2aa896e7e18c39c502ae4fbfde9dd84977721"
+  },
+  "preserveOriginal": true,
+  "productionClassroomTest": false,
+  "studentCrossDevice": false
+}

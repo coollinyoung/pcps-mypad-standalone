@@ -76,13 +76,14 @@ let nextNumber=1,stampIndex=0;
 const brush=()=>mode==='hand'||mode==='eraser'?'pen':mode;
 const width=()=> (brush()==='hi'?[12,22,34]:[2.5,4.5,8])[size[brush()]];
 launch.innerHTML=icon('pen')+'<span>畫筆</span>';
-// 固定在可見牆面上繪製，筆跡保存為相對貼文、欄位或整個看板的座標。
+// 固定畫布涵蓋整個視窗。頁首與下方留白相對文件定位，不受看板內部橫移或縮放影響。
 // 使用 DOM 真實矩形，讓不同裝置與縮放比例下的貼文仍能對齊。
 const board=document.getElementById('board'),toggle=$('toggle'),panel=$('prefs');
 let owner=false,teacher=false,scope='',rev=0,visible=true,co=true,dirty=false,writing=false,delay,serial=0,received=null,active=false,renderFrame=0;
 function metrics(){
  const area=board.getBoundingClientRect(),z=parseFloat(getComputedStyle(board).getPropertyValue('--board-zoom'))||1;
  const map=new Map([['',{x:area.left-board.scrollLeft,y:area.top-board.scrollTop,sx:z,sy:z}]]);
+ map.set('page',{x:-window.scrollX,y:-window.scrollY,sx:document.documentElement.clientWidth/1000||1,sy:1});
  for(const el of board.querySelectorAll('.column[data-section-id],.card[data-post-id]')){
   const r=el.getBoundingClientRect(); if(!r.width||!r.height)continue;
   const post=el.classList.contains('card');
@@ -91,6 +92,8 @@ function metrics(){
  return map;
 }
 function anchor(p,map){
+ const r=board.getBoundingClientRect();
+ if(p[0]<r.left||p[0]>=r.right||p[1]<r.top||p[1]>=r.bottom)return 'page';
  for(const e of document.elementsFromPoint(...p)){
   if(!board.contains(e))continue;
   const post=e.closest('.card[data-post-id]'),col=e.closest('.column[data-section-id]');
@@ -107,7 +110,7 @@ function pack(s){
 }
 function screen(m,map){
  if(!map.has(m.a)||!map.has(m.end??''))return null;
- const z=map.get('').sx;
+ const z=m.a==='page'?1:map.get('').sx;
  return {...m,w:m.w*z,points:m.points.map(([x,y],i)=>{
   const r=map.get(i===1&&m.end!==undefined?m.end:m.a);return [r.x+x*r.sx,r.y+y*r.sy]
  })};
@@ -122,24 +125,26 @@ function layout(){
  if(!active||board.hidden||!board.isConnected){root.hidden=true;toggle.hidden=true;return}
  // 空白區的筆跡也保留可捲動範圍，收起工具列或使用較小的平板仍能看到。
  const area=board.getBoundingClientRect(),map=metrics();
- let extent=0,width=0;
+ let extent=0,width=0,pageHeight=0;
  for(const m of records){
   const item=screen(m,map);if(!item)continue;
-  for(const [x,y] of item.points){
+  for(const [i,[x,y]] of item.points.entries()){
+   if((i===1&&m.end!==undefined?m.end:m.a)==='page'){
+    pageHeight=Math.max(pageHeight,y+window.scrollY+item.w/2);
+    continue;
+   }
    extent=Math.max(extent,y-area.top+item.w+32);
    width=Math.max(width,x-area.left+board.scrollLeft+item.w/2+8);
   }
  }
- const set=(key,px)=>{
+ const set=(key,px,el=board)=>{
   const value=px?Math.ceil(px)+'px':'';
-  if(board.style.getPropertyValue(key)!==value)board.style.setProperty(key,value);
+  if(el.style.getPropertyValue(key)!==value)el.style.setProperty(key,value);
  };
+ set('--ink-page-height',pageHeight,document.body);
  set('--ink-height',extent);set('--ink-width',width);
  board.classList.toggle('has-ink',records.length>0);
- const r=board.getBoundingClientRect();
  root.hidden=false;
- const top=Math.max(0,r.top),bottom=Math.min(innerHeight,r.bottom);
- ink.style.clipPath='inset('+top+'px '+Math.max(0,innerWidth-r.right)+'px '+Math.max(0,innerHeight-bottom)+'px '+Math.max(0,r.left)+'px)';
  toggle.hidden=!teacher;
  if(!gesture)draw()
 }
@@ -167,7 +172,7 @@ function mayWrite(){
  return active&&teacher&&c.valid&&c.key===scope&&c.board?.role==='teacher'&&!c.board.studentView&&!!c.token&&(owner||co);
 }
 function changed(){
- dirty=true;serial++;
+ dirty=true;serial++;schedule();
  clearTimeout(delay);status('儲存中…');
  if(!writing)delay=setTimeout(flush,180)
 }
@@ -203,6 +208,7 @@ $('retry').onclick=flush;
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
 window.addEventListener('online',flush);
 function reset(){
+ document.body.style.removeProperty('--ink-page-height');
  board.classList.remove('has-ink');board.style.removeProperty('--ink-height');board.style.removeProperty('--ink-width');
  $('visible').checked=true;
  clearTimeout(delay);stop(true);active=false;teacher=false;owner=false;scope='';writing=false;opened=false;
@@ -411,9 +417,9 @@ function stop(cancel=false){
  if(g.kind==='arrow'){
   const points=g.stroke.points,tip=points.at(-1);
   if(dist(points[0],tip)*zoom<5){
-   const [x,y]=tip,rect=board.getBoundingClientRect(),bounds=rect;
-   const dx=x>80*zoom?-72:72;
-   const dy=y-Math.max(0,rect.top)>55*zoom?-46:46;
+   const [x,y]=tip;
+   const dx=x>80?-72:72;
+   const dy=y>55?-46:46;
    g.stroke.points=[[x+dx,y+dy],tip];
   }
  }
