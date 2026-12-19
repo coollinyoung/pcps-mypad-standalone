@@ -63,7 +63,7 @@ export async function uploadFile(api, token, a, { check = () => {}, progress = (
         api('uploadAttachment', token, {
           id: a.id,
           name: a.name,
-          mime: a.mime,
+          mime: a.mime, ...(a.poster?{poster:a.poster}:{}),
           source: a.source,
           base64,
         }),
@@ -75,7 +75,7 @@ export async function uploadFile(api, token, a, { check = () => {}, progress = (
   const input = {
     id: a.id,
     name: a.name,
-    mime: a.mime,
+    mime: a.mime, ...(a.poster?{poster:a.poster}:{}),
     size: file.size,
     source: a.source,
     md5: checksum,
@@ -134,7 +134,7 @@ export async function attachmentBlob(
   // 分段讀取要維持原始順序與長度。只在所有片段到齊後提供完整預覽或下載。
   const info = await retry(() => api('getAttachment', token, postId, assetId), check);
   if (!info.chunked) return new Blob([decode(info.base64)], { type: info.mime });
-  if (!Number.isInteger(info.size) || info.size < 1 || info.size > 100 * 1024 * 1024)
+  if (!Number.isInteger(info.size) || info.size < 1 || info.size > 1024 ** 3)
     throw Error('附件大小不正確。');
   const parts = [];
   for (let offset = 0; offset < info.size; ) {
@@ -147,7 +147,7 @@ export async function attachmentBlob(
       bytes.length !== Math.min(CHUNK_BYTES, info.size - offset)
     )
       throw Error('附件傳輸不完整，請重新下載。');
-    parts.push(bytes);
+    parts.push(new Blob([bytes]));
     offset += bytes.length;
     progress(offset, info.size);
   }

@@ -7259,3 +7259,32 @@ body.testing-student :is(#driveTool,#driveMaterialTool,#logoutButton,#accountLin
   #testStudentList .test-student-row { padding: 8px; }
   body.testing-student .topbar #testStudentButton { font-size: .75rem; white-space: normal; height: auto; }
 }
+
+
+/* 影音控制在窄欄自動換行。原生播放器保留字幕、音量與輔助操作。 */
+.mp-player,.mp-storage{display:grid;min-width:0;gap:9px;padding:12px;border:1px solid #739d993d;border-radius:16px;background:#eef6f4;color:#163a3a;overflow-wrap:anywhere;box-sizing:border-box}
+.mp-player{width:100%;align-content:center}
+.mp-player [hidden],.mp-storage[hidden]{display:none!important}
+.mp-player video,.mp-player audio{display:block;width:100%;min-width:0;max-height:57vh;border-radius:10px}
+.mp-player video{background:#101b25;aspect-ratio:16/9;object-fit:contain}
+.mp-player button.mp-start{display:grid;place-items:center;width:100%;aspect-ratio:16/8;min-height:68px;border:0;border-radius:12px;background:#164863 center/cover;color:white;font-weight:700;text-shadow:0 1px 4px #0009}
+.mp-controls,.mp-stats,.mp-file{display:flex;flex-wrap:wrap;align-items:center;gap:7px;min-width:0}
+.mp-controls button,.mp-controls select,.mp-storage button{background:white;color:#154b4a;padding:8px 10px;min-height:40px;min-width:0;width:auto;max-width:100%;border:1px solid #c2d7d5;border-radius:10px;font-size:14px}
+.mp-player:fullscreen,.mp-player.mp-expanded{position:fixed;inset:0;background:#0c1925;color:white;width:100%;height:100%;z-index:2147483646;align-content:center;overflow:auto}
+.mp-player:fullscreen video,.mp-player.mp-expanded video{max-height:78vh}
+.mp-info,.mp-storage small{font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+.attachment-item:has(.mp-player) .mp-player{grid-column:1/-1;flex-basis:100%}
+.attachment-item:has(.mp-player){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+.mp-storage{margin:16px 0;gap:12px;padding:18px}
+.mp-storage h4,.mp-storage p{margin:0}
+.mp-storage progress{accent-color:#18745d;width:100%;height:13px}
+.mp-storage[data-level=warn] progress{accent-color:#b58c13}
+.mp-storage[data-level=high] progress{accent-color:#d75e1d}
+.mp-storage[data-level=high] p{color:#a4420c;font-weight:700}
+.mp-stats span{font-size:14px;border-radius:9px;background:white;padding:5px 9px}
+.mp-file{padding:9px 0;border-bottom:1px solid #87a39f70}
+.mp-file span{flex:1 1 12em;font-size:14px}
+.mp-storage button{justify-self:start}
+.mp-files{max-height:42vh;overflow:auto}
+#mediaTool{white-space:normal;min-width:0}
+.attachment-tools:has(#mediaTool){flex-wrap:wrap;height:auto}

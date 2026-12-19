@@ -24,7 +24,7 @@ import { stickySize, validStickyRect, STICKY_COLORS } from "./sticky-layout.js";
 
 export const COURSE_FORMAT = "mypad-course",
   COURSE_VERSION = 1,
-  COURSE_MAX_BYTES = 1024 * 1024 * 1024;
+  COURSE_MAX_BYTES = 3 * 1024 ** 3;
 const bad = () =>
   fail(
     "COURSE_FORMAT",
@@ -129,7 +129,7 @@ export function courseSnapshot(board, identity) {
   if (files.reduce((sum, f) => sum + f.size, 0) > COURSE_MAX_BYTES)
     fail(
       "COURSE_SIZE",
-      "課程分享包的附件與背景合計最多 1 GB，請先將大型課程拆成多個看板。",
+      "課程分享包的附件與背景合計最多 3 GB，請先將大型課程拆成多個看板。",
     );
   return { manifest, references };
 }
@@ -188,7 +188,7 @@ export function validateCourse(raw) {
       }),
     );
     if (files.reduce((n, f) => n + f.size, 0) > COURSE_MAX_BYTES)
-      fail("COURSE_SIZE", "課程分享包合計最多 1 GB。");
+      fail("COURSE_SIZE", "課程分享包合計最多 3 GB。");
     const used = new Set(),
       ref = (key) => {
         if (
@@ -282,7 +282,7 @@ export function validateCourse(raw) {
     for (const k of FEATURE_KEYS)
       interactions[k] = field("功能開關 " + k, () =>
         bool(
-          ['peerReview', 'stickyCollaboration'].includes(k) && raw.interactions?.[k] === undefined
+          (['studentMedia','studentMediaDownload'].includes(k) && raw.interactions?.[k] === undefined) ? false : (k === 'teacherMedia' || ['peerReview', 'stickyCollaboration'].includes(k)) && raw.interactions?.[k] === undefined
             ? true
             : raw.interactions?.[k],
         ),

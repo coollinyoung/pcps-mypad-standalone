@@ -1,0 +1,23 @@
+{
+  "release": "v1.0.36",
+  "edition": "板橋國小版",
+  "date": "2026-12-19",
+  "documentationRevision": 1,
+  "tests": {
+    "windows": 291
+  },
+  "passed": 291,
+  "failed": 0,
+  "media": "用 Chrome 及合成 MP4、MP3 在隔離看板驗證發文前預覽、發布後播放、快轉、調速、全螢幕與分段讀取，並確認未登入請求遭拒。",
+  "drive": {
+    "newGoogleAuthorization": false,
+    "scope": "隔離環境驗證，未使用真人授權。"
+  },
+  "installer": {
+    "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.36/MyPad-PCPS-Setup-1.0.36-x64.exe",
+    "sha256": "90c084e54a887e5683178030c3d32f6da9f16c897d61bc4fd48f9200c2099bc0"
+  },
+  "preserveOriginal": true,
+  "productionClassroomTest": false,
+  "studentCrossDevice": false
+}

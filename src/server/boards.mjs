@@ -10,6 +10,7 @@ import { randomInt } from "node:crypto";
 import { validClassCode } from "../web/class-code.js";
 import { TeacherCourses, TRANSFER_CALLS } from "./teacher-course.mjs";
 
+export const mediaStream = Symbol("media-stream");
 export const CHUNK = 4 * 1024 * 1024;
 const now = () => new Date().toISOString();
 const fail = C.fail;
@@ -408,6 +409,12 @@ export class BoardService {
       this.store.put("management", input.operationId, { sig, result });
       return result;
     }
+    if(name===mediaStream) return this.readAsset(row,identity,name,args);
+    if(name==='manageBoardStorage') {
+      const result=C.manageStorage(b,identity,input);
+      if(input?.remove)this.store.saveBoard(row);
+      return result;
+    }
     if (name === "getShareInfo") {
       C.requireMember(b, identity);
       return { url: this.url(this.store.setting("shareOrigin") || origin, id) };
@@ -752,6 +759,7 @@ export class BoardService {
     this.checkUpload(row, identity, source);
     b.assets ??= [];
     const prior = b.assets.find((a) => a.id === meta.id);
+    C.checkMedia(b,identity,meta,!prior);
     if (prior) {
       if (prior.ownerSub !== identity.sub || prior.fingerprint !== fingerprint)
         fail("FILE_CONFLICT", "檔案識別碼或內容不同");
@@ -785,6 +793,7 @@ export class BoardService {
   saveAsset(row, identity, input, bytes, source = "upload") {
     const meta = C.fileMetadata({ ...input, size: bytes.length });
     if (source === "background") C.validateBackground(meta, bytes);
+    C.checkHeader(meta,bytes);
     const fingerprint = hash(JSON.stringify([meta, hash(bytes), source]));
     const asset = this.reserveAsset(row, identity, meta, source, fingerprint);
     if (asset.status !== "ready") {
@@ -820,6 +829,7 @@ export class BoardService {
     if (!a || a.ownerSub !== identity.sub)
       fail("FORBIDDEN", "無法寫入這份附件");
     this.checkUpload(row, identity, a.source);
+    C.checkMedia(row.data,identity,a);
     if (a.status === "ready") return this.progress(a);
     if (
       !Number.isSafeInteger(input.offset) ||
@@ -828,6 +838,7 @@ export class BoardService {
     )
       fail("INVALID_FILE", "附件區塊位移不正確");
     const bytes = bytes64(input.base64, CHUNK);
+    if (!input.offset) C.checkHeader(a,bytes);
     if (input.offset + bytes.length < a.size && bytes.length % 262144)
       fail("INVALID_FILE", "附件區塊大小不正確");
     const r = this.store.appendFile(
@@ -881,6 +892,8 @@ export class BoardService {
     const meta = this.store.file(asset.fileId);
     if (!meta || meta.size !== asset.size)
       fail("INVALID_FILE", "附件資料不完整");
+    C.readMedia(b,identity,asset,name===mediaStream);
+    if(name===mediaStream) return {path:this.store.filePath(asset.fileId),type:C.mediaType(asset)};
     if (name === "getAttachment") {
       if (meta.size > 5 * 1024 * 1024)
         return {

@@ -9,7 +9,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { Store, hash } from "./database.mjs";
 import { LinkPreviews } from "./link-preview.mjs";
-import { BoardService } from "./boards.mjs";
+import { BoardService, mediaStream } from "./boards.mjs";
 import { Authentication } from "./auth.mjs";
 import { TeacherDrive } from "./teacher-drive.mjs";
 import { Presentations, PRESENTATION_CALLS } from "./presentations.mjs";
@@ -132,6 +132,19 @@ export async function startServer({
       errorReply(res, e);
     }
   });
+  // 串流僅接受同源登入 Cookie。每次 Range 都重新驗證看板、貼文可見性及附件歸屬。
+  app.get("/api/media/:post/:asset",(req,res)=>{
+    try{
+      const identity=auth.session(sessionCookie(req)).identity;
+      if(req.get("Origin") && req.get("Origin")!==req.mypadOrigin)throw Error();
+      const file=boards.call(String(req.query.board||""),mediaStream,[req.params.post,req.params.asset],identity,req.mypadOrigin);
+      res.set("Cross-Origin-Resource-Policy","same-origin").type(file.type);
+      res.sendFile(file.path,{acceptRanges:true,cacheControl:false,dotfiles:"allow"},error=>{
+        if(error&&!res.headersSent)res.status(error.status===416?416:404).end();
+      });
+    }catch{res.status(403).end()}
+  });
+
   app.use("/api", express.json({ limit: "12mb", strict: true }));
   aiEndpoint(app, boards, store, errorReply);
   // 先區分需等待外部服務的操作與本機同步操作。一般看板讀寫進入 BoardService.call，

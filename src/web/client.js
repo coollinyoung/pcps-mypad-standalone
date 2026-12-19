@@ -1,3 +1,5 @@
+import {mediaType,MEDIA_BYTES} from './media-policy.js';
+import {allowed,storagePanel,playback,checkSelection,player,createPoster} from './media-client.js';
 import { createStudentLab } from './student-lab.js';
 import { setupStudentLab } from './student-lab-client.js';
 import { setupPinEditor, setupBoardMap } from './map-client.js';
@@ -306,6 +308,8 @@ function saveDraft() {
  * syncComposerFeatures：依老師功能開關更新編輯器可用的投稿工具。
  */
 function syncComposerFeatures() {
+  $('mediaTool').hidden=!allowed(state.board,'upload');
+  $('mediaTool').disabled=state.busy||!enabledFeature(state.board,'uploads')||!allowed(state.board,'upload');
   const disabled = (key) => state.busy || !enabledFeature(state.board, key);
   for (const [key, ids] of Object.entries({
     uploads: [
@@ -938,6 +942,7 @@ async function fileURL(post, a, progress = () => {}) {
  * download：觸發瀏覽器下載附件並管理暫存資源。
  */
 async function download(post, a, button) {
+  if(mediaType(a)&&!allowed(state.board,'download'))return;
   const label = button.textContent;
   button.disabled = true;
   try {
@@ -1075,6 +1080,7 @@ function renderDeletedBoard() {
  * render — 將目前可見看板快照重建成畫面，協調角色、卡片、欄位及功能模組。此函式不應自行改變服務端權限或把渲染當作已保存。
  */
 function render(force = false) {
+  storagePanel(state.board,api,state,refresh);
   // 重建卡片也會替換原來的 DOM。要跨刷新保留的輸入及焦點，請參考留言模組的 capture 與 restore。
   teacherDriveUI.sync();
   if (homeUI.active) return;
@@ -1253,6 +1259,11 @@ function render(force = false) {
           const wrap = el("div", "card-attachment"),
             button = el("button", "", "↓ " + a.name);
           wrap.dataset.attachmentId = a.id;
+          if(mediaType(a)){
+            const box=playback(api,state,boardId,p,a); box.dataset.attachmentId=a.id;
+            if(allowed(b,'download')){ button.title='下載影音';button.onclick=()=>download(p,a,button);box.append(button); }
+            card.append(box);return;
+          }
           if (!/^image\/(png|jpeg|webp|gif)$/.test(a.mime))
             wrap.append(previewUI.attachment(p, a));
           button.title = "下載附件";
@@ -1578,7 +1589,7 @@ function openEditor(section, post, point) {
   renderReviewMode();
   $("editorOverlay").hidden = false;
   hint(
-    "每篇最多 20 項；單檔 100 MB、合計 1 GB。尚未上傳的照片在重載頁面後須重新選取。",
+    "每篇最多 20 項；MP4、MP3 單檔 1 GB，其他 100 MB，每篇合計 1 GB，看板 3 GB。尚未上傳的照片在重載頁面後須重新選取。",
   );
   panel(null);
   renderAttachments();
@@ -1618,7 +1629,9 @@ function renderAttachments() {
         "attachment-item" +
           (photo && state.photoLayout === "album" ? " album-edit-item" : ""),
       );
-    if (a.preview) {
+    if (mediaType(a) && a.preview) item.append(player(a,null,true));
+    else if(mediaType(a) && a.remote && state.editingPostId) item.append(playback(api,state,boardId,{id:state.editingPostId},a));
+    else if (a.preview) {
       const img = el("img");
       img.src = a.preview;
       img.alt = a.name;
@@ -1714,7 +1727,7 @@ function canAdd(size = 0, mime, kind = "file") {
         ? `相片集的照片、檔案與連結合計最多 ${MAX_ALBUM_ITEMS} 項。`
         : "每篇最多 20 個附件或連結。",
     );
-  if (size > MAX_FILE_BYTES) throw Error("單一檔案最多 100 MB。");
+  if(size > (mediaType({mime})?MEDIA_BYTES:MAX_FILE_BYTES)) throw Error('MP4、MP3 單檔上限 1 GB，其他檔案 100 MB。');
   const issue = attachmentProblem(
     [...state.attachments, { size, mime: mime ?? "image/jpeg", kind }],
     state.photoLayout,
@@ -1796,17 +1809,19 @@ async function addFiles(files, source = "upload") {
         if (!current()) return;
       }
       if (!file.size) throw { message: "不能加入空白檔案。" };
-      canAdd(file.size, file.type);
+      const mime=checkSelection(file,state);
+      canAdd(file.size,mime);
       const a = {
         kind: "file",
         id: id(),
         file,
         name: file.name,
         size: file.size,
-        mime: file.type || "application/octet-stream",
+        mime: mime || "application/octet-stream",
         source,
       };
-      if (/^image\/(png|jpeg|webp|gif)$/.test(file.type))
+      if(mediaType(a)){ a.preview=URL.createObjectURL(file);createPoster(a); }
+      else if (/^image\/(png|jpeg|webp|gif)$/.test(file.type))
         a.preview = URL.createObjectURL(file);
       state.attachments.push(a);
     }
@@ -2006,6 +2021,7 @@ async function capturePhoto() {
   }
 }
 const icons = {
+  media: '<path d="M5 3v18l16-9z"/>',
   sticky: '<path d="M3 3h18v12l-6 6H3zM15 21v-6h6M7 8h10M7 12h6"/>',
   album:
     '<rect x="3" y="3" width="15" height="15" rx="2"/><path d="m3 14 4-4 4 4 3-3 4 4M7 21h14V7"/><circle cx="13" cy="7" r="1"/>',
@@ -2242,6 +2258,12 @@ $("albumLayout").onchange = () => {
   state.photoLayout = layout;
   changed();
   renderAttachments();
+};
+$('mediaTool').onclick=()=>{panel(null);$('mediaInput').click()};
+$('mediaInput').onchange=e=>{
+  const files=[...e.target.files];e.target.value='';
+  if(files.some(f=>!mediaType(f)))return hint('請選擇 MP4 影片或 MP3 音訊。');
+  addFiles(files);
 };
 $("uploadTool").onclick = () => {
   panel(null);
@@ -2937,6 +2959,7 @@ const teacherDriveUI = setupTeacherDrive({
   },
 });
 const postViewerUI = setupPostViewer({
+  mediaPlayer:(p,a)=>playback(api,state,boardId,p,a),
   context: () => ({ token: state.token, board: state.board }),
   fileURL,
   download,

@@ -33,7 +33,7 @@ export async function createCourseArchive(
   let error = null;
   const zip = new Zip((err, data) => {
     if (err) error = err;
-    else chunks.push(data);
+    else chunks.push(new Blob([data]));
   });
   for (const [i, f] of manifest.files.entries()) {
     check();
@@ -134,7 +134,7 @@ export async function openCourseArchive(file, { check = () => {}, progress = () 
       !/^(manifest\.json|files\/f\d{1,4})$/.test(name) ||
       entries.has(name) ||
       size < 1 ||
-      size > (name === 'manifest.json' ? 3000000 : 100 * 1024 * 1024)
+      size > (name === 'manifest.json' ? 3000000 : 1024 ** 3)
     )
       invalid();
     const header = await read(local, 30),

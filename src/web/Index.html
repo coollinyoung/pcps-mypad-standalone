@@ -615,9 +615,9 @@
             <section id="menuSettings" hidden>
               <h3 class="settings-page-title">功能開關</h3>
               <p class="drawer-hint">
-                點選開關即可保存。除「學生投稿」外，關閉後老師與學生都暫停使用該功能；原有作品與紀錄保留。
+                點選開關即可保存。影音開關依身分生效。暫停檔案上傳會一併停止新增影音，原有作品與紀錄保留。
               </p>
-              <div id="featureSettingsList"></div>
+              <section class="mp-storage" id="mediaStorage" hidden></section><div id="featureSettingsList"></div>
               <p
                 id="settingStatus"
                 class="drawer-setting-status"
@@ -896,7 +896,7 @@
             aria-label="貼文工具"
           >
             <button id="driveMaterialTool" type="button" data-icon="drive" hidden>Drive 教材</button>
-            <button id="uploadTool" type="button" data-icon="upload">
+            <button id="mediaTool" type="button" data-icon="media">影音檔案</button><button id="uploadTool" type="button" data-icon="upload">
               上傳檔案</button
             ><button
               id="albumTool"
@@ -933,7 +933,7 @@
             ></button>
             <p class="help">點縮圖繼續編輯；發布貼文時一起保存白板。</p>
           </div>
-          <input id="fileInput" type="file" multiple hidden /><input
+          <input id="mediaInput" type="file" multiple hidden accept=".mp4,.mp3,video/mp4,audio/mpeg"><input id="fileInput" type="file" multiple hidden /><input
             id="albumInput"
             type="file"
             multiple
@@ -1021,7 +1021,7 @@
             placeholder="寫點天馬行空的內容…"
           ></textarea>
           <p id="saveStatus" class="hint save-status" role="status">
-            每篇最多 20 個附件或連結；單檔 100 MB、合計 1 GB。
+            每篇最多 20 個附件或連結；影音單檔 1 GB、其他單檔 100 MB，每篇合計 1 GB，看板 3 GB。
           </p>
           <button id="reloadEdit" type="button" class="quiet small" hidden>
             載入最新內容
@@ -1553,8 +1553,7 @@
         </button>
       </div>
       <p class="hint">
-        每個檔案最多 100 MB，分享包內附件與背景合計最多 1
-        GB。大型課程建議使用電腦操作，請保持此視窗開啟。中斷後重新選擇同一個分享包與名稱，即可接續匯入。
+        影音單檔 1 GB，其他檔案 100 MB，附件與背景合計最多 3 GB。大型課程建議使用電腦操作，請保持此視窗開啟。中斷後重新選擇同一個分享包與名稱，即可接續匯入。
       </p>
       <p id="courseStatus" role="status" aria-live="polite"></p>
       <a id="courseDownload" class="share-download" hidden>下載課程分享包</a
@@ -1608,7 +1607,7 @@
         <button id="teacherCourseImportStart" type="button" disabled>3. 確認匯入為我的看板</button>
         <button id="teacherCourseCancelPending" type="button" class="secondary" hidden>取消未完成匯入</button>
       </div>
-      <p class="hint">單檔最多 100 MB，附件合計最多 1 GB。請使用電腦並保持視窗開啟；中斷後選回同一個 ZIP 與名稱可接續。</p>
+      <p class="hint">影音單檔 1 GB、其他單檔 100 MB，附件合計最多 3 GB。請使用電腦並保持視窗開啟；中斷後選回同一個 ZIP 與名稱可接續。</p>
       <p id="teacherCourseStatus" role="status" aria-live="polite"></p>
       <a id="teacherCourseDownload" class="share-download" hidden>下載完整課程 ZIP</a>
       <a id="teacherCourseOpen" class="share-download" target="_top" hidden>開啟匯入的課程</a>
@@ -2642,7 +2641,7 @@
           </div>
           <div id="postViewerStage" class="post-viewer-stage">
             <img id="postViewerImage" alt="" hidden />
-            <div id="postViewerVideo" class="post-viewer-video" hidden>
+            <div id="viewerMediaFile" hidden></div><div id="postViewerVideo" class="post-viewer-video" hidden>
               <div id="postViewerVideoFrame" class="youtube-player-frame"></div>
               <p class="youtube-player-note">
                 點播放器的播放鍵開始觀看。若影片無法內嵌播放，可<a

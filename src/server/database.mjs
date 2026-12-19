@@ -25,8 +25,8 @@ export const randomId = () => randomBytes(32).toString("hex");
 export const hash = (value) => createHash("sha256").update(value).digest("hex");
 export const md5 = (value) => createHash("md5").update(value).digest("hex");
 /** 固定 1 MiB 緩衝區核對檔案，避免備份大型附件時把整份檔案載入記憶體。 */
-export function fileHash(file) {
-  const digest = createHash("sha256"),
+export function fileHash(file,algorithm="sha256") {
+  const digest = createHash(algorithm),
     buffer = Buffer.allocUnsafe(1024 * 1024);
   const fd = openSync(file, "r");
   try {
@@ -207,10 +207,18 @@ export class Store {
     return id;
   }
   copyFile(id) {
-    const bytes = this.readFile(id),
-      source = this.file(id);
-    if (hash(bytes) !== source.sha256) throw Error("來源附件校驗失敗");
-    return this.saveFile(bytes);
+    const source=this.file(id),next=randomId(),target=this.filePath(next);
+    copyFileSync(this.filePath(id),target);
+    if(fileHash(target)!==source.sha256)throw Error('來源附件校驗失敗');
+    this.db.prepare("INSERT INTO files VALUES (?,?,?)").run(next,source.size,source.sha256);
+    return next;
+  }
+  // 重送只讀原來的一個區塊，不將整個影音讀進記憶體。
+  block(file,offset,length){
+    const fd=openSync(file,"r"), bytes=Buffer.alloc(length);
+    try{ if(readSync(fd,bytes,0,length,offset)!==length)throw Error('附件長度不符'); return bytes; }
+    finally{closeSync(fd)}
+
   }
   /** 續傳以資料庫記錄的 offset 為準。已收到的區塊必須逐位元相同才接受重送。 */
   appendFile(id, offset, bytes, expectedOffset, size, checksum) {
@@ -221,25 +229,15 @@ export class Store {
     // 不把「已移動檔案但尚未記錄完成」誤判成空的新檔，避免截斷最後一段。
     const complete = this.filePath(id);
     if (existsSync(complete)) {
-      const all = readFileSync(complete);
-      if (
-        all.length !== size ||
-        md5(all) !== checksum ||
-        !all.subarray(offset, offset + bytes.length).equals(bytes)
-      )
-        throw Error("已保存附件校驗失敗");
-      this.db
-        .prepare(
-          "INSERT INTO files VALUES (?,?,?) ON CONFLICT(id) DO UPDATE SET size=excluded.size,sha256=excluded.sha256",
-        )
-        .run(id, size, hash(all));
-      return { offset: size, done: true };
+      if(statSync(complete).size!==size || fileHash(complete,'md5')!==checksum ||
+         !this.block(complete,offset,bytes.length).equals(bytes))throw Error("已保存附件校驗失敗");
+      this.db.prepare("INSERT INTO files VALUES (?,?,?) ON CONFLICT(id) DO UPDATE SET size=excluded.size,sha256=excluded.sha256")
+        .run(id,size,fileHash(complete));
+      return {offset:size,done:true};
+
     }
     if (offset < expectedOffset) {
-      const previous = readFileSync(dest).subarray(
-        offset,
-        offset + bytes.length,
-      );
+      const previous = this.block(dest,offset,bytes.length);
       if (!previous.equals(bytes) || offset + bytes.length > expectedOffset)
         throw Error("重送區塊內容不同");
       return { offset: expectedOffset, done: false };
@@ -259,9 +257,12 @@ export class Store {
     }
     const next = offset + bytes.length;
     if (next === size) {
-      const all = readFileSync(dest).subarray(0, size);
-      if (md5(all) !== checksum) throw Error("附件校驗失敗，請重新上傳");
-      this.saveFile(all, id);
+      if(statSync(dest).size!==size || fileHash(dest,'md5')!==checksum)
+        throw Error("附件校驗失敗，請重新上傳");
+      const sha=fileHash(dest);
+      renameSync(dest,complete);
+      this.db.prepare("INSERT INTO files VALUES (?,?,?)").run(id,size,sha);
+
     }
     return { offset: next, done: next === size };
   }

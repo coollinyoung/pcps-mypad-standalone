@@ -8,6 +8,7 @@ import { postingGroup } from './group-access.js';
 import { cloneStickyNotes } from './sticky-board.js';
 import {
   checkBoard,
+  checkMedia,
   requireMember,
   isTeacher,
   assertCanPost,
@@ -166,7 +167,8 @@ export function copyItem(b, identity, input, now) {
           createdAt: now,
           copiedFromId: a.id,
         };
-        newAssets.push(copied);
+        checkMedia(b,identity,copied);
+      newAssets.push(copied);
         return publicAsset(copied);
       });
       return {
@@ -210,6 +212,7 @@ export function copyItem(b, identity, input, now) {
         copiedFromName: source.copiedFromName || source.authorName,
       };
     });
+  if(newAssets.length)checkMedia(b,identity,{size:newAssets.reduce((n,a)=>n+a.size,0)},true);
   // Commit only after validating the entire copy. The server persists this with one locked write.
   if (section) {
     b.sections.splice(b.sections.findIndex((s) => s.id === input.sourceId) + 1, 0, section);

@@ -1,3 +1,4 @@
+import {mediaType,mediaAccess} from './media-policy.js';
 /**
  * 【繁體中文註解版】分享視窗的總控制器
  * 整合連結、班級碼、QR、嵌入、圖片、PDF、CSV、Excel 與附件下載入口。
@@ -354,7 +355,7 @@ export function setupSharing({ api, context, handle }) {
       csv: "下載貼文 CSV，另提供包含留言、附件索引與投票結果的 CSV 壓縮檔。",
       xlsx: "產生 Excel 活頁簿，含貼文、留言、附件索引、投票四張工作表。",
       files:
-        "下載已發布貼文的附件。一般附件每份 ZIP 約 20 MB；大型附件獨立一包，最多 100 MB。請逐一下載；外部網址列在清單中。",
+        "下載已發布貼文的附件。一般附件每份 ZIP 約 20 MB；大型附件獨立一包，影音單檔最多 1 GB。請逐一下載；外部網址列在清單中。",
     }[format];
   }
   async function generate() {
@@ -384,7 +385,7 @@ export function setupSharing({ api, context, handle }) {
           "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         );
       else if (format === "files") {
-        const batches = attachmentBatches(b);
+        const batches = attachmentBatches(b).map(batch=>batch.filter(({asset})=>!mediaType(asset)||mediaAccess(context().board,context().board.role==='teacher','download'))).filter(batch=>batch.length);
         $("attachmentParts").replaceChildren();
         if (!batches.length) {
           message("目前沒有可下載的附件。");
@@ -726,6 +727,7 @@ export function setupSharing({ api, context, handle }) {
           } catch {}
         }
         for (const a of p.attachments) {
+          if(mediaType(a))continue;
           const wrap = el("div", "embedded-file"),
             button = el("button", "secondary small", "下載 " + a.name);
           button.onclick = async () => {

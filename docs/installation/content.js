@@ -1,8 +1,8 @@
 /* 純本機的教學內容；不讀取帳號、金鑰或看板資料。兩套樣式共用此檔。 */
 const RELEASE =
-  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.35";
+  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.36";
 const DOWNLOAD =
-  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.35/";
+  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.36/";
 const GUIDE = "https://coollinyoung.github.io/pcps-mypad-standalone/installation/";
 
 const external = (href, text, cls = "") =>
@@ -28,7 +28,7 @@ const SLIDES = [
     "讓每個想法，<br><em>在課堂相遇。</em>",
     "",
     split(
-      `<p class="eyebrow">PCPS MyPad / Windows 11</p><h1>讓每個想法，<br><em>在課堂相遇。</em></h1><p class="intro">從安裝到第一堂共學課。<br>板橋國小專用，新北教育帳號登入。</p>${qr}<span class="edition">v1.0.35 正式版　／　2026.12.14</span>`,
+      `<p class="eyebrow">PCPS MyPad / Windows 11</p><h1>讓每個想法，<br><em>在課堂相遇。</em></h1><p class="intro">從安裝到第一堂共學課。<br>板橋國小專用，新北教育帳號登入。</p>${qr}<span class="edition">v1.0.36 正式版　／　2026.12.14</span>`,
       `<div class="cover-art" aria-label="共學牆版型示意"><p class="label">MY TEACHING SPACE</p><div class="mini-title">今天，我們一起探索。</div><div class="mini-board"><div class="mini-column">觀察與提問<div class="mini-post">一個問題，<br>打開新的世界。<small>留下你的第一個想法</small></div></div><div class="mini-column">我們的發現<div class="mini-post">讓不同觀點<br>彼此連結。<small>傾聽・回應・一起學習</small></div></div></div><div class="stamp">Windows 電腦安裝<br>學生用瀏覽器加入</div></div>`,
     ),
     { cover: true },
@@ -57,18 +57,18 @@ const SLIDES = [
   section(
     "安裝",
     "01　下載同一版本的安裝程式",
-    "v1.0.35 正式版；更新保留課程與設定",
+    "v1.0.36 正式版；更新保留課程與設定",
     split(
       steps([
         ["開啟 Release", "下載 Windows x64 EXE 與 SHA256SUMS.txt。"],
         [
           "核對版本與校驗碼",
-          "檔名含 1.0.35；資訊組可協助核對 SHA-256。",
+          "檔名含 1.0.36；資訊組可協助核對 SHA-256。",
         ],
         ["執行安裝", "一般安裝保留資料；更新前自動備份，不要先解除安裝。"],
       ]),
       '<div class="diagram"><p class="label">官方下載</p><h3>先安裝，再開啟教學空間</h3><div class="actions">' +
-        external(DOWNLOAD + "MyPad-PCPS-Setup-1.0.35-x64.exe", "下載 Windows 安裝程式", "button") + '<button type="button" data-ws-open class="button secondary">程式下載碼</button>' + external(RELEASE, "校驗清單 ↗", "button secondary") +
+        external(DOWNLOAD + "MyPad-PCPS-Setup-1.0.36-x64.exe", "下載 Windows 安裝程式", "button") + '<button type="button" data-ws-open class="button secondary">程式下載碼</button>' + external(RELEASE, "校驗清單 ↗", "button secondary") +
         "</div></div>",
     ),
   ),
@@ -93,7 +93,7 @@ const SLIDES = [
     "首次做一次；重新啟動與一般更新沿用原憑證",
     split(
       steps([
-        ["開啟桌面「HTTPS 連線」", "確認版本為 v1.0.35，查看公開憑證指紋。"],
+        ["開啟桌面「HTTPS 連線」", "確認版本為 v1.0.36，查看公開憑證指紋。"],
         ["本人確認信任", "按「信任此電腦的 HTTPS 憑證」，核對 Windows 提示後確認。"],
         ["開啟看板", "顯示已信任後，使用 HTTPS 網址，確認瀏覽器沒有憑證警告。"],
       ]),
@@ -237,16 +237,16 @@ const SLIDES = [
   ),
   section(
     "教學",
-    "文件也有封面，閱讀更直接",
-    "PDF 顯示第一頁；其他文件顯示類型與檔名",
+    "播放影音，預覽文件",
+    "影音單檔 1 GB，每個看板共用 3 GB",
     split(
       steps([
-        ["將附件上傳到貼文", "PDF、Word、Excel、PowerPoint 等沿用原附件流程。"],
+        ["將附件上傳到貼文", "按「影音檔案」選 MP4 或 MP3，預覽後發布。"],
         [
-          "確認文件卡片",
-          "不超過 20 MB 的 PDF 產生首頁縮圖；其他文件為類型封面。",
+          "檢查容量與權限",
+          "到「功能開關」查看容量，分別開放學生上傳與下載。",
         ],
-        ["點開閱讀或下載", "PDF 繼續支援放大、翻頁與縮放；原始檔案不被改寫。"],
+        ["播放與閱讀", "影音可全螢幕播放、快轉與調速。PDF 可預覽及翻頁。"],
       ]),
       shot("board-previews-100.png", "PDF 第一頁實際縮圖，不上傳第三方轉檔", [
         [31, 43, 1],
@@ -736,12 +736,12 @@ const SLIDES = [
     split(
       '<div class="actions">' +
         external(
-          DOWNLOAD + "MyPad-PCPS-Setup-1.0.35-x64.exe",
+          DOWNLOAD + "MyPad-PCPS-Setup-1.0.36-x64.exe",
           "Windows 安裝程式 ↓",
           "button",
         ) +
         external(
-          DOWNLOAD + "MyPad-PCPS-Guide-1.0.35.docs.1.zip",
+          DOWNLOAD + "MyPad-PCPS-Guide-1.0.36.docs.1.zip",
           "完整離線指南 ↓",
           "button secondary",
         ) +

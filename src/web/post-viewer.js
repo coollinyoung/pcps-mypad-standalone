@@ -1,3 +1,4 @@
+import {mediaType,mediaAccess} from './media-policy.js';
 /**
  * 【繁體中文註解版】貼文放大閱讀器
  * 將主內容與側邊資訊放在近滿版視窗，支援貼文切換、相片、PDF、影片及留言。
@@ -31,7 +32,7 @@ export function shouldOpenPost(event, card) {
     event.defaultPrevented ||
     event.button > 0 ||
     event.target.closest(
-      'button,a,input,textarea,select,summary,details,.post-responses,.poll-results,.post-menu',
+      'button,a,input,textarea,select,summary,details,video,audio,.mp-player,.post-responses,.poll-results,.post-menu',
     )
   )
     return false;
@@ -41,7 +42,7 @@ export function shouldOpenPost(event, card) {
 /**
  * setupPostViewer：建立近滿版閱讀器，串接 PDF、圖片及貼文互動，關閉時恢復原看板位置。
  */
-export function setupPostViewer({ context, fileURL, download, createPdf, handle }) {
+export function setupPostViewer({ mediaPlayer, context, fileURL, download, createPdf, handle }) {
   const $ = (id) => document.getElementById(id),
     dialog = $('postViewer'),
     content = $('postViewerCard'),
@@ -75,6 +76,7 @@ export function setupPostViewer({ context, fileURL, download, createPdf, handle 
     $('postViewerImage').hidden = true;
     $('postViewerPdf').hidden = true;
     $('postViewerVideoFrame').replaceChildren();
+    if($('viewerMediaFile')){ $('viewerMediaFile').hidden=true; $('viewerMediaFile').replaceChildren(); }
     $('postViewerVideo').hidden = true;
     $('postViewerWatchYouTube').removeAttribute('href');
     $('postViewerFallback').hidden = true;
@@ -136,6 +138,10 @@ export function setupPostViewer({ context, fileURL, download, createPdf, handle 
     $('postViewerDownload').hidden = asset?.kind === 'youtube';
     $('postViewerRetry').hidden = true;
     if (!p || !asset) return;
+    if(mediaType(asset)){
+      $('postViewerDownload').hidden=!mediaAccess(context().board,context().board.role==='teacher','download');
+      $('viewerMediaFile').replaceChildren(mediaPlayer(p,asset));$('viewerMediaFile').hidden=false;return;
+    }
     if (asset.kind === 'youtube') {
       const frame = el('iframe');
       frame.title = 'YouTube 影片播放器：' + p.title;

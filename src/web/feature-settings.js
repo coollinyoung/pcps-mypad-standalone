@@ -12,6 +12,9 @@ export const FEATURE_GROUPS = {
   activities: "教學活動",
 };
 export const FEATURES = [
+  {key:'teacherMedia', label:'教師上傳影音', group:'publishing', icon:'▶', hint:'授課及協同教師可在貼文加入 MP4、MP3。'},
+  {key:'studentMedia', label:'學生上傳影音', group:'publishing', icon:'♫', hint:'仍需符合投稿、檔案上傳與分組規則。'},
+  {key:'studentMediaDownload', label:'學生下載影音', group:'publishing', icon:'↓', hint:'關閉時學生仍可播放，不提供下載按鈕。'},
   {
     key: "posting",
     label: "學生投稿",
