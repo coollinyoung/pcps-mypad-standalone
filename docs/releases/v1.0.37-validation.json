@@ -1,0 +1,23 @@
+{
+  "release": "v1.0.37",
+  "edition": "板橋國小版",
+  "date": "2026-12-20",
+  "documentationRevision": 1,
+  "tests": {
+    "windows": 296
+  },
+  "passed": 296,
+  "failed": 0,
+  "wallInk": "在隔離看板用 Chrome 測試畫筆、連續步驟、跨欄箭頭、六款圖章、復原重做、保存重載及模擬觸控筆和手指分流。權限測試含拒絕學生寫入、撤銷協同教師、隱藏筆跡與舊版號衝突。課程 ZIP 測試包含新舊格式、編號與貼文重新定位。未使用實體 iPad、真人學生或正式教室。另用獨立師生工作階段測試顯示、隱藏及再次顯示，並實際匯出與還原含筆跡和權限的本機 ZIP。",
+  "drive": {
+    "newGoogleAuthorization": false,
+    "scope": "隔離環境驗證，未使用真人授權。"
+  },
+  "installer": {
+    "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.37/MyPad-PCPS-Setup-1.0.37-x64.exe",
+    "sha256": "4e80485b8de33cf105fd6a2f16ec98154c31b8987ce99a42c56ba6297d3cbb13"
+  },
+  "preserveOriginal": true,
+  "productionClassroomTest": false,
+  "studentCrossDevice": false
+}

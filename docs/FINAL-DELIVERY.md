@@ -1,20 +1,22 @@
-# MyPad 板橋國小版 v1.0.36 · 文件修訂 1
+# MyPad 板橋國小版 v1.0.37 · 文件修訂 1
 
-## 影音貼文與看板容量
+## 電子白板畫筆
 
-新增貼文時按「影音檔案」，選擇 MP4（建議 H.264／AAC）或 MP3，先預覽再發佈。按播放後可快轉、調速及全螢幕播放。
+教師在看板功能表旁按「畫筆」，從下方選擇畫筆、螢光筆、步驟、箭頭或圖章。點一下放一個編號，拖曳可畫箭頭。六款圖章可重複蓋印。
 
-影音單檔最多 1 GB，每個看板共用 3 GB。教師可在「功能開關」查看容量、整理未引用的檔案或取消未完成的上傳。
+iPad 可用 Apple Pencil。開啟「只用觸控筆書寫」後用手指捲動。授課教師可設定協同教師畫記與學生顯示。學生只能觀看，前景看板通常數秒內更新。
 
-預設允許教師上傳。學生上傳及下載須分別開啟，仍依原有分組及投稿權限。下載開關僅管理下載按鈕，無法防止錄製。
+等候顯示「已儲存」再換頁。完整備份與課程 ZIP 都包含筆跡。暫時隱藏不會刪除，舊備份沒有筆跡仍可匯入。
 
-每篇附件合計最多 1 GB，非影音單檔維持 100 MB。1 GB 以 1,024³ 位元組計算。附件、背景、回收區和上傳預留共用看板額度。達 80% 及 90% 時提示，超額不接受新檔，既有資料保留。可按容量排序，確認後釋放未引用項目。釋放只取消看板引用，不會清除歷史備份、共用的原始檔或直接回收電腦及雲端硬碟空間。
+### 課堂示範
 
-搬移教材請匯出課程 ZIP，匯入時會檢查檔案大小及摘要，重建影音關聯和權限。舊課程未設定影音權限時，學生上傳和下載預設關閉。請保留原始檔，確認新看板能播放後再交接。課程分享包僅供教學交流，請勿公開含個資的檔案。
-
-首次使用建議先試播一段短片。不同裝置可解碼的影片格式不同。若遇播放問題，請改用 H.264 影像與 AAC 音訊的 MP4，音訊可單獨使用 MP3。
-
-需要完整保留班級與互動時請用啟動程式的完整備份 ZIP。
+1. 在功能表旁按「畫筆」。下方可選畫筆、螢光筆、顏色、粗細或橡皮擦。用「移動」捲動，按「完成」收起工具列。
+2. 選「步驟」，每點一下自動加 1。需要重新編號時可從 1 開始。「箭頭」可單點或從起點拖至目標。選「蓋章」後點選好寶寶、冠軍、皇冠、太棒了、加油或創意，再點牆面。
+3. iPad 使用 Safari。開啟畫筆設定的「只用觸控筆書寫」，用 Apple Pencil 畫記，手指移動。未開啟時可用手指或滑鼠。
+4. 授課教師可在畫筆設定切換「允許協同教師畫記」及「學生端同步顯示」，兩項預設開啟。學生只有檢視權。每次放筆後自動儲存，學生端依看板重新整理頻率同步，前景通常約 3 秒，實際依網路而定。
+5. 「此裝置顯示筆跡」只影響自己的畫面。可復原、重做，或確認後清除全部。每板上限 800 筆、24,000 個座標點及序列化資料 55 萬字元，先達者為準。
+6. 等「已儲存」再切換看板或關閉。若提示未儲存，請連線後重試。兩位教師同時改動時，先寫入的內容保留，另一端會提示重新畫記。
+7. 筆跡隨看板保存。課程 ZIP 可攜帶筆跡、編號與設定，匯入後會重新對應欄位及貼文。隱藏筆跡也會進入教師匯出檔，分享前請先核對內容。舊版備份可正常開啟。
 
 ## 安裝與更新
 
@@ -24,23 +26,23 @@
 
 ## 發布前驗收
 
-291 項自動測試通過。新增影音容量、功能開關及課程 ZIP 往返測試。用 Chrome 及合成 MP4、MP3 在隔離看板驗證發文前預覽、發布後播放、快轉、調速、全螢幕與分段讀取，並確認未登入請求遭拒。 本次未安排真人學生跨裝置測試。
+296 項自動測試通過。在隔離看板用 Chrome 測試畫筆、連續步驟、跨欄箭頭、六款圖章、復原重做、保存重載及模擬觸控筆和手指分流。權限測試含拒絕學生寫入、撤銷協同教師、隱藏筆跡與舊版號衝突。課程 ZIP 測試包含新舊格式、編號與貼文重新定位。未使用實體 iPad、真人學生或正式教室。另用獨立師生工作階段測試顯示、隱藏及再次顯示，並實際匯出與還原含筆跡和權限的本機 ZIP。 本次未安排真人學生跨裝置測試。
 
 ## 下載與教學
 
-- [正式版](https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.36)
-- [Windows 安裝程式](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.36/MyPad-PCPS-Setup-1.0.36-x64.exe)
-- [完整離線部署包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.36/MyPad-PCPS-Offline-v1.0.36.zip)
-- [離線包 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.36/MyPad-PCPS-Offline-v1.0.36.zip.sha256)
-- [教師部署包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.36/MyPad-PCPS-IT-Deployment-1.0.36.docs.1.zip)
-- [教師包 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.36/MyPad-PCPS-IT-Deployment-1.0.36.docs.1.sha256.txt)
-- [離線教學包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.36/MyPad-PCPS-Guide-1.0.36.docs.1.zip)
-- [教學包 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.36/MyPad-PCPS-Guide-1.0.36.docs.1.sha256.txt)
+- [正式版](https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.37)
+- [Windows 安裝程式](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.37/MyPad-PCPS-Setup-1.0.37-x64.exe)
+- [完整離線部署包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.37/MyPad-PCPS-Offline-v1.0.37.zip)
+- [離線包 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.37/MyPad-PCPS-Offline-v1.0.37.zip.sha256)
+- [教師部署包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.37/MyPad-PCPS-IT-Deployment-1.0.37.docs.1.zip)
+- [教師包 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.37/MyPad-PCPS-IT-Deployment-1.0.37.docs.1.sha256.txt)
+- [離線教學包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.37/MyPad-PCPS-Guide-1.0.37.docs.1.zip)
+- [教學包 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.37/MyPad-PCPS-Guide-1.0.37.docs.1.sha256.txt)
 - [研習網站](https://coollinyoung.github.io/pcps-mypad-standalone/installation/)
 - [藍色簡報](https://coollinyoung.github.io/pcps-mypad-standalone/installation/blue.html)
 - [綠色簡報](https://coollinyoung.github.io/pcps-mypad-standalone/installation/forest.html)
-- [雙配色 HTML 下載](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.36/MyPad-PCPS-Workshop-v1.0.36-docs-r1.zip)
-- [簡報 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.36/MyPad-PCPS-Workshop-v1.0.36-docs-r1.zip.sha256)
+- [雙配色 HTML 下載](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.37/MyPad-PCPS-Workshop-v1.0.37-docs-r1.zip)
+- [簡報 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.37/MyPad-PCPS-Workshop-v1.0.37-docs-r1.zip.sha256)
 - [操作說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/INSTALL.md)
 - [協同教師與授權](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/CO-TEACHING-DRIVE.md)
-- [發布驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.36-docs-r1-publication.json)
+- [發布驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.37-docs-r1-publication.json)

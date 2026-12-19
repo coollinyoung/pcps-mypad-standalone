@@ -1,3 +1,4 @@
+import {packInk,unpackInk} from './wall-ink.js';
 import { validMapPin } from './map-pin.js';
 /**
  * 【繁體中文註解版】跨教師課程分享資料格式
@@ -70,6 +71,7 @@ export function courseSnapshot(board, identity) {
   const manifest = {
     format: COURSE_FORMAT,
     version: COURSE_VERSION,
+    ...(board.wallInk ? {wallInk:packInk(board)} : {}),
     title: board.title,
     description: board.description,
     sections,
@@ -290,6 +292,7 @@ export function validateCourse(raw) {
     return {
       format: COURSE_FORMAT,
       version: COURSE_VERSION,
+      ...(raw.wallInk!==undefined ? {wallInk:unpackInk(raw.wallInk,sections,posts)} : {}),
       title: text(raw.title, 120, true),
       description: text(raw.description, 1000),
       sections,
@@ -366,6 +369,7 @@ export function buildCourseBoard(
     courseKey: f.key,
     ...(f.key === m.background ? { backgroundTeacher: true } : {}),
   }));
+  const inkPosts=[];
   for (const [i, p] of m.posts.entries()) {
     const id = "course-" + prefix + "-" + i;
     const r = submitPost(
@@ -405,12 +409,14 @@ export function buildCourseBoard(
       },
       now,
     );
+    inkPosts.push(r.post);
     r.post.pinned = p.pinned;
     r.post.recommended = p.recommended;
     r.post.status = p.status;
     delete r.post.stickyDraftSignature;
   }
   // 先在記憶體重建貼文，整份看板保存前再套用欄位顯示設定。
+  if(m.wallInk)b.wallInk=unpackInk(m.wallInk,b.sections,inkPosts);
   m.sections.forEach((s, i) => {
     if (s.hidden === true) b.sections[i].hidden = true;
   });

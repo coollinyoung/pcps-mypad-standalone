@@ -7288,3 +7288,13 @@ body.testing-student :is(#driveTool,#driveMaterialTool,#logoutButton,#accountLin
 .mp-files{max-height:42vh;overflow:auto}
 #mediaTool{white-space:normal;min-width:0}
 .attachment-tools:has(#mediaTool){flex-wrap:wrap;height:auto}
+
+/* 右上角維持畫筆與設定相鄰，窄螢幕使用圖示並保留無障礙名稱。 */
+#wallInkButton[hidden]{display:none!important}
+#wallInkButton svg{height:20px;width:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#wallInkButton[aria-pressed=true]{background:#ffda83!important;color:#35270a!important}
+#board.has-ink{position:relative;min-height:var(--ink-height,0px)}
+#board.has-ink::after{content:"";position:absolute;left:0;top:0;width:var(--ink-width,0);height:1px;pointer-events:none}
+body:has(#wallInkButton[aria-pressed=true]) #board{min-height:max(75vh,var(--ink-height,0px));padding-bottom:210px}
+body:has(#wallInkButton[aria-pressed=true]) #newPostButton{visibility:hidden}
+@media(max-width:800px){#wallInkButton span{display:none}#wallInkButton{min-width:40px;padding-inline:8px}}

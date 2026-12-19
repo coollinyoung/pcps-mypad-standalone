@@ -343,6 +343,12 @@ export class BoardService {
         deletedBoards: items.filter((r) => r.deleted),
       };
     }
+    // 透過同一個身分認證與 SQLite 交易，衝突時不覆蓋另一台電腦已寫入的筆跡。
+    if (name === "saveWallInk") {
+      const result = C.saveWallInk(b,identity,input);
+      if (result.saved) save();
+      return result;
+    }
     if (name === "getBoard" || name === "getStudentBoard") {
       if (name === "getStudentBoard") C.requireStudentPreview(b, identity);
       else C.requireMember(b, identity);

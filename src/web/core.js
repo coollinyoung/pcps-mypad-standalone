@@ -1,3 +1,4 @@
+import {projectInk,cleanInk,emptyInk} from './wall-ink.js';
 import { MEDIA_BYTES,BOARD_BYTES,mediaType,mediaAccess,mediaDefaults,usage,matchesMediaHeader } from './media-policy.js';
 import { validMapPin, sameMapPin } from './map-pin.js';
 /**
@@ -1532,7 +1533,7 @@ function boardView(board, identity, owner) {
   // 只把按鈕藏起來無法阻止瀏覽器讀取已經回傳的資料。
   const now = Date.now();
   const b = displayedBoard(board, owner, now);
-  return {
+  const projection = {
     ...(identity.displayNames ? { displayRevision: identity.displayNames.revision,
       ...(identity.sub ? { myDisplayName: identity.displayNames.get(identity.sub) } : {}) } : {}),
     ...(owner ? {
@@ -1636,6 +1637,11 @@ function boardView(board, identity, owner) {
         revision: postRevision(p),
       })),
   };
+  if(board.wallInk){
+    projection.wallInk=projectInk(board.wallInk,projection,owner);
+    if(board.inkLastVersion===board.version)projection.inkBaseVersion=board.inkBaseVersion;
+  }
+  return projection;
 }
 
 /**
@@ -1942,3 +1948,25 @@ export function manageStorage(b,identity,input) {
   return usage(b,true);
 }
 export { mediaType };
+
+// 共用寫入關卡。Windows 在 SQLite 交易內執行，雲端在 Script Lock 內重新讀取並核對。
+export function saveWallInk(board,identity,input){
+  requireTeacher(board,identity);
+  const current=board.wallInk||emptyInk();
+  if(!isOwner(board,identity)&&(!current.co||input?.co!==current.co||input?.visible!==current.visible))
+    fail("FORBIDDEN","只有授課教師可以設定畫筆權限與學生顯示。");
+  let next;
+  try{next=cleanInk(input)}catch{fail("INVALID_INPUT","筆跡格式錯誤或已達容量上限，請先復原或清除部分筆跡。")}
+  if(next.rev!==current.rev){
+    return {conflict:true,wallInk:cleanInk(current)};
+  }
+  // 刪除或隱藏的舊標記可保留於教師端，以便還原時重新定位。
+  const possible=new Set(['',...board.sections.map(s=>'s:'+s.id),...board.posts.map(p=>'p:'+p.id)]);
+  for(const m of current.marks){possible.add(m.a);if(m.end)possible.add(m.end)}
+  if(next.marks.some(m=>!possible.has(m.a)||!possible.has(m.end??'')))fail("INVALID_INPUT","找不到標註位置，請重新整理看板。");
+  next.rev++;
+  board.wallInk=next;
+  board.inkBaseVersion=board.inkLastVersion===board.version?board.inkBaseVersion:board.version;
+  board.inkLastVersion=++board.version;
+  return {saved:true,wallInk:next};
+}

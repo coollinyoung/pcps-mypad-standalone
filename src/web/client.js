@@ -1,3 +1,4 @@
+import {setupWallInk} from './wall-ink-client.js';
 import {mediaType,MEDIA_BYTES} from './media-policy.js';
 import {allowed,storagePanel,playback,checkSelection,player,createPoster} from './media-client.js';
 import { createStudentLab } from './student-lab.js';
@@ -649,6 +650,7 @@ function resetLogin() {
   state.identity = null;
   state.editorIdentity = null;
   state.editingPostId = null;
+  inkUI.reset();
   state.board = null;
   $("deleteDialog").close();
   $("trashDialog").close();
@@ -781,6 +783,7 @@ async function toggleStudentView(entry = null) {
   syncAccount();
   state.switchingView = true;
   state.refreshId++;
+  inkUI.reset();
   state.board = null;
   state.boardIdentity = null;
   state.renderedVersion = null;
@@ -845,6 +848,11 @@ async function readLatestBoard() {
         state.identity.displayName = b.myDisplayName;
         remember();
       }
+      // 只有筆跡變動時保留影片播放、鍵盤焦點與捲動位置。
+      if(Number.isInteger(b.inkBaseVersion) && Number.isInteger(state.renderedVersion)
+        && state.renderedVersion>=b.inkBaseVersion && state.renderedVersion<b.version
+        && state.boardIdentity===identity && state.board?.role===b.role)
+        state.renderedVersion=b.version;
       state.board = b;
       postClock.receive(b);
       state.boardIdentity = identity;
@@ -1080,6 +1088,7 @@ function renderDeletedBoard() {
  * render — 將目前可見看板快照重建成畫面，協調角色、卡片、欄位及功能模組。此函式不應自行改變服務端權限或把渲染當作已保存。
  */
 function render(force = false) {
+  inkUI.update();
   storagePanel(state.board,api,state,refresh);
   // 重建卡片也會替換原來的 DOM。要跨刷新保留的輸入及焦點，請參考留言模組的 capture 與 restore。
   teacherDriveUI.sync();
@@ -1218,6 +1227,7 @@ function render(force = false) {
     cards.dataset.section = s.id;
     posts.forEach((p) => {
       const card = el(layout === "table" ? "div" : "article", "card");
+      card.dataset.postId = p.id;
       card.dataset.color = p.color || "ink";
       appendTimeBadge(card, p, el);
       if (p.isMine) {
@@ -2966,6 +2976,11 @@ const postViewerUI = setupPostViewer({
   handle,
   createPdf: (options) => createPdfReader({ ...options, load: loadPrivatePdf }),
 });
+const inkUI = setupWallInk(api, () => ({
+  key: JSON.stringify([boardId, state.identity?.sub, state.board?.role, !!state.board?.studentView, !!studentLab.active]),
+  valid: !!state.token && !homeUI.active && !embedMode,
+  board: state.board, token: state.token
+}),refresh);
 const boardPolling = createBoardPolling({
   run: readLatestBoard,
   enabled: () => !!state.token && !homeUI.active && !$("wordCloudDialog").open,
