@@ -40,7 +40,7 @@ function tableRow(row, header = false) {
   for (const item of [...row.children]) {
     let index = 2;
     if (item.matches('.card-meta,.post-time-badge')) index = 0;
-    else if (item.matches('h3,.badge,.post-menu,.post-drag-handle,.post-highlights,.post-pin-toggle,.post-delete,.post-open,.post-highlight-status')) index = 1;
+    else if (item.matches('h3,.badge,.post-menu,.post-drag-handle,.post-highlights,.post-pin-toggle,.post-visibility-toggle,.post-hidden-label,.post-delete,.post-open,.post-highlight-status')) index = 1;
     else if (item.matches('p,.poll-results')) index = 3;
     else if (item.matches('.post-responses,.card-actions')) index = 4;
     cells[index].append(item);
@@ -52,6 +52,16 @@ function tableRow(row, header = false) {
 }
 
 export function layoutCard(layout, card, section, post) {
+  // 先處理內容再分配表格儲存格，避免把解除隱藏按鈕一起霧化。
+  if (post.hiddenByTeacher === true) {
+    card.classList.add('post-concealed');
+    card.querySelector('.badge, .post-highlights, h3')?.before(node('div', 'post-hidden-label', '已隱藏 · 學生看不到'));
+    for (const child of card.children) {
+      if (child.matches('.post-menu,.post-drag-handle,.post-pin-toggle,.post-visibility-toggle,.post-delete,.post-hidden-label,.post-highlight-status')) continue;
+      child.classList.add('post-fog');
+      child.inert = true;
+    }
+  }
   if (layout === 'wall') {
     card.querySelector('h3').before(node('span', 'wall-section-name', section.name));
   } else if (layout === 'table') {

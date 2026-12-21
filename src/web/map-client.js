@@ -2,6 +2,8 @@ import { vividPaper } from './vivid-colors.js';
 import { pinColors, validMapPin } from './map-pin.js';
 import { createMap, button, make, coords, pinIcon } from './map-surface.js';
 
+const markerTitle = (post) => post.hiddenByTeacher ? '已隱藏貼文' : post.title;
+
 // 編輯地點時先保留工作副本，按取消或 Esc 不覆寫原貼文或草稿。
 export function setupPinEditor(changed) {
   const slot = document.getElementById('mapPinField');
@@ -112,17 +114,17 @@ const unplacedInk = {
 function summaryRow(post, observeImage, select) {
   const row = button('map-post-row', '', () => select(post.id, true));
   const name = make('span', 'map-post-name');
-  const pin = post.mapPin;
+  const pin = post.hiddenByTeacher ? null : post.mapPin;
   if (pin) name.append(make('small', '', pin.label || coords(pin)));
   if (post.pinned) name.append(make('small', 'map-post-pinned', '📌 置頂'));
-  name.append(make('strong', '', post.title));
+  name.append(make('strong', '', markerTitle(post)));
   if (post.status !== 'published')
     name.append(make('small', 'map-review', post.status === 'pending' ? '等待老師審核' : '老師未核准'));
-  row.title = (pin ? (pin.label || coords(pin)) + ' · ' : '') + post.title;
+  row.title = (pin ? (pin.label || coords(pin)) + ' · ' : '') + markerTitle(post);
   row.setAttribute('aria-haspopup', 'dialog');
   row.setAttribute('aria-expanded', 'false');
   row.append(name);
-  const files = post.attachments || [];
+  const files = post.hiddenByTeacher ? [] : post.attachments || [];
   const photo = files.find(a => /^image\/(png|jpeg|webp|gif)$/.test(a.mime) && a.size <= 5 * 1024 * 1024);
   if (photo) {
     const thumb = make('span', 'map-thumb');
@@ -262,11 +264,11 @@ export function setupBoardMap() {
       if (loc) {
         const where = make('div', 'map-location');
         where.append(pinIcon(loc.color), make('span', '', loc.label || coords(loc)));
-        card.querySelector('h3')?.after(where);
-        pins.push({ id: post.id, pin: loc, title: post.title });
+        if (!post.hiddenByTeacher) card.querySelector('h3')?.after(where);
+        pins.push({ id: post.id, pin: loc, title: markerTitle(post) });
       } else {
         marker = button('map-loose-pin', '', () => select(post.id));
-        marker.title = '未定位 · ' + post.title;
+        marker.title = '未定位 · ' + markerTitle(post);
         marker.setAttribute('aria-label', marker.title);
         marker.setAttribute('aria-pressed', 'false');
         const drop = make('span', 'map-drop');
@@ -295,7 +297,7 @@ export function setupBoardMap() {
       row.setAttribute('aria-expanded', 'true');
       active = id;
       surface.select(id);
-      surface.show(post.mapPin || marker, card, post.title, () => {
+      surface.show(post.mapPin || marker, card, markerTitle(post), () => {
         active = null;
         row.setAttribute('aria-expanded', 'false');
         marker?.setAttribute('aria-pressed', 'false');

@@ -93,6 +93,7 @@ export function courseSnapshot(board, identity) {
         ...(p.mapPin ? { mapPin: { ...p.mapPin } } : {}),
         ...(p.displayWindow ? { displayWindow: { ...p.displayWindow } } : {}),
         section: board.sections.findIndex((s) => s.id === p.sectionId),
+        ...(p.hiddenByTeacher === true ? { hiddenByTeacher: true } : {}),
         pinned: p.pinned === true,
         recommended: p.recommended === true,
         color: p.color || "ink",
@@ -253,6 +254,7 @@ export function validateCourse(raw) {
         notesCount += notes.length;
         if (notesCount > 5000 || (!p.whiteboardEnabled && notes.length)) bad();
         return {
+          hiddenByTeacher: p.hiddenByTeacher === undefined ? false : bool(p.hiddenByTeacher),
           pinned: p.pinned === undefined ? false : bool(p.pinned),
           recommended:
             p.recommended === undefined ? false : bool(p.recommended),
@@ -413,6 +415,7 @@ export function buildCourseBoard(
       now,
     );
     inkPosts.push(r.post);
+    if (p.hiddenByTeacher) r.post.hiddenByTeacher = true;
     r.post.pinned = p.pinned;
     r.post.recommended = p.recommended;
     r.post.status = p.status;

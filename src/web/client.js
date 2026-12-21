@@ -1103,6 +1103,12 @@ function render(force = false) {
     renderDeletedBoard();
     return;
   }
+  // 學生編輯中若貼文已不可見，保留個人草稿並收起編輯器。
+  if (b.role === 'student' && state.editingPostId && !state.busy &&
+      !$('editorOverlay').hidden && !editingPost()) {
+    closeEditor();
+    tell('這篇貼文目前無法檢視，已收起編輯器。');
+  }
   state.showingDeleted = false;
   $("deletedBoardPanel").hidden = true;
   if (sectionUI.isDragging() || postUI.isDragging()) return;

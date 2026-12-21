@@ -19,8 +19,9 @@ export const previewKind = (asset) =>
  * orderedVisiblePosts：依目前可見貼文與欄位順序整理放大閱讀導覽清單。
  */
 export function orderedVisiblePosts(board) {
+  const readable = (board?.posts || []).filter((p) => !p.hiddenByTeacher);
   const posts = (board?.sections || []).flatMap((s) =>
-    sectionPosts(board.posts || [], s.id, board.appearance?.boardLayout),
+    sectionPosts(readable, s.id, board.appearance?.boardLayout),
   );
   return board?.appearance?.boardLayout === 'wall' ? pinnedFirst(posts) : posts;
 }
@@ -65,7 +66,7 @@ export function setupPostViewer({ mediaPlayer, context, fileURL, download, creat
     reader = null,
     scroll = null,
     resizeTimer = null;
-  const current = () => context().board?.posts.find((p) => p.id === selected);
+  const current = () => context().board?.posts.find((p) => p.id === selected && !p.hiddenByTeacher);
   function clearMedia() {
     generation++;
     reader?.reset();
@@ -254,7 +255,7 @@ export function setupPostViewer({ mediaPlayer, context, fileURL, download, creat
     }
   }
   function open(post, asset) {
-    if (!context().board?.posts.some((p) => p.id === post.id)) return;
+    if (!context().board?.posts.some((p) => p.id === post.id && !p.hiddenByTeacher)) return;
     if (!dialog.open) {
       focus = document.activeElement;
       scroll = {
@@ -287,6 +288,7 @@ export function setupPostViewer({ mediaPlayer, context, fileURL, download, creat
     }
   }
   function decorate(node, post) {
+    if (post.hiddenByTeacher) return;
     node.dataset.postId = post.id;
     const button = el('button', 'post-open', '⤢');
     button.type = 'button';

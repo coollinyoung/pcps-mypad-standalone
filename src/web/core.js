@@ -9,7 +9,7 @@ import { validMapPin, sameMapPin } from './map-pin.js';
  * b 是可變的完整看板資料；函式常回傳 changed，讓呼叫端決定是否寫入 Drive。version 是全板同步版號，revision 則用來避免同一筆內容被舊畫面覆寫。
  * 閱讀索引：README.md、docs/ARCHITECTURE.md；沿用 MyPad 共用資料規則，Windows 持久化見 src/server。
  */
-import { postVisibleAt, validDisplayWindow, nextPostChangeAt } from './post-time.js';
+import { postInWindow, postVisibleAt, validDisplayWindow, nextPostChangeAt } from './post-time.js';
 export { postVisibleAt, boardUnchanged } from './post-time.js';
 import { activityWindow, requireActivityTime } from "./activity-time.js";
 import { publicSchedules } from "./activity-schedule.js";
@@ -287,7 +287,7 @@ export function isSectionHidden(b, sectionId) {
 /** 只過濾上課畫面。備份、課程移轉及原始資料保留隱藏內容。 */
 function displayedBoard(b, teacher = false, now = Date.now()) {
   const hidden = new Set(b.sections.filter((s) => s.hidden === true).map((s) => s.id));
-  if (!hidden.size && (teacher || !b.posts.some((p) => p.displayWindow))) return b;
+  if (!hidden.size && (teacher || !b.posts.some((p) => p.displayWindow || p.hiddenByTeacher === true))) return b;
   return {
     ...b,
     sections: b.sections.filter((s) => !hidden.has(s.id)),
@@ -297,12 +297,12 @@ function displayedBoard(b, teacher = false, now = Date.now()) {
 
 /** 首頁數量與進入看板後可見的內容一致。 */
 export function boardContentCounts(board, identity) {
-  const b = displayedBoard(board);
-  const teacher = isTeacher(b, identity);
+  const teacher = isTeacher(board, identity), now = Date.now();
+  const b = displayedBoard(board, teacher, now);
   return {
     sectionCount: b.sections.length,
     postCount: b.posts.filter((p) =>
-      !p.deletedAt && (teacher || p.status === 'published' || p.authorSub === identity.sub),
+      !p.deletedAt && (teacher ? postInWindow(p, now) : p.status === 'published' || p.authorSub === identity.sub),
     ).length,
   };
 }
@@ -768,7 +768,7 @@ export function submitPost(b, identity, input, now) {
   const old = b.posts.find((p) => p.operationId === input.operationId);
   if (old) {
     if (
-      old.deletedAt ||
+      old.deletedAt || (old.hiddenByTeacher === true && !isTeacher(b, identity)) ||
       old.authorSub !== identity.sub ||
       !sameContent(old, fields)
     )
@@ -838,7 +838,8 @@ function postForMutation(b, identity, input, kind) {
   requireMember(b, identity);
   operation(input);
   const p = b.posts.find((p) => p.id === input.postId);
-  if (!p || isSectionHidden(b, p.sectionId)) fail("NOT_FOUND", "找不到這篇貼文。");
+  if (!p || isSectionHidden(b, p.sectionId) || (p.hiddenByTeacher === true && !isTeacher(b, identity)))
+    fail("NOT_FOUND", "找不到這篇貼文。");
   if (p.authorSub !== identity.sub) {
     if (kind !== "delete") fail("FORBIDDEN", "只有原作者可以編輯或還原這篇貼文。");
     if (!isTeacher(b, identity) || !isStudentPost(b, p))
@@ -975,7 +976,7 @@ export function moderate(b, identity, postId, decision, revision) {
 // concurrent draft or pretend the post content was edited. Durable receipts
 // make a retry safe even when Drive saved successfully but the reply was lost.
 /**
- * setPostHighlight：教師設定置頂或推薦標記，使用專用版號避免衝突。
+ * setPostHighlight：教師設定隱藏、置頂或推薦標記，使用專用版號避免衝突。
  */
 export function setPostHighlight(b, identity, input) {
   requireTeacher(b, identity);
@@ -983,7 +984,7 @@ export function setPostHighlight(b, identity, input) {
   const { postId, kind, value, baseRevision } = input;
   if (
     typeof postId !== "string" ||
-    !["pinned", "recommended"].includes(kind) ||
+    !["pinned", "recommended", "hiddenByTeacher"].includes(kind) ||
     typeof value !== "boolean" ||
     !Number.isInteger(baseRevision) ||
     baseRevision < 1
@@ -1048,7 +1049,8 @@ export function movePost(b, identity, input) {
   )
     fail("INVALID_INPUT", "貼文移動設定不正確。");
   const p = b.posts.find((p) => p.id === postId);
-  if (!p || isSectionHidden(b, p.sectionId)) fail("NOT_FOUND", "找不到這篇貼文。");
+  if (!p || isSectionHidden(b, p.sectionId) || (p.hiddenByTeacher === true && !isTeacher(b, identity)))
+    fail("NOT_FOUND", "找不到這篇貼文。");
   if (!isTeacher(b, identity) && p.authorSub !== identity.sub)
     fail("FORBIDDEN", "學生只能移動自己的貼文。");
   const signature = JSON.stringify({
@@ -1604,6 +1606,7 @@ function boardView(board, identity, owner) {
         sectionId: p.sectionId,
         ...(p.mapPin ? { mapPin: { ...p.mapPin } } : {}),
         ...(p.displayWindow ? { displayWindow: { ...p.displayWindow } } : {}),
+        ...(owner && p.hiddenByTeacher === true ? { hiddenByTeacher: true } : {}),
         pinned: p.pinned === true,
         recommended: p.recommended === true,
         highlightRevision: highlightRevision(p),

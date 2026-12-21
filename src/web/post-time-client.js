@@ -1,5 +1,5 @@
 import { activityNow, inputInstant, taipeiInput, windowState } from './activity-time.js';
-import { nextPostChangeAt, postVisibleAt } from './post-time.js';
+import { nextPostChangeAt, postInWindow, postVisibleAt } from './post-time.js';
 
 const byId = (id) => document.getElementById(id);
 const local = (iso) => taipeiInput(iso).replace('T', ' ').replace(/:00$/, '');
@@ -71,8 +71,10 @@ export function createPostClock(current, onBoundary) {
     const all = board.posts, teacher = board.role === 'teacher';
     if (teacher) board.teacherPosts = all;
     function partition(now) {
-      board.posts = all.filter((post) => postVisibleAt(post, now));
-      if (teacher) board.scheduledPosts = all.filter((post) => !postVisibleAt(post, now));
+      // 教師的隱藏卡片留在原位。排程仍獨立生效，解除隱藏不會提前發布。
+      const visible = teacher ? postInWindow : postVisibleAt;
+      board.posts = all.filter((post) => visible(post, now));
+      if (teacher) board.scheduledPosts = all.filter((post) => !postInWindow(post, now));
     }
     // 即使重新讀取暫時失敗，已取得的貼文仍要按時撤下。
     function schedule(at) {

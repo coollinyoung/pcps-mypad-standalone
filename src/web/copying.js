@@ -123,7 +123,8 @@ export function copyItem(b, identity, input, now) {
       fail('OPERATION_CONFLICT', '欄位識別碼已使用，請重新操作。');
   } else {
     const source = b.posts.find((p) => p.id === input.sourceId);
-    if (!source || source.deletedAt) fail('NOT_FOUND', '來源貼文已不存在或已移到回收區。');
+    if (!source || source.deletedAt || (!teacher && source.hiddenByTeacher === true))
+      fail('NOT_FOUND', '來源貼文已不存在或已移到回收區。');
     if (!teacher && source.authorSub !== identity.sub)
       fail('FORBIDDEN', '學生只能複製自己的貼文。');
     if (postRevision(source) !== input.baseRevision)
@@ -194,6 +195,7 @@ export function copyItem(b, identity, input, now) {
         links: [...(source.links || [])],
         attachments,
         photoLayout: source.photoLayout || 'list',
+        ...(teacher && source.hiddenByTeacher === true ? { hiddenByTeacher: true } : {}),
         pinned: teacher && source.pinned === true,
         recommended: teacher && source.recommended === true,
         status: teacher ? source.status : requiresModeration(b) ? 'pending' : 'published',

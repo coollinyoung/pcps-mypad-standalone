@@ -1,8 +1,8 @@
 /* 純本機的教學內容；不讀取帳號、金鑰或看板資料。兩套樣式共用此檔。 */
 const RELEASE =
-  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.41";
+  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.42";
 const DOWNLOAD =
-  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.41/";
+  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.42/";
 const GUIDE = "https://coollinyoung.github.io/pcps-mypad-standalone/installation/";
 
 const external = (href, text, cls = "") =>
@@ -28,7 +28,7 @@ const SLIDES = [
     "讓每個想法，<br><em>在課堂相遇。</em>",
     "",
     split(
-      `<p class="eyebrow">PCPS MyPad / Windows 11</p><h1>讓每個想法，<br><em>在課堂相遇。</em></h1><p class="intro">從安裝到第一堂共學課。<br>板橋國小專用，新北教育帳號登入。</p>${qr}<span class="edition">v1.0.41 正式版　／　2026.12.14</span>`,
+      `<p class="eyebrow">PCPS MyPad / Windows 11</p><h1>讓每個想法，<br><em>在課堂相遇。</em></h1><p class="intro">從安裝到第一堂共學課。<br>板橋國小專用，新北教育帳號登入。</p>${qr}<span class="edition">v1.0.42 正式版　／　2026.12.14</span>`,
       `<div class="cover-art" aria-label="共學牆版型示意"><p class="label">MY TEACHING SPACE</p><div class="mini-title">今天，我們一起探索。</div><div class="mini-board"><div class="mini-column">觀察與提問<div class="mini-post">一個問題，<br>打開新的世界。<small>留下你的第一個想法</small></div></div><div class="mini-column">我們的發現<div class="mini-post">讓不同觀點<br>彼此連結。<small>傾聽・回應・一起學習</small></div></div></div><div class="stamp">Windows 電腦安裝<br>學生用瀏覽器加入</div></div>`,
     ),
     { cover: true },
@@ -57,18 +57,18 @@ const SLIDES = [
   section(
     "安裝",
     "01　下載同一版本的安裝程式",
-    "v1.0.41 正式版；更新保留課程與設定",
+    "v1.0.42 正式版；更新保留課程與設定",
     split(
       steps([
         ["開啟 Release", "下載 Windows x64 EXE 與 SHA256SUMS.txt。"],
         [
           "核對版本與校驗碼",
-          "檔名含 1.0.41；資訊組可協助核對 SHA-256。",
+          "檔名含 1.0.42；資訊組可協助核對 SHA-256。",
         ],
         ["執行安裝", "一般安裝保留資料；更新前自動備份，不要先解除安裝。"],
       ]),
       '<div class="diagram"><p class="label">官方下載</p><h3>先安裝，再開啟教學空間</h3><div class="actions">' +
-        external(DOWNLOAD + "MyPad-PCPS-Setup-1.0.41-x64.exe", "下載 Windows 安裝程式", "button") + '<button type="button" data-ws-open class="button secondary">程式下載碼</button>' + external(RELEASE, "校驗清單 ↗", "button secondary") +
+        external(DOWNLOAD + "MyPad-PCPS-Setup-1.0.42-x64.exe", "下載 Windows 安裝程式", "button") + '<button type="button" data-ws-open class="button secondary">程式下載碼</button>' + external(RELEASE, "校驗清單 ↗", "button secondary") +
         "</div></div>",
     ),
   ),
@@ -93,7 +93,7 @@ const SLIDES = [
     "首次做一次；重新啟動與一般更新沿用原憑證",
     split(
       steps([
-        ["開啟桌面「HTTPS 連線」", "確認版本為 v1.0.41，查看公開憑證指紋。"],
+        ["開啟桌面「HTTPS 連線」", "確認版本為 v1.0.42，查看公開憑證指紋。"],
         ["本人確認信任", "按「信任此電腦的 HTTPS 憑證」，核對 Windows 提示後確認。"],
         ["開啟看板", "顯示已信任後，使用 HTTPS 網址，確認瀏覽器沒有憑證警告。"],
       ]),
@@ -554,14 +554,14 @@ const SLIDES = [
     ]), '<div class="diagram"><p class="label">CONTINUE YOUR TEACHING</p><h3>原課程，繼續使用</h3><p>本機復原點供原電腦修復；換機仍使用課程或完整 ZIP。</p>' + note("復原點含私人登入資料，請勿交給學員或公開分享。") + '</div>'),
   ),
   section(
-    "隱藏欄位",
-    "先讓學生猜，再揭曉實驗結果",
-    "教師與協同教師可控制欄位，投影和學生看板一起更新。",
+    "貼文與欄位",
+    "先隱藏解答，討論後再揭曉",
+    "教師與協同教師可以隱藏一篇貼文，也能收起整欄",
     split(
       steps([
-        ["先收起答案","在「實驗結果」欄按「⋯」→「隱藏欄位」。"],
-        ["討論後再揭曉","按齒輪 →「看板工具」→ 眼睛圖示「欄位顯示設定」，勾選「實驗結果」並按「套用設定」。"],
-        ["一次調整多欄","可全部顯示或全部隱藏。貼文、留言與附件都會保留。"],
+        ["隱藏一篇貼文", "按解答貼文上方的眼睛按鈕。老師看到霧化卡片，學生同步後看不到這篇貼文。"],
+        ["揭曉解答", "再按一次眼睛按鈕。貼文在原位恢復，留言和附件都保留。"],
+        ["收起整欄", "要一起隱藏多篇貼文，請在「看板工具」開啟「欄位顯示設定」，取消勾選後套用。"],
       ]),
       '<div style="border:1px solid #bbcfc5;background:#fffefa;color:#18382f;border-radius:18px;padding:22px 24px;text-align:left;line-height:1.5"><div style="font-size:21px;font-weight:700">欄位顯示設定</div><div style="font-size:15px;margin:4px 0 12px">顯示 2 / 3 欄</div><div style="font-size:19px;border:1px solid #cadbd4;border-radius:10px;overflow:hidden"><div style="padding:10px 14px;background:#eaf6ef">☑　觀察種子</div><div style="padding:10px 14px;background:#eaf6ef;border-top:1px solid #cadbd4">☑　小組猜想</div><div style="padding:10px 14px;color:#66716c">☐　實驗結果</div></div><div style="text-align:right;margin-top:14px"><span style="display:inline-block;border-radius:9px;padding:8px 16px;background:#146c70;color:white;font-size:16px">套用設定</span></div></div>',
     ),
@@ -734,12 +734,12 @@ const SLIDES = [
     split(
       '<div class="actions">' +
         external(
-          DOWNLOAD + "MyPad-PCPS-Setup-1.0.41-x64.exe",
+          DOWNLOAD + "MyPad-PCPS-Setup-1.0.42-x64.exe",
           "Windows 安裝程式 ↓",
           "button",
         ) +
         external(
-          DOWNLOAD + "MyPad-PCPS-Guide-1.0.41.docs.1.zip",
+          DOWNLOAD + "MyPad-PCPS-Guide-1.0.42.docs.1.zip",
           "完整離線指南 ↓",
           "button secondary",
         ) +

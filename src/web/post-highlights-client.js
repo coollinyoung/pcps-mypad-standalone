@@ -1,5 +1,5 @@
 /**
- * 【繁體中文註解版】教師置頂及推薦操作
+ * 【繁體中文註解版】教師隱藏、置頂及推薦操作
  * 在貼文上直接切換置頂，也保留選單標記，提交明確目標狀態、版號與操作識別。
  * 學生只看結果，無法取得管理入口；操作成功後重新讀取看板，失敗保留原畫面狀態。
  * 閱讀索引：README.md、docs/ARCHITECTURE.md；沿用 MyPad 共用資料規則，Windows 持久化見 src/server。
@@ -42,30 +42,34 @@ export function setupPostHighlights({ context, api, id, apply, refresh, render, 
     'OPERATION_CONFLICT',
     'STUDENT_VIEW_READ_ONLY',
   ]);
-  // 快捷圖釘和選單共用同一筆操作。完成後再找重繪過的按鈕，避免焦點留在舊卡片。
-  function pinButton(post, toggle, disabled) {
-    const pin = element('button', 'post-pin-toggle', '');
-    pin.type = 'button';
-    pin.title = post.pinned ? '解除置頂' : '置頂';
-    pin.setAttribute('aria-label', pin.title + '：' + post.title);
-    pin.setAttribute('aria-pressed', String(post.pinned === true));
-    pin.disabled = disabled;
+  // 隱藏和置頂共用快捷按鈕與儲存流程。完成後再找重繪過的按鈕，避免焦點留在舊卡片。
+  function quickButton(post, toggle, disabled, visibility = false) {
+    const control = element('button', visibility ? 'post-visibility-toggle' : 'post-pin-toggle', '');
+    const hidden = post.hiddenByTeacher === true;
+    control.type = 'button';
+    control.title = visibility ? (hidden ? '解除隱藏' : '隱藏貼文') : post.pinned ? '解除置頂' : '置頂';
+    control.setAttribute('aria-label', control.title + '：' + post.title);
+    control.setAttribute('aria-pressed', String(visibility ? hidden : post.pinned === true));
+    control.disabled = disabled;
     const ns = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(ns, 'svg');
     svg.setAttribute('viewBox', '0 0 24 24');
     svg.setAttribute('aria-hidden', 'true');
     const shape = document.createElementNS(ns, 'path');
-    shape.setAttribute('d', 'M6 3h12l-2 3v5l3 3v1H5v-1l3-3V6zM12 15v7');
+    const eye = hidden
+      ? 'M3 3l18 18M9 5.5Q10.5 5 12 5q6 0 10 7l-2 3M6 6.5Q3 9 2 12q4 7 10 7 3 0 5-1.5M9.9 9.9a3 3 0 0 0 4.2 4.2'
+      : 'M2 12Q6 5 12 5t10 7q-4 7-10 7T2 12zM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0';
+    shape.setAttribute('d', visibility ? eye : 'M6 3h12l-2 3v5l3 3v1H5v-1l3-3V6zM12 15v7');
     svg.append(shape);
-    pin.append(svg);
-    pin.onclick = (e) => {
+    control.append(svg);
+    control.onclick = (e) => {
       e.stopPropagation();
-      if (!pin.disabled) toggle(true);
+      if (!control.disabled) toggle();
     };
-    return pin;
+    return control;
   }
   async function commit(input, follow = false) {
-    // 置頂與解除置頂都屬於原貼文。等待回覆時如果已換板，不能把舊結果套用到新卡片。
+    // 可見性與標記都屬於原貼文。等待回覆時如果已換板，不能把舊結果套用到新卡片。
     const postId = input.postId;
     if (!allowed() || pending.has(postId)) return;
     const { token } = context(),
@@ -85,7 +89,9 @@ export function setupPostHighlights({ context, api, id, apply, refresh, render, 
       apply(result.board);
       saved = true;
       tell(
-        (input.kind === 'pinned' ? '置頂' : '教師推薦') + (input.value ? '已設定。' : '已取消。'),
+        input.kind === 'hiddenByTeacher'
+          ? (input.value ? '已隱藏貼文，學生看不到。' : '已解除隱藏。')
+          : (input.kind === 'pinned' ? '置頂' : '教師推薦') + (input.value ? '已設定。' : '已取消。'),
       );
     } catch (error) {
       if (epoch !== generation || token !== context().token) return;
@@ -111,7 +117,9 @@ export function setupPostHighlights({ context, api, id, apply, refresh, render, 
         pending.delete(postId);
         render(true);
         if (follow && token === context().token && document.activeElement === document.body) {
-          const pin = [...document.querySelectorAll('.post-pin-toggle')].find(
+          const pin = [...document.querySelectorAll(
+            input.kind === 'hiddenByTeacher' ? '.post-visibility-toggle' : '.post-pin-toggle',
+          )].find(
             (button) => button.closest('.card')?.dataset.postId === postId,
           );
           if (pin && !pin.disabled) {
@@ -138,6 +146,18 @@ export function setupPostHighlights({ context, api, id, apply, refresh, render, 
       menu.append(summary, actions);
       card.prepend(menu);
     }
+    const disabled = pending.has(post.id) || requests.has(post.id);
+    const toggle = (kind, follow) => {
+      menu.open = false;
+      commit({
+        operationId: id(),
+        postId: post.id,
+        kind,
+        value: post[kind] !== true,
+        baseRevision: highlightRevision(post),
+      }, follow);
+    };
+    menu.after(quickButton(post, () => toggle('hiddenByTeacher', true), disabled, true));
     for (const [kind, on, off] of [
       ['pinned', '置頂至欄位上方', '取消置頂'],
       ['recommended', '標記教師推薦', '取消教師推薦'],
@@ -146,19 +166,9 @@ export function setupPostHighlights({ context, api, id, apply, refresh, render, 
       button.type = 'button';
       button.dataset.highlight = kind;
       button.setAttribute('aria-pressed', String(post[kind] === true));
-      button.disabled = pending.has(post.id) || requests.has(post.id);
-      const toggle = (follow) => {
-        menu.open = false;
-        commit({
-          operationId: id(),
-          postId: post.id,
-          kind,
-          value: post[kind] !== true,
-          baseRevision: highlightRevision(post),
-        }, follow);
-      };
-      button.onclick = () => toggle(false);
-      if (kind === 'pinned') menu.after(pinButton(post, toggle, button.disabled));
+      button.disabled = disabled;
+      button.onclick = () => toggle(kind, false);
+      if (kind === 'pinned') menu.after(quickButton(post, () => toggle(kind, true), disabled));
       actions.append(button);
     }
     if (messages.has(post.id)) {

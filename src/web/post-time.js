@@ -16,6 +16,11 @@ export function validDisplayWindow(value) {
 }
 
 export function postVisibleAt(post, now = Date.now()) {
+  // 隱藏優先於排程。所有學生資料、附件及分享均須使用此判斷。
+  return post.hiddenByTeacher !== true && postInWindow(post, now);
+}
+
+export function postInWindow(post, now = Date.now()) {
   return !post.displayWindow || windowState(post.displayWindow, now).open;
 }
 

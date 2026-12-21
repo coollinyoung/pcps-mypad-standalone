@@ -116,6 +116,7 @@ body.post-viewing {
   cursor: pointer;
 }
 /* 與放大、選單同列，圖釘尖端向下及實心底色表示已置頂。 */
+.card .post-visibility-toggle,
 .card .post-pin-toggle {
   float: right;
   display: inline-grid;
@@ -130,6 +131,7 @@ body.post-viewing {
   border-radius: 50%;
   touch-action: manipulation;
 }
+.post-visibility-toggle svg,
 .post-pin-toggle svg {
   width: 19px;
   height: 19px;
@@ -138,7 +140,28 @@ body.post-viewing {
   stroke-width: 1.9;
   stroke-linejoin: round;
   stroke-linecap: round;
-  transform: rotate(35deg);
+}
+.post-pin-toggle svg { transform: rotate(35deg); }
+.card .post-visibility-toggle:enabled:hover { background: #8883; }
+.card .post-visibility-toggle[aria-pressed="true"] { background: #21364a; color: white; }
+.card .post-visibility-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.card .post-visibility-toggle:disabled { opacity: .5; cursor: wait; }
+.card .post-hidden-label {
+  clear: both;
+  width: fit-content;
+  margin: 0 auto 7px;
+  padding: 4px 10px;
+  border-radius: 16px;
+  background: #21364a;
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+}
+.card .post-fog {
+  filter: blur(5px);
+  opacity: .48;
+  pointer-events: none;
+  user-select: none;
 }
 .card .post-pin-toggle:enabled:hover { background: #8883; }
 .card .post-pin-toggle[aria-pressed="true"] {
@@ -215,6 +238,15 @@ body.post-viewing {
 .board-table-cell > .post-open:hover {
   opacity: 1;
   background: #8882;
+}
+/* 六個控制項在標準欄寬共用一列，眼睛的位置不隨內容收合而改變。 */
+.card:has(.post-visibility-toggle) :is(.post-drag-handle, .post-menu, .post-pin-toggle, .post-visibility-toggle, .post-open, .post-delete) {
+  width: 30px;
+  margin-inline: 1px;
+}
+.card:has(.post-visibility-toggle) .post-menu > summary {
+  padding-inline: 0;
+  text-align: center;
 }
 /* 窄欄的拖曳、放大與選單按鈕共用一列，標題保有整行寬度。 */
 body[data-post-width="standard"] :is(.column, .wall-posts) .card:has(> .post-menu, > .post-drag-handle) > h3,

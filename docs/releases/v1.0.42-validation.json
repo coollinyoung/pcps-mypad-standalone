@@ -1,0 +1,23 @@
+{
+  "release": "v1.0.42",
+  "edition": "板橋國小版",
+  "date": "2026-12-21",
+  "documentationRevision": 1,
+  "tests": {
+    "windows": 313
+  },
+  "passed": 313,
+  "failed": 0,
+  "postVisibility": "以教師與模擬學生分別登入，驗證單篇貼文隱藏、霧化、解除隱藏、學生閱讀器關閉與草稿保留。欄位、電子牆、表格、時間軸和地圖均通過。另核對附件權限、排程、課程 ZIP 還原及複製後的隱藏狀態。",
+  "drive": {
+    "newGoogleAuthorization": false,
+    "scope": "隔離環境驗證，未使用真人授權。"
+  },
+  "installer": {
+    "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.42/MyPad-PCPS-Setup-1.0.42-x64.exe",
+    "sha256": "a31b25160135494ec48082973de7d9803b879bcf1c477291cc42dcbbb84aa06c"
+  },
+  "preserveOriginal": true,
+  "productionClassroomTest": false,
+  "studentCrossDevice": false
+}

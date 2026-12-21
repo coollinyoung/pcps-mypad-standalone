@@ -145,6 +145,7 @@ export function cloneTeachingBoard(source, identity, raw, now) {
         body: p.body,
         sectionId,
         color: p.color || "ink",
+        ...(p.hiddenByTeacher === true ? { hiddenByTeacher: true } : {}),
         pinned: p.pinned === true,
         recommended: p.recommended === true,
         links: [...(p.links || [])],

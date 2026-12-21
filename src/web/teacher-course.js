@@ -197,6 +197,7 @@ export function validateTeacherCourse(raw) {
     invalid();
   for (const p of board.posts) {
     if (
+      (p.hiddenByTeacher !== undefined && typeof p.hiddenByTeacher !== "boolean") ||
       !validMapPin(p.mapPin) || !validDisplayWindow(p.displayWindow) ||
       !text(p.title, 200) ||
       !text(p.body, 100000) ||
