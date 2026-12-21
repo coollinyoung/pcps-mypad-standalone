@@ -1,6 +1,14 @@
 # 教師 Google Drive 教材與 ZIP 備份
 
-[完整離線部署包（含 Windows 安裝程式）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.40/MyPad-PCPS-Offline-v1.0.40.zip) · [獨立 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.40/MyPad-PCPS-Offline-v1.0.40.zip.sha256) · [協同教師與 Google 授權說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/CO-TEACHING-DRIVE.md)
+[完整離線部署包（含 Windows 安裝程式）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.41/MyPad-PCPS-Offline-v1.0.41.zip) · [獨立 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.41/MyPad-PCPS-Offline-v1.0.41.zip.sha256) · [協同教師與 Google 授權說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/CO-TEACHING-DRIVE.md)
+
+## 布景、貼文與便利貼的鮮豔配色
+
+開啟「看板外觀」，在「純色」或「漸層」的鮮豔配色中各有 6 款可選。試試「南島晴空」漸層，讓作品在投影時更醒目。
+
+編輯貼文時在顏色選單選擇「鮮豔配色」。便利貼也能選向日黃、莓果紅、亮海藍、鮮翠綠、電光紫和蜜橙橘。可用向日黃標示提問、亮海藍標示解法，並加上文字標籤。
+
+原有布景和淡色仍可使用，更新不會改動舊作品。儲存後可重新整理核對顏色。搬移課程時，請在新電腦上先更新 MyPad，再匯入 ZIP。
 
 ## 共作白板關閉後仍可放大唯讀檢視
 

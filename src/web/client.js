@@ -1,3 +1,4 @@
+import { vividPaper, addVividOptions, paintPaper } from './vivid-colors.js';
 import {setupWallInk} from './wall-ink-client.js';
 import {mediaType,MEDIA_BYTES} from './media-policy.js';
 import {allowed,storagePanel,playback,checkSelection,player,createPoster} from './media-client.js';
@@ -116,7 +117,9 @@ const $ = (id) => document.getElementById(id),
     stream: null,
     pickerActive: false,
   };
+addVividOptions($('postColor'));
 const colorMap = {
+  ...vividPaper,
   ink: "#202b29",
   white: "#fffefa",
   rose: "#f9dce1",
@@ -1228,7 +1231,7 @@ function render(force = false) {
     posts.forEach((p) => {
       const card = el(layout === "table" ? "div" : "article", "card");
       card.dataset.postId = p.id;
-      card.dataset.color = p.color || "ink";
+      paintPaper(card, p.color || 'ink');
       appendTimeBadge(card, p, el);
       if (p.isMine) {
         const menu = el("details", "post-menu"),

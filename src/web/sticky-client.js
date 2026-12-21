@@ -4,6 +4,7 @@
  * 指標移動時先更新視覺位置，完成一次手勢後才送出保存，避免每個像素都呼叫 Apps Script。
  * 閱讀索引：README.md、docs/ARCHITECTURE.md；沿用 MyPad 共用資料規則，Windows 持久化見 src/server。
  */
+import { vividInk, vividPaper, paintPaper, addVividOptions } from './vivid-colors.js';
 import { clientWindow, windowLabel, activityNow } from './activity-time.js';
 import { appendStickyText } from './sticky-links.js';
 import {
@@ -108,10 +109,11 @@ export function setupStickyBoard({
       await save({ kind: 'sharing', enabled, baseRevision: data.sharingRevision || 0, operationId: id() });
     }
   };
+  addVividOptions($('stickyColor'));
   for (const color of STICKY_COLORS) {
     const b = el('button', 'sticky-color-choice', STICKY_LABELS[color]);
     b.type = 'button';
-    b.dataset.color = color;
+    paintPaper(b, color);
     b.title = '新增' + STICKY_LABELS[color] + '便利貼';
     b.setAttribute('aria-label', b.title);
     b.onclick = async () => {
@@ -475,7 +477,7 @@ export function setupStickyBoard({
       if (note.id === editing?.id) continue;
       const card = el('article', 'sticky-note');
       card.dataset.noteId = note.id;
-      card.dataset.color = note.color;
+      paintPaper(card, note.color);
       place(card, { x: note.x, y: note.y, ...stickySize(note) });
       const head = el('div', 'sticky-note-head'),
         author = el('span', '', note.authorName),
@@ -535,7 +537,7 @@ export function setupStickyBoard({
       canvas.insertBefore(card, form);
     }
     if (editing) {
-      form.dataset.color = $('stickyColor').value;
+      paintPaper(form, $('stickyColor').value);
       place(
         form,
         stickyPosition({
@@ -671,7 +673,7 @@ export function setupStickyBoard({
         text.setAttribute('x', n.x + 12);
         text.setAttribute('y', n.y + 28 + i * 24);
         text.setAttribute('font-size', '18');
-        text.setAttribute('fill', '#263932');
+        text.setAttribute('fill', vividPaper[n.color] ? vividInk : '#263932');
         text.textContent = line;
         svg.append(text);
       });
@@ -704,7 +706,7 @@ export function setupStickyBoard({
   $('stickyText').oninput = () => (operation = null);
   $('stickyColor').onchange = () => {
     operation = null;
-    form.dataset.color = $('stickyColor').value;
+    paintPaper(form, $('stickyColor').value);
   };
   form.onsubmit = (e) => {
     e.preventDefault();

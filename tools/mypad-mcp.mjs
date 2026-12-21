@@ -3,6 +3,7 @@
  * MyPad MCP 轉接器。預設採本機 stdio，HTTP 模式只監聽回環位址並另驗 Bearer。
  * 看板金鑰只從執行環境取得，絕不放進工具描述、模型參數或 URL。
  */
+import { vividPaper } from '../src/web/vivid-colors.js';
 import readline from 'node:readline';
 import { createServer } from 'node:http';
 import { timingSafeEqual } from 'node:crypto';
@@ -32,7 +33,7 @@ const edit = {
   sectionId: str,
   title: str,
   body: str,
-  color: { type: 'string', enum: ['ink', 'white', 'rose', 'amber', 'mint', 'blue', 'violet'] },
+  color: { type: 'string', enum: ['ink', 'white', 'rose', 'amber', 'mint', 'blue', 'violet', ...Object.keys(vividPaper)] },
   links: { type: 'array', items: str },
 };
 const fields = { ...edit, mapPin: position, publishAt: time, hideAt: time };

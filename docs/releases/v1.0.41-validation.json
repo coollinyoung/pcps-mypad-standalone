@@ -1,0 +1,23 @@
+{
+  "release": "v1.0.41",
+  "edition": "板橋國小版",
+  "date": "2026-12-21",
+  "documentationRevision": 1,
+  "tests": {
+    "windows": 307
+  },
+  "passed": 307,
+  "failed": 0,
+  "vividColors": "以測試課程建立六色貼文與便利貼，匯出 ZIP 再匯入，核對鮮豔漸層及六色作品。檢查新布景文字對比及舊色相容性。",
+  "drive": {
+    "newGoogleAuthorization": false,
+    "scope": "隔離環境驗證，未使用真人授權。"
+  },
+  "installer": {
+    "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.41/MyPad-PCPS-Setup-1.0.41-x64.exe",
+    "sha256": "adf1d808e7164ed9f7f8197149dfcc61de6521e71f5011713a1148238ea77637"
+  },
+  "preserveOriginal": true,
+  "productionClassroomTest": false,
+  "studentCrossDevice": false
+}

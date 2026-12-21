@@ -1,8 +1,8 @@
 /* 純本機的教學內容；不讀取帳號、金鑰或看板資料。兩套樣式共用此檔。 */
 const RELEASE =
-  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.40";
+  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.41";
 const DOWNLOAD =
-  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.40/";
+  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.41/";
 const GUIDE = "https://coollinyoung.github.io/pcps-mypad-standalone/installation/";
 
 const external = (href, text, cls = "") =>
@@ -28,7 +28,7 @@ const SLIDES = [
     "讓每個想法，<br><em>在課堂相遇。</em>",
     "",
     split(
-      `<p class="eyebrow">PCPS MyPad / Windows 11</p><h1>讓每個想法，<br><em>在課堂相遇。</em></h1><p class="intro">從安裝到第一堂共學課。<br>板橋國小專用，新北教育帳號登入。</p>${qr}<span class="edition">v1.0.40 正式版　／　2026.12.14</span>`,
+      `<p class="eyebrow">PCPS MyPad / Windows 11</p><h1>讓每個想法，<br><em>在課堂相遇。</em></h1><p class="intro">從安裝到第一堂共學課。<br>板橋國小專用，新北教育帳號登入。</p>${qr}<span class="edition">v1.0.41 正式版　／　2026.12.14</span>`,
       `<div class="cover-art" aria-label="共學牆版型示意"><p class="label">MY TEACHING SPACE</p><div class="mini-title">今天，我們一起探索。</div><div class="mini-board"><div class="mini-column">觀察與提問<div class="mini-post">一個問題，<br>打開新的世界。<small>留下你的第一個想法</small></div></div><div class="mini-column">我們的發現<div class="mini-post">讓不同觀點<br>彼此連結。<small>傾聽・回應・一起學習</small></div></div></div><div class="stamp">Windows 電腦安裝<br>學生用瀏覽器加入</div></div>`,
     ),
     { cover: true },
@@ -57,18 +57,18 @@ const SLIDES = [
   section(
     "安裝",
     "01　下載同一版本的安裝程式",
-    "v1.0.40 正式版；更新保留課程與設定",
+    "v1.0.41 正式版；更新保留課程與設定",
     split(
       steps([
         ["開啟 Release", "下載 Windows x64 EXE 與 SHA256SUMS.txt。"],
         [
           "核對版本與校驗碼",
-          "檔名含 1.0.40；資訊組可協助核對 SHA-256。",
+          "檔名含 1.0.41；資訊組可協助核對 SHA-256。",
         ],
         ["執行安裝", "一般安裝保留資料；更新前自動備份，不要先解除安裝。"],
       ]),
       '<div class="diagram"><p class="label">官方下載</p><h3>先安裝，再開啟教學空間</h3><div class="actions">' +
-        external(DOWNLOAD + "MyPad-PCPS-Setup-1.0.40-x64.exe", "下載 Windows 安裝程式", "button") + '<button type="button" data-ws-open class="button secondary">程式下載碼</button>' + external(RELEASE, "校驗清單 ↗", "button secondary") +
+        external(DOWNLOAD + "MyPad-PCPS-Setup-1.0.41-x64.exe", "下載 Windows 安裝程式", "button") + '<button type="button" data-ws-open class="button secondary">程式下載碼</button>' + external(RELEASE, "校驗清單 ↗", "button secondary") +
         "</div></div>",
     ),
   ),
@@ -93,7 +93,7 @@ const SLIDES = [
     "首次做一次；重新啟動與一般更新沿用原憑證",
     split(
       steps([
-        ["開啟桌面「HTTPS 連線」", "確認版本為 v1.0.40，查看公開憑證指紋。"],
+        ["開啟桌面「HTTPS 連線」", "確認版本為 v1.0.41，查看公開憑證指紋。"],
         ["本人確認信任", "按「信任此電腦的 HTTPS 憑證」，核對 Windows 提示後確認。"],
         ["開啟看板", "顯示已信任後，使用 HTTPS 網址，確認瀏覽器沒有憑證警告。"],
       ]),
@@ -446,15 +446,15 @@ const SLIDES = [
   ),
   section(
     "看板外觀",
-    "標題與底列透明，背景自然延伸",
-    "更換背景，標題與底部說明一起連動",
+    "用鮮豔配色整理想法",
+    "6 款純色、6 款漸層，貼文和便利貼也能用新色",
     split(
       steps([
-        ["齒輪 → 看板外觀", "選擇純色、紋理、漸層、照片或自訂圖片。"],
-        ["點選後全班自動同步", "標題與底列不鋪固定底色，背景完整透出。"],
-        ["重新整理，確認外觀", "設定保留；深色背景用淺色文字，照片加文字陰影。"],
+        ['挑一款布景', '開啟「看板外觀」，在純色或漸層選一款鮮豔布景。'],
+        ['用貼文提問', '在貼文顏色選單找到「鮮豔配色」，用向日黃寫下問題。'],
+        ['用便利貼回答', '挑亮海藍寫解法，用鮮翠綠補充例子。加上文字標籤，讓大家都能辨識。'],
       ]),
-      '<div class="header-background-demo" aria-label="透明標題與漸層背景示意"><span>外觀示意</span><h3>我的第一個共學牆</h3><p>標記地點、提出問題，一起留下學習紀錄。</p><div><b>老師的引導</b><b>我的分享</b></div><small>標題、底列與看板共用背景，不另鋪底色。</small></div>',
+      '<div style="color:#11162b;display:grid;grid-template-columns:repeat(3,1fr);gap:12px"><b style="background:#ffdb12;border-radius:18px;padding:26px 6px;text-align:center">向日黃</b><b style="background:#ff587e;border-radius:18px;padding:26px 6px;text-align:center">莓果紅</b><b style="background:#26baff;border-radius:18px;padding:26px 6px;text-align:center">亮海藍</b><b style="background:#14e697;border-radius:18px;padding:26px 6px;text-align:center">鮮翠綠</b><b style="background:#b287ff;border-radius:18px;padding:26px 6px;text-align:center">電光紫</b><b style="background:#ff8622;border-radius:18px;padding:26px 6px;text-align:center">蜜橙橘</b></div>',
     ),
   ),
   section(
@@ -734,12 +734,12 @@ const SLIDES = [
     split(
       '<div class="actions">' +
         external(
-          DOWNLOAD + "MyPad-PCPS-Setup-1.0.40-x64.exe",
+          DOWNLOAD + "MyPad-PCPS-Setup-1.0.41-x64.exe",
           "Windows 安裝程式 ↓",
           "button",
         ) +
         external(
-          DOWNLOAD + "MyPad-PCPS-Guide-1.0.40.docs.1.zip",
+          DOWNLOAD + "MyPad-PCPS-Guide-1.0.41.docs.1.zip",
           "完整離線指南 ↓",
           "button secondary",
         ) +

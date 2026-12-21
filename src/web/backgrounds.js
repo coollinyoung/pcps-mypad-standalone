@@ -4,6 +4,7 @@
  * 自訂照片在資料中以附件引用表示；背景資料不能成為注入任意 CSS 或網址的通道。
  * 閱讀索引：README.md、docs/ARCHITECTURE.md；沿用 MyPad 共用資料規則，Windows 持久化見 src/server。
  */
+import { VIVID, vividInk } from './vivid-colors.js';
 import { ART_BACKGROUNDS } from './background-art.js';
 
 // 僅儲存已知版面代號。沒有版面設定的舊看板保留原有欄位排列。
@@ -71,6 +72,7 @@ export const SOLID_BACKGROUNDS = [
   { name: '櫻花', color: '#ffe0ec' },
   { name: '覆盆莓', color: '#ef8bb1' },
   { name: '酒紅', color: '#923354' },
+  ...VIVID.map(({ name, color }) => ({ name, color, vivid: true })),
 ];
 export const TEXTURE_BACKGROUNDS = [
   {
@@ -198,6 +200,13 @@ export const GRADIENT_BACKGROUNDS = [
   { id: 'stardust', name: '星塵', dark: true, image: 'radial-gradient(ellipse at 80% 30%,#8c72bc,transparent 54%),linear-gradient(150deg,#423464,#526eaa)' },
   { id: 'orchid', name: '夜蘭', dark: true, image: 'radial-gradient(ellipse at 80% 95%,#c0719f,transparent 66%),linear-gradient(130deg,#422b60,#793872)' },
   { id: 'maple', name: '紅楓', dark: true, image: 'radial-gradient(ellipse at 75% 92%,#ed9c68,transparent 56%),linear-gradient(120deg,#73364b,#b54f48)' },
+  // 鮮豔漸層在所有色段使用同一種對比字色。僅儲存預設代號。
+  { id: 'pop-sunset', vivid: true, name: '蜜桃日落', image: 'linear-gradient(125deg,#ff608c,#ff9128 54%,#ffdc15)' },
+  { id: 'pop-lime', vivid: true, name: '青檸蘇打', image: 'linear-gradient(130deg,#ffe41b,#92ef39 54%,#12df9c)' },
+  { id: 'pop-bay', vivid: true, name: '南島晴空', image: 'linear-gradient(125deg,#13e7a5,#0ddcea 48%,#30abff)' },
+  { id: 'pop-space', vivid: true, dark: true, name: '星際藍紫', image: 'linear-gradient(128deg,#003cc5,#5730da 52%,#9414ba)' },
+  { id: 'pop-plum', vivid: true, dark: true, name: '莓果花火', image: 'linear-gradient(120deg,#6111b8,#af087e 55%,#c60946)' },
+  { id: 'pop-deep', vivid: true, dark: true, name: '深海極光', image: 'linear-gradient(120deg,#3325c4,#0043b4 50%,#006c73)' },
 ];
 export const PHOTO_BACKGROUNDS = [
   {
@@ -405,6 +414,10 @@ export function backgroundHeadingStyle(value) {
   const picture = theme.type === 'photo' || theme.type === 'upload';
   // 照片依標題所在的天空明暗選字色。既有三張照片與使用者上傳圖沿用白字加陰影。
   const preset = BACKGROUND_PRESETS[theme.type]?.find((p) => p.id === theme.preset);
+  if (preset?.vivid || (theme.type === 'solid' && VIVID.some((p) => p.color === theme.color))) {
+    const ink = preset?.dark ? '#ffffff' : vividInk;
+    return { '--board-heading-color': ink, '--board-heading-muted': ink, '--board-heading-shadow': 'none' };
+  }
   let lightText = preset?.dark ?? picture;
   if (theme.type === 'solid') {
     const channels = theme.color.slice(1).match(/.{2}/g).map((hex) => {

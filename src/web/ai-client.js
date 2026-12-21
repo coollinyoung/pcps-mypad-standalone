@@ -1,4 +1,5 @@
 // 只在教師打開工具時建立工作區。所有外部文字用 value/textContent 顯示。
+import { vividPaper } from './vivid-colors.js';
 import { aiBatch, aiColors, buildAiPrompt, models, parseAiText } from './ai-format.js';
 import { pinColors } from './map-pin.js';
 
@@ -116,6 +117,7 @@ function renderCard(p, sections, remove) {
     mint: '#69bc99',
     blue: '#6ba3ca',
     violet: '#aa8cd6',
+    ...vividPaper,
   };
   const title = field(card, '標題', 'input', p.title, { maxLength: 120 });
   const body = field(card, '內文', 'textarea', p.body, { rows: 4, maxLength: 10000 });

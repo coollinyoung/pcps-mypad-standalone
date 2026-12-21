@@ -7406,3 +7406,61 @@ body:has(> #board.has-ink:not([hidden])) { min-height: var(--ink-page-height, 0p
   content: ""; position: absolute; left: 0; top: 0;
   width: var(--ink-width, 0); height: 1px; pointer-events: none;
 }
+
+/* 六個新色使用高對比深字。只套在明確選了新色的節點，不調整舊作品。 */
+.card.vivid-paper,
+.sticky-palette .sticky-color-choice.vivid-paper,
+.sticky-note.vivid-paper {
+  background-color: var(--vivid-paper);
+  color: #11162b;
+}
+.card.vivid-paper .card-meta { opacity: 1; }
+.sticky-note.vivid-paper :is(.sticky-note-actions button, .sticky-drag, .sticky-note-body a, .help) {
+  color: inherit;
+}
+.sticky-palette {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  width: min(100%, 720px);
+  gap: 7px;
+}
+.sticky-toolbar .sticky-palette .sticky-color-choice {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 3px 1px;
+  font-weight: 600;
+}
+@media (max-width: 1100px) {
+  .sticky-palette {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    width: min(100%, 395px);
+    gap: 5px;
+  }
+}
+.background-vivid-label {
+  margin: 4px 6px 5px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #28463f;
+}
+.background-options.background-vivid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-bottom: 8px;
+  max-height: none;
+}
+.background-vivid .background-swatch {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  aspect-ratio: auto;
+  font-size: 0.83rem;
+  font-weight: 700;
+  color: #11162b;
+}
+.background-vivid .vivid-dark { color: white; }
+.background-vivid .background-option[aria-pressed="true"]::after {
+  inset: auto 2px 2px auto;
+  width: 15px;
+  height: 15px;
+}

@@ -1,11 +1,13 @@
+import { vividPaper, vividNames } from './vivid-colors.js';
 /**
  * 【繁體中文註解版】便利貼座標、尺寸與縮圖的共用規則
  * 集中定義白板範圍、顏色、預設尺寸及最小最大大小；前後端採用相同驗證。
  * 縮放畫面不等於改變儲存座標，轉換時必須使用一致的縮放倍率。
  * 閱讀索引：README.md、docs/ARCHITECTURE.md；沿用 MyPad 共用資料規則，Windows 持久化見 src/server。
  */
-export const STICKY_COLORS = ['yellow', 'pink', 'blue', 'green', 'purple', 'orange'];
+export const STICKY_COLORS = ['yellow', 'pink', 'blue', 'green', 'purple', 'orange', ...Object.keys(vividPaper)];
 export const STICKY_PALETTE = {
+  ...vividPaper,
   yellow: '#fff0ad',
   pink: '#f9d9e0',
   blue: '#d4e9fa',
@@ -14,6 +16,7 @@ export const STICKY_PALETTE = {
   orange: '#ffd6ad',
 };
 export const STICKY_LABELS = {
+  ...vividNames,
   yellow: '奶油黃',
   pink: '櫻花粉',
   blue: '天空藍',

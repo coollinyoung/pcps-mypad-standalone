@@ -81,7 +81,12 @@ export function setupBackgroundPicker({ photos, choose }) {
   }
 
   for (const [type, list] of Object.entries(BACKGROUND_PRESETS)) {
-    const grid = $('background-options-' + type);
+    // 分開呈現兩組色票，讓原有選色順序與方向鍵導覽維持一致。
+    const bright = list.filter((p) => p.vivid);
+    if (bright.length) fillGrid(type, bright, $('background-vivid-' + type));
+    fillGrid(type, list.filter((p) => !p.vivid), $('background-options-' + type));
+  }
+  function fillGrid(type, list, grid) {
     list.forEach((preset, index) => {
       const theme = type === 'solid' ? { type, color: preset.color } : { type, preset: preset.id };
       const button = document.createElement('button');
@@ -94,6 +99,10 @@ export function setupBackgroundPicker({ photos, choose }) {
       swatch.className = 'background-swatch';
       swatch.setAttribute('aria-hidden', 'true');
       Object.assign(swatch.style, backgroundStyle(theme, photos), { backgroundAttachment: 'scroll' });
+      if (preset.vivid) {
+        swatch.textContent = preset.name;
+        if (preset.dark) swatch.className += ' vivid-dark';
+      }
       button.append(swatch);
       button.onclick = () => choose(theme);
       // 方向鍵只移動焦點，不會連續改動全班的看板。

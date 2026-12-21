@@ -622,7 +622,7 @@ test("browser: private PDF opens, changes pages, zooms and Escape returns to boa
   assert.equal(await page.locator("#board").isVisible(), true);
   assert.deepEqual(errors, []);
 });
-test("browser: student whiteboard opens full size, six colors, saved note and close", async (t) => {
+test("browser: student whiteboard opens full size, twelve colors, saved note and close", async (t) => {
   const { service, call, pageFor } = await browserFixture(t),
     page = await pageFor(student);
   const p = call("submitPost", [
@@ -637,7 +637,7 @@ test("browser: student whiteboard opens full size, six colors, saved note and cl
   await page.goto(service.localUrl + "?view=board");
   await page.locator("#board .sticky-card-preview").first().click();
   await page.locator("#stickyDialog[open]").waitFor();
-  assert.equal(await page.locator("#stickyPalette button").count(), 6);
+  assert.equal(await page.locator("#stickyPalette button").count(), 12);
   const bounds = await page.locator("#stickyDialog").boundingBox();
   assert.ok(bounds.width > 1400);
   assert.ok(bounds.height > 950);

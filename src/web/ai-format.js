@@ -1,4 +1,5 @@
 // 匯入與兩個模型共用同一份格式。禁止將未知欄位當作看板指令執行。
+import { vividNames } from './vivid-colors.js';
 import { validMapPin } from './map-pin.js';
 export const aiColors = {
   ink: '墨黑',
@@ -8,6 +9,7 @@ export const aiColors = {
   mint: '薄荷',
   blue: '天空',
   violet: '粉紫',
+  ...vividNames,
 };
 export const models = { gemini: 'gemini-4-hydrogen', openai: 'gpt-5-mini' };
 export function aiError(message, code = 'AI_INPUT') {
@@ -205,7 +207,7 @@ export function buildAiPrompt(topic, count, sectionCount = 0) {
   if (!count) return format + '不要加入個資。教學需求如下\n' + topic.trim();
   return (
     format +
-    'title 限 120 字，body 限 1000 字，color 可用 ink、white、rose、amber、mint、blue、violet。' +
+    'title 限 120 字，body 限 1000 字，color 可用 ' + Object.keys(aiColors).join('、') + '。' +
     '需要地圖時加入 mapPin，格式為 {"label":"台北車站","lat":25.0478,"lng":121.517,"color":"teal"}，圖釘色可用 coral、orange、gold、green、teal、blue、purple、pink。' +
     '只有明確指定時間才加入 publishAt、hideAt，使用 YYYY-MM-DDTHH:mm 台北時間。不要虛構連結或個資。教學需求如下\n' +
     topic.trim()

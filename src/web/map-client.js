@@ -1,3 +1,4 @@
+import { vividPaper } from './vivid-colors.js';
 import { pinColors, validMapPin } from './map-pin.js';
 import { createMap, button, make, coords, pinIcon } from './map-surface.js';
 
@@ -105,6 +106,7 @@ export function setupPinEditor(changed) {
 const unplacedInk = {
   ink: '#222327', white: '#ffffff', rose: '#ef4e7e', amber: '#f59000',
   mint: '#149e76', blue: '#228fdb', violet: '#9657dc',
+  ...vividPaper,
 };
 
 function summaryRow(post, observeImage, select) {
