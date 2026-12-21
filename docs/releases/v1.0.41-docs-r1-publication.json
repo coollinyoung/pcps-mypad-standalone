@@ -1,0 +1,230 @@
+{
+  "edition": "板橋國小版",
+  "release": "v1.0.41",
+  "documentationRevision": 1,
+  "source": "9b852d533edc0f355c83fdfe136e710c9855bc1a",
+  "releases": [
+    "https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.41"
+  ],
+  "date": "2026-12-21",
+  "tests": {
+    "windows": 307
+  },
+  "passed": 307,
+  "failed": 0,
+  "isolatedChecks": [
+    "以測試課程建立六色貼文與便利貼，匯出 ZIP 再匯入，核對鮮豔漸層及六色作品。檢查新布景文字對比及舊色相容性。",
+    "Chrome 隔離環境實測，選純色再切換至南島晴空，新增向日黃貼文與亮海藍便利貼。重新整理核對配色，在 390、1024 和 1366 像素寬度檢查 12 個便利貼色鈕。",
+    "隔離教室完成本機完整 ZIP 匯出及還原，逐項比對原始資料。"
+  ],
+  "physicalPencilTest": false,
+  "onlineUpdate": {
+    "prior": "1.0.40",
+    "current": "1.0.41",
+    "signature": true,
+    "downloadAndDigest": true,
+    "cache": true,
+    "noReoffer": true
+  },
+  "installationScope": "解開 Windows 安裝程式核對內容，檢查更新、下載及驗證快取。未覆蓋教師電腦或部署到正式教室。",
+  "liveStudentTesting": false,
+  "productionDataChanged": false,
+  "publicDownloads": 15,
+  "bytes": 536551840,
+  "workshopSlides": [
+    {
+      "file": "blue.html",
+      "total": 51,
+      "updatedSlide": 30
+    },
+    {
+      "file": "forest.html",
+      "total": 51,
+      "updatedSlide": 30
+    }
+  ],
+  "offline": {
+    "name": "MyPad-PCPS-Offline-v1.0.41.zip",
+    "sha256": "62d64f5c2dfa629c8321d81e4f3aeefe5482dc7bdf91359f9cc37c1f8b7b599b",
+    "externalSha256Verified": true,
+    "internalChecksums": 7,
+    "instructionsMatch": true,
+    "checksum": "MyPad-PCPS-Offline-v1.0.41.zip.sha256"
+  },
+  "verifiedPublicFiles": 16,
+  "publicReads": [
+    {
+      "host": "raw",
+      "url": "https://raw.githubusercontent.com/coollinyoung/pcps-mypad-standalone/main/README.md",
+      "bytes": 38840,
+      "sha256": "db518bf7bcaf9770ae52fedb58e9f45aab9d31605668525d39a3c00bcef798a6"
+    },
+    {
+      "host": "raw",
+      "url": "https://raw.githubusercontent.com/coollinyoung/pcps-mypad-standalone/main/package.json",
+      "bytes": 2895,
+      "sha256": "af5c4c8914e5cf9e03ab5f92d96f1463d82555c033b214dd248d506280a50464"
+    },
+    {
+      "host": "raw",
+      "url": "https://raw.githubusercontent.com/coollinyoung/pcps-mypad-standalone/main/docs/releases/v1.0.41.md",
+      "bytes": 3334,
+      "sha256": "b7ab75144122c544978b579448f45e6fe3ad899054de6f22818033b35a54be86"
+    },
+    {
+      "host": "raw",
+      "url": "https://raw.githubusercontent.com/coollinyoung/pcps-mypad-standalone/main/docs/releases/v1.0.41-validation.json",
+      "bytes": 798,
+      "sha256": "f61dec586fe2f6d888d754fa147fa45c4285931d257ce9b53d579fa0e900e19b"
+    },
+    {
+      "host": "raw",
+      "url": "https://raw.githubusercontent.com/coollinyoung/pcps-mypad-standalone/main/docs/INSTALL.md",
+      "bytes": 56063,
+      "sha256": "2ba33b84dbb0c2e3545eb8079dd970baddd975c42d108c0791b7ef8789b77efa"
+    },
+    {
+      "host": "raw",
+      "url": "https://raw.githubusercontent.com/coollinyoung/pcps-mypad-standalone/main/docs/FINAL-DELIVERY.md",
+      "bytes": 3334,
+      "sha256": "b7ab75144122c544978b579448f45e6fe3ad899054de6f22818033b35a54be86"
+    },
+    {
+      "host": "raw",
+      "url": "https://raw.githubusercontent.com/coollinyoung/pcps-mypad-standalone/main/src/web/vivid-colors.js",
+      "bytes": 1647,
+      "sha256": "e22695c5a68a515da0a9bbf91e43bf0f28f034afc4fc182bb51aeec023244687"
+    },
+    {
+      "host": "raw",
+      "url": "https://raw.githubusercontent.com/coollinyoung/pcps-mypad-standalone/main/src/web/backgrounds.js",
+      "bytes": 19018,
+      "sha256": "dc383089cf4815ce189a2ff6ab831bab99c9dc1276f9a1404d9f688d4641fb33"
+    },
+    {
+      "host": "raw",
+      "url": "https://raw.githubusercontent.com/coollinyoung/pcps-mypad-standalone/main/src/web/core.js",
+      "bytes": 84742,
+      "sha256": "b59d59649a5e2770312c51a09b13bbf2eeb165b60e3de74041bc5fda44cb9930"
+    },
+    {
+      "host": "raw",
+      "url": "https://raw.githubusercontent.com/coollinyoung/pcps-mypad-standalone/main/test/vivid-colors.test.mjs",
+      "bytes": 4259,
+      "sha256": "8f02bb84adf1d40c99467ecb876b6b9b1fff59732cd4aba8d04b86453e3b04ec"
+    },
+    {
+      "host": "raw",
+      "url": "https://raw.githubusercontent.com/coollinyoung/pcps-mypad-standalone/main/docs/index.html",
+      "bytes": 19960,
+      "sha256": "8d2ebf5669c32c9ffb837ec7a1f77c1bb021aa04ac59974345b652736bc5ecd9"
+    },
+    {
+      "host": "site",
+      "url": "https://coollinyoung.github.io/pcps-mypad-standalone/index.html",
+      "bytes": 19960,
+      "sha256": "8d2ebf5669c32c9ffb837ec7a1f77c1bb021aa04ac59974345b652736bc5ecd9"
+    },
+    {
+      "host": "site",
+      "url": "https://coollinyoung.github.io/pcps-mypad-standalone/installation/blue.html",
+      "bytes": 5443284,
+      "sha256": "d4c1931b4f464f1342b844d20c2d693a5b16d4c88e410542df4756f31b63f4af"
+    },
+    {
+      "host": "raw",
+      "url": "https://raw.githubusercontent.com/coollinyoung/pcps-mypad-standalone/main/docs/installation/blue.html",
+      "bytes": 5443284,
+      "sha256": "d4c1931b4f464f1342b844d20c2d693a5b16d4c88e410542df4756f31b63f4af"
+    },
+    {
+      "host": "raw",
+      "url": "https://raw.githubusercontent.com/coollinyoung/pcps-mypad-standalone/main/docs/installation/forest.html",
+      "bytes": 5443284,
+      "sha256": "345c82396ba60c9b177e032321d5515de1b10903da9ada70dde628af39666727"
+    },
+    {
+      "host": "site",
+      "url": "https://coollinyoung.github.io/pcps-mypad-standalone/installation/forest.html",
+      "bytes": 5443284,
+      "sha256": "345c82396ba60c9b177e032321d5515de1b10903da9ada70dde628af39666727"
+    }
+  ],
+  "assets": [
+    {
+      "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.41/MyPad-PCPS-Setup-1.0.41-x64.exe",
+      "bytes": 147813310,
+      "sha256": "adf1d808e7164ed9f7f8197149dfcc61de6521e71f5011713a1148238ea77637"
+    },
+    {
+      "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.41/blue.html",
+      "bytes": 5443284,
+      "sha256": "d4c1931b4f464f1342b844d20c2d693a5b16d4c88e410542df4756f31b63f4af"
+    },
+    {
+      "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.41/forest.html",
+      "bytes": 5443284,
+      "sha256": "345c82396ba60c9b177e032321d5515de1b10903da9ada70dde628af39666727"
+    },
+    {
+      "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.41/MyPad-PCPS-Guide-1.0.41.docs.1.zip",
+      "bytes": 17535432,
+      "sha256": "763384a7e39284996ac40fc1087d68e33faed6b022e2543287000107c55129a7"
+    },
+    {
+      "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.41/MyPad-PCPS-IT-Deployment-1.0.41.docs.1.zip",
+      "bytes": 147995465,
+      "sha256": "3b38a41dbec0542f0e8e2cb6921ce61c3505b1a2ead1619733a079187bead957"
+    },
+    {
+      "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.41/MyPad-Update.json",
+      "bytes": 470,
+      "sha256": "ba17e2fbbaefa11e0130314d44ff22359f5586cbce3a3c042784f547de0875e1"
+    },
+    {
+      "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.41/MyPad-PCPS-Install-Slides-Blue-1.0.41.zip",
+      "bytes": 15607459,
+      "sha256": "e78bd1738da06ac2602ed613e91876955674b6941701e8ebcd9af86dd0c29a0c"
+    },
+    {
+      "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.41/MyPad-PCPS-Install-Slides-Forest-1.0.41.zip",
+      "bytes": 15607589,
+      "sha256": "ed22d4d3dfdf1855b559d6d5c5a5b170b29bc99a56bbbc159be63def45ff2527"
+    },
+    {
+      "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.41/MyPad-PCPS-Guide-1.0.41.docs.1.sha256.txt",
+      "bytes": 101,
+      "sha256": "b02cb3d6db09b560b92eee35555987569284e0e890b54826c32e42a739eb4217"
+    },
+    {
+      "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.41/MyPad-PCPS-IT-Deployment-1.0.41.docs.1.sha256.txt",
+      "bytes": 109,
+      "sha256": "a21d402b10d175325faf7dc09541af38446d7f49d59e5ec14d1b77a2e6e2e5d8"
+    },
+    {
+      "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.41/MyPad-PCPS-Workshop-v1.0.41-docs-r1.zip",
+      "bytes": 7870666,
+      "sha256": "bfc479d809eb0629654d12c2ff0cb89498fcbde7fb71b9df00f3c4a662f95951"
+    },
+    {
+      "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.41/MyPad-PCPS-Workshop-v1.0.41-docs-r1.zip.sha256",
+      "bytes": 106,
+      "sha256": "c5125e00b549b7601785625d2c713955bb7a95e46753380a192a8e08c8e6e23e"
+    },
+    {
+      "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.41/MyPad-PCPS-Offline-v1.0.41.zip",
+      "bytes": 173233060,
+      "sha256": "62d64f5c2dfa629c8321d81e4f3aeefe5482dc7bdf91359f9cc37c1f8b7b599b"
+    },
+    {
+      "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.41/MyPad-PCPS-Offline-v1.0.41.zip.sha256",
+      "bytes": 97,
+      "sha256": "2046d0f65364366aa387fe4fdbd52440dd22e523d998de5ca533f2ef9571131b"
+    },
+    {
+      "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.41/SHA256SUMS.txt",
+      "bytes": 1408,
+      "sha256": "023c127bfaf87e44104bd639732fe8ce4bebfde6fa1d414ccf3a51704c81039d"
+    }
+  ]
+}
