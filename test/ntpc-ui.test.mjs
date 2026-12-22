@@ -1,7 +1,35 @@
 /** 真實瀏覽器 + 明確模擬的新北回應；只測 MyPad 流程，不代表官方帳號已登入。 */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { chromium } from "playwright";
+import { chromium, webkit, devices } from "playwright";
+import jsQR from "jsqr";
+const phone = process.env.MYPAD_IPHONE;
+async function home(page) {
+  if (!await page.isVisible("#teacherHomeButton")) await page.locator(".map-more").click();
+  await page.click("#teacherHomeButton");
+}
+// 教師及學生各自使用獨立的瀏覽器資料，從教師實際畫布讀取目的地。
+async function scan(service, page, owner, url) {
+  const token = randomId();
+  service.store.put("session", hash(token), { identity: owner }, 600000);
+  const ctx = await page.context().browser().newContext(devices[phone]);
+  try {
+    await ctx.addInitScript(({ token, identity }) => sessionStorage.setItem("mypad:session", JSON.stringify({ token, identity })), { token, identity: owner });
+    const teacherPage = await ctx.newPage();
+    teacherPage.setDefaultTimeout(9000);
+    await teacherPage.goto(url);
+    await teacherPage.tap("#menuButton");
+    await teacherPage.tap("#classAccessButton");
+    await teacherPage.waitForSelector("#downloadQRImage:enabled");
+    const { pixels, width, height } = await teacherPage.locator("#qrCanvas").evaluate(canvas => {
+      const {width, height} = canvas;
+      return {pixels: Array.from(canvas.getContext("2d").getImageData(0, 0, width, height).data), width, height};
+    });
+    const decoded = jsQR(Uint8ClampedArray.from(pixels), width, height)?.data;
+    assert.equal(decoded, url);
+    return decoded;
+  } finally { await ctx.close(); }
+}
 import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { startServer } from "../src/server/server.mjs";
@@ -22,9 +50,9 @@ async function environment(t, blank = false, role = "教師") {
   if (!blank) {
     service.boards.initialize(teacher);
   }
-  const browser = await chromium.launch({ channel: "chrome", headless: true });
+  const browser = phone ? await webkit.launch() : await chromium.launch({ channel: "chrome", headless: true });
   t.after(() => browser.close());
-  const page = await browser.newPage({
+  const page = await browser.newPage(phone ? devices[phone] : {
     viewport: { width: 1280, height: 900 },
   });
   page.setDefaultTimeout(10000);
@@ -78,11 +106,11 @@ test("browser: NTPC owner begins immediately, hides login after success and surv
   // 教師明確從課程連結重新登入，仍保留課程目的地。
   await page.locator("#homeLogout").click();
   await page.goto(service.localUrl + "?view=board");
-  await page.locator("#ntpcLoginButton").click();
+  await page.locator("#ntpcLoginButton")[phone ? "tap" : "click"]();
   await page.locator("#test-return").click();
   await page.locator("#board:not([hidden])").waitFor();
   assert.equal(await page.locator("#teacherHome").isVisible(), false);
-  await page.locator("#teacherHomeButton").click();
+  await home(page);
   await page.waitForURL((url) => url.searchParams.get("view") === "home");
   await page.reload();
   await page.locator("#homeGrid .home-card").first().waitFor();
@@ -112,9 +140,19 @@ test("browser: simulated NTPC student joins by code, submits and keeps post afte
     [{ operationId: randomId(), title: "未加入的私人課程" }], owner, service.localUrl);
   const originalPrivate = JSON.stringify(service.store.board(privateCourse.boardId));
   // 從指定課程登入時保留看板目的地，錯誤的課程代碼不能跨板加入。
-  await page.goto(course.url);
+  await page.goto(phone ? await scan(service, page, owner, course.url) : course.url);
+  // 在授權頁按上一頁，不能把尚未完成驗證的訪客視為已加入。允許在原看板重試。
+  if (phone) {
+    await page.tap("#ntpcLoginButton");
+    await page.waitForSelector("#test-return");
+    await page.goBack();
+    await page.waitForSelector("#ntpcLoginButton:enabled");
+    assert.equal(new URL(page.url()).searchParams.get("board"), course.boardId);
+    assert.equal(await page.locator("#joinPanel").isVisible(), false);
+    assert.equal(service.store.board(course.boardId).data.members.length, 0);
+  }
   assert.equal(await page.locator("#loginButton").isVisible(), false);
-  await page.locator("#ntpcLoginButton").click();
+  await page.locator("#ntpcLoginButton")[phone ? "tap" : "click"]();
   await page.locator("#test-return").click();
   await page.locator("#joinPanel:not([hidden])").waitFor();
   assert.equal(new URL(page.url()).searchParams.get("board"), course.boardId);
@@ -125,6 +163,7 @@ test("browser: simulated NTPC student joins by code, submits and keeps post afte
   await page.locator("#joinForm button:enabled").waitFor();
   assert.equal(service.store.board(second.boardId).data.members.length, 0);
   assert.equal(service.store.board(course.boardId).data.members.length, 0);
+  if (phone) await page.waitForSelector("#joinPanel #boardFeedback.error:visible");
   await page.fill("#joinCode", course.joinCode);
   await page.click("#joinForm button");
   await page.waitForURL(
@@ -150,7 +189,7 @@ test("browser: simulated NTPC student joins by code, submits and keeps post afte
   assert.equal(row.data.members.length, 1);
   assert.equal(row.data.members[0].email, "");
   assert.equal(service.store.board("").data.posts.length, 0);
-  await page.locator("#teacherHomeButton").click();
+  await home(page);
   await page.waitForURL((url) => url.searchParams.get("view") === "home");
   await page.reload();
   await page.locator("#homeGrid .home-card").first().waitFor();
@@ -163,12 +202,12 @@ test("browser: simulated NTPC student joins by code, submits and keeps post afte
   await page.goto(service.localUrl + "?view=home");
   await page.locator("#homeLogout").click();
   await page.goto(course.url);
-  await page.locator("#ntpcLoginButton").click();
+  await page.locator("#ntpcLoginButton")[phone ? "tap" : "click"]();
   await page.locator("#test-return").click();
   await heading.waitFor();
   assert.equal(new URL(page.url()).searchParams.get("board"), course.boardId);
   assert.equal(await page.locator("#joinPanel").isVisible(), false);
-  await page.click("#teacherHomeButton");
+  await home(page);
   await page.waitForURL((url) => url.searchParams.get("view") === "home");
   await page.locator("#homeGrid .home-card").nth(1).waitFor();
   assert.equal(new URL(page.url()).search, "?view=home");
@@ -176,7 +215,7 @@ test("browser: simulated NTPC student joins by code, submits and keeps post afte
   await page.locator("#homeGrid .home-card").nth(1).waitFor();
   assert.equal(await page.locator("#homeTotal").innerText(), "2");
   mkdirSync("artifacts", { recursive: true });
-  await page.screenshot({ path: "artifacts/student-home.png" });
+  if (!phone) await page.screenshot({ path: "artifacts/student-home.png" });
   assert.equal(await page.locator("#homeCreate").isVisible(), false);
   assert.equal(await page.getByRole("link", { name: "開啟看板：未加入的私人課程", exact: true }).count(), 0);
   await page.getByRole("link", { name: "開啟看板：新北學生獨立測試課程", exact: true }).click();
@@ -202,7 +241,7 @@ test("browser: native migration returns pending status and only confirmed old id
   assert.equal(await page.locator("#teacherHome").isVisible(), false);
   assert.equal(service.auth.migrations.pending().length, 1);
   service.auth.migrations.confirm(service.auth.migrations.pending()[0].id);
-  await page.locator("#ntpcLoginButton").click();
+  await page.locator("#ntpcLoginButton")[phone ? "tap" : "click"]();
   await page.locator("#test-return").click();
   await page.locator("#homeGrid .home-card").first().waitFor();
   await page.reload();

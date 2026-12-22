@@ -7535,3 +7535,53 @@ dialog.sticky-remove-confirm {
 .sticky-remove-confirm::backdrop { background: #14262088; }
 .sticky-remove-confirm button + button { margin-left: 12px; }
 .sticky-remove-confirm button.danger { color: white; background: #ab3223; }
+
+/* DEP-06　錯碼後仍須看得到輸入欄及重試鍵。面板內的提示跟著文件捲動，避免和鍵盤重疊。 */
+:is(#joinPanel, #loginPanel) > #boardFeedback:not(.sr-only) {
+  position: static;
+  margin: 12px 0 0;
+  max-width: 100%;
+}
+:is(#joinPanel, #loginPanel) :is(.field, input, button) {
+  min-width: 0;
+  max-width: 100%;
+}
+:is(#joinPanel, #loginPanel) input {
+  font-size: max(16px, 1rem);
+}
+/* COL-02　保留張數及兩個操作。橫向低視窗為書寫區保留空間。 */
+@media (max-width: 650px) {
+  .sticky-dialog .sticky-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 10px;
+    padding: 8px 10px;
+  }
+  .sticky-header > div { grid-column: 1; }
+  .sticky-header .eyebrow { display: none; }
+  .sticky-dialog .sticky-header #stickyCount {
+    display: block;
+    text-align: right;
+    font-size: 13px;
+  }
+  .sticky-header :is(#stickyClose, .sticky-choose-delete) {
+    min-height: 44px;
+    padding: 6px 8px;
+    font-size: 14px;
+  }
+  .sticky-header #stickyClose { grid-column: 2; }
+}
+@media (max-height: 460px) and (orientation: landscape) {
+  .sticky-dialog .sticky-header { padding: 4px 8px; gap: 8px; }
+  .sticky-header .eyebrow { display: none; }
+  .sticky-header h2 { font-size: 16px; }
+  .sticky-dialog .sticky-toolbar { max-height: 34dvh; overflow-y: auto; padding: 5px 8px; gap: 6px; }
+  .sticky-dialog .sticky-toolbar .sticky-palette:not([hidden]) {
+    display: flex;
+    flex-wrap: nowrap;
+    max-width: 100%;
+    width: 100%;
+    overflow-x: auto;
+  }
+  .sticky-dialog .sticky-palette .sticky-color-choice { flex: 0 0 44px; height: 44px; }
+}

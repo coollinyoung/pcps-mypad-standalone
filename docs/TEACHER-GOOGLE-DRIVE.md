@@ -1,14 +1,14 @@
 # 教師 Google Drive 教材與 ZIP 備份
 
-[完整離線部署包（含 Windows 安裝程式）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.45/MyPad-PCPS-Offline-v1.0.45.zip) · [獨立 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.45/MyPad-PCPS-Offline-v1.0.45.zip.sha256) · [協同教師與 Google 授權說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/CO-TEACHING-DRIVE.md)
+[完整離線部署包（含 Windows 安裝程式）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.46/MyPad-PCPS-Offline-v1.0.46.zip) · [獨立 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.46/MyPad-PCPS-Offline-v1.0.46.zip.sha256) · [協同教師與 Google 授權說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/CO-TEACHING-DRIVE.md)
 
-## 教師在貼文直接刪除整個便利貼白板
+## iPhone Safari 登入與班級碼重試
 
-在自己或他人已發布的貼文中，教師可直接在白板縮圖下方選「刪除單張便利貼」或「刪除整個便利貼白板」，無須先編輯貼文。窄欄會分兩列顯示。
+用 iPhone 相機掃描老師投影的班級 QR 碼，在 Safari 依畫面提供的帳號選項登入。首次加入請輸入該看板的六位數班級代碼。
 
-整區刪除會先顯示張數。按「取消」保留原狀，按「確認刪除」立即移除這篇的便利貼白板與全部便利貼，保留原貼文、附件和留言。
+若輸入錯誤，提示會出現在表單內。核對代碼後直接再按「加入班級」，不必等提示消失或重新掃碼。
 
-學生只能依權限刪除自己的單張便利貼。教師在編輯器也能移除整區。若確認期間內容有變動，請先重新核對。
+小螢幕也能看見便利貼張數。橫向使用時可滑動工具列選色。請勿公開班級連結或代碼。
 
 ## 共作白板底圖與單張便利貼刪除
 

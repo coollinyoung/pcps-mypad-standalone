@@ -3,7 +3,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
 import { mkdirSync } from "node:fs";
-import { chromium } from "playwright";
+import { chromium, webkit, devices } from "playwright";
+const phone = process.env.MYPAD_IPHONE;
 import { startServer } from "../src/server/server.mjs";
 import { hash, randomId } from "../src/server/database.mjs";
 import {
@@ -30,12 +31,12 @@ async function browserFixture(t) {
   const call = (name, args = [], identity = teacher) =>
     service.boards.call("", name, args, identity, service.localUrl);
   call("joinClass", [service.store.board("").meta.joinCode], student);
-  const browser = await chromium.launch({ channel: "chrome", headless: true });
+  const browser = phone ? await webkit.launch() : await chromium.launch({ channel: "chrome", headless: true });
   t.after(() => browser.close());
   async function pageFor(identity) {
     const token = randomId();
     service.store.put("session", hash(token), { identity }, 600000);
-    const context = await browser.newContext({
+    const context = await browser.newContext(phone ? devices[phone] : {
       viewport: { width: 1440, height: 1000 },
     });
     context.setDefaultTimeout(10000);
@@ -639,8 +640,10 @@ test("browser: student whiteboard opens full size, twelve colors, saved note and
   await page.locator("#stickyDialog[open]").waitFor();
   assert.equal(await page.locator("#stickyPalette button").count(), 12);
   const bounds = await page.locator("#stickyDialog").boundingBox();
-  assert.ok(bounds.width > 1400);
-  assert.ok(bounds.height > 950);
+  const viewport = page.viewportSize();
+  assert.ok(Math.abs(bounds.width - viewport.width) < 2);
+  assert.ok(Math.abs(bounds.height - viewport.height) < 2);
+  assert.ok((await page.locator('#stickyViewport').boundingBox()).height >= 100);
   await page.locator("#stickyPalette button").first().click();
   await page.locator("#stickyText").fill("課堂想法 https://example.com/lesson");
   await page.locator("#stickySave").click();
@@ -651,7 +654,8 @@ test("browser: student whiteboard opens full size, twelve colors, saved note and
     await page.locator("#stickyCanvas a").first().getAttribute("target"),
     "_blank",
   );
-  await page.keyboard.press("Escape");
+  if (phone) await page.tap("#stickyClose");
+  else await page.keyboard.press("Escape");
   assert.equal(
     await page.locator("#stickyDialog").evaluate((e) => e.open),
     false,
@@ -1241,7 +1245,7 @@ test('COL-07 透過教師畫筆上傳底圖、PDF 換頁，重開後學生可見
   await page.goto(url);
   await page.click('#wallInkButton');
   await page.click('#sketchLaunch');
-  await page.setInputFiles('#sketchFile', { name: '圖.png', mimeType: 'image/png', buffer: png });
+  await page.setInputFiles('#sketchFile', { name: '圖.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAEUlEQVR4AWP8DwQMQMDEAAUAPfgEADYYS7QAAAAASUVORK5CYII=', 'base64') });
   await page.locator('#sketchBackground[href]').waitFor({ state: 'attached' });
   await page.fill('#sketchTitle', '底圖課程');
   await page.click('#sketchSave');
@@ -1360,7 +1364,7 @@ test('COL-02 教師自己的貼文和他人貼文都能在卡片直接刪除整�
     call('saveStickyNote', [{operationId:operation(), postId, kind:'add', x:35, y:65, width:310, height:260, color:'pink', body:'貼上你的想法'}], user);
   }
   const page = await pageFor(teacher);
-  await page.setViewportSize({width:390, height:844});
+  if (!phone) await page.setViewportSize({width:390, height:844});
   await page.goto(service.localUrl + '?view=board');
   const cardFor = postId => page.locator('#board .card[data-post-id="' + postId + '"]');
   for (const postId of [teacherPost,studentPost]) {
