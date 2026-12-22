@@ -144,6 +144,12 @@
     <main class="portal">
       <p class="version-line">v1.0.47 正式版・板橋國小專用。</p>
       <!--WORKSHOP-->
+      <details class="ws-guides" id="login-flow">
+        <summary>MyPad 登入資料流向圖（研習簡報第 6 頁）</summary>
+        <p>紫色箭頭表示 DNS 查詢，綠色表示校內傳輸與本機儲存，藍色表示外網服務。圖中的 QR 碼僅供示意。上課請掃老師當次展示的班級 QR 碼，密碼只在新北市教育帳號官方頁面輸入。</p>
+        <p><a href="blue.html#6">霧藍版第 6 頁</a>　<a href="forest.html#6">墨綠版第 6 頁</a>　<a href="assets/login-flow.png">開啟完整圖檔</a></p>
+        <img loading="lazy" src="assets/login-flow.png" alt="學生掃班級 QR 碼後，Safari 查詢 DNS、核對教師主機憑證，經新北市教育帳號驗證後回到校內看板。教材與作品保存在教師電腦。" width="1024" height="1536" style="display:block;width:min(100%,680px);height:auto">
+      </details>
 <details class="ws-guides"><summary>課堂練習與功能說明</summary><p><strong>同組一起貼便利貼</strong>　老師在「功能開關」開啟「多人共貼便利貼」，並在指定組別的白板勾選「這篇開放多人共貼」。學生各自開啟同一篇，貼上自己的想法。<a href="https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/STICKY-SHARING.md">看分組與關閉共貼的操作說明</a></p><p><a href="https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/TEST-STUDENTS.md">v1.0.47　測試學生獨立分組與移除、還原學生</a>　按「測試學生分組」安排練習。正式學生可從總表移除及還原。</p><p><a href="https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/TEST-STUDENTS.md">v1.0.47　12 位測試學生與一鍵返回授課教師</a>　按「測試學生」切換，練習後按「返回授課教師」。</p>
         <p class="display-name-guide"><strong>學生分組</strong>　在「功能表」的「班級與資料」中開啟「學生分組與欄位投稿權限」。等學生登入並加入看板，輸入組數，選「順序分組」或「亂數分組」，按「自動分組」。預設補齊各組專屬欄位。學生只能在自己組和全班共用欄位新增貼文，其他組看不到「＋」。教師仍可在各組投稿。</p><p class="tools-guide"><strong>看板工具</strong>　開啟「功能表」→「看板工具」。九個選項使用等寬圖示欄，同一欄的圖示和文字起點一致。窄畫面自動排成單欄。</p><p class="safari-guide"><strong>iPad 與 MacBook 上課</strong>　學生使用 iPad 或 MacBook 的 Safari，免安裝 Windows 程式。<a href="https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/SAFARI.md">查看 Safari 登入與照片上傳說明 ↗</a></p><p><strong>v1.0.47 教師管理學生貼文與討論</strong>　按學生貼文上方的垃圾桶，或在留言、回覆旁按刪除。核對作者和內容後再確認。<a href="https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/TEACHER-DELETION.md">查看刪除與還原說明</a></p><p><strong>留言網址與縮圖</strong>　留言和回覆中的網址可以直接開啟。點圖片或連結卡也可另開分頁。<a href="https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/COMMENT-LINKS.md">操作說明</a></p><p><strong>AI 助教建立欄位與貼文</strong>　在「設定」→「看板工具」→「AI 助教」選「欄位與貼文」，輸入欄位數、貼文總篇數及教學需求。也可選「只建欄位」或「只寫貼文」。</p>
         <p><strong>Google Drive 桌面授權與 ZIP 備份</strong>　在 Windows 管理視窗開啟「資料與備份」，按「授權 Google Drive」。完成後核對信箱，可直接匯出或匯入完整備份 ZIP。桌面與「我的看板」共用有效授權。 <a href="https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/TEACHER-GOOGLE-DRIVE.md">操作說明</a> · <a href="https://coollinyoung.github.io/pcps-mypad-standalone/installation/blue.html#28">霧藍版示範</a> · <a href="https://coollinyoung.github.io/pcps-mypad-standalone/installation/forest.html#28">墨綠版示範</a></p>
@@ -179,7 +185,7 @@
             <div class="actions">
               <a class="button" href="blue.html">開啟簡報 →</a
               ><a
-                href="https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.47/blue.html"
+                href="blue.html" download
                 >下載離線版 ↓</a
 
             </div>
@@ -201,7 +207,7 @@
                 href="forest.html"
                 >開啟簡報 →</a
               ><a
-                href="https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.47/forest.html"
+                href="forest.html" download
                 >下載離線版 ↓</a
 
             </div>

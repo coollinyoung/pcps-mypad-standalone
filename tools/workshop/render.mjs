@@ -11,7 +11,6 @@ const {repo,version,folder,menu,label,blue,green,exe,zip,sum,it,itSum,revision,p
 const base='https://github.com/'+repo;
 const release=base+'/releases/download/'+version+'/';
 const page=menu+'#download';
-const links=label==='免啟用碼版'?['MyPad-Workshop-blue-docs-r'+revision+'.html','MyPad-Workshop-forest-docs-r'+revision+'.html']:[blue,green];
 const images={};
 for(const [name,url] of Object.entries({course:menu,install:page})){
   const params={margin:4,errorCorrectionLevel:'M',width:1200,color:{dark:'#122e52',light:'#ffffff'}};
@@ -46,7 +45,7 @@ function embed(html,theme){
 }
 const hero=`<div class="ws ws-split ws-home"><div class="ws-block">${level}${title}${desc}<div class="ws-actions"><a class="ws-btn" href="${blue}">播放霧藍版</a><a class="ws-btn ws-alt" href="${green}">播放墨綠版</a></div><div class="ws-links"><a href="#download">下載 Windows 程式 ↓</a><a href="#resources">取得離線教材 ↓</a></div></div>${qr('course')}</div>
 <section id="download" class="ws ws-split ws-download">${book}${status}</div>${qr('install')}</section>
-<section id="resources" class="ws ws-directory"><h2>研習教材與校驗檔</h2><div class="ws-actions"><a href="${release+links[0]}">霧藍 HTML</a><a href="${release+links[1]}">墨綠 HTML</a><a href="${release+deckName}.zip">雙配色簡報 ZIP</a><a href="${release+deckName}.zip.sha256">簡報校驗檔</a></div>
+<section id="resources" class="ws ws-directory"><h2>研習教材與校驗檔</h2><p>下載單檔 HTML，即可離線查看第 6 頁的登入資料流向圖。下方 ZIP 保留正式發布時的內容。</p><div class="ws-actions"><a href="${blue}" download>霧藍 HTML</a><a href="${green}" download>墨綠 HTML</a><a href="${release+deckName}.zip">發布時的雙配色簡報 ZIP</a><a href="${release+deckName}.zip.sha256">簡報校驗檔</a></div>
 <div class="ws-actions"><a href="${release+zip}">完整離線部署包</a><a href="${release+sum}">離線包校驗檔</a>${it?`<a href="${release+it}">教師部署包</a><a href="${release+itSum}">教師部署包校驗檔</a>`:''}<a href="${base}/releases/tag/${version}">正式發布頁</a></div><p class="ws-meta">兩色內容相同，下載單一 HTML 即可離線播放。首次登入與下載安裝檔需要網路連線。</p></section>`;
 const home=read('tools/workshop/home.html').replace('<!--WORKSHOP-->',()=>hero);
 write(folder+cfg.home,embed(home));
@@ -59,6 +58,15 @@ for(const name of fs.readdirSync(path.join(root,folder,'assets'))){
  const mime=name.endsWith('.svg')?'svg+xml':'png';
  data[name]='data:image/'+mime+';base64,'+fs.readFileSync(path.join(root,folder,'assets',name)).toString('base64');
 }
+// 啟動器說明也會單獨交付，和兩套簡報共用同一張內嵌圖。
+const helpFile='src/desktop/help.html';
+const help=read(helpFile);
+const flowImage=data['login-flow.png'];
+const flowSource=/(<details id="login-flow">[^]*?<img[^>]*?src=")[^"]+/;
+if(!flowImage || !flowSource.test(help)) throw Error('缺少登入資料流向圖或說明插圖');
+const updated=help.replace(flowSource,(_,before)=>before+flowImage);
+if(updated!==help) write(helpFile,updated);
+
 const src=read(folder+'content.js'),deck=read(folder+'deck.js');
 for(const [file,theme] of [[blue,'blue'],[green,'forest']]){
  const document=read(folder+file)

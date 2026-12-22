@@ -8,6 +8,20 @@
 4. 授課時展示啟動器的登入碼或看板的「班級 QR 碼」。學生使用 Safari，指定看板請掃該板的碼，依提示輸入班級代碼。邀請只用於本次連線，身分及看板權限另行驗證。
 5. 重新啟動後請展示新碼。更換校內 IP 或網卡時，先切回原 IP，選取新位址再啟用。未通過驗證前不要傳送網址。切回原 IP 模式可繼續使用原有網址、憑證及資料。
 
+### MyPad 登入資料流向圖
+
+1. **查詢與連線（圖中 1–3）**　Safari 透過 DNS 找到教師電腦的校內 IP，確認憑證符合專屬網址後，再以 HTTPS 送出看板邀請。
+2. **身分與權限（圖中 4–6）**　學生在新北官方頁面登入。Safari 帶回簽署過的身分資料，教師主機向新北登入服務查證。首次加入看板時，請依提示輸入班級代碼。
+3. **教材與作品（圖中 7–8）**　教師主機核對看板權限，在校園內網傳送教材、接收作品並寫入本機。教師另行操作的雲端備份不在這條路徑內。
+
+圖下方的 dynv6 負責網域登記，Let’s Encrypt 負責驗證網域控制權及簽發憑證。主機在啟用與續期時辦理憑證，學生掃碼時由 Safari 驗證現有憑證。
+
+[![MyPad 登入資料流向圖。學生掃班級 QR 碼後，Safari 查詢 DNS、核對教師主機憑證，經新北市教育帳號驗證後回到校內看板。教材與作品保存在教師電腦。](installation/assets/login-flow.png)](installation/assets/login-flow.png)
+
+圖中的 QR 碼僅供示意。上課請掃老師當次展示的班級 QR 碼，密碼只在新北市教育帳號官方頁面輸入。
+
+[開啟完整圖檔](installation/assets/login-flow.png) · [霧藍版第 6 頁](https://coollinyoung.github.io/pcps-mypad-standalone/installation/blue.html#6) · [墨綠版第 6 頁](https://coollinyoung.github.io/pcps-mypad-standalone/installation/forest.html#6)
+
 ### 遇到警告或無法開啟
 
 - 憑證警告請停止。核對日期、時間、所選網卡，再按「重新檢查」。跨網段需要校方允許內網 DNS 解析、路由及 TCP 43120。若 Wi-Fi 用戶隔離、DNS 過濾、MDM 或防火牆阻擋，請聯絡校方，不要停用防護。

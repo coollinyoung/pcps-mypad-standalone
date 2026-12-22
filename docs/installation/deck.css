@@ -1040,6 +1040,42 @@ dialog .close {
     max-height: none;
   }
 }
+/* 第 6 頁保留整張縮圖，放大後標題和關閉按鈕固定在捲動區外。 */
+.login-flow figcaption {
+  font-size: 14px;
+  color: var(--accent);
+  text-align: center;
+}
+.login-flow .screen { cursor: zoom-in; }
+@media screen and (min-width: 951px) {
+  .login-flow .steps { gap: clamp(10px, 1.8vh, 21px); }
+  .login-flow .note { margin-top: 14px; padding: 10px 14px; }
+  .login-flow .screen img { max-height: clamp(275px, 100dvh - 442px, 720px); }
+}
+#lightbox.flow-view[open] {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(12px, 2vw, 24px);
+}
+#lightbox.flow-view .image-space {
+  display: block;
+  height: auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#lightbox.flow-view img {
+  display: block;
+  width: 100%;
+  max-width: 1024px;
+  max-height: none;
+  margin: auto;
+}
+@media (max-width: 560px) {
+  #lightbox.flow-view .dialog-head { gap: 6px; margin-bottom: 12px; }
+  #lightbox.flow-view h2 { font-size: 17px; }
+  #lightbox.flow-view .small { display: none; }
+  #lightbox.flow-view .close { white-space: nowrap; }
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *:before,

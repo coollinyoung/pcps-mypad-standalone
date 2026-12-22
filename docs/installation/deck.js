@@ -116,11 +116,25 @@
     if (b.hasAttribute("data-copy")) copy(b.dataset.copy, b);
     if (b.hasAttribute("data-qr")) qrDialog.showModal();
     if (b.hasAttribute("data-image")) {
+      // 直式流程圖以可捲動的原圖顯示，避免投影時縮得太小。
+      const panel = lightbox.querySelector(".image-space");
+      const flow = b.dataset.image === "login-flow.png";
+      lightbox.classList.toggle("flow-view", flow);
+      lightbox.querySelector("h2").textContent = flow ? "MyPad 登入資料流向圖" : "操作畫面";
+      panel.removeAttribute("tabindex");
+      if (flow) {
+        panel.replaceChildren(b.querySelector("img").cloneNode());
+        panel.tabIndex = 0;
+        lightbox.showModal();
+        panel.scrollTop = 0;
+        panel.focus({ preventScroll: true });
+        return;
+      }
       const full = b.cloneNode(true);
       full.className = "screen";
       full.removeAttribute("data-image");
       full.setAttribute("tabindex", "-1");
-      document.querySelector("#lightbox .image-space").replaceChildren(full);
+      panel.replaceChildren(full);
       lightbox.showModal();
     }
   });

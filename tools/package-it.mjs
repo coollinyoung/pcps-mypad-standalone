@@ -16,6 +16,7 @@ const files = [
   [path.join(output, installer), installer],
   ["src/desktop/help.html", "先讀我.html"],
   ["README.md", "README.md"],
+  ["docs/installation/assets/login-flow.png", "docs/installation/assets/login-flow.png"],
   ["COPYRIGHT.md", "COPYRIGHT.md"],
   ["docs/AI-ASSISTANT.md", "docs/AI-ASSISTANT.md"],
   ["tools/mypad-mcp.mjs", "tools/mypad-mcp.mjs"],

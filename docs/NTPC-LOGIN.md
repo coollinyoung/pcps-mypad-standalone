@@ -4,6 +4,8 @@
 
 v1.0.47 起，在「教學空間 → 學生連線網址」選校內實體網卡，閱讀訂戶協議並同意啟用專屬網址。驗證成功後，iPad 用 Safari 掃本次班級 QR 碼，以新北市教育帳號登入，免安裝憑證。重開後請重掃。詳見[校內 HTTPS 操作指南](HTTPS.md)。
 
+[查看 MyPad 登入資料流向圖](installation/assets/login-flow.png) · [霧藍版第 6 頁](https://coollinyoung.github.io/pcps-mypad-standalone/installation/blue.html#6) · [墨綠版第 6 頁](https://coollinyoung.github.io/pcps-mypad-standalone/installation/forest.html#6)
+
 ## 既有模式與歷史驗收
 
 本學校版僅使用新北 OpenID 2.0 登入，教師免建用戶端、免填密鑰。Google/Firebase 登入與 Classroom 不提供；教師可另行授權 Google Drive 教材與備份，不變更 MyPad 登入身分。

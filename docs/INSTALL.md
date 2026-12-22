@@ -10,6 +10,16 @@
 
 跨網段須允許內網路由、DNS 及 TCP 43120。若出現警告請停止，核對校內網路並按「重新檢查」。可切回原 IP 模式，沿用原來的信任設定。
 
+### MyPad 登入資料流向圖
+
+學生掃碼後，Safari 先查詢教師主機的校內 IP，再驗證 HTTPS 憑證。新北市教育帳號完成身分驗證後，教師主機核對班級與看板權限。教材與作品透過校園內網傳輸，保存在教師電腦。
+
+[![MyPad 登入資料流向圖。學生掃班級 QR 碼後，Safari 查詢 DNS、核對教師主機憑證，經新北市教育帳號驗證後回到校內看板。教材與作品保存在教師電腦。](installation/assets/login-flow.png)](installation/assets/login-flow.png)
+
+圖中的 QR 碼僅供示意。上課請掃老師當次展示的班級 QR 碼，密碼只在新北市教育帳號官方頁面輸入。
+
+[開啟完整圖檔](installation/assets/login-flow.png) · [霧藍版第 6 頁](https://coollinyoung.github.io/pcps-mypad-standalone/installation/blue.html#6) · [墨綠版第 6 頁](https://coollinyoung.github.io/pcps-mypad-standalone/installation/forest.html#6)
+
 ## iPhone Safari 登入與班級碼重試
 
 用 iPhone 相機掃描老師投影的班級 QR 碼，在 Safari 依畫面提供的帳號選項登入。首次加入請輸入該看板的六位數班級代碼。

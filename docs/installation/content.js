@@ -90,14 +90,15 @@ const SLIDES = [
   section(
     "HTTPS",
     "03　讓 iPad 掃碼進教室",
-    "校內專屬網址 · 一次同意，自動續期",
+    "校內專屬網址讓 Safari 驗證教師主機，學生免安裝憑證。教材與作品保存在教師電腦。",
     split(
       steps([
-        ["選校內實體網卡", "到教學空間的「學生連線網址」，選擇校內網路。"],
-        ["啟用專屬網址", "閱讀訂戶協議再同意。公開 DNS 會列出隨機名稱與內網 IP。"],
-        ["看見驗證成功再掃碼", "先建立教學空間。學生用 Safari 掃新碼，以新北帳號登入。"],
-      ]),
-      '<div class="diagram"><p class="label">CAMPUS HTTPS</p><h3>免安裝 iPad 憑證</h3><p>dynv6 配發 mypad.dns.army 子網域。Let’s Encrypt 自動續期。教材留在教師電腦。</p>' + note("跨網段須允許 DNS、路由與 TCP 43120。重開請重掃，遇警告請停止。") + '</div>',
+        ["選校內實體網卡", "在「教學空間 → 學生連線網址」選取校內 IP。"],
+        ["啟用專屬網址", "閱讀訂戶協議並同意後，dynv6 會在公開 DNS 登記 mypad.dns.army 下的隨機子網域與校內 IP。主機會自動向 Let’s Encrypt 申請及續訂憑證。"],
+        ["驗證成功後再掃碼", "老師先建立教學空間。學生用 Safari 掃班級 QR 碼，以新北市教育帳號登入。"],
+      ]) + note("跨網段須允許 DNS、路由與 TCP 43120。重開請重掃，遇警告請停止。"),
+      shot("login-flow.png", "MyPad 登入資料流向圖"),
+      "wide login-flow",
     ),
   ),
   section(
