@@ -1,5 +1,5 @@
 import { vividPaper } from './vivid-colors.js';
-import { nextStep, sketchMarks, sketchHeight } from './sketch-board.js';
+import { nextStep, sketchMarks, sketchHeight, sketchBackground } from './sketch-board.js';
 import {projectInk,cleanInk,emptyInk} from './wall-ink.js';
 import { MEDIA_BYTES,BOARD_BYTES,mediaType,mediaAccess,mediaDefaults,usage,matchesMediaHeader } from './media-policy.js';
 import { validMapPin, sameMapPin } from './map-pin.js';
@@ -636,7 +636,7 @@ function postContent(b, identity, input, postId) {
       fail('OPERATION_CONFLICT', '白板共貼設定已變更，請重新整理。');
     postOptions.stickyCollaboration = input.stickyCollaboration;
   }
-  if (!whiteboardEnabled && existing?.stickyNotes?.length)
+  if (!whiteboardEnabled && existing?.stickyNotes?.some((n) => !n.deletedAt))
     fail(
       "WHITEBOARD_HAS_NOTES",
       "白板已有便利貼，請保留白板以免遺失討論內容。",
@@ -891,13 +891,22 @@ export function updatePost(b, identity, input, now) {
   // 編輯以貼文版號檢查衝突。看板其他貼文有異動時，不應單憑全板版號拒絕這次修改。
   const p = postForMutation(b, identity, input, "edit"),
     fields = postContent(b, identity, input, p.id);
+  // 編輯標題或內文不可意外移除底圖。底圖固定為第一份附件，複製及匯入時跟著附件重新編號。
+  if (p.sketch?.background) {
+    const bg = p.attachments[0];
+    if (!bg || fields.attachments.some((a) => a.id === bg.id) ||
+        fields.attachments.length + fields.links.length >= MAX_ALBUM_ITEMS ||
+        fields.attachments.reduce((sum, a) => sum + a.size, bg.size) > MAX_POST_BYTES)
+      fail('INVALID_FILE', '請保留白板底圖所需的附件空間。');
+    fields.attachments.unshift(bg);
+  }
   if (mutationRetry(p, input, "edit")) {
     if (!sameContent(p, fields))
       fail("OPERATION_CONFLICT", "重送內容不一致，請重新送出。");
     return { post: p, changed: false };
   }
   if (p.deletedAt) fail("POST_DELETED", "貼文已刪除，請先到我的回收區還原。");
-  if (fields.stickyNotes && (p.whiteboardEnabled || p.stickyNotes?.length))
+  if (fields.stickyNotes && (p.whiteboardEnabled || p.stickyNotes?.some((n) => !n.deletedAt)))
     fail("WHITEBOARD_HAS_NOTES", "既有白板請直接編輯便利貼，不能用草稿覆蓋。");
   checkRevision(p, input.baseRevision);
   assertCanPost(b, identity);
@@ -915,6 +924,13 @@ export function updatePost(b, identity, input, now) {
       ? { ...fields.poll, revision: postRevision(p) + 1, votes: [] }
       : null;
   prepareStickyDraft(b, fields, identity, now);
+  // 重新加回空白便利貼區時保留刪除紀錄，舊請求不能讓已刪的便利貼復活。
+  if (fields.stickyNotes && p.stickyNotes?.length) {
+    const prior = new Set(p.stickyNotes.map((n) => n.id));
+    if (fields.stickyNotes.some((n) => prior.has(n.id)))
+      fail('OPERATION_CONFLICT', '這張便利貼已刪除，請建立新便利貼。');
+    fields.stickyNotes = [...p.stickyNotes, ...fields.stickyNotes];
+  }
   const status = submissionStatus(b, identity);
   if (p.sectionId !== fields.sectionId || p.status !== status)
     touchPostOrder(b);
@@ -1620,12 +1636,16 @@ function boardView(board, identity, owner) {
         canDelete: p.authorSub === identity.sub || (owner && isStudentPost(b, p)),
         color: p.color || "ink",
         links: p.links || [],
-        attachments: (p.attachments || []).map(publicAsset),
+        // 共作底圖使用附件傳輸及存取控制，不在貼文內重複顯示為一般相片。
+        attachments: (p.attachments || []).slice(p.sketch?.background ? 1 : 0).map(publicAsset),
         photoLayout: p.photoLayout || "list",
         whiteboardEnabled: !!p.whiteboardEnabled,
         ...(p.whiteboardEnabled ? {
           stickyCollaboration: p.stickyCollaboration !== false,
           stickyRestriction: stickyRestriction(b, identity, p, owner),
+          // 縮圖不傳作者識別碼，開啟清單後再依即時權限確認可刪的單張。
+          canDeleteSticky: (p.stickyNotes || []).some((n) =>
+            !n.deletedAt && (owner || n.authorSub === identity.sub)),
         } : {}),
         whiteboardRevision: p.whiteboardRevision || 0,
         stickyPreview: stickyPreview(p.stickyNotes),
@@ -2013,6 +2033,10 @@ function publicSketch(b, p, identity) {
     write,
     groupId: groupId || null,
     groupName: groupName || '',
+    backgroundRevision: p.sketch.backgroundRevision || 0,
+    ...(p.sketch.background && p.attachments?.[0] ? { background: {
+      ...sketchBackground(p.sketch.background), assetId: p.attachments[0].id,
+    } } : {}),
     // 只回傳驗證過的繪圖資料和本人的所有權，原始身分與重送紀錄留在伺服器。
     marks: sketchMarks(marks, height).map((mark, i) => ({
       ...mark,
@@ -2038,6 +2062,17 @@ function sketchScope(b, sectionId, input) {
   fail('FORBIDDEN', '欄位分組已變動，請確認共作範圍。');
 }
 
+// 只綁定教師自己已上傳的影像。PDF 在教師裝置轉成選定頁面的 JPEG，未選頁面不會送出。
+function sketchAsset(b, identity, background, postId) {
+  const asset = b.assets?.find((a) => a.id === background.assetId);
+  if (!asset || asset.source === 'background' || asset.ownerSub !== identity.sub ||
+      asset.status !== 'ready' || asset.mime !== 'image/jpeg' ||
+      (asset.postId && asset.postId !== postId))
+    fail('INVALID_FILE', '找不到可用的白板底圖，請重新上傳。');
+  requireInteraction(b, 'uploads');
+  return asset;
+}
+
 function saveSketch(b, identity, input) {
   checkBoard(b);
   requireMember(b, identity);
@@ -2051,6 +2086,8 @@ function saveSketch(b, identity, input) {
     if (!owner) fail('FORBIDDEN', '只有授課教師可以建立共作白板。');
     const scope = sketchScope(b, input.sectionId, input);
     const height = sketchHeight(input.height);
+    const background = input.background == null ? null : sketchBackground(input.background);
+    const asset = background && sketchAsset(b, identity, input.background, id);
     const marks = sketchMarks(input.marks, height).map((m, i) => ({
       ...m,
       id: 'start-' + i,
@@ -2063,12 +2100,13 @@ function saveSketch(b, identity, input) {
         operationId: id,
         sectionId: input.sectionId,
         title: input.title,
+        attachmentIds: asset ? [asset.id] : [],
         body: '點選白板即可放大檢視，有共作權限的成員可繼續書寫。',
       },
       new Date().toISOString(),
     );
     if (changed)
-      post.sketch = { ...scope, height, rev: 1, epoch: 1, next: nextStep(marks), marks, receipts: [] };
+      post.sketch = { ...scope, height, ...(background ? { background } : {}), rev: 1, epoch: 1, next: nextStep(marks), marks, receipts: [] };
     if (!post.sketch) fail('OPERATION_CONFLICT', '請重新建立白板。');
     return { saved: changed, postId: post.id, sketch: publicSketch(b, post, identity) };
   }
@@ -2080,7 +2118,30 @@ function saveSketch(b, identity, input) {
   // 斷線重送不可重複加入同一筆，或把橡皮擦已刪除的筆畫加回去。
   if (x.receipts.includes(id)) return result(false);
   if (input.epoch !== x.epoch) fail('SETTINGS_CONFLICT', '白板已清空或調整共作範圍，請重新開啟。');
-  if (action === 'append') {
+  if (action === 'background') {
+    if (!owner) fail('FORBIDDEN', '只有授課教師能設定共作白板底圖。');
+    // 僅比較底圖版本，並行新增的筆跡不能被底圖儲存覆蓋。
+    if (input.backgroundRevision !== (x.backgroundRevision || 0))
+      fail('OPERATION_CONFLICT', '底圖已變更，請重新開啟白板。');
+    const bg = input.background === null ? null : sketchBackground(input.background);
+    const files = (p.attachments || []).slice(x.background ? 1 : 0);
+    if (bg) {
+      const previous = x.background && p.attachments[0];
+      if (previous && previous.id === input.background.assetId) files.unshift(previous);
+      else {
+        const asset = sketchAsset(b, identity, input.background, null);
+        if (files.length + (p.links || []).length >= MAX_ALBUM_ITEMS ||
+            files.reduce((sum, a) => sum + a.size, asset.size) > MAX_POST_BYTES)
+          fail('FILE_SIZE', '請為底圖保留一個附件位置，單篇合計最多 1 GB。');
+        files.unshift(publicAsset(asset));
+        asset.postId = p.id;
+      }
+      x.background = bg;
+    } else delete x.background;
+    p.attachments = files;
+    x.backgroundRevision = (x.backgroundRevision || 0) + 1;
+    p.revision = postRevision(p) + 1;
+  } else if (action === 'append') {
     if (x.marks.some((m) => m.id === id)) return result(false);
     const [mark] = sketchMarks([input.mark], x.height);
     if (mark.type === 'step') mark.number = x.next;

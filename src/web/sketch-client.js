@@ -1,3 +1,4 @@
+import { readSketchFile, placeBackground, backgroundImages } from './sketch-background.js';
 import { inkWidths } from './wall-ink.js';
 import { sketchMarks, nextStep, pageWidth, pageHeight } from './sketch-board.js';
 
@@ -35,6 +36,11 @@ const style = `
 #sketchDialog #sketchTools{justify-content:center}
 #sketchDialog #sketchTools svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;
   stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;margin-right:4px}
+#sketchDialog #sketchBackgroundTools{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#sketchDialog #sketchImageControls{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#sketchDialog #sketchZoom{width:clamp(95px,13vw,200px);min-height:30px;accent-color:#116e68;padding:0}
+#sketchDialog #sketchPercent{width:44px;font-variant-numeric:tabular-nums}
+#sketchDialog #sketchRemove{color:#a63825}
 #sketchDialog #sketchColors{gap:3px}
 #sketchDialog #sketchColors button{border-radius:50%;background:var(--ink);border:5px solid white;min-height:34px;
   width:34px;padding:0;box-shadow:0 0 0 1px #c6d7d5}
@@ -86,11 +92,22 @@ export function setupSketch({
       <input id="sketchTitle" maxlength="120" aria-label="白板標題" placeholder="白板標題">
       <select id="sketchSection" aria-label="發文欄位"></select>
       <select id="sketchMode" aria-label="共作範圍"></select>
+      <div id="sketchBackgroundTools" hidden>
+        <button type="button" id="sketchChoose">上傳底圖</button>
+        <input hidden type="file" id="sketchFile" accept="image/png,image/jpeg,image/webp,image/gif,application/pdf,.pdf">
+        <div id="sketchImageControls" hidden>
+          <input type="range" id="sketchZoom" min="10" max="500" step="1" value="100" aria-label="底圖縮放百分比">
+          <output id="sketchPercent" for="sketchZoom">100%</output>
+          <button type="button" id="sketchPan" aria-pressed="false">移動底圖</button>
+          <button type="button" id="sketchCenter" title="還原 100% 並置中">重設底圖</button>
+          <button type="button" id="sketchRemove">移除底圖</button>
+        </div>
+      </div>
       <span id="sketchInfo"></span>
       <button id="sketchCancel">取消</button><button id="sketchSave">收回並發文</button>
     </header>
     <main><svg id="sketchSurface" tabindex="-1" autofocus viewBox="${viewBox()}" aria-label="白板畫布" fill="none" stroke-linecap="round" stroke-linejoin="round">
-      <g id="sketchDrawn"></g><g id="sketchLive"></g>
+      <image id="sketchBackground"/><g id="sketchDrawn"></g><g id="sketchLive"></g>
     </svg></main>
     <footer>
       <div id="sketchTools" role="group" aria-label="白板工具"></div>
@@ -118,7 +135,7 @@ export function setupSketch({
   function fit() {
     const s = session;
     if (!s || !paper.clientWidth || !paper.clientHeight) return;
-    if (!s.postId && !s.marks.length && !gesture && !s.publishing) {
+    if (!s.postId && !s.state.background && !s.loading && !s.marks.length && !gesture && !s.publishing) {
       const ratio = paper.clientHeight / paper.clientWidth;
       s.state.height = Math.max(400, Math.min(2000, Math.round(pageWidth * ratio)));
     }
@@ -160,11 +177,115 @@ export function setupSketch({
   function selectedScope() {
     return { mode: el('Mode').value, groupId: currentSection()?.postingGroupId || null };
   }
+  // 新白板等確認發文才上傳。既有白板的底圖與筆跡使用同一佇列，避免尚未存妥便離開。
+  const images = backgroundImages(getContext);
+  const controls = el('BackgroundTools');
+  const manage = (s) => isOwner() && canWrite(s?.state);
+  function background(s) {
+    const queued = s.pending.find((op) => op.sketchAction === 'background');
+    return s.preview || (queued ? queued.background : s.state.background);
+  }
+  function paintBackground(s) {
+    const bg = background(s);
+    const node = el('Background');
+    if (bg) {
+      placeBackground(node, bg, pageWidth, s.state.height || pageHeight);
+      el('Zoom').value = bg.zoom;
+      el('Percent').textContent = bg.zoom + '%';
+    }
+    images.display(node, bg, s.postId, bg?.assetId === s.localAssetId ? s.localImage : null, () => report('底圖讀取失敗，請重新開啟白板。', true));
+  }
+  function backgroundTools(s, busy) {
+    controls.hidden = !manage(s);
+    const exists = !!background(s);
+    el('ImageControls').hidden = !exists;
+    el('Choose').textContent = exists ? '更換底圖' : '上傳底圖';
+    for (const control of controls.querySelectorAll('button,input')) control.disabled = busy || !!s.loading;
+    el('Choose').disabled ||= board().settings?.uploads === false;
+    el('Choose').title = board().settings?.uploads === false ? '請先開啟檔案上傳' : 'JPG、PNG、WebP、GIF 或 PDF（選取一頁），原檔上限 100 MB';
+    if (!manage(s) || !exists) s.pan = false;
+    el('Pan').setAttribute('aria-pressed', String(!!s.pan));
+    if (s.pan) surface.style.cursor = 'move';
+    paintBackground(s);
+  }
+  function uploadImage(s, file, assetId) {
+    return getContext().uploadImage({
+      file, id: assetId, name: 'MyPad-白板底圖.jpg', source: 'upload', mime: 'image/jpeg',
+    }, () => {
+      if (session !== s || !manage(s)) throw Error('目前無法修改底圖。');
+    });
+  }
+  function setBackground(s, next) {
+    s.preview = null;
+    if (!manage(s) || session !== s || s.loading || s.blocked || s.publishing || s.pending.length) {
+      if (session === s) paintBackground(s);
+      return;
+    }
+    if (!s.postId) {
+      s.state.background = next;
+      if (!next) s.localImage = null;
+      renderTools();
+    } else enqueue('background', { background: next, backgroundRevision: s.state.backgroundRevision || 0 });
+  }
+  el('Choose').onclick = () => el('File').click();
+  el('File').onchange = async () => {
+    const s = session, file = el('File').files[0];
+    el('File').value = '';
+    if (!file || !manage(s) || s.loading) return;
+    s.loading = true;
+    const previous = s.state.backgroundRevision;
+    renderTools();
+    report('準備底圖中…');
+    try {
+      const image = await readSketchFile(file, getContext().loadPdf, () => session === s && manage(s));
+      if (session !== s || !manage(s)) return;
+      if (!image) return report('已取消選擇底圖。');
+      const assetId = uid();
+      if (s.postId) {
+        report('上傳底圖中…');
+        await uploadImage(s, image, assetId);
+      }
+      if (session !== s || !manage(s)) return;
+      if (s.state.backgroundRevision !== previous) throw Error('底圖已更新，請重新選取。');
+      s.loading = false;
+      s.pan = false;
+      s.localImage = image;
+      s.localAssetId = assetId;
+      setBackground(s, { assetId, zoom: 100, x: 0, y: 0 });
+      if (!s.postId) report('底圖已加入草稿，收回並發文後保存。');
+    } catch (err) {
+      if (session === s) report(err.message || '底圖上傳失敗。', true);
+    } finally {
+      if (session === s) { s.loading = false; renderTools(); }
+    }
+  };
+  el('Zoom').oninput = () => {
+    const s = session;
+    if (!manage(s) || !background(s)) return;
+    const zoom = Number(el('Zoom').value);
+    s.preview = { ...background(s), zoom };
+    const clamp = (v, size) => Math.sign(v) * Math.min(Math.abs(v), Math.floor(size * zoom / 200));
+    s.preview.x = clamp(s.preview.x, pageWidth);
+    s.preview.y = clamp(s.preview.y, s.state.height);
+    paintBackground(s);
+  };
+  el('Zoom').onchange = () => {
+    if (session?.preview) setBackground(session, session.preview);
+  };
+  el('Pan').onclick = () => {
+    session.pan = !session.pan;
+    renderTools();
+    report(session.pan ? '拖曳調整底圖位置，再按「移動底圖」返回畫筆。' : '已返回畫筆。');
+  };
+  el('Center').onclick = () => setBackground(session, { ...background(session), zoom: 100, x: 0, y: 0 });
+  el('Remove').onclick = () => {
+    if (confirm('只移除底圖？白板筆跡會保留。')) setBackground(session, null);
+  };
   function renderTools() {
     const s = session;
     if (!s) return;
     const view = !canWrite(s.state),
-      busy = s.publishing || s.blocked || !!s.pending.length;
+      busy = s.loading || s.publishing || s.blocked || !!s.pending.length;
     el('Tools').hidden = el('Options').hidden = view;
     el('Mode').hidden = view || !isOwner();
     el('Mode').disabled = busy;
@@ -175,7 +296,7 @@ export function setupSketch({
     el('Colors').hidden = tool === 'stamp' || tool === 'eraser';
     el('Width').hidden = tool === 'eraser';
     el('Save').textContent = !s.postId ? '收回並發文' : view ? '關閉' : '收回白板';
-    el('Save').disabled = s.publishing || (!!s.pending.length && !s.blocked);
+    el('Save').disabled = s.loading || s.publishing || (!!s.pending.length && !s.blocked);
     el('Cancel').hidden = !!s.postId;
     el('Cancel').disabled = el('Title').disabled = el('Section').disabled = s.publishing;
     el('Retry').hidden = !s.blocked;
@@ -183,6 +304,7 @@ export function setupSketch({
     for (const [i, b] of Array.from(el('Colors').children).entries())
       b.setAttribute('aria-pressed', i === color);
     surface.style.cursor = view ? 'default' : 'crosshair';
+    backgroundTools(s, busy);
     const group = s.state.groupName;
     el('Info').textContent = s.postId
       ? (s.state.mode === 'group' ? group || '原組別' : s.state.mode === 'class' ? '全班' : '教師') +
@@ -195,6 +317,7 @@ export function setupSketch({
     b.dataset.kind = key;
     b.innerHTML = (key === 'step' ? '' : icon(key)) + label;
     b.onclick = () => {
+      if (session) session.pan = false;
       tool = key;
       if (key === 'hi') color = 3;
       renderTools();
@@ -236,6 +359,9 @@ export function setupSketch({
   function reset() {
     launch.hidden = true;
     session = gesture = null;
+    document.getElementById('sketchPageDialog')?.close();
+    images.display(el('Background'), null);
+    images.prune();
     el('Live').replaceChildren();
     el('Drawn').replaceChildren();
     el('Title').value = '';
@@ -250,6 +376,7 @@ export function setupSketch({
     update();
   }
   function update() {
+    images.prune(session && background(session)?.assetId);
     launch.hidden = !enabled() || !isOwner();
     const s = session;
     if (!s) return;
@@ -270,11 +397,16 @@ export function setupSketch({
       const interrupted = !!gesture || !!s.pending.length;
       gesture = null;
       el('Live').replaceChildren();
-      session = { ...s, settingRevision: revision, pending: [], blocked: false, writing: false };
+      document.getElementById('sketchPageDialog')?.close();
+      session = { ...s, loading: false, pan: false, preview: null, settingRevision: revision, pending: [], blocked: false, writing: false };
       report(
         interrupted ? '共作權限已變更，請確認畫面上的筆跡。' : accessNotice(x),
         interrupted,
       );
+    }
+    if (session.state.backgroundRevision !== x.backgroundRevision) {
+      session.preview = null;
+      if (gesture?.pan) gesture = null;
     }
     session.state = x;
     session.sectionId = p.sectionId;
@@ -333,6 +465,7 @@ export function setupSketch({
         if (session !== s || s.pending[0] !== op) return;
         if (response.sketch.rev >= s.state.rev) s.state = response.sketch;
         if (op.sketchAction === 'scope') scopes();
+        if (op.sketchAction === 'background') s.localImage = null;
         s.pending.shift();
         draw();
       }
@@ -382,7 +515,7 @@ export function setupSketch({
     const s = session;
     if (!s || s.publishing) return;
     if (s.pending.length && !confirm('仍有筆跡未確認儲存。確定要離開嗎？')) return;
-    if (!s.postId && s.marks.length && !confirm('捨棄這份尚未發文的白板嗎？')) return;
+    if (!s.postId && (s.marks.length || s.localImage) && !confirm('捨棄這份尚未發文的白板嗎？')) return;
     leave();
   }
   dialog.oncancel = (e) => {
@@ -392,7 +525,7 @@ export function setupSketch({
   el('Cancel').onclick = cancel;
   el('Save').onclick = async () => {
     const s = session;
-    if (!s || s.publishing) return;
+    if (!s || s.publishing || s.loading) return;
     if (s.postId) {
       cancel();
       return;
@@ -406,6 +539,8 @@ export function setupSketch({
     renderTools();
     report('發文中…');
     try {
+      if (s.localImage) await uploadImage(s, s.localImage, s.state.background.assetId);
+      if (session !== s) return;
       await api('saveWallInk', getContext().token, {
         sketchAction: 'create',
         operationId: s.createId,
@@ -414,6 +549,7 @@ export function setupSketch({
         title,
         ...selectedScope(),
         height: s.state.height,
+        ...(s.state.background ? { background: s.state.background } : {}),
         marks: sketchMarks(s.marks, s.state.height),
       });
       if (session !== s) return;
@@ -447,6 +583,7 @@ export function setupSketch({
     if (
       !canWrite(s?.state) ||
       s.blocked ||
+      s.loading ||
       s.publishing ||
       gesture ||
       e.button !== 0 ||
@@ -454,6 +591,12 @@ export function setupSketch({
     )
       return;
     e.preventDefault();
+    if (s.pan && manage(s) && background(s)) {
+      if (s.pending.length) return;
+      surface.setPointerCapture(e.pointerId);
+      gesture = { id: e.pointerId, pan: true, start: point(e), bg: background(s) };
+      return;
+    }
     if (tool === 'eraser') {
       const id = e.target.closest('[data-mark]')?.dataset.mark;
       const mark = s.marks.find((m) => m.id === id);
@@ -482,6 +625,15 @@ export function setupSketch({
   };
   surface.onpointermove = (e) => {
     if (gesture?.id !== e.pointerId) return;
+    if (gesture.pan) {
+      const { start, bg } = gesture, p = point(e);
+      const offset = (v, size) => Math.round(Math.sign(v) * Math.min(Math.abs(v), size * bg.zoom / 200));
+      session.preview = { ...bg,
+        x: offset(bg.x + p[0] - start[0], pageWidth),
+        y: offset(bg.y + p[1] - start[1], session.state.height) };
+      paintBackground(session);
+      return;
+    }
     const { mark } = gesture,
       pts = mark.points;
     if (mark.type === 'step' || mark.type === 'stamp') return;
@@ -494,6 +646,11 @@ export function setupSketch({
   surface.onpointerup = (e) => {
     if (gesture?.id !== e.pointerId) return;
     surface.onpointermove(e);
+    if (gesture.pan) {
+      gesture = null;
+      setBackground(session, session.preview);
+      return;
+    }
     const { mark } = gesture;
     gesture = null;
     el('Live').replaceChildren();
@@ -511,6 +668,7 @@ export function setupSketch({
   };
   surface.onpointercancel = surface.onlostpointercapture = (e) => {
     if (gesture?.id === e.pointerId) {
+      if (gesture.pan) { session.preview = null; paintBackground(session); }
       gesture = null;
       el('Live').replaceChildren();
     }
@@ -535,7 +693,13 @@ export function setupSketch({
     thumb.setAttribute('stroke-linejoin', 'round');
     thumb.style.cssText =
       'background:white;border-radius:6px;width:100%;height:auto;max-height:300px;pointer-events:none';
-    thumb.replaceChildren(...p.sketch.marks.map(path));
+    if (p.sketch.background && getContext().valid) {
+      const node = document.createElementNS(svgNS, 'image');
+      placeBackground(node, p.sketch.background, pageWidth, p.sketch.height || pageHeight);
+      thumb.append(node);
+      images.display(node, p.sketch.background, p.id);
+    }
+    thumb.append(...p.sketch.marks.map(path));
     const label = canWrite(p.sketch) ? '開啟白板 · 可書寫' : '開啟白板 · 唯讀';
     b.append(thumb, document.createTextNode(label));
     if (!getContext().valid) b.disabled = true;

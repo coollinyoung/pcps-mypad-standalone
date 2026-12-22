@@ -1,0 +1,23 @@
+{
+  "release": "v1.0.43",
+  "edition": "板橋國小版",
+  "date": "2026-12-22",
+  "documentationRevision": 1,
+  "tests": {
+    "windows": 318
+  },
+  "passed": 318,
+  "failed": 0,
+  "sketchBackgroundAndSticky": "已驗證教師設定底圖、PDF 選頁、10% 至 500% 縮放、移動、唯讀權限、整板複製及課程 ZIP 還原。單張便利貼刪除涵蓋取消、作者權限、衝突及保留貼文。",
+  "drive": {
+    "newGoogleAuthorization": false,
+    "scope": "隔離環境驗證，未使用真人授權。"
+  },
+  "installer": {
+    "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.43/MyPad-PCPS-Setup-1.0.43-x64.exe",
+    "sha256": "fd3c1234bf2ff9c594231c847c6d7ce22ba799a794082dbbd6fa3ccefa1ac32f"
+  },
+  "preserveOriginal": true,
+  "productionClassroomTest": false,
+  "studentCrossDevice": false
+}

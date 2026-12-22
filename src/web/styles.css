@@ -5001,8 +5001,33 @@ body[data-board-font] :is(.hero-copy, #board, #embedContent, #postViewerCard, #p
   background: white;
   box-shadow: 0 0 0 100vmax #183a3677;
   border-radius: 16px;
-  min-width: 280px;
+  min-width: min(280px, 94vw);
+  box-sizing: border-box;
+  width: min(440px, 94vw);
+  max-height: 90vh;
+  overflow: auto;
 }
+.sticky-confirm select {
+  width: 100%;
+  min-width: 0;
+}
+.sticky-delete-preview {
+  padding: 12px;
+  max-height: 25vh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  background: #fff5cd;
+  border-radius: 8px;
+}
+button.sticky-choose-delete {
+  font-size: 14px;
+  color: #993528;
+  background: #fff4ed;
+  border: 1px solid #e9c6b7;
+  padding: 9px 12px;
+}
+.sticky-choose-delete[hidden] { display: none; }
 .sticky-confirm button {
   margin-right: 8px;
 }

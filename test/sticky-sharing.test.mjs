@@ -138,3 +138,41 @@ test('教師可關閉單篇或全板，學生不可繞過，複製、教材與�
   assert.equal(publicStickyBoard(b,a,p.id).canWrite,false);
   denied(() => mutateStickyNote(b,buddy,action(p),now),'FEATURE_DISABLED');
 });
+
+test('COL-02 單張刪除依作者及教師權限，保留其他便利貼與貼文本身', () => {
+  const { b, post, students: [one, two] } = classroom();
+  const p = post(teacher, 'share', { body: '原有貼文' });
+  const add = (who, body) => {
+    const input = action(p, { body });
+    mutateStickyNote(b, who, input, now);
+    return input.operationId;
+  };
+  const card = who => core.publicBoard(b, who).posts.find(item => item.id === p.id);
+  const first = add(one, '保留我');
+  assert.equal(card(one).canDeleteSticky, true);
+  assert.equal(card(two).canDeleteSticky, false);
+  const second = add(two, '刪除我');
+  const remove = (who, noteId, baseRevision = 1) =>
+    mutateStickyNote(b, who, { kind: 'delete', operationId: id(), postId: p.id, noteId, baseRevision }, now);
+  assert.throws(() => remove(one, second));
+  assert.throws(() => remove(teacher, second, 2));
+  remove(teacher, second);
+  assert.equal(card(two).canDeleteSticky, false);
+  assert.equal(card(teacher).stickyCount, 1);
+  assert.equal(card(teacher).stickyPreview[0].body, '保留我');
+  remove(one, first);
+  assert.equal(card(teacher).canDeleteSticky, false);
+  assert.equal(card(teacher).stickyCount, 0);
+  assert.equal(card(teacher).body, '原有貼文');
+  const edit = (enabled) => core.updatePost(b, teacher, {
+    operationId: id(), postId: p.id, sectionId: p.sectionId, baseRevision: p.revision,
+    title: p.title, body: p.body, whiteboardEnabled: enabled, whiteboardDraft: enabled ? [] : undefined,
+  }, now);
+  edit(false);
+  assert.equal(card(teacher).whiteboardEnabled, false);
+  edit(true);
+  assert.equal(card(teacher).stickyCount, 0);
+  add(one, '新便利貼');
+  assert.throws(() => edit(false), { code: 'WHITEBOARD_HAS_NOTES' });
+  assert.equal(card(teacher).stickyCount, 1);
+});

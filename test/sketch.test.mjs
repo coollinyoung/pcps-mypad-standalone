@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { cloneTeachingBoard } from '../src/web/board-copy.js';
 import * as core from '../src/web/core.js';
 import { courseSnapshot, buildCourseBoard } from '../src/web/course-package.js';
 import { createCourseArchive, openCourseArchive } from '../src/web/course-archive.js';
@@ -33,10 +34,10 @@ function fixture() {
       baseRevision: core.settingRevision(board, 'sketchBoard'),
     });
   const postId = uid();
-  const create = (user, height = 750) =>
+  const create = (user, height = 750, background) =>
     core.saveWallInk(board, user, {
       sketchAction: 'create',
-      height,
+      height, background,
       title: '分組討論',
       sectionId: 'share',
       operationId: postId,
@@ -179,7 +180,8 @@ test('課程 ZIP 帶回白板及開關，跨班級不沿用原組別與作者身
 test('測試學生只寫入獨立練習副本，教師的唯讀學生檢視不取得書寫權', async () => {
   const { board, toggle, create, view } = fixture();
   toggle(teacher, true);
-  create(teacher);
+  const bg = { ...uploadBackground(board), zoom: 249 };
+  create(teacher, 750, bg);
   const source = core.publicStudentBoard(board, teacher);
   assert.equal(source.posts[0].sketch.write, false);
   const state = { token: 'mock-owner', identity: teacher, board: core.publicBoard(board, teacher) };
@@ -188,6 +190,8 @@ test('測試學生只寫入獨立練習副本，教師的唯讀學生檢視不�
   const boardView = await lab.call('getBoard', state.token);
   const p = boardView.posts[0];
   assert.equal(p.sketch.write, true);
+  assert.deepEqual(p.sketch.background, bg);
+  assert.equal(p.attachments.length, 0);
   const response = await lab.call('saveWallInk', state.token, {
     sketchAction: 'append',
     mark: step,
@@ -197,6 +201,7 @@ test('測試學生只寫入獨立練習副本，教師的唯讀學生檢視不�
     settingRevision: boardView.settingRevisions.sketchBoard,
   });
   assert.equal(response.sketch.marks.length, 2);
+  assert.deepEqual(response.sketch.background, bg);
   lab.leave(state);
   assert.equal(view(teacher).marks.length, 1);
 });
@@ -214,4 +219,70 @@ test('全班共作需明確選擇，協同教師仍受原有畫筆設定限制',
   assert.equal(view(b).marks.length, 2);
   board.sections.find((s) => s.id === 'share').hidden = true;
   assert.throws(() => write(c, { epoch: 2 }));
+});
+
+function uploadBackground(board, digit = 'a', who = teacher) {
+  const assetId = digit.repeat(64);
+  (board.assets ||= []).push({ id: assetId, name: '底圖.jpg', source: 'upload', mime: 'image/jpeg',
+    status: 'ready', size: 4, ownerSub: who.sub });
+  return { assetId, zoom: 100, x: 0, y: 0 };
+}
+test('COL-07 底圖與筆跡獨立並行，教師才可更換、縮放及移除，關閉後唯讀', () => {
+  const { board, toggle, create, write, view } = fixture();
+  toggle(teacher, true);
+  const bg = uploadBackground(board);
+  const change = (user, background, backgroundRevision = 0) =>
+    write(user, { sketchAction: 'background', backgroundRevision, background });
+  create(teacher, 750, bg);
+  assert.deepEqual(view(a).background, bg);
+  assert.equal(core.publicBoard(board, teacher).posts[0].attachments.length, 0);
+  for (const who of [a, co]) assert.throws(() => change(who, null));
+  for (const zoom of [9, 501, 1.5, Infinity]) assert.throws(() => change(teacher, { ...bg, zoom }));
+  write(a);
+  const large = { ...bg, zoom: 500, x: -125, y: 17 };
+  change(teacher, large);
+  assert.throws(() => change(teacher, null), { code: 'OPERATION_CONFLICT' });
+  assert.deepEqual(view(a).background, large);
+  assert.equal(view(a).marks.length, 2);
+  const other = uploadBackground(board, 'b', a);
+  assert.throws(() => change(teacher, other, 1));
+  const next = { ...uploadBackground(board, 'c'), zoom: 10 };
+  change(teacher, next, 1);
+  assert.deepEqual(view(a).background, next);
+  toggle(teacher, false);
+  assert.equal(view(a).write, false);
+  assert.deepEqual(view(a).background, next);
+  toggle(teacher, true);
+  write(teacher, { sketchAction: 'background', settingRevision: 4, backgroundRevision: 2, background: null });
+  assert.equal(view(a).background, undefined);
+  assert.equal(view(a).marks.length, 2);
+});
+test('COL-07 舊白板加底圖、修改貼文與課程 ZIP 往返，保留縮放並重建附件識別碼', async () => {
+  const { board, toggle, create, write } = fixture();
+  toggle(teacher, true);
+  create(teacher);
+  const bg = { ...uploadBackground(board), zoom: 185, y: -20 };
+  write(teacher, { sketchAction: 'background', background: bg, backgroundRevision: 0 });
+  const p = board.posts[0];
+  core.updatePost(board, teacher, { title: '新標題', body: p.body, sectionId: p.sectionId,
+    postId: p.id, baseRevision: p.revision, operationId: uid() }, when);
+  assert.equal(p.attachments[0].id, bg.assetId);
+  const copy = cloneTeachingBoard(board, teacher, {
+    operationId: '8'.repeat(64), baseVersion: board.version, title: '共作副本',
+  }, when);
+  const copied = core.publicBoard(copy, teacher).posts[0];
+  assert.notEqual(copied.sketch.background.assetId, bg.assetId);
+  assert.deepEqual(copied.sketch.background, { ...bg, assetId: copy.posts[0].attachments[0].id });
+  const zip = await createCourseArchive(courseSnapshot(board, teacher), async id => {
+    assert.equal(id, bg.assetId);
+    return Uint8Array.of(255, 216, 255, 217);
+  });
+  const { manifest } = await openCourseArchive(zip);
+  const next = buildCourseBoard(manifest, board, teacher, 'f'.repeat(64), '底圖匯入', when);
+  const result = core.publicBoard(next, teacher).posts[0];
+  assert.equal(result.attachments.length, 0);
+  assert.equal(result.sketch.marks.length, 1);
+  const newId = next.posts[0].attachments[0].id;
+  assert.notEqual(newId, bg.assetId);
+  assert.deepEqual(result.sketch.background, { ...bg, assetId: newId });
 });

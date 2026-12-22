@@ -56,6 +56,7 @@ export function publicStickyBoard(b, identity, postId, preview = false) {
     postId: p.id,
     title: p.title,
     revision: p.whiteboardRevision || 0,
+    postRevision: postRevision(p),
     canWrite,
     restriction,
     stickyCollaboration: p.stickyCollaboration !== false,

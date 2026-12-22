@@ -28,6 +28,7 @@ export function setupStickyBoard({
   refresh,
   handle,
   beforeOpen,
+  onSaved,
   document = globalThis.document,
 }) {
   const $ = (s) => document.getElementById(s),
@@ -70,6 +71,62 @@ export function setupStickyBoard({
     !data?.canWrite ||
     (!draft && !clientWindow(context().board, 'whiteboard', selected).open);
   const palette = $('stickyPalette');
+  const choose = el('button', 'quiet sticky-choose-delete', '刪除單張便利貼');
+  choose.type = 'button';
+  choose.hidden = true;
+  $('stickyCount').after(choose);
+  const confirmBox = $('stickyDeleteConfirm');
+  const list = el('select'), detail = el('p', 'sticky-delete-preview');
+  list.setAttribute('aria-label', '選擇要刪除的便利貼');
+  $('stickyCancelDelete').before(list, detail, el('p', '', '只刪除這一張，貼文和其他便利貼都會保留。'));
+
+  // 從完整白板選取，讓重疊或畫面外的便利貼也可單獨管理。
+  // 保留選取當時的版本，其他人剛修改過的便利貼不能被舊確認視窗刪掉。
+  function hideConfirmation() {
+    if (!confirmBox.hidden) {
+      for (const child of dialog.children) if (child !== confirmBox) child.inert = false;
+    }
+    confirmBox.hidden = true;
+    confirmBox.note = list.onchange = null;
+    list.replaceChildren();
+    detail.textContent = '';
+  }
+  async function confirmNote(target) {
+    const run = generation;
+    if (busy || readOnly() || !(await commitEdit()) || run !== generation || readOnly()) return;
+    const notes = data.notes.filter((n) => n.canManage);
+    if (!notes.length || (target && !notes.some((n) => n.id === target.id))) return;
+    list.replaceChildren();
+    notes.forEach((note, i) => {
+      const option = el('option', '', (i + 1) + ' · ' + (note.authorName || '我') + ' · ' + note.body.slice(0, 42));
+      option.value = note.id;
+      list.append(option);
+    });
+    list.onchange = () => {
+      confirmBox.note = notes.find((n) => n.id === list.value);
+      detail.textContent = confirmBox.note?.body || '';
+    };
+    list.value = (target || notes[0]).id;
+    list.onchange();
+    for (const child of dialog.children) if (child !== confirmBox) child.inert = true;
+    confirmBox.hidden = false;
+    list.focus();
+  }
+  choose.onclick = () => confirmNote();
+  function deleteButton(post) {
+    const b = context().board;
+    if (!post.whiteboardEnabled || !post.canDeleteSticky || !post.stickyCount || post.stickyRestriction ||
+        b.studentView || b.settings?.whiteboard === false || (b.locked && b.role !== 'teacher') ||
+        !clientWindow(b, 'whiteboard', post.id).open) return null;
+    const button = el('button', 'quiet sticky-choose-delete', '刪除單張便利貼');
+    button.type = 'button';
+    button.onclick = async (event) => {
+      event.stopPropagation();
+      await open(post);
+      if (selected === post.id && data) await confirmNote();
+    };
+    return button;
+  }
   const sharing = el('label', 'sticky-sharing'),
     toggle = el('input'), caption = el('span');
   toggle.type = 'checkbox';
@@ -127,6 +184,11 @@ export function setupStickyBoard({
     if (!busy) toggle.checked = classroomOpen() && data?.stickyCollaboration !== false;
     toggle.disabled = busy || readOnly() || !classroomOpen();
     palette.hidden = !!data && !!readOnly();
+    choose.hidden = readOnly() || !data?.notes.some((n) => n.canManage);
+    choose.disabled = list.disabled = busy;
+    if (!confirmBox.hidden && (choose.hidden || !data.notes.some((n) =>
+        n.canManage && n.id === confirmBox.note?.id && n.revision === confirmBox.note.revision)))
+      hideConfirmation();
     $('stickyConfirmDelete').disabled = busy || readOnly();
     palette.querySelectorAll('button').forEach((b) => (b.disabled = busy || readOnly()));
     $('stickySave').disabled = busy || readOnly();
@@ -165,7 +227,7 @@ export function setupStickyBoard({
     draft = null;
     afterClose = null;
     form.hidden = true;
-    $('stickyDeleteConfirm').hidden = true;
+    hideConfirmation();
     canvas.replaceChildren(form);
     if (dialog.open) dialog.close();
     document.body.classList.remove('sticky-viewing');
@@ -185,7 +247,8 @@ export function setupStickyBoard({
       const p = current();
       if (p) {
         p.stickyPreview = notes;
-        p.stickyCount = notes.length;
+        p.stickyCount = data.notes.length;
+        p.canDeleteSticky = data.notes.some((n) => n.canManage);
       }
     }
     paint();
@@ -312,6 +375,7 @@ export function setupStickyBoard({
       if (run !== generation || token !== context().token) return false;
       if (!r.saved) throw Error('尚未確認保存，請重試。');
       accept(r.whiteboard);
+      onSaved?.(selected, r.whiteboard.postRevision);
       if (input.kind === 'add') {
         const saved = data.notes.find(n => n.id === input.operationId);
         if (saved && (saved.x !== input.x || saved.y !== input.y)) {
@@ -319,7 +383,8 @@ export function setupStickyBoard({
           viewport.scrollTop = Math.max(0, saved.y * scale - 32);
         }
       }
-      message(input.kind === 'sharing' ? statusText() : '便利貼已保存。');
+      message(input.kind === 'sharing' ? statusText() :
+        input.kind === 'delete' ? '已刪除一張便利貼，原貼文已保留。' : '便利貼已保存。');
       void refresh();
       return true;
     } catch (e) {
@@ -502,13 +567,7 @@ export function setupStickyBoard({
         edit.onclick = async () => {
           if (await commitEdit()) selectEdit(note);
         };
-        remove.onclick = async () => {
-          if (busy || !(await commitEdit())) return;
-          const box = $('stickyDeleteConfirm');
-          box.hidden = false;
-          box.note = note;
-          $('stickyConfirmDelete').focus();
-        };
+        remove.onclick = () => confirmNote(note);
         actions.append(edit, remove);
         card.append(head, body, actions);
         for (const edge of ['n', 'e', 's', 'w', 'ne', 'se', 'sw', 'nw']) {
@@ -559,7 +618,7 @@ export function setupStickyBoard({
     operation = null;
     drag = null;
     form.hidden = true;
-    $('stickyDeleteConfirm').hidden = true;
+    hideConfirmation();
     $('stickyRetry').hidden = true;
     canvas.replaceChildren(form);
     canvas.append(form);
@@ -713,7 +772,7 @@ export function setupStickyBoard({
     void commitEdit();
   };
   $('stickyCancelDelete').onclick = () => {
-    $('stickyDeleteConfirm').hidden = true;
+    hideConfirmation();
   };
   $('stickyConfirmDelete').onclick = async () => {
     const box = $('stickyDeleteConfirm'),
@@ -727,12 +786,12 @@ export function setupStickyBoard({
         operationId: id(),
       }))
     )
-      box.hidden = true;
+      hideConfirmation();
   };
   dialog.addEventListener('cancel', (e) => {
     e.preventDefault();
-    if (!$('stickyDeleteConfirm').hidden && !busy) {
-      $('stickyDeleteConfirm').hidden = true;
+    if (!confirmBox.hidden && !busy) {
+      hideConfirmation();
       return;
     }
     void close();
@@ -746,6 +805,7 @@ export function setupStickyBoard({
     sync,
     thumbnail,
     card,
+    deleteButton,
     reset() {
       previews.clear();
       void close(true);

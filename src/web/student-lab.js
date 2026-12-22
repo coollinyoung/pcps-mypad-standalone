@@ -42,6 +42,11 @@ function practicePost(p) {
   };
   return {
     ...p, poll, authorSub: 'source', likes: likes(p.responses),
+    // 學生投影已把底圖從一般相簿分離。練習副本只補回可見底圖的檔案參照，
+    // 讓既有附件檢查與再次投影都能辨認底圖，不複製檔案或教師的寫入權限。
+    ...(p.sketch?.background?.assetId ? {
+      attachments: [{ id: p.sketch.background.assetId }, ...(p.attachments || [])],
+    } : {}),
     // 練習白板使用獨立的向量與操作紀錄，不會寫回正式看板。
     ...(p.sketch?.marks ? { sketch: { ...p.sketch, receipts: [],
       marks: p.sketch.marks.map(m => ({ ...m, by: 'source' })) } } : {}),

@@ -420,7 +420,11 @@ export function buildCourseBoard(
     r.post.recommended = p.recommended;
     r.post.status = p.status;
     delete r.post.stickyDraftSignature;
-    if (p.sketch) r.post.sketch = copySketch(p.sketch);
+    if (p.sketch) {
+      if (p.sketch.background && r.post.attachments?.[0]?.mime !== 'image/jpeg')
+        fail('INVALID_FILE', '白板底圖遺失或格式錯誤。');
+      r.post.sketch = copySketch(p.sketch);
+    }
   }
   // 先在記憶體重建貼文，整份看板保存前再套用欄位顯示設定。
   if(m.wallInk)b.wallInk=unpackInk(m.wallInk,b.sections,inkPosts);

@@ -1232,3 +1232,61 @@ test("12 位測試學生切換、投稿、返回教師與窄螢幕排版", async
   await real.waitForSelector('#board:visible');
   assert.equal(await real.isVisible('#testStudentButton'),false);
 });
+
+test('COL-07 透過教師畫筆上傳底圖、PDF 換頁，重開後學生可見底圖但無設定權', async t => {
+  const { service, call, pageFor } = await browserFixture(t);
+  call('setBoardSetting', [{ operationId: operation(), key: 'sketchBoard', enabled: true, baseRevision: 1 }]);
+  const url = service.localUrl + '?view=board';
+  const page = await pageFor(teacher);
+  await page.goto(url);
+  await page.click('#wallInkButton');
+  await page.click('#sketchLaunch');
+  await page.setInputFiles('#sketchFile', { name: '圖.png', mimeType: 'image/png', buffer: png });
+  await page.locator('#sketchBackground[href]').waitFor({ state: 'attached' });
+  await page.fill('#sketchTitle', '底圖課程');
+  await page.click('#sketchSave');
+  await page.locator('#board .sketchCard image[href]').waitFor({ state: 'attached' });
+  await page.click('#board .sketchCard');
+  await page.setInputFiles('#sketchFile', {
+    name: '兩頁.pdf', mimeType: 'application/pdf', buffer: Buffer.from(pdfFixture()),
+  });
+  await page.fill('#sketchPageDialog input', '2');
+  await page.getByRole('button', { name: '使用此頁' }).click();
+  await page.locator('#sketchZoom:enabled').waitFor();
+  await page.locator('#sketchZoom').press('End');
+  await page.locator('#sketchSave:enabled').click();
+  const learner = await pageFor(student);
+  await learner.goto(url);
+  await learner.click('#board .sketchCard');
+  await learner.locator('#sketchBackground[href]').waitFor({ state: 'attached' });
+  assert.equal(await learner.locator('#sketchBackground').getAttribute('width'), '6000');
+  assert.equal(await learner.locator('#sketchChoose').isVisible(), false);
+  const p = call('getBoard').posts.find(p => p.sketch);
+  assert.equal(p.sketch.backgroundRevision, 2);
+  assert.equal(p.sketch.background.zoom, 500);
+  assert.equal(p.attachments.length, 0);
+});
+
+test('COL-02 從貼文選取單張便利貼，取消與確認均不會誤刪貼文', async t => {
+  const { service, call, pageFor } = await browserFixture(t);
+  const postId = operation();
+  call('submitPost', [{ operationId: postId, sectionId: 'share', title: '討論課', body: '原貼文', whiteboardEnabled: true }]);
+  for (const body of ['甲', '乙']) call('saveStickyNote', [{
+    operationId: operation(), postId, kind: 'add', x: 30, y: 40, width: 310, height: 290, color: 'blue', body,
+  }], student);
+  const page = await pageFor(teacher);
+  await page.goto(service.localUrl + '?view=board');
+  await page.click('#board .sticky-choose-delete');
+  await page.click('#stickyCancelDelete');
+  assert.equal(call('getStickyBoard', [postId]).notes.length, 2);
+  await page.click('#stickyDialog .sticky-choose-delete');
+  await page.selectOption('#stickyDeleteConfirm select', { index: 1 });
+  assert.equal(await page.textContent('.sticky-delete-preview'), '乙');
+  await page.click('#stickyConfirmDelete');
+  await page.getByText('1 張便利貼', { exact: true }).waitFor();
+  await page.click('#stickyClose');
+  await page.reload();
+  await page.locator('#board .sticky-card-preview').waitFor();
+  assert.deepEqual(call('getStickyBoard', [postId]).notes.map(n => n.body), ['甲']);
+  assert.equal(call('getBoard').posts.find(p => p.id === postId).body, '原貼文');
+});
