@@ -1,0 +1,23 @@
+{
+  "release": "v1.0.45",
+  "edition": "板橋國小版",
+  "date": "2026-12-22",
+  "documentationRevision": 1,
+  "tests": {
+    "windows": 323
+  },
+  "passed": 323,
+  "failed": 0,
+  "stickyBoardRemoval": "驗證授課教師直接從自己的貼文卡片取消及確認整區刪除、保留原文、單張操作、學生權限與版本衝突。",
+  "drive": {
+    "newGoogleAuthorization": false,
+    "scope": "隔離環境驗證，未使用真人授權。"
+  },
+  "installer": {
+    "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.45/MyPad-PCPS-Setup-1.0.45-x64.exe",
+    "sha256": "7d39ea4fc1a51bab85b684dffb26f7bbb93725b643d5541f7d6c95bbc7797f01"
+  },
+  "preserveOriginal": true,
+  "productionClassroomTest": false,
+  "studentCrossDevice": false
+}

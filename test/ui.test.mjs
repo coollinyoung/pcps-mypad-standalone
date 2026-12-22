@@ -1350,3 +1350,48 @@ test('COL-02 新增貼文時刪除草稿整區，重新加入不復活', async t
   await page.click('#stickyClose');
   assert.match(await page.innerText('#stickyDraftPreview'), /0 張/);
 });
+
+test('COL-02 教師自己的貼文和他人貼文都能在卡片直接刪除整個便利貼白板', async t => {
+  const { service, call, pageFor } = await browserFixture(t);
+  const teacherPost = operation(), studentPost = operation();
+  for (const [postId, user] of [[teacherPost,teacher], [studentPost,student]]) {
+    call('submitPost', [{operationId:postId, sectionId:'share', title:'請貼文貼上個便利貼白板', body:'請發布便利貼貼文，共作共享你的看法。', whiteboardEnabled:true}], user);
+    if (user === student) call('moderatePost',[postId,'published',1]);
+    call('saveStickyNote', [{operationId:operation(), postId, kind:'add', x:35, y:65, width:310, height:260, color:'pink', body:'貼上你的想法'}], user);
+  }
+  const page = await pageFor(teacher);
+  await page.setViewportSize({width:390, height:844});
+  await page.goto(service.localUrl + '?view=board');
+  const cardFor = postId => page.locator('#board .card[data-post-id="' + postId + '"]');
+  for (const postId of [teacherPost,studentPost]) {
+    const card = cardFor(postId);
+    const controls = card.locator('.sticky-card-actions');
+    await controls.waitFor();
+    assert.deepEqual(await controls.locator('button').allTextContents(), ['刪除單張便利貼','刪除整個便利貼白板']);
+    assert.ok(await controls.evaluate(el => el.scrollWidth <= el.clientWidth+1 &&
+      [...el.children].every(b => b.offsetHeight >= 44 && b.scrollWidth <= b.clientWidth+1)));
+    await controls.evaluate(el => el.scrollIntoView({block:'center',inline:'center'}));
+    await page.waitForTimeout(220);
+    assert.ok(await controls.evaluate(el => [...el.children].every(b => {
+      const r = b.getBoundingClientRect();
+      return b.contains(document.elementFromPoint(r.x + r.width/2, r.y + r.height/2));
+    })));
+    const remove = controls.locator('.sticky-remove-board');
+    await remove.click();
+    assert.match(await page.innerText('.sticky-remove-confirm'), /全部 1 張/);
+    assert.equal(await page.isVisible('#editorOverlay'),false);
+    await page.click('.sticky-remove-confirm .quiet');
+    assert.equal(call('getStickyBoard',[postId]).notes.length,1);
+    await remove.click();
+    await page.click('.sticky-remove-confirm .danger');
+    await controls.waitFor({state:'detached'});
+    assert.equal(call('getBoard').posts.find(p=>p.id===postId).whiteboardEnabled,false);
+    if (postId === teacherPost) assert.equal(call('getStickyBoard',[studentPost]).notes.length,1);
+  }
+  await page.reload();
+  for (const id of [teacherPost, studentPost]) {
+    await cardFor(id).waitFor();
+    assert.match(await cardFor(id).innerText(),/共作共享/);
+    assert.equal(await cardFor(id).locator('.sticky-card-preview').count(),0);
+  }
+});

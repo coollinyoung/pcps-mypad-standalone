@@ -7502,6 +7502,26 @@ button.sticky-remove-board, .sticky-remove-confirm button.danger {
   margin: 8px 0 4px;
 }
 button.sticky-remove-board[hidden] { display: none; }
+.sticky-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 4px;
+}
+.sticky-card-actions > button {
+  flex: 1 0 auto;
+  min-height: 44px;
+  margin: 0;
+  padding: 9px 10px;
+  max-width: 100%;
+  font-size: 14px;
+  white-space: normal;
+}
+.sticky-card-actions > button.sticky-remove-board {
+  color: #96271b;
+  border-color: #dc9187;
+  background: #ffede9;
+}
 dialog.sticky-remove-confirm {
   width: min(390px, calc(100vw - 48px));
   box-sizing: border-box;

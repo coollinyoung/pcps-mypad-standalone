@@ -1272,9 +1272,14 @@ function render(force = false) {
       if (sticky) {
         card.append(sticky);
         const removeNote = stickyUI.deleteButton(p);
-        if (removeNote) card.append(removeNote);
-        // 他人發表的貼文沒有編輯入口，教師從該篇的縮圖下方管理。
-        if (!p.isMine && canRemoveStickyBoard(p)) card.append(makeRemoveStickyButton(p));
+        // 貼文作者也可能是授課教師。整區權限看目前身分，不受作者或單張張數限制。
+        const removeBoard = canRemoveStickyBoard(p);
+        if (removeNote || removeBoard) {
+          const controls = el('div', 'sticky-card-actions');
+          if (removeNote) controls.append(removeNote);
+          if (removeBoard) controls.append(makeRemoveStickyButton(p));
+          card.append(controls);
+        }
       }
       if (p.sketch) card.append(inkUI.sketchCard(p));
       const gallery = albumUI.card(p);
