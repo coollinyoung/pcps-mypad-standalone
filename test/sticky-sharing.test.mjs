@@ -176,3 +176,48 @@ test('COL-02 單張刪除依作者及教師權限，保留其他便利貼與貼�
   assert.throws(() => edit(false), { code: 'WHITEBOARD_HAS_NOTES' });
   assert.equal(card(teacher).stickyCount, 1);
 });
+
+test('COL-02 教師一次移除整個便利貼白板，保留貼文與討論，重送不重複', () => {
+  const { b, post, students: [one, two] } = classroom();
+  const p = post(teacher, 'share', { body: '保留本文' });
+  const other = post();
+  for (const user of [one, two]) mutateStickyNote(b, user, action(p), now);
+  const input = action(p, { kind: 'removeBoard', baseRevision: p.revision, boardRevision: p.whiteboardRevision });
+  const before = structuredClone(p);
+  const version = b.version;
+  const changed = mutateStickyNote(b, teacher, input, now);
+  assert.equal(changed.removed, true);
+  assert.equal(changed.postRevision, before.revision + 1);
+  assert.equal(mutateStickyNote(b, teacher, input, now).changed, false);
+  assert.equal(b.version, version + 1);
+  assert.equal(other.whiteboardEnabled, true);
+  assert.equal(p.whiteboardEnabled, false);
+  assert.equal(p.stickyNotes.filter(n => n.deletedAt).length, 2);
+  for (const key of ['title', 'body', 'comments', 'attachments', 'links', 'status', 'authorSub', 'id'])
+    assert.deepEqual(p[key], before[key]);
+  const card = core.publicBoard(b, one).posts.find(x => x.id === p.id);
+  assert.equal(card.stickyCount, 0);
+  assert.deepEqual(card.stickyPreview, []);
+  denied(() => publicStickyBoard(b, one, p.id), 'WHITEBOARD_UNAVAILABLE');
+  core.updatePost(b, teacher, { operationId: id(), postId: p.id, baseRevision: p.revision,
+    sectionId: 'share', title: p.title, body: p.body, whiteboardEnabled: true, whiteboardDraft: [] }, now);
+  assert.equal(publicStickyBoard(b, teacher, p.id).notes.length, 0);
+  denied(() => mutateStickyNote(b, teacher, input, now), 'OPERATION_CONFLICT');
+});
+
+test('COL-02 學生、唯讀、過期確認均不可整區刪除', () => {
+  const { b, post, set, students: [one] } = classroom();
+  const p = post();
+  const cmd = () => action(p, { kind: 'removeBoard', baseRevision: p.revision, boardRevision: p.whiteboardRevision || 0 });
+  const stale = cmd();
+  mutateStickyNote(b, one, action(p), now);
+  denied(() => mutateStickyNote(b, one, cmd(), now), 'FORBIDDEN');
+  denied(() => mutateStickyNote(b, teacher, stale, now), 'NOTE_CONFLICT');
+  denied(() => mutateStickyNote(b, teacher, { ...cmd(), boardRevision: 0 }, now), 'NOTE_CONFLICT');
+  set('whiteboard', false);
+  assert.throws(() => mutateStickyNote(b, teacher, cmd(), now));
+  assert.equal(publicStickyBoard(b, teacher, p.id).notes.length, 1);
+  set('whiteboard', true);
+  assert.equal(mutateStickyNote(b, teacher, cmd(), now).removed, true);
+  assert.equal(core.publicBoard(b, teacher).posts.find(x => x.id === p.id).title, p.title);
+});

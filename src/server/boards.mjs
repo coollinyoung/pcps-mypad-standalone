@@ -651,6 +651,7 @@ export class BoardService {
     if (name === "saveStickyNote") {
       const r = C.mutateStickyNote(b, identity, input, now());
       if (r.changed) save();
+      if (r.removed) return { saved: true, removed: true, postRevision: r.postRevision };
       return {
         saved: true,
         whiteboard: C.publicStickyBoard(b, identity, input.postId),

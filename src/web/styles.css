@@ -7489,3 +7489,29 @@ body:has(> #board.has-ink:not([hidden])) { min-height: var(--ink-page-height, 0p
   width: 15px;
   height: 15px;
 }
+
+/* 整區刪除放在縮圖旁，與單張操作區分。平板窄視窗保留觸控高度。 */
+button.sticky-remove-board, .sticky-remove-confirm button.danger {
+  background: #fff4f2;
+  border: 1px solid #e5a298;
+  color: #982b20;
+  border-radius: 10px;
+  min-height: 44px;
+  padding: 8px 14px;
+  font-weight: 700;
+  margin: 8px 0 4px;
+}
+button.sticky-remove-board[hidden] { display: none; }
+dialog.sticky-remove-confirm {
+  width: min(390px, calc(100vw - 48px));
+  box-sizing: border-box;
+  padding: 24px;
+  border: 0;
+  border-radius: 18px;
+  color: #223a34;
+  background: white;
+  line-height: 1.65;
+}
+.sticky-remove-confirm::backdrop { background: #14262088; }
+.sticky-remove-confirm button + button { margin-left: 12px; }
+.sticky-remove-confirm button.danger { color: white; background: #ab3223; }

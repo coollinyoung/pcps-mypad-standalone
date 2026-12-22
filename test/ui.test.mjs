@@ -1290,3 +1290,63 @@ test('COL-02 從貼文選取單張便利貼，取消與確認均不會誤刪貼�
   assert.deepEqual(call('getStickyBoard', [postId]).notes.map(n => n.body), ['甲']);
   assert.equal(call('getBoard').posts.find(p => p.id === postId).body, '原貼文');
 });
+
+test('COL-02 教師編輯貼文時整區刪除，取消、確認、重載及學生權限', async t => {
+  const { service, call, pageFor } = await browserFixture(t);
+  const postId = operation();
+  call('submitPost', [{ operationId: postId, sectionId: 'share', title: '討論課', body: '原貼文', whiteboardEnabled: true }]);
+  for (const body of ['甲', '乙']) call('saveStickyNote', [{
+    operationId: operation(), postId, kind: 'add', x: 30, y: 40, width: 310, height: 290, color: 'blue', body,
+  }], student);
+  const page = await pageFor(teacher);
+  page.setDefaultTimeout(8000);
+  await page.goto(service.localUrl + '?view=board');
+  await page.click('#board .post-menu summary');
+  await page.getByRole('button', {name: '編輯貼文', exact: true}).click();
+  const button = page.locator('#stickyComposerHint .sticky-remove-board');
+  await button.click();
+  assert.match(await page.innerText('.sticky-remove-confirm'), /全部 2 張/);
+  await page.click('.sticky-remove-confirm .quiet');
+  assert.equal(call('getStickyBoard', [postId]).notes.length, 2);
+  await page.fill('#postBody', '其他內容保留');
+  await button.click();
+  await page.click('.sticky-remove-confirm .danger');
+  await button.waitFor({state: 'hidden'});
+  assert.equal(await page.inputValue('#postBody'), '其他內容保留');
+  await page.click('#submitButton');
+  await page.locator('#editorOverlay').waitFor({state:'hidden'});
+  await page.reload();
+  await page.locator('#board .post-menu').first().waitFor();
+  const p = call('getBoard').posts.find(x => x.id === postId);
+  assert.equal(p.whiteboardEnabled, false);
+  assert.equal(p.body, '其他內容保留');
+  assert.equal(p.stickyCount, 0);
+  assert.equal(await page.locator('#board .sticky-card-preview').count(), 0);
+  const learner = await pageFor(student);
+  await learner.goto(service.localUrl + '?view=board');
+  await learner.click('#newPostButton');
+  await learner.click('#stickyTool');
+  await learner.click('#stickyClose');
+  assert.equal(await learner.locator('.sticky-remove-board:visible').count(), 0);
+});
+
+test('COL-02 新增貼文時刪除草稿整區，重新加入不復活', async t => {
+  const { service, pageFor } = await browserFixture(t);
+  const page = await pageFor(teacher);
+  page.setDefaultTimeout(8000);
+  await page.goto(service.localUrl + '?view=board');
+  await page.click('#newPostButton');
+  await page.fill('#postTitle', '我的草稿');
+  await page.click('#stickyTool');
+  await page.locator('#stickyPalette button').first().click();
+  await page.fill('#stickyText', '3210');
+  await page.click('#stickySave');
+  await page.click('#stickyClose');
+  await page.click('#stickyComposerHint .sticky-remove-board');
+  await page.click('.sticky-remove-confirm .danger');
+  assert.equal(await page.inputValue('#postTitle'), '我的草稿');
+  assert.equal(await page.isVisible('#stickyComposerHint'), false);
+  await page.click('#stickyTool');
+  await page.click('#stickyClose');
+  assert.match(await page.innerText('#stickyDraftPreview'), /0 張/);
+});

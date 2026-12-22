@@ -180,10 +180,48 @@ export function mutateStickyNote(b, identity, input, now) {
   // 同時新增不同張時，不以整張白板的版號作為衝突條件。
   if (
     !input ||
-    !['add', 'edit', 'move', 'resize', 'delete', 'sharing'].includes(input.kind) ||
+    !['add', 'edit', 'move', 'resize', 'delete', 'sharing', 'removeBoard'].includes(input.kind) ||
     !/^[a-f0-9]{64}$/.test(input.operationId || '')
   )
     fail('INVALID_INPUT', '便利貼操作不正確。');
+  // 整區移除只修改這一篇的便利貼資料。貼文與白板各有版號，確認後若有新增、
+  // 移動、共貼設定或貼文變更，就拒絕舊操作。刪除標記沿用單張規則，防止重送復活。
+  if (input.kind === 'removeBoard') {
+    checkBoard(b);
+    requireMember(b, identity);
+    if (!isTeacher(b, identity)) fail('FORBIDDEN', '只有教師可以刪除整個便利貼白板。');
+    const p = b.posts.find(post => post.id === input.postId);
+    if (!p || p.deletedAt || !canReadPost(b, identity, p))
+      fail('WHITEBOARD_UNAVAILABLE', '找不到這篇貼文。');
+    const last = p.lastStickyRemoval;
+    if (last?.id === input.operationId) {
+      if (last.sub !== identity.sub || last.base !== input.baseRevision ||
+          last.board !== input.boardRevision || p.whiteboardEnabled || postRevision(p) !== last.base + 1)
+        fail('OPERATION_CONFLICT', '白板已變更，請重新整理。');
+      return { changed: false, removed: true, postRevision: postRevision(p) };
+    }
+    requireInteraction(b, 'whiteboard');
+    requireActivityTime(b, 'whiteboard', p.id, now);
+    if (!p.whiteboardEnabled || input.baseRevision !== postRevision(p) ||
+        input.boardRevision !== (p.whiteboardRevision || 0))
+      fail('NOTE_CONFLICT', '便利貼或貼文已變更，請重新確認最新內容後再刪除。');
+    for (const note of p.stickyNotes || []) {
+      if (!note.deletedAt) {
+        note.deletedAt = note.updatedAt = now;
+        note.revision++;
+      }
+    }
+    p.whiteboardEnabled = false;
+    p.whiteboardRevision = input.boardRevision + 1;
+    p.revision = input.baseRevision + 1;
+    p.lastStickyRemoval = { id: input.operationId, sub: identity.sub, base: input.baseRevision, board: input.boardRevision };
+    delete p.stickyDraftSignature;
+    delete p.stickyCollaboration;
+    delete p.lastSharing;
+    p.sharingRevision = (p.sharingRevision || 0) + 1;
+    b.version++;
+    return { changed: true, removed: true, postRevision: p.revision };
+  }
   const p = postFor(b, identity, input.postId),
     kind = input.kind;
   if (kind === 'sharing') return changeSharing(b, identity, p, input);
