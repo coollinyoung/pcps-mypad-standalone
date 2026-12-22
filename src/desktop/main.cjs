@@ -118,7 +118,10 @@ if (!app.requestSingleInstanceLock()) {
     try {
       tlsManager = createTlsManager(app.getPath("userData"), vault);
       const tls = tlsManager.refresh(lanAddresses());
+      const { School, encryptedFiles } = await import("../server/school.mjs");
+      const school = new School(encryptedFiles(path.join(app.getPath("userData"),"lan-https"), vault));
       service = await startServer({
+        school,
         directory,
         // 隔離資料目錄可搭配隨機連接埠，打包測試不會占用教師正式的 43120。
         port:
@@ -159,7 +162,13 @@ if (!app.requestSingleInstanceLock()) {
       return { ...tlsManager.status(), trusted: tlsManager.mode === 'local' ? isTrusted : null };
     }
     ensureHttpsTrust = async () => {
-      refreshHttps(); tlsManager.assertHost(boardUrl());
+      // 桌面捷徑可能早於 DNS 與 TLS 探測完成，等第一次核對結束再開啟瀏覽器。
+      if (service.school.busy && !service.school.origin) await schoolReady;
+      if (!service || app.isQuitting) return false;
+      if (service.school.saved && !service.school.origin)
+        throw Error("專屬網址尚未驗證，請在教學空間重新檢查或切回原 IP 模式。");
+      refreshHttps(); if (service.school.origin) return true;
+      tlsManager.assertHost(boardUrl());
       if (tlsManager.mode === 'external' || httpsStatus(true).trusted) return true;
       const answer = await dialog.showMessageBox(window, {
         type: 'question', buttons: ['稍後設定', '信任此 MyPad 憑證'], defaultId: 0, cancelId: 0,
@@ -180,6 +189,8 @@ if (!app.requestSingleInstanceLock()) {
         "shareOrigin",
         service.lanUrls()[0] || service.localUrl,
       );
+    const school = service.school;
+    const schoolReady = school.start(service.port, () => new URL(service.store.setting("shareOrigin")).hostname);
     const panel = path.join(__dirname, "panel.html");
     window = new BrowserWindow({
       width: 1120,
@@ -244,7 +255,9 @@ if (!app.requestSingleInstanceLock()) {
         localUrl: service.localUrl,
         lanUrls: service.lanUrls(),
         networks,
-        shareUrl: service.store.setting("shareOrigin"),
+        school: school.status(),
+        networkUrl: service.store.setting("shareOrigin"),
+        shareUrl: school.origin ? school.invite("/") : service.store.setting("shareOrigin"),
         dataDirectory: directory,
         boards: service.store.boards().filter((b) => b.meta.status === "ready")
           .length,
@@ -341,7 +354,7 @@ if (!app.requestSingleInstanceLock()) {
       return { existing: false };
     });
     handler("prepare-migration", (sub) => {
-      refreshHttps(); tlsManager.assertHost(boardUrl());
+      refreshHttps(); if (!service.school.origin) tlsManager.assertHost(boardUrl());
       // 只回傳本機伺服器產生的短期連結，不接受任意外部 URL。
       return {
         url: service.auth.migrations.prepare(sub, new URL(boardUrl()).origin),
@@ -391,10 +404,24 @@ if (!app.requestSingleInstanceLock()) {
       }
     });
     handler("cancel-migration", (id) => service.auth.migrations.cancel(id));
+    handler("school", async (action) => {
+      if (action === "terms") {
+        await shell.openExternal("https://letsencrypt.org/repository/");
+      } else if (action === "enable") {
+        const answer = await dialog.showMessageBox(window, {type:"question", title:"校內專屬網址",
+          message:"同意 Let's Encrypt 訂戶協議並啟用專屬網址？",
+          detail:"本機會自動申請和續期。隨機子網域和所選校內 IP 會寫入公開 DNS，憑證名稱也會公開。課程不會送往憑證或 DNS 服務。停用會停止續期與連線，已公開的記錄可能保留。",
+          buttons:["取消","同意並啟用"], defaultId:0, cancelId:0});
+        if (answer.response === 1) await school.enable();
+      } else if (action === "off") school.stop();
+      else if (action === "retry") void school.refresh();
+      else throw Error("無效的操作。");
+    });
     handler("choose-network", (url) => {
       refreshHttps(); tlsManager.assertHost(url);
       if (![service.localUrl, ...service.lanUrls()].includes(url))
         throw Error("請選擇此電腦的網路位址");
+      if (school.saved && service.store.setting("shareOrigin") !== url) school.stop();
       service.store.setSetting("shareOrigin", url);
       return state();
     });

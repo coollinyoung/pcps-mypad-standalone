@@ -26,7 +26,10 @@ export function canonicalURL(raw) {
   const board = u.searchParams.get('board'),
     deployment = u.searchParams.get('deployment'),
     view = u.searchParams.get('view');
+  const join = u.searchParams.get('join');
   u.search = '';
+  if (u.protocol === 'https:' && /^mp-[a-f0-9]{24}\.mypad\.dns\.army$/.test(u.hostname) && /^[\w-]{43}$/.test(join || ''))
+    u.searchParams.set('join',join);
   if (
     u.protocol === 'https:' &&
     u.pathname.endsWith('/app.html') &&

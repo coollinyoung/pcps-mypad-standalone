@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'"
+      content="default-src 'self'; img-src 'self' data:; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'"
     />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>板橋國小 MyPad · 教學空間</title>
@@ -79,14 +79,27 @@
           <label for="network">使用中的校園網路</label
           ><select id="network"></select>
           <p id="networkHint" class="hint"></p>
+          <div class="school-box" id="schoolBox">
+            <div>
+              <h2>校內專屬網址</h2>
+              <p id="schoolStatus" role="status"></p>
+              <p class="hint">選好校內實體網卡後啟用。隨機網址與內網 IP 會寫入公開 DNS，教材留在本機。憑證自動續期，換網卡或 IP 後請重新啟用。</p>
+              <div class="row">
+                <button id="schoolEnable" class="primary">啟用專屬網址</button>
+                <button id="schoolOff" class="secondary" hidden>切回原 IP 模式</button>
+                <button id="schoolTerms" class="secondary">訂戶協議 ↗</button>
+              </div>
+            </div>
+            <img hidden id="schoolQR" alt="本次校內登入 QR 碼，請勿公開" width="252" height="252">
+          </div>
           <button id="refreshNetwork" class="secondary">
             重新偵測網路與看板數量
           </button>
         </article>
       </section>
       <section id="https" class="panel" hidden>
-        <header><p class="eyebrow">SECURE CLASSROOM</p><h1>安心連線，一次信任。</h1>
-          <p class="lead">每台 MyPad 使用獨立憑證，師生以 HTTPS 存取看板。</p></header>
+        <header><p class="eyebrow">SECURE CLASSROOM</p><h1>選擇校內連線方式</h1>
+          <p class="lead">受管 iPad 建議在「教學空間 → 學生連線網址」啟用校內專屬網址。驗證成功後免安裝憑證。下方信任步驟只適用原 IP 模式。</p></header>
         <article class="card">
           <h2>1 · 教師電腦</h2><p id="httpsStatus"></p>
           <button id="trustHttps" class="primary">信任此電腦的 HTTPS 憑證</button>

@@ -24,6 +24,7 @@ contextBridge.exposeInMainWorld(
     cancelMigration: (id) => ipcRenderer.invoke("cancel-migration", id),
     setupNtpc: () => ipcRenderer.invoke("setup-ntpc"),
     openBoard: () => ipcRenderer.invoke("open-board"),
+    school: (action) => ipcRenderer.invoke("school", action),
     chooseNetwork: (url) => ipcRenderer.invoke("choose-network", url),
     openHelp: () => ipcRenderer.invoke("open-help"),
     openData: () => ipcRenderer.invoke("open-data"),

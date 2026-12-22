@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { planCleanup, windowsRoots, productNames } = require('./install-cleanup.cjs');
-const entries = ['data', 'tls', 'Local State', 'tls-cert.pem', 'tls-key.pem'];
+const entries = ['data', 'tls', 'lan-https', 'Local State', 'tls-cert.pem', 'tls-key.pem'];
 function digest(file) {
   const fd = fs.openSync(file, 'r'), block = Buffer.alloc(1024 * 1024), hash = crypto.createHash('sha256');
   try { let n; while ((n = fs.readSync(fd, block, 0, block.length, null))) hash.update(block.subarray(0, n)); }

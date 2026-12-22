@@ -105,6 +105,8 @@ test("browser: NTPC owner begins immediately, hides login after success and surv
   assert.equal(service.store.setting("owner").authProvider, "ntpc");
   // 教師明確從課程連結重新登入，仍保留課程目的地。
   await page.locator("#homeLogout").click();
+  // 等登出 RPC 及本機狀態清除完成，避免慢速裝置先導頁、沿用舊工作階段。
+  await page.locator("#ntpcLoginButton:enabled").waitFor({state:"visible"});
   await page.goto(service.localUrl + "?view=board");
   await page.locator("#ntpcLoginButton")[phone ? "tap" : "click"]();
   await page.locator("#test-return").click();
@@ -201,6 +203,8 @@ test("browser: simulated NTPC student joins by code, submits and keeps post afte
   // 真正登出再登入測試替身，同一學生仍保留課程資格，不需重填代碼。
   await page.goto(service.localUrl + "?view=home");
   await page.locator("#homeLogout").click();
+  // 等登出 RPC 及本機狀態清除完成，避免慢速裝置先導頁、沿用舊工作階段。
+  await page.locator("#ntpcLoginButton:enabled").waitFor({state:"visible"});
   await page.goto(course.url);
   await page.locator("#ntpcLoginButton")[phone ? "tap" : "click"]();
   await page.locator("#test-return").click();

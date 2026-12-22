@@ -1,8 +1,8 @@
 /* 純本機的教學內容；不讀取帳號、金鑰或看板資料。兩套樣式共用此檔。 */
 const RELEASE =
-  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.46";
+  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.47";
 const DOWNLOAD =
-  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.46/";
+  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.47/";
 const GUIDE = "https://coollinyoung.github.io/pcps-mypad-standalone/installation/";
 
 const external = (href, text, cls = "") =>
@@ -28,7 +28,7 @@ const SLIDES = [
     "讓每個想法，<br><em>在課堂相遇。</em>",
     "",
     split(
-      `<p class="eyebrow">PCPS MyPad / Windows 11</p><h1>讓每個想法，<br><em>在課堂相遇。</em></h1><p class="intro">從安裝到第一堂共學課。<br>板橋國小專用，新北教育帳號登入。</p>${qr}<span class="edition">v1.0.46 正式版　／　2026.12.14</span>`,
+      `<p class="eyebrow">PCPS MyPad / Windows 11</p><h1>讓每個想法，<br><em>在課堂相遇。</em></h1><p class="intro">從安裝到第一堂共學課。<br>板橋國小專用，新北教育帳號登入。</p>${qr}<span class="edition">v1.0.47 正式版　／　2026.12.14</span>`,
       `<div class="cover-art" aria-label="共學牆版型示意"><p class="label">MY TEACHING SPACE</p><div class="mini-title">今天，我們一起探索。</div><div class="mini-board"><div class="mini-column">觀察與提問<div class="mini-post">一個問題，<br>打開新的世界。<small>留下你的第一個想法</small></div></div><div class="mini-column">我們的發現<div class="mini-post">讓不同觀點<br>彼此連結。<small>傾聽・回應・一起學習</small></div></div></div><div class="stamp">Windows 電腦安裝<br>學生用瀏覽器加入</div></div>`,
     ),
     { cover: true },
@@ -40,7 +40,7 @@ const SLIDES = [
     "教師免填應用程式設定；官方登入仍由本人完成",
     split(
       steps([
-        ["安裝桌面程式", "下載 → 安裝 → 點捷徑並信任 HTTPS"],
+        ["安裝桌面程式", "下載 → 安裝 → 選擇連線方式"],
         ["用新北帳號建立空間", "首次教師認領；舊帳號另走核對轉換"],
         ["邀請學生、開始教學", "裝置信任 → 分享 QR 與代碼 → 投稿互動"],
         ["備份、換機與派送", "完整 ZIP 帶走資料，資訊組統一安裝"],
@@ -57,18 +57,18 @@ const SLIDES = [
   section(
     "安裝",
     "01　下載同一版本的安裝程式",
-    "v1.0.46 正式版；更新保留課程與設定",
+    "v1.0.47 正式版；更新保留課程與設定",
     split(
       steps([
         ["開啟 Release", "下載 Windows x64 EXE 與 SHA256SUMS.txt。"],
         [
           "核對版本與校驗碼",
-          "檔名含 1.0.46；資訊組可協助核對 SHA-256。",
+          "檔名含 1.0.47；資訊組可協助核對 SHA-256。",
         ],
         ["執行安裝", "一般安裝保留資料；更新前自動備份，不要先解除安裝。"],
       ]),
       '<div class="diagram"><p class="label">官方下載</p><h3>先安裝，再開啟教學空間</h3><div class="actions">' +
-        external(DOWNLOAD + "MyPad-PCPS-Setup-1.0.46-x64.exe", "下載 Windows 安裝程式", "button") + '<button type="button" data-ws-open class="button secondary">程式下載碼</button>' + external(RELEASE, "校驗清單 ↗", "button secondary") +
+        external(DOWNLOAD + "MyPad-PCPS-Setup-1.0.47-x64.exe", "下載 Windows 安裝程式", "button") + '<button type="button" data-ws-open class="button secondary">程式下載碼</button>' + external(RELEASE, "校驗清單 ↗", "button secondary") +
         "</div></div>",
     ),
   ),
@@ -89,21 +89,21 @@ const SLIDES = [
   ),
   section(
     "HTTPS",
-    "03　信任教師電腦的 HTTPS 憑證",
-    "首次做一次；重新啟動與一般更新沿用原憑證",
+    "03　讓 iPad 掃碼進教室",
+    "校內專屬網址 · 一次同意，自動續期",
     split(
       steps([
-        ["開啟桌面「HTTPS 連線」", "確認版本為 v1.0.46，查看公開憑證指紋。"],
-        ["本人確認信任", "按「信任此電腦的 HTTPS 憑證」，核對 Windows 提示後確認。"],
-        ["開啟看板", "顯示已信任後，使用 HTTPS 網址，確認瀏覽器沒有憑證警告。"],
+        ["選校內實體網卡", "到教學空間的「學生連線網址」，選擇校內網路。"],
+        ["啟用專屬網址", "閱讀訂戶協議再同意。公開 DNS 會列出隨機名稱與內網 IP。"],
+        ["看見驗證成功再掃碼", "先建立教學空間。學生用 Safari 掃新碼，以新北帳號登入。"],
       ]),
-      '<div class="diagram"><p class="label">HTTPS CONNECTION</p><h3>每台電腦，自己的憑證</h3><p>信任僅加入目前 Windows 使用者。憑證私鑰保留在老師電腦，不隨課程 ZIP 匯出。</p>' + note("若仍有警告，先核對網址與憑證，請資訊組協助；不要略過警告。") + '</div>',
+      '<div class="diagram"><p class="label">CAMPUS HTTPS</p><h3>免安裝 iPad 憑證</h3><p>dynv6 配發 mypad.dns.army 子網域。Let’s Encrypt 自動續期。教材留在教師電腦。</p>' + note("跨網段須允許 DNS、路由與 TCP 43120。重開請重掃，遇警告請停止。") + '</div>',
     ),
   ),
   section(
     "HTTPS",
-    "04　學生裝置也要完成憑證信任",
-    "由資訊組統一協助；每台裝置首次加入前完成",
+    "04　原 IP 模式的憑證信任",
+    "已啟用專屬網址請跳過。原 IP 模式先在「HTTPS 連線」信任教師電腦。",
     split(
       steps([
         ["老師匯出公開憑證", "桌面「HTTPS 連線」→「匯出公開憑證 .cer」。"],
@@ -734,12 +734,12 @@ const SLIDES = [
     split(
       '<div class="actions">' +
         external(
-          DOWNLOAD + "MyPad-PCPS-Setup-1.0.46-x64.exe",
+          DOWNLOAD + "MyPad-PCPS-Setup-1.0.47-x64.exe",
           "Windows 安裝程式 ↓",
           "button",
         ) +
         external(
-          DOWNLOAD + "MyPad-PCPS-Guide-1.0.46.docs.1.zip",
+          DOWNLOAD + "MyPad-PCPS-Guide-1.0.47.docs.1.zip",
           "完整離線指南 ↓",
           "button secondary",
         ) +

@@ -1,5 +1,11 @@
 # 新北教育帳號專用登入
 
+## 專屬網址登入
+
+v1.0.47 起，在「教學空間 → 學生連線網址」選校內實體網卡，閱讀訂戶協議並同意啟用專屬網址。驗證成功後，iPad 用 Safari 掃本次班級 QR 碼，以新北市教育帳號登入，免安裝憑證。重開後請重掃。詳見[校內 HTTPS 操作指南](HTTPS.md)。
+
+## 既有模式與歷史驗收
+
 本學校版僅使用新北 OpenID 2.0 登入，教師免建用戶端、免填密鑰。Google/Firebase 登入與 Classroom 不提供；教師可另行授權 Google Drive 教材與備份，不變更 MyPad 登入身分。
 
 [安裝與轉換](INSTALL.md) · [資訊組派送](SCHOOL-DEPLOYMENT.md) · [驗證紀錄](NTPC-ONLY-VALIDATION.md)

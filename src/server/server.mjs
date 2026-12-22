@@ -72,6 +72,7 @@ export async function startServer({
   vault,
   authOptions = {},
   driveOptions = {},
+  school = null,
   tls = null,
 }) {
   // 讀取主機設定後組合資料庫、登入、看板與背景工作。新增長時間操作時要讓維護模式知道何時可以關機。
@@ -79,13 +80,14 @@ export async function startServer({
     boards = new BoardService(store),
     auth = new Authentication(store, boards, vault, authOptions);
   const drive = new TeacherDrive(store, boards, auth, vault, driveOptions);
+  boards.school = school;
   const presentations = new Presentations(store, boards, auth);
   const presentationDrive = new PresentationDrive(presentations, drive);
   const previews = new LinkPreviews();
   const app = express();
   const maintenance = maintenanceGate(app, () => drive.jobs.size || drive.starting.size || drive.imports.size || presentationDrive.busy.size);
   app.disable("x-powered-by");
-  const server = tls ? https.createServer(tls, app) : http.createServer(app);
+  const server = tls ? https.createServer(school ? school.tls(tls) : tls, app) : http.createServer(app);
   server.requestTimeout = 120000;
   const scheme = tls ? "https" : "http",
     rate = new Map();
@@ -126,9 +128,13 @@ export async function startServer({
     res.setHeader("Referrer-Policy", "no-referrer");
     res.setHeader("Cache-Control", "no-store");
     try {
-      req.mypadOrigin = originFor(req);
+      if (!school?.route(req, res)) req.mypadOrigin = originFor(req);
+      if (res.headersSent) return;
       next();
     } catch (e) {
+      if (req.method === "GET" && req.get("Accept")?.includes("text/html") && !req.path.startsWith("/api/"))
+        return res.status(403).type("html").send('<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MyPad 連線</title><main style="max-width:32em;margin:10vh auto;font:18px/1.7 system-ui;padding:1em"><h1>請重新掃描班級 QR 碼</h1><p>網址、網路或邀請已變更。請連上校園 Wi-Fi，向老師取得本次 QR 碼，再用 Safari 開啟。若出現憑證警告，請停止並通知老師。</p></main></html>');
+      if (!e.code && school) return res.status(403).json({ ok:false, error:{ code:"HOST", message:"請重新掃描本次班級 QR 碼。" } });
       errorReply(res, e);
     }
   });
@@ -250,7 +256,7 @@ export async function startServer({
           fail("PRESENTATION_BUSY", "Drive 傳送尚未完成，請稍候再停止分享。");
         const current = new URL(req.mypadOrigin);
         const sharingOrigin =
-          store.setting("shareOrigin") ||
+          school?.origin || store.setting("shareOrigin") ||
           (host === "0.0.0.0" &&
           ["127.0.0.1", "localhost"].includes(current.hostname) &&
           lanAddresses().length
@@ -501,6 +507,7 @@ export async function startServer({
     auth,
     drive,
     presentations,
+    school,
     server,
     port: listenPort,
     localUrl: `${scheme}://127.0.0.1:${listenPort}/`,
@@ -513,6 +520,7 @@ export async function startServer({
       })),
     async close() {
       // 先收尾會使用資料庫的非同步工作，再關閉連線。使用者關閉瀏覽器不代表附件已寫完。
+      school?.stop(true);
       clearInterval(timer);
       await drive.close();
       await new Promise((resolve) => {

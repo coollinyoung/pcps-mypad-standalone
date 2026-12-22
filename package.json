@@ -1,7 +1,7 @@
 {
   "name": "pcps-mypad-standalone",
   "productName": "PCPS MyPad",
-  "version": "1.0.46",
+  "version": "1.0.47",
   "description": "板橋國小 MyPad：新北教育帳號登入、教師電腦 SQLite、學校 Google Drive 授權",
   "author": "coollinyoung",
   "private": true,
@@ -19,6 +19,7 @@
   },
   "dependencies": {
     "@mapbox/vector-tile": "3.0.0",
+    "acme-client": "5.4.0",
     "express": "5.3.0",
     "fflate": "0.8.3",
     "node-forge": "1.4.4",
@@ -104,5 +105,5 @@
     "type": "git",
     "url": "https://github.com/coollinyoung/pcps-mypad-standalone.git"
   },
-  "releaseLabel": "1.0.46"
+  "releaseLabel": "1.0.47"
 }

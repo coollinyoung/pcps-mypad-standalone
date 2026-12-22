@@ -1,0 +1,194 @@
+import { createHash, randomBytes } from "node:crypto";
+import { networkInterfaces } from "node:os";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
+import { mkdirSync, readFileSync, writeFileSync, renameSync } from "node:fs";
+import path from "node:path";
+import { createSecureContext } from "node:tls";
+import https from "node:https";
+import QRCode from "qrcode";
+import { privateIP, trialName, prepareLan } from "./lan-https.mjs";
+
+const random = () => randomBytes(32).toString("base64url");
+const addr = s => (s || "").replace(/^::ffff:/, "");
+const cookie = "__Host-MyPadSchool=";
+const hour = 3600000;
+const message = "請確認選用校內實體網卡，校園 DNS 和路由允許連線，再重新檢查。請勿略過憑證警告。";
+
+// 只存放本機的加密檔，不進入教材資料庫或可攜式 ZIP。
+export function encryptedFiles(directory, vault) {
+  return {
+    read(name) {
+      try { return JSON.parse(vault.decrypt(readFileSync(path.join(directory, name), "utf8"))); }
+      catch (e) { if (e.code === "ENOENT") return null; throw e; }
+    },
+    write(name, value) {
+      mkdirSync(directory, { recursive: true });
+      const file = path.join(directory, name);
+      writeFileSync(file + ".new", vault.encrypt(JSON.stringify(value)), { mode: 0o600 });
+      renameSync(file + ".new", file);
+    }
+  };
+}
+
+export function lanBroker(secret, request = fetch) {
+  let key = secret.read("device.bin");
+  if (!key) { key = random(); secret.write("device.bin", key); }
+  const id = "local-" + createHash("sha256").update(key).digest("hex").slice(0,32);
+  return { async lan(action, name, value) {
+    const res = await request("https://mypad-login-lab.pages.dev/v2/lan", {
+      method: "POST", redirect: "error", signal: AbortSignal.timeout(30000),
+      headers: { Authorization: "Bearer " + key, "X-MyPad-Host": id },
+      body: new URLSearchParams(action === "plan" ? { action, terms:"1.8" } : { action, name, value })
+    });
+    if (!res.ok) throw Error();
+    const data = await res.json();
+    if (action !== "plan" && data.ok !== true) throw Error();
+    return data;
+  }};
+}
+
+export async function physical(ip) {
+  if (!privateIP(ip)) throw Error(message);
+  const exe = path.join(process.env.SystemRoot, "System32", "WindowsPowerShell", "v1.0", "powershell.exe");
+  const { stdout } = await promisify(execFile)(exe, ["-NoProfile","-NonInteractive","-Command",
+    "[Console]::OutputEncoding=[Text.Encoding]::UTF8;$ErrorActionPreference='Stop';Get-NetAdapter -Physical | Where-Object Status -eq 'Up' | ForEach-Object {$_.Name}"],
+    { encoding:"utf8", timeout:12000, windowsHide:true });
+  const entries = networkInterfaces();
+  for (const name of stdout.trim().split(/\r?\n/)) {
+    const nic = entries[name]?.find(n => n.address === ip && !n.internal);
+    if (nic?.mac && nic.mac !== "00:00:00:00:00:00") return nic.mac;
+  }
+  throw Error(message);
+}
+
+export function probe(origin, ip, fingerprint, ca) {
+  return new Promise((resolve, reject) => {
+    const req = https.get(origin + "/health", { agent:false, ca, signal:AbortSignal.timeout(12000) }, res => {
+      const peer = res.socket;
+      res.resume();
+      if (res.statusCode === 200 && addr(peer.remoteAddress) === ip &&
+          peer.authorized && peer.getPeerCertificate().fingerprint256 === fingerprint) resolve();
+      else reject(Error(message));
+    });
+    req.on("error",reject);
+  });
+}
+
+export class School {
+  constructor(secret, deps = {}) {
+    this.secret = secret;
+    this.deps = { physical, prepareLan, probe, lanBroker, ...deps };
+    this.notice = "";
+  }
+  tls(options) {
+    return { ...options, SNICallback:(name, done) => {
+      const active = this.candidate || this.current();
+      if (active && name === active.name) return done(null, active.context);
+      if (trialName(name)) return done(Error("請重新掃碼。"));
+      done(null, null);
+    }};
+  }
+  current() {
+    const a = this.active;
+    if (!a || a.expiry <= Date.now() || !Object.values(networkInterfaces()).some(rows =>
+      rows?.some(n => n.address === a.ip && n.mac === a.mac))) return null;
+    return a;
+  }
+  get origin() { return this.current()?.origin; }
+  invite(raw) {
+    const a = this.current();
+    if (!a) return raw;
+    const u = new URL(raw, a.origin);
+    if (u.origin !== a.origin) throw Error(message);
+    u.searchParams.set("join",a.ticket);
+    return u.href;
+  }
+  // 只處理專屬名稱，原 IP、既有校方憑證和本機介面維持原驗證。
+  route(req,res) {
+    const socket = req.socket;
+    const host = req.headers.host || "";
+    if (!trialName(socket.servername) && !host.toLowerCase().includes(".mypad.dns.army")) return false;
+    const probe = req.method === "GET" && req.path === "/health";
+    const a = (probe && this.candidate) || this.current();
+    const remote = addr(socket.remoteAddress);
+    if (!a || socket.servername !== a.name || "https://" + host !== a.origin ||
+        addr(socket.localAddress) !== a.ip || !privateIP(remote)) throw Error(message);
+    req.mypadOrigin = a.origin;
+    if (probe || req.path.startsWith("/handouts/") || req.path === "/auth/ntpc/callback") return true;
+    if (req.method === "GET" && req.path === "/" && req.query.join !== undefined) {
+      if (req.query.join !== a.ticket) throw Error(message);
+      const next = new URL(req.originalUrl, a.origin);
+      next.searchParams.delete("join");
+      res.append("Set-Cookie", cookie + a.ticket + "; Secure; HttpOnly; SameSite=Lax; Path=/");
+      res.redirect(303,"/" + next.search + next.hash);
+      return true;
+    }
+    if (remote !== a.ip && !(req.headers.cookie || "").split(/;\s*/).includes(cookie + a.ticket)) throw Error(message);
+    return true;
+  }
+  status() {
+    const a = this.current();
+    return { enabled: !!this.saved, busy: !!this.busy, notice:this.notice, origin:a?.origin,
+      expiry:a?.expiry, qr:a?.qr, renewAt:a?.renewAt, fingerprint:a?.fingerprint };
+  }
+  start(port, selected) {
+    this.port = port;
+    this.selected = selected;
+    try { this.saved = this.secret.read("enabled.bin"); }
+    catch { this.notice = "無法讀取加密設定，請確認 Windows 登入身分。"; }
+    if (this.saved) return this.refresh();
+  }
+  async enable() {
+    const ip = this.selected();
+    if (this.busy || !privateIP(ip)) throw Error(message);
+    const mac = await this.deps.physical(ip);
+    if (!mac || ip !== this.selected() || this.busy || this.closed) throw Error(message);
+    const saved = { ip, mac, terms:"1.8" };
+    this.secret.write("enabled.bin",saved);
+    this.saved = saved;
+    void this.refresh();
+  }
+  stop(close = false) {
+    if (!close) this.secret.write("enabled.bin",null);
+    this.closed = close;
+    this.saved = this.active = this.candidate = null;
+    this.notice = "";
+    clearTimeout(this.timer);
+  }
+  async refresh() {
+    if (!this.saved || this.busy || this.closed) return;
+    const saved = this.saved;
+    const {ip,mac} = saved;
+    const valid = () => saved === this.saved && ip === this.selected() && saved.terms === "1.8";
+    clearTimeout(this.timer);
+    this.busy = true;
+    this.notice = "正在核對專屬網址、DNS 與憑證，首次設定可能需要幾分鐘。";
+    try {
+      if (!valid() || await this.deps.physical(ip) !== mac || !valid()) throw Error(message);
+      const {info,material,warning} = await this.deps.prepareLan({
+        broker:this.deps.lanBroker(this.secret), secret:this.secret, ip
+      });
+      if (!valid() || !trialName(info.name)) throw Error(message);
+      const origin = "https://" + info.name + ":" + this.port;
+      const ticket = this.current()?.ticket || random();
+      const next = {...info, origin, ip, mac, context:createSecureContext(material), ticket};
+      this.candidate = next;
+      await this.deps.probe(origin,ip,info.fingerprint);
+      next.qr = await QRCode.toDataURL(origin + "/?join=" + ticket, {width:320,margin:4});
+      if (!valid()) throw Error(message);
+      this.active = next;
+      this.notice = warning || "專屬網址已驗證，iPad 可用 Safari 掃碼登入。";
+    } catch (e) {
+      if (this.saved) this.notice = /^(校內網址|無法完成網域|驗證紀錄|暫時無法取得)/.test(e.message) ? e.message : message;
+    } finally {
+      this.candidate = null;
+      this.busy = false;
+      if (this.saved) {
+        const a = this.current();
+        const delay = a && a.renewAt > Date.now() ? Math.min(12*hour,a.renewAt-Date.now()) : hour;
+        this.timer = setTimeout(() => void this.refresh(),delay).unref();
+      }
+    }
+  }
+}

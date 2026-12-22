@@ -1,0 +1,40 @@
+{
+  "release": "v1.0.47",
+  "edition": "板橋國小版",
+  "date": "2026-12-22",
+  "documentationRevision": 1,
+  "tests": {
+    "windows": 329
+  },
+  "passed": 329,
+  "failed": 0,
+  "iphoneSafari": "以 Playwright WebKit 模擬五種 iPhone 直橫向設定，驗證看板 QR 解碼、模擬身分回傳、錯碼後直接重試及貼文操作。iPhone 為模擬裝置與合成帳號。",
+  "drive": {
+    "newGoogleAuthorization": false,
+    "scope": "未重新授權 Google Drive。"
+  },
+  "installer": {
+    "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.47/MyPad-PCPS-Setup-1.0.47-x64.exe",
+    "sha256": "ebe5161a6f54610ccd83c6e1aaee348d39ca1ffb96c0839ab056b5aae1f0e811"
+  },
+  "preserveOriginal": true,
+  "productionClassroomTest": false,
+  "studentCrossDevice": false,
+  "campusHTTPS": {
+    "publicDNS": "mypad.dns.army",
+    "issuer": "Let’s Encrypt",
+    "realTeacherIpad": "校內受管 iPad 以真人新北教師帳號掃描隔離教室的私人設定碼，在 Safari 登入並開啟看板，未出現憑證警告。確認兩版各自公開簽發。安裝檔內的啟動程式重用加密憑證，另以 WebKit 解碼進入登入頁並檢查錯碼指引。",
+    "isolatedTests": "隔離 ACME 驗證涵蓋 DNS-01、清理 TXT、重用、網卡位址更新、舊 DNS 阻擋及到期前換證。跨網段授權使用合成位址。未等待正式憑證到期，未修改校園路由、防火牆或 MDM。",
+    "launcher": {
+      "version": "1.0.47",
+      "packaged": true,
+      "originalPort": true,
+      "cachedCertificate": true,
+      "decodedQR": true,
+      "iPadMiniWebKit": true,
+      "realTLS": true,
+      "expiredInviteHTML": true
+    }
+  },
+  "iphoneSimulations": 55
+}

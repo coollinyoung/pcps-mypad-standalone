@@ -423,6 +423,7 @@ export class BoardService {
     }
     if (name === "getShareInfo") {
       C.requireMember(b, identity);
+      if (this.school?.origin) return { url: this.school.invite(this.url(this.school.origin, id)) };
       return { url: this.url(this.store.setting("shareOrigin") || origin, id) };
     }
     if (name === "getEmbedBoard") {

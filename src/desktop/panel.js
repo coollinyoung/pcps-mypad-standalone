@@ -26,6 +26,39 @@ async function run(button, fn) {
     button.disabled = false;
   }
 }
+let schoolPoll;
+function showSchool(s) {
+  if (!s) return;
+  clearTimeout(schoolPoll);
+  const valid = !!s.origin;
+  $("schoolStatus").textContent = (s.notice || "使用原 IP 模式。") +
+    (valid ? " 憑證有效至 " + new Date(s.expiry).toLocaleDateString("zh-TW") + "。重開後請掃新碼。" : "");
+  $("schoolEnable").textContent = s.enabled ? "重新檢查" : "啟用專屬網址";
+  $("schoolEnable").disabled = s.busy;
+  $("copyShare").disabled = s.enabled && !valid;
+  $("schoolOff").hidden = !s.enabled;
+  $("schoolQR").hidden = !valid || !state.ready;
+  if (valid && state.ready) $("schoolQR").src = s.qr;
+  else $("schoolQR").removeAttribute("src");
+  if (valid) {
+    $("httpsStatus").textContent = "專屬網址已驗證，無須手動安裝憑證。";
+    $("trustHttps").hidden = $("exportHttps").hidden = true;
+    $("httpsFingerprint").textContent = s.fingerprint;
+  }
+  if (s.enabled || s.busy) schoolPoll = setTimeout(async () => {
+    try {
+      const fresh = (await window.desktop.state()).school;
+      if (fresh?.origin !== s.origin || fresh?.notice !== s.notice || fresh?.busy !== s.busy || fresh?.expiry !== s.expiry) await reload();
+      else showSchool(fresh);
+    } catch { tell("請重新偵測校園網路。",true); }
+  }, s.busy ? 2500 : 60000);
+}
+for (const [id, action] of [["schoolEnable","enable"],["schoolOff","off"],["schoolTerms","terms"]]) {
+  $(id).onclick = async () => {
+    await run($(id), () => window.desktop.school(action === "enable" && state.school?.enabled ? "retry" : action));
+    await reload();
+  };
+}
 async function reload() {
   state = await window.desktop.state();
   showUpdate(await window.desktop.updateState());
@@ -45,18 +78,19 @@ async function reload() {
   $("updateDirectory").textContent = state.updateDirectory || '';
   $("boardCount").textContent = state.boards;
   $("dataDirectory").textContent = state.dataDirectory;
-  $("shareUrl").textContent = state.shareUrl;
+  showSchool(state.school);
+  $("shareUrl").textContent = state.school?.enabled && !state.school?.origin ? "等待專屬網址驗證" : state.shareUrl;
   $("network").replaceChildren();
   for (const url of state.lanUrls.length ? state.lanUrls : [state.localUrl]) {
     const option = document.createElement("option");
     option.value = url;
     option.textContent =
       (state.networks.find((n) => n.url === url)?.name || "本機") + " · " + url;
-    option.selected = url === state.shareUrl;
+    option.selected = url === (state.networkUrl || state.shareUrl);
     $("network").append(option);
   }
   $("networkHint").textContent = state.lanUrls.length
-    ? "校園 Wi-Fi 須允許裝置互連；由資訊組確認 Windows 防火牆允許授課網段的 TCP 43110。"
+    ? "校園 Wi-Fi 須允許裝置互連；由資訊組確認 Windows 防火牆允許授課網段的 TCP 43120。"
     : "尚未偵測到校園網路；127.0.0.1 只供本機使用。";
   const selected = $("migrationAccount").value;
   $("migrationAccount").replaceChildren();

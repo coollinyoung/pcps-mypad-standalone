@@ -1,5 +1,7 @@
 # 本機版資料與隱私說明
 
+啟用校內專屬網址後，共用服務會核對隨機主機識別及權杖，將隨機子網域與所選校內 IPv4 登記在 dynv6 公開 DNS。Let’s Encrypt 簽發的憑證名稱會公開。此流程不傳送師生帳號、作品或教材。主機金鑰和私鑰加密留在 Windows，不隨課程 ZIP 搬移。切回原 IP 會停止專屬連線及續期，已公開的記錄可能保留。
+
 適用 板橋國小 MyPad v1.0.22。完整[公開隱私權政策](https://coollinyoung.github.io/pcps-mypad-standalone/privacy.html)說明教師 Drive 的用途、權杖保存、撤銷與聯絡方式。
 
 Google Drive 是教師主動授權的選用服務。登入後不會自動上傳。選取教材後可下載本機副本。按「匯出備份 ZIP 到 Google Drive」會把全部課程的私人備份存至 Drive 的 MyPad 資料夾。按「從 Google Drive 匯入備份 ZIP」可查閱已授權的備份清單，選擇「匯入並檢查」才會下載該檔案並要求還原確認。桌面管理視窗可使用本機擁有者的授權。請保護 Windows 帳戶並在離席時鎖定螢幕。帳號經 Google API 確認才顯示，權杖用 Windows safeStorage 保存並排除於 ZIP。詳見[資料流與限制](TEACHER-GOOGLE-DRIVE.md)。

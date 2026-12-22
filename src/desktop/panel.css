@@ -415,3 +415,10 @@ button:disabled {
 .drive-file > div { flex: 1 1 180px; min-width: 0; }
 .drive-file small { display: block; }
 #driveChooser button { padding: 8px 12px; font-size: 14px; }
+
+.school-box { display:flex; align-items:center; flex-wrap:wrap; padding:20px; margin:20px 0; border-radius:14px; background:#eef5fc; gap:18px; }
+.school-box > div { flex:1 1 280px; min-width:0; }
+.school-box img { max-width:100%; height:auto; margin:auto; border-radius:10px; }
+.school-box .row { display:flex; flex-wrap:wrap; gap:8px; }
+#schoolStatus { color:#153e66; line-height:1.65; }
+#shareUrl { overflow-wrap:anywhere; }
