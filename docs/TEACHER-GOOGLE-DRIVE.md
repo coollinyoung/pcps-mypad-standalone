@@ -1,6 +1,14 @@
 # 教師 Google Drive 教材與 ZIP 備份
 
-[完整離線部署包（含 Windows 安裝程式）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.52/MyPad-PCPS-Offline-v1.0.52.zip) · [獨立 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.52/MyPad-PCPS-Offline-v1.0.52.zip.sha256) · [協同教師與 Google 授權說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/CO-TEACHING-DRIVE.md)
+[完整離線部署包（含 Windows 安裝程式）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.53/MyPad-PCPS-Offline-v1.0.53.zip) · [獨立 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.53/MyPad-PCPS-Offline-v1.0.53.zip.sha256) · [協同教師與 Google 授權說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/CO-TEACHING-DRIVE.md)
+
+## 整機備份與看板資料分流
+
+啟動程式「資料與備份」分為整機備份與看板備份。整機使用 MyPad/Server，名稱為 MyPad-YYYYMMDD-1。
+
+看板選單開啟「看板資料」，按「備份看板」選擇自己擁有的看板，或按「匯入看板」選取備份另建副本。
+
+單板存入 MyPad/Pad，以看板名稱-YYYYMMDD-1 命名。臺灣日期，同日序號遞增。本機 ZIP 與已授權的 Drive 同結構，換機請匯入整機 ZIP。
 
 ## 文字雲 QR 碼自動縮放
 
@@ -16,7 +24,7 @@
 
 測試學生自動分組時勾選「補齊各組專屬欄位」，教師看板會補欄並限制各組投稿。測試身分不加入正式名冊。
 
-看板擁有者從齒輪的「班級與資料」選「備份看板」或「匯入看板備份」。匯入為獨立看板，保留原板。MyPad 下分「主機備份」及「看板備份」，單板按看板名稱、臺灣日期及序號保存。本機先保存 ZIP，已連接 Google Drive 時同步上傳。完整教室請從啟動程式備份或還原。
+看板擁有者從齒輪的「看板資料」選「備份看板」或「匯入看板」。匯入為獨立看板，保留原板。MyPad 下分「Server」及「Pad」，單板按看板名稱、臺灣日期及序號保存。本機先保存 ZIP，已連接 Google Drive 時同步上傳。完整教室請從啟動程式備份或還原。
 
 ## 共作白板六款圖章按鈕
 
@@ -201,12 +209,12 @@ MyPad 仍以新北教育帳號登入，課程與教材保存在教師電腦。Go
 2. 按「授權 Google Drive」，在預設瀏覽器的 Google 官方頁面確認帳號並允許。若關閉授權分頁或選錯帳號，可回到管理視窗按「取消授權流程」再重試。
 3. 回到「資料與備份」，確認顯示「已連接」和正確的 Google 信箱，就可以直接按「從 Google Drive 匯入備份 ZIP」或「匯出備份 ZIP 到 Google Drive」。要換帳號請按「重新授權 Google Drive」。
 
-Windows 管理視窗與本機教學空間擁有者的「我的看板」及「Google Drive 教材與備份」共用有效的授權。先前已連接就不必重複授權。桌面管理視窗可直接操作完整備份，使用共用電腦時請保護自己的 Windows 帳戶。
+Windows 管理視窗與本機教學空間擁有者的「我的看板」及「看板資料」共用有效的授權。先前已連接就不必重複授權。桌面管理視窗可直接操作完整備份，使用共用電腦時請保護自己的 Windows 帳戶。
 
 ### 匯出
 
 1. 按「匯出備份 ZIP 到 Google Drive」，保持 MyPad 開啟。
-2. 備份會存入「我的雲端硬碟 → MyPad → 主機備份」。檔名按臺灣日期編號，例如 2026 年 12 月 13 日依序為 `MyPad-20261213-1.zip`、`MyPad-20261213-2.zip`、`MyPad-20261213-3.zip`。新的一天從 `-1` 開始。每次新增檔案，不覆寫舊檔。
+2. 備份會存入「我的雲端硬碟 → MyPad → Server」。檔名按臺灣日期編號，例如 2026 年 12 月 13 日依序為 `MyPad-20261213-1.zip`、`MyPad-20261213-2.zip`、`MyPad-20261213-3.zip`。新的一天從 `-1` 開始。每次新增檔案，不覆寫舊檔。
 3. 顯示「雲端大小及 SHA-256 核對一致」後，桌面可按「開啟 MyPad 資料夾」。在看板也可按「開啟已驗證的 ZIP 備份」。
 
 程式會重用該帳號根目錄下由 MyPad 標記、可寫入且未共用的 MyPad 資料夾。兩版沿用各自的 Google 授權，只能看見已獲授權的檔案。若既有同名資料夾未授權給目前版本、已改名或已共用，會另外建立私人的 MyPad 資料夾。原有備份不會自動移動或刪除。

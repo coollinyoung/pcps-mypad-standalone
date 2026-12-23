@@ -157,9 +157,10 @@
           <h1>資料留在您的電腦</h1>
           <p class="lead">SQLite 保存課程，附件與背景保存為本機檔案。</p>
         </header>
+        <article class="card"><h2>看板備份</h2><p>在瀏覽器用教師帳號登入，選擇自己擁有的看板或要匯入的備份。匯入會建立新看板。</p><div class="row"><button id="padSave" class="primary">備份看板 ↗</button> <button id="padLoad" class="secondary">匯入看板 ↗</button></div><p>MyPad/Pad　看板名稱-YYYYMMDD-1.zip，同日依序編號。本機保存，已連接 Google Drive 時同步備份。</p></article>
         <article class="card" id="driveCard" aria-labelledby="driveTitle">
           <div class="drive-header">
-            <h2 id="driveTitle">Google Drive 備份</h2>
+            <h2 id="driveTitle">整機備份 · Google Drive</h2>
             <span id="driveBadge">讀取中</span>
           </div>
           <p id="driveAccount"></p>
@@ -168,9 +169,9 @@
             <button id="driveAuthorize" class="primary" hidden disabled>授權 Google Drive ↗</button>
             <button id="driveCancel" class="secondary" hidden>取消授權流程</button>
             <button id="driveImport" class="primary" aria-controls="driveChooser" aria-expanded="false" hidden>從 Google Drive 匯入備份 ZIP</button>
-            <button id="driveExport" class="secondary" hidden>匯出備份 ZIP 到 Google Drive</button>
+            <button id="driveExport" class="secondary" hidden>整機備份到本機與 Google Drive</button>
           </div>
-          <p id="driveHint">完整備份會存入「我的雲端硬碟 → MyPad → 主機備份」，依臺灣日期從 -1 開始編號，每次新增一份。</p>
+          <p id="driveHint">整機備份包含全部看板與教材，可用於異機還原。同步存入本機及 Google Drive 的 MyPad/Server，依臺灣日期從 MyPad-YYYYMMDD-1.zip 逐次編號。</p>
           <p id="driveStatus" role="status" aria-live="polite"></p>
           <button id="driveFolder" class="subtle" hidden>開啟 MyPad 資料夾 ↗</button>
           <fieldset id="driveChooser" hidden>
@@ -194,11 +195,11 @@
         </article>
         <div class="grid">
           <article class="card">
-            <h2>完整備份</h2>
+            <h2>整機備份 · 本機 ZIP</h2>
             <p>
               包含所有看板、貼文、留言、表情、名單、附件與背景及新北身分對應；不包含登入狀態或舊服務密鑰。
             </p>
-            <button id="backup" class="primary">匯出完整備份 ZIP</button>
+            <button id="backup" class="primary">匯出完整備份 ZIP</button><p>僅存本機 MyPad/Server，換機時請使用原教室擁有者帳號。</p>
           </article>
           <article class="card">
             <h2>換電腦繼續教學</h2>
@@ -232,7 +233,8 @@
         </article>
         <article class="card release-notes" aria-labelledby="notesTitle">
           <h2 id="notesTitle">版本更新說明</h2>
-          <ol><li data-version="1.0.52"><strong>v1.0.52</strong><span>文字雲 QR 碼隨視窗縮放，投影或轉向時保留完整白邊，班級代碼和按鈕不再遮住圖案。</span></li>
+          <ol><li data-version="1.0.53"><strong>v1.0.53</strong><span>啟動程式「資料與備份」分為整機備份與看板備份。看板選單「看板資料」可依登入帳號選擇看板及匯入副本。</span></li>
+              <li data-version="1.0.52"><strong>v1.0.52</strong><span>文字雲 QR 碼隨視窗縮放，投影或轉向時保留完整白邊，班級代碼和按鈕不再遮住圖案。</span></li>
               <li data-version="1.0.51"><strong>v1.0.51</strong><span>新增文字雲、抽籤捷徑，勾選試教補欄同步設定投稿權限。齒輪可分開備份與匯入看板。</span></li>
               <li data-version="1.0.50"><strong>v1.0.50</strong><span>共作白板按「蓋章」後可直接點選六款圖章，選好即可連續蓋印。</span></li>
               <li data-version="1.0.49"><strong>v1.0.49</strong><span>確認安裝後自動停止看板，無須另按停止。這裡可離線查閱歷次更新。</span></li></ol>

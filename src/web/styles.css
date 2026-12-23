@@ -7674,6 +7674,10 @@ body:has(> #board:not([hidden])) > .topbar:has(#quickLottery:not([hidden]),#quic
     --bar-text:11px; --bar-pad:2px; --bar-size:32px;
   }
 }
+#padOptions {width:min(550px,95vw);text-align:left;max-height:90vh;overflow:auto}
+.pad-choice {border:1px solid #80979065;border-radius:14px;padding:16px;margin-block:12px;text-align:left}
+.pad-choice h3 {margin:0;font-size:1.05em}
+.pad-choice p {margin:8px 0 12px;line-height:1.55}
 #boardVault { width:min(480px,94vw); text-align:left; overflow-wrap:anywhere }
 #boardVault .vault-actions {display:flex; flex-wrap:wrap; gap:10px; margin-top:18px}
 #boardVault select {max-width:100%;width:100%;padding:10px}

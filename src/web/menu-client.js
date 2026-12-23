@@ -97,7 +97,7 @@ export function setupMenu({
     const active = !!identity && !!board && !board.deleted && !embed;
     $('quickWordCloud').hidden = !active || board.settings?.wordCloud === false;
     $('quickLottery').hidden = !active || !teacher || board.settings?.lottery === false;
-    backups.sync(active && teacher && board.isBoardOwner && !board.studentView);
+    backups.sync(active && teacher && !board.studentView);
     showAccountIdentity($('drawerAccountName'), $('drawerAccountEmail'), identity);
     $('drawerDisplayName').hidden = !identity || embed || !!board?.studentView;
     $('drawerBoardActions').hidden = !board || embed;

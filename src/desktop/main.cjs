@@ -348,10 +348,12 @@ if (!app.requestSingleInstanceLock()) {
       clipboard.writeText(service.auth.diagnostics.report(app.getVersion(), service.auth.ready()));
       return true;
     });
-    handler("setup-ntpc", async () => {
+    handler("setup-ntpc", async (vault) => {
       if (!await ensureHttpsTrust()) return { canceled: true };
       if (service.auth.ready()) {
-        await shell.openExternal(boardUrl());
+        const target = new URL(boardUrl());
+        if (["save", "load"].includes(vault)) target.searchParams.set("vault", vault);
+        await shell.openExternal(target.href);
         return { existing: true };
       }
       // 能力網址只從本機受限 IPC 產生；任何 LAN API 都不能指定第一位擁有者。
@@ -471,24 +473,17 @@ if (!app.requestSingleInstanceLock()) {
     handler("backup", async () => {
       backupBusy = true;
       try {
-        const folder = path.join(path.dirname(directory), "backups", path.basename(directory), "MyPad", "主機備份");
-        fs.mkdirSync(folder, { recursive: true });
-        const result = await dialog.showSaveDialog(window, {
-          title: "匯出完整備份 ZIP",
-          defaultPath: path.join(
-            folder,
-            "MyPad-backup-" +
-              new Date().toISOString().replace(/[:.]/g, "-") +
-              ".zip",
-          ),
-          filters: [{ name: "MyPad 完整備份", extensions: ["zip"] }],
-        });
-        if (result.canceled) return null;
-        return await backupJob({
-          action: "export",
-          directory,
-          destination: result.filePath,
-        });
+        const { keepCopy, vaultPath } = await import("../server/board-backup.mjs");
+        const { backupDatePrefix } = await import("../server/drive-backups.mjs");
+        const { discardStage } = await import("../server/backup-archive.mjs");
+        const parent = path.dirname(directory);
+        const stage = fs.mkdtempSync(path.join(parent, ".mypad-server-"));
+        try {
+          const destination = path.join(stage, "server.zip");
+          const result = await backupJob({ action: "export", directory, destination });
+          const file = await keepCopy(directory, destination, backupDatePrefix(), 1, false);
+          return { ...result, file: path.join(vaultPath(directory, false), file) };
+        } finally { discardStage(stage, parent); }
       } finally {
         backupBusy = false;
       }

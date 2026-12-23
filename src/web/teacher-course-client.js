@@ -153,7 +153,7 @@ export function setupTeacherCourse({
     });
   $("teacherCourseFile").onchange = () => loadFile($("teacherCourseFile").files?.[0]);
   $("loadBoardBackup").addEventListener("board-file", e => {
-    if (!owns() || busy) return;
+    if (!allowed() || busy) return;
     open("import");
     $("teacherCourseTitle").textContent = "匯入看板備份";
     if (e.detail) loadFile(e.detail);

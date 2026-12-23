@@ -335,7 +335,7 @@ test("browser: NTPC identity, Drive consent/picker, imported post, backup, reloa
     assert.match(uploadedMeta.name, /^MyPad-\d{8}-1\.zip$/);
   }
   assert.equal(folders.length, 2);
-  assert.equal(folders[1].name, "主機備份");
+  assert.equal(folders[1].name, "Server");
   assert.deepEqual(folders[1].parents, ["my_drive_folder"]);
   assert.deepEqual(backupParents, ["child_backup"]);
   await page.locator("#teacherDriveDisconnect").click();

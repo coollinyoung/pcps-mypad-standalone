@@ -464,7 +464,7 @@ test("Exports create an owned MyPad folder once, reuse it after restart, and rec
   assert.equal(result.status, "done", result.message);
   assert.equal(h.folders.length, 2);
   assert.deepEqual(h.folders[1].parents, ["mypad_folder"]);
-  assert.equal(h.folders[1].name, "主機備份");
+  assert.equal(h.folders[1].name, "Server");
   assert.equal(h.uploads.length, 2);
   // 此替身刻意不立即將上傳結果加入搜尋索引，重新啟動後仍應接續編號。
   const first = h.uploads[0].name, second = h.uploads[1].name;
@@ -1159,7 +1159,7 @@ test("OPS-04 單板存入獨立 Drive 子資料夾，重送不重複，學生無
   await assert.rejects(boardBackup(h.drive, h.studentToken, "", request));
   const saved = await boardBackup(h.drive, h.token, "", request);
   assert.equal(saved.cloud, true, saved.warning);
-  assert.equal(h.folders[1].name, "看板備份");
+  assert.equal(h.folders[1].name, "Pad");
   const meta = h.uploads[0];
   assert.equal(meta.appProperties.mypadBoardBackup, "1");
   assert.equal(meta.appProperties.mypadBackup, undefined);

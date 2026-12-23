@@ -22,7 +22,7 @@ contextBridge.exposeInMainWorld(
     openMigration: (sub) => ipcRenderer.invoke("open-migration", sub),
     confirmMigration: (id) => ipcRenderer.invoke("confirm-migration", id),
     cancelMigration: (id) => ipcRenderer.invoke("cancel-migration", id),
-    setupNtpc: () => ipcRenderer.invoke("setup-ntpc"),
+    setupNtpc: vault => ipcRenderer.invoke("setup-ntpc", vault),
     openBoard: () => ipcRenderer.invoke("open-board"),
     school: (action) => ipcRenderer.invoke("school", action),
     chooseNetwork: (url) => ipcRenderer.invoke("choose-network", url),

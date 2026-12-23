@@ -338,6 +338,7 @@ export class TeacherDrive {
     }
     if (
       ![200, 201].includes(response.status) &&
+      !(response.status === 206 && options.headers?.Range) &&
       !(options.method === "DELETE" && response.status === 204) &&
       !(resumable && response.status === 308)
     ) {
@@ -926,7 +927,7 @@ export class TeacherDrive {
    */
   async vaultFolder(token, who, grant, boardId = null) {
     const root = await this.exportFolder(token, who, grant, boardId);
-    const name = boardId === null ? "主機備份" : "看板備份";
+    const name = boardId === null ? "Server" : "Pad";
     return this.exportFolder(token, who, grant, boardId, root.id, name);
   }
   async exportFolder(token, who, grant, boardId = null, parent = "root", name = "MyPad") {
@@ -1076,7 +1077,7 @@ export class TeacherDrive {
       } finally {
         this.assertCurrent(token, who.sub, grant.connectionId, null, true);
         job.localName = await keepCopy(this.store.directory, file, prefix, minimum, false);
-        report("已保存本機 MyPad／主機備份／" + job.localName);
+        report("已保存本機 MyPad／Server／" + job.localName);
       }
       const filename = job.filename = job.localName;
       await this.uploadZip(token, who, grant, job, report, file, snapshot, folder, filename, length, expected, null);

@@ -293,6 +293,7 @@ export function setupTeacherHome({
       $('homeJoin').disabled = false;
       $('homeStatus').textContent = '選擇一個看板進入；已加入的看板不需再次輸入班級代碼。';
       render();
+      document.dispatchEvent(new document.defaultView.CustomEvent('vault-home', {detail:r}));
       void onReady(canCreate);
       return true;
     } catch (e) {
