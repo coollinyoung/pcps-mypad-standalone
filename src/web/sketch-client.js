@@ -94,7 +94,7 @@ export function setupSketch({
   tools,
   palette,
   stampChoices,
-  figurePicker, figureBox,
+  figurePicker, figureBox, eraseBox, intersectsInk,
   icon,
   choices,
   closeTools,
@@ -367,8 +367,8 @@ export function setupSketch({
     el('Badge').hidden = view || tool !== 'stamp';
     for (const button of el('Badge').children)
       button.setAttribute('aria-pressed', Number(button.dataset.stamp) === selectedStamp);
-    el('Colors').hidden = tool === 'stamp' || tool === 'eraser';
-    el('Width').hidden = tool === 'eraser';
+    el('Colors').hidden = tool === 'stamp' || tool === 'eraser' || tool === 'box';
+    el('Width').hidden = tool === 'eraser' || tool === 'box';
     el('Save').textContent = !s.postId ? '收回並發文' : view ? '關閉' : '收回白板';
     el('Save').disabled = s.loading || s.publishing || (!!s.pending.length && !s.blocked);
     el('Cancel').hidden = !!s.postId;
@@ -395,6 +395,8 @@ export function setupSketch({
       if (key === 'figure') { picker.open(selectedFigure); return; }
       tool = key;
       if (key === 'hi') color = 3;
+      if (key === 'box') report(board().role === 'teacher' ? '拖出矩形，放開擦除範圍內相交的整筆。' : '拖出矩形，放開只擦除自己的筆跡。');
+      else report('');
       renderTools();
     };
     el('Tools').append(b);
@@ -429,7 +431,10 @@ export function setupSketch({
     for (const op of s.pending) {
       if (op.sketchAction === 'append' && !marks.some((m) => m.id === op.operationId))
         marks.push({ ...op.mark, id: op.operationId, mine: true });
-      if (op.sketchAction === 'erase') marks = marks.filter((m) => m.id !== op.markId);
+      if (op.sketchAction === 'erase') {
+        const ids = new Set(op.markIds || [op.markId]);
+        marks = marks.filter((m) => !ids.has(m.id));
+      }
     }
     s.marks = marks;
     el('Drawn').replaceChildren(
@@ -583,7 +588,10 @@ export function setupSketch({
     if (!canWrite(s?.state) || s.publishing || s.blocked) return;
     if (!s.postId) {
       if (action === 'append') s.state.marks.push({ ...data.mark, mine: true, id: uid() });
-      if (action === 'erase') s.state.marks = s.state.marks.filter((m) => m.id !== data.markId);
+      if (action === 'erase') {
+        const ids = new Set(data.markIds || [data.markId]);
+        s.state.marks = s.state.marks.filter((m) => !ids.has(m.id));
+      }
       if (action === 'clear') s.state.marks = [];
       s.state.next = nextStep(s.state.marks);
       draw();
@@ -610,6 +618,7 @@ export function setupSketch({
   }
   dialog.oncancel = (e) => {
     e.preventDefault();
+    if (gesture) { touches.clear(); discardInput(); return; }
     cancel();
   };
   el('Cancel').onclick = cancel;
@@ -759,6 +768,13 @@ export function setupSketch({
       gesture = { id: e.pointerId, pan: true, start: point(e), bg: background(s) };
       return;
     }
+    if (tool === 'box') {
+      surface.setPointerCapture(e.pointerId);
+      const box = eraseBox(point(e), 1 / surface.getScreenCTM().a);
+      gesture = { id: e.pointerId, box, candidates: new Set(s.marks.map(m => m.id)) };
+      el('Live').replaceChildren(box.el);
+      return;
+    }
     if (tool === 'eraser') {
       const id = e.target.closest('[data-mark]')?.dataset.mark;
       const mark = s.marks.find((m) => m.id === id);
@@ -785,7 +801,7 @@ export function setupSketch({
     }
     if (tool === 'stamp') mark.badge = selectedStamp;
     if (tool === 'step') mark.number = Math.max(s.state.next, nextStep(s.marks));
-    if (tool === 'arrow') {
+    if (tool === 'arrow' || tool === 'line') {
       mark.end = '';
       mark.points.push(p);
     }
@@ -802,6 +818,7 @@ export function setupSketch({
       }
     }
     if (gesture?.id !== e.pointerId || gesture.erase) return;
+    if (gesture.box) { gesture.box.move(point(e)); return; }
     if (gesture.hand) {
       moveHand(session, { x: e.clientX, y: e.clientY });
       return;
@@ -821,12 +838,25 @@ export function setupSketch({
     const p = point(e),
       last = pts[pts.length - 1];
     if (mark.type === 'figure') mark.points = figureBox(mark.figure, gesture.start, p, 1 / surface.getScreenCTM().a);
-    else if (mark.type === 'arrow') pts[1] = p;
+    else if (mark.type === 'arrow' || mark.type === 'line') pts[1] = p;
     else if (pts.length < 5000 && Math.hypot(last[0] - p[0], last[1] - p[1]) >= 1.5) pts.push(p);
     el('Live').replaceChildren(path(mark));
   };
   surface.onpointerup = (e) => {
     if (endTouch(e) || gesture?.id !== e.pointerId) return;
+    if (gesture.box) {
+      const { box, candidates } = gesture;
+      box.move(point(e));
+      discardInput();
+      if (!box.valid || !canWrite(session?.state)) return;
+      // 只送出開始框選時已看見且有權擦除的筆跡，保留同學剛補上的內容。
+      const teacher = board().role === 'teacher';
+      const markIds = session.marks.filter(m => candidates.has(m.id) && (teacher || m.mine) &&
+        intersectsInk(m, box)).map(m => m.id);
+      if (markIds.length) enqueue('erase', { markIds });
+      else report('範圍內沒有可擦除的筆跡。');
+      return;
+    }
     if (gesture.erase) {
       const markId = gesture.erase;
       gesture = null;
@@ -847,6 +877,8 @@ export function setupSketch({
     const { mark } = gesture;
     gesture = null;
     el('Live').replaceChildren();
+    if (mark.type === 'line' && Math.hypot(mark.points[1][0] - mark.points[0][0],
+      mark.points[1][1] - mark.points[0][1]) * surface.getScreenCTM().a < 2) return;
     if (mark.type === 'arrow' && mark.points[0].every((v, i) => v === mark.points[1][i])) {
       const [x, y] = mark.points[0];
       mark.points[0] = [x + (x < 80 ? 70 : -70), y + (y < 60 ? 50 : -50)];

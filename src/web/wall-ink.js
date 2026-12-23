@@ -6,7 +6,7 @@ export const figureLabels=Object.freeze({
  pentagon:'五邊形',hexagon:'六邊形',octagon:'八邊形',circle:'圓形',ellipse:'橢圓形',star:'星形',
  pencil:'鉛筆',rubber:'橡皮擦圖形',compass:'圓規',set45:'45°三角板',set30:'30°三角板',protractor:'量角器',ruler:'直尺'
 });
-export const inkWidths={figure:[2.5,4.5,8],step:[28,38,52],stamp:[62,88,116],hi:[12,22,34],pen:[2.5,4.5,8],arrow:[2.5,4.5,8]};
+export const inkWidths={line:[2.5,4.5,8],figure:[2.5,4.5,8],step:[28,38,52],stamp:[62,88,116],hi:[12,22,34],pen:[2.5,4.5,8],arrow:[2.5,4.5,8]};
 export function emptyInk(){return {rev:0,next:1,co:true,visible:true,marks:[]}}
 function reject(){throw Object.assign(new Error('筆跡格式或大小不符，請檢查資料。'),{code:'INVALID_INPUT'})}
 function validAnchor(a){
@@ -30,7 +30,8 @@ export function cleanInk(x){
       mark.points[0].some((v,i)=>v===mark.points[1][i]))reject();
    mark.figure=m.figure;
   }
-  if(type==='arrow'){
+  if(type==='arrow'||type==='line'){
+   if(type==='line'&&mark.points.length===2&&m.a===m.end&&mark.points[0].every((v,i)=>v===mark.points[1][i]))reject();
    if(mark.points.length!==2||!validAnchor(m.end))reject();
    mark.end=m.end;
   }

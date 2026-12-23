@@ -2150,10 +2150,17 @@ function saveSketch(b, identity, input) {
     x.marks.push({ ...mark, id, by: identity.sub });
     if (mark.type === 'step') x.next++;
   } else if (action === 'erase') {
-    const mark = x.marks.find((m) => m.id === input.markId);
-    if (!mark) return result(false);
-    if (mark.by !== identity.sub && !isTeacher(b, identity)) fail('FORBIDDEN', '只能擦除自己的筆跡。');
-    x.marks = x.marks.filter((m) => m !== mark);
+    // 單筆和框選共用權限檢查。整批驗證完才寫入，僅影響選取的筆跡。
+    const ids = input.markIds === undefined ? [input.markId] : input.markIds;
+    if (!Array.isArray(ids) || !ids.length || ids.length > 800 ||
+        ids.some(key => typeof key !== 'string' || !key || key.length > 200))
+      fail('INVALID_INPUT', '請重新選取要擦除的筆跡。');
+    const selected = new Set(ids);
+    const hits = x.marks.filter(m => selected.has(m.id));
+    if (!hits.length) return result(false);
+    if (!isTeacher(b, identity) && hits.some(m => m.by !== identity.sub))
+      fail('FORBIDDEN', '只能擦除自己的筆跡。');
+    x.marks = x.marks.filter(m => !selected.has(m.id));
   } else if (action === 'clear' || action === 'scope') {
     if (!owner) fail('FORBIDDEN', '只有授課教師可以清空白板或變更共作範圍。');
     if (action === 'clear') {
