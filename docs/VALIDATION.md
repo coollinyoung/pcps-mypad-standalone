@@ -1,3 +1,11 @@
+# MyPad 板橋國小版 v1.0.50 · 文件修訂 1
+
+337 項自動測試通過。驗證共作白板圖章按鈕、選取狀態、連續蓋印及唯讀模式。以 Playwright WebKit 模擬五種 iPhone 直橫向設定，驗證看板 QR 解碼、模擬身分回傳、錯碼後直接重試及貼文操作。未使用實體 iPhone、相機或真實帳號授權。 本次未安排真人學生跨裝置測試。
+
+[公開下載和線上更新驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.50-docs-r1-publication.json)
+
+## 歷次驗收紀錄
+
 # MyPad 板橋國小版 v1.0.49 · 文件修訂 1
 
 336 項自動測試通過。隔離驗證更新確認、取消及各版修正說明。以 Playwright WebKit 模擬五種 iPhone 直橫向設定，驗證看板 QR 解碼、模擬身分回傳、錯碼後直接重試及貼文操作。未使用實體 iPhone、相機或真實帳號授權。 本次未安排真人學生跨裝置測試。

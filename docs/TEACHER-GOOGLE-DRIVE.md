@@ -1,6 +1,14 @@
 # 教師 Google Drive 教材與 ZIP 備份
 
-[完整離線部署包（含 Windows 安裝程式）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.49/MyPad-PCPS-Offline-v1.0.49.zip) · [獨立 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.49/MyPad-PCPS-Offline-v1.0.49.zip.sha256) · [協同教師與 Google 授權說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/CO-TEACHING-DRIVE.md)
+[完整離線部署包（含 Windows 安裝程式）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.50/MyPad-PCPS-Offline-v1.0.50.zip) · [獨立 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.50/MyPad-PCPS-Offline-v1.0.50.zip.sha256) · [協同教師與 Google 授權說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/CO-TEACHING-DRIVE.md)
+
+## 共作白板六款圖章按鈕
+
+開啟可書寫的共作白板，按「蓋章」。工具列會直接顯示好寶寶、冠軍、皇冠、太棒了、加油、創意六款圖章。
+
+點選圖案，綠框會標出目前選擇。點畫布即可蓋印，連續點按可重複使用。要換章，直接點另一款。
+
+切回畫筆會收起圖章。原有作品和小組權限保留，唯讀時隱藏繪圖工具。
 
 ## 自動停板與版本更新說明
 

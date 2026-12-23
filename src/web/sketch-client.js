@@ -59,6 +59,18 @@ const style = `
  #sketchDialog #sketchTools svg{display:none}
  #sketchDialog .sketchControls,#sketchDialog #sketchTools{gap:4px}
 }
+#sketchDialog #sketchOptions{justify-content:center}
+#sketchDialog #sketchBadge{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;
+  width:min(356px,calc(100vw - 20px));max-width:100%}
+#sketchDialog #sketchBadge button{display:grid;justify-items:center;gap:2px;padding:3px 0;
+  border:2px solid transparent;background:transparent;font-size:clamp(12px,3.45vw,14px);line-height:1.25}
+#sketchDialog #sketchBadge button:hover{background:#e7f2f0}
+#sketchDialog #sketchBadge button[aria-pressed=true]{border-color:#108279;color:#085851;background:#e1f3ef}
+#sketchDialog #sketchBadge svg{width:clamp(28px,8.8vw,37px);height:auto;aspect-ratio:1}
+@media(max-height:480px){
+ #sketchDialog #sketchBadge svg{width:25px}
+ #sketchDialog #sketchBadge button{font-size:12px;gap:0;padding:1px 0}
+}
 body:has(#sketchDialog[open]){overflow:hidden}
 `;
 
@@ -70,7 +82,7 @@ export function setupSketch({
   path,
   tools,
   palette,
-  badges,
+  stampChoices,
   icon,
   choices,
   closeTools,
@@ -113,7 +125,7 @@ export function setupSketch({
       <div id="sketchTools" role="group" aria-label="白板工具"></div>
       <div class="sketchControls" id="sketchOptions">
         <div id="sketchColors" class="sketchControls" aria-label="顏色"></div>
-        <select id="sketchBadge" aria-label="獎勵圖章"></select>
+        <div id="sketchBadge" role="group" aria-label="獎勵圖章" hidden></div>
         <select id="sketchWidth" aria-label="筆畫粗細"><option>細</option><option selected>中</option><option>粗</option></select>
         <button id="sketchUndo">復原</button><button id="sketchClear">清空</button>
       </div>
@@ -127,6 +139,7 @@ export function setupSketch({
   let session = null,
     gesture = null,
     tool = 'pen',
+    selectedStamp = 0,
     color = 0;
   const isOwner = () => board()?.role === 'teacher' && board().isBoardOwner && !board().studentView;
   const enabled = () => getContext().valid && board()?.settings?.sketchBoard === true;
@@ -292,7 +305,9 @@ export function setupSketch({
     el('Clear').hidden = view || !isOwner();
     el('Clear').disabled = busy || !s.marks.length;
     el('Undo').disabled = !s.marks.some((m) => m.mine) || s.publishing;
-    el('Badge').hidden = tool !== 'stamp';
+    el('Badge').hidden = view || tool !== 'stamp';
+    for (const button of el('Badge').children)
+      button.setAttribute('aria-pressed', Number(button.dataset.stamp) === selectedStamp);
     el('Colors').hidden = tool === 'stamp' || tool === 'eraser';
     el('Width').hidden = tool === 'eraser';
     el('Save').textContent = !s.postId ? '收回並發文' : view ? '關閉' : '收回白板';
@@ -334,7 +349,18 @@ export function setupSketch({
     };
     el('Colors').append(b);
   });
-  badges.forEach(([label], i) => el('Badge').add(new Option(label + '章', String(i))));
+  // 重用牆面畫筆的圖章圖文，兩組工具的選取狀態各自獨立。
+  for (const source of stampChoices.children) {
+    const button = source.cloneNode(true);
+    button.type = 'button';
+    button.onclick = () => {
+      if (!canWrite(session?.state)) return;
+      session.pan = false;
+      selectedStamp = Number(button.dataset.stamp);
+      renderTools();
+    };
+    el('Badge').append(button);
+  }
 
   // 本機尚未確認的操作套到最新投影。即使另一組員先寫入，也不會用舊畫面覆蓋新作品。
   function draw() {
@@ -613,7 +639,7 @@ export function setupSketch({
       w: inkWidths[tool][el('Width').selectedIndex],
       c: palette[color][0],
     };
-    if (tool === 'stamp') mark.badge = el('Badge').selectedIndex;
+    if (tool === 'stamp') mark.badge = selectedStamp;
     if (tool === 'step') mark.number = Math.max(s.state.next, nextStep(s.marks));
     if (tool === 'arrow') {
       mark.end = '';

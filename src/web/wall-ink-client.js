@@ -479,7 +479,7 @@ document.addEventListener('keydown',e=>{
   e.preventDefault();historyMove(key==='z'&&!e.shiftKey)
  }
 });
-const sketch = setupSketch({ api, getContext, refresh, path, tools, palette, badges, icon,
+const sketch = setupSketch({ api, getContext, refresh, path, tools, palette, stampChoices: $('stamps'), icon,
  choices: $('choices'), closeTools: () => edit(false) });
 sync();
 return {update,reset,sketchCard:sketch.card};

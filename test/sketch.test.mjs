@@ -286,3 +286,18 @@ test('COL-07 舊白板加底圖、修改貼文與課程 ZIP 往返，保留縮�
   assert.notEqual(newId, bg.assetId);
   assert.deepEqual(result.sketch.background, { ...bg, assetId: newId });
 });
+
+test('六款圖章按鈕沿用原編號，組員可連續蓋印，關閉共作仍可檢視', () => {
+  const { toggle, create, write, view } = fixture();
+  toggle(teacher, true);
+  create(teacher);
+  const order = [0, 1, 2, 3, 3, 4, 5];
+  const stamp = (badge, i) => ({ type: 'stamp', a: '', w: 88, c: '#df3946', badge, points: [[70 + i * 110, 120]] });
+  order.forEach((badge, i) => write(i % 2 ? teacher : a, { mark: stamp(badge, i) }));
+  const badges = (user) => view(user).marks.filter((m) => m.type === 'stamp').map((m) => m.badge);
+  assert.deepEqual(badges(b), order);
+  assert.throws(() => write(c, { mark: stamp(0, 1) }));
+  toggle(teacher, false);
+  assert.deepEqual(badges(a), order);
+  assert.throws(() => write(a, { mark: stamp(5, 1), settingRevision: 3 }), { code: 'FEATURE_DISABLED' });
+});
