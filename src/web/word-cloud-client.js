@@ -305,6 +305,7 @@ export function setupWordCloud({ api, context, id, store, refresh, handle, polli
     current = null;
     link = '';
     qrId = '';
+    stopQRFit?.();
     $('cloudQRPane').hidden = true;
     paint();
     poll.request();
@@ -461,11 +462,48 @@ export function setupWordCloud({ api, context, id, store, refresh, handle, polli
       message = '準備送出，請稍候…'; controls(); scheduleRetry(true);
     } else commit();
   }
+  // 只縮放顯示尺寸。原始畫布與四個模組的白邊保留給 PNG 下載。
+  let stopQRFit;
+  function showQR(canvas) {
+    stopQRFit?.();
+    const pane = $('cloudQRPane');
+    const body = pane.closest('.cloud-body');
+    const viewport = window.visualViewport;
+    // qrcode 會寫入固定的行內寬高，必須在每次重新產碼後移除。
+    canvas.style.removeProperty('width');
+    canvas.style.removeProperty('height');
+    canvas.hidden = false;
+    let frame;
+    function fit() {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        if (pane.hidden || !dialog.open) return;
+        const visibleHeight = Math.min(body.clientHeight, viewport?.height || window.innerHeight);
+        pane.style.setProperty('--cloud-qr-height', Math.max(1, visibleHeight - 36) + 'px');
+        const area = body.getBoundingClientRect();
+        const card = pane.getBoundingClientRect();
+        const target = card.height <= visibleHeight ? card : canvas.getBoundingClientRect();
+        // 只在分享或尺寸變更時定位，不捲動外層看板。
+        body.scrollTop += target.top - area.top - (visibleHeight - target.height) / 2;
+      });
+    }
+    const observer = new ResizeObserver(fit);
+    observer.observe(body);
+    viewport?.addEventListener('resize', fit);
+    stopQRFit = () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      viewport?.removeEventListener('resize', fit);
+      stopQRFit = undefined;
+    };
+    fit();
+  }
   async function qr() {
     if (!current) return;
     const g = epoch,
       token = context().token,
       a = current;
+    stopQRFit?.();
     $('cloudQRPane').hidden = false;
     $('cloudQRLoading').textContent = '正在產生 QR 碼…';
     $('cloudQRCanvas').hidden = true;
@@ -480,9 +518,9 @@ export function setupWordCloud({ api, context, id, store, refresh, handle, polli
         margin: 4,
         errorCorrectionLevel: 'M',
       });
-      if (g !== epoch) return;
+      if (g !== epoch || !dialog.open || a.id !== selected) return;
       qrId = a.id;
-      $('cloudQRCanvas').hidden = false;
+      showQR($('cloudQRCanvas'));
       $('cloudQRLoading').textContent = '掃描後填答，答案會自動彙整成文字雲。';
       $('cloudCopyLink').disabled = false;
       $('cloudDownloadQR').disabled = false;
@@ -494,6 +532,8 @@ export function setupWordCloud({ api, context, id, store, refresh, handle, polli
   $('wordCloudButton').onclick = () => open();
   $('closeWordCloud').onclick = () => dialog.close();
   dialog.addEventListener('close', () => {
+    stopQRFit?.();
+    $('cloudQRPane').hidden = true;
     poll.stop();
     rememberDraft();
     dialog.classList.remove('cloud-projecting');
