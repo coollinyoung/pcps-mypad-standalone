@@ -102,6 +102,70 @@ export function setupBoardScroll({ board, dock, track, spacer, previous, next })
       board.scrollLeft = targets[e.key];
     }
   });
+  // 滾輪在欄標或貼文上都只捲該欄。右側保留整頁捲動區，觸控板橫捲與瀏覽器縮放交給原生行為。
+  board.addEventListener('wheel', (e) => {
+    if (!e.cancelable || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey ||
+        !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY) || board.hidden ||
+        board.dataset.layout !== 'columns' ||
+        e.target.closest('dialog, textarea, input, select, [contenteditable="true"], .column-menu-actions, .post-menu[open]')) return;
+    const edge = e.clientX >= document.documentElement.clientWidth - 36;
+    const cards = e.target.closest('.column')?.querySelector('.cards');
+    if (!edge && (!cards || cards.scrollHeight <= cards.clientHeight + 1)) return;
+    const page = edge ? window.innerHeight : cards.clientHeight;
+    const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? page : 1);
+    e.preventDefault();
+    if (edge) window.scrollBy(0, dy);
+    else cards.scrollTop += dy;
+  }, { passive: false });
+
+  // 以兩、三指的中心移動看板，換指時重設基準。單指仍使用瀏覽器捲動與既有拖曳。
+  const fingers = new Map();
+  let panning = false, originX = 0, originScroll = 0;
+  const center = () => [...fingers.values()].reduce((sum, x) => sum + x, 0) / fingers.size;
+  const capture = { capture: true, passive: false };
+  board.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'touch' || board.hidden || board.dataset.layout === 'map' || maximum() <= 1) return;
+    fingers.set(e.pointerId, e.clientX);
+    if (fingers.size < 2) return;
+    panning = true;
+    originX = center();
+    originScroll = board.scrollLeft;
+    e.preventDefault();
+    e.stopPropagation();
+    // 切換到雙指時，解除卡片或欄標原本的拖曳擷取，避免放開時送出移動。
+    for (const id of fingers.keys()) {
+      try { board.setPointerCapture(id); } catch { /* 此指已離開 */ }
+    }
+  }, capture);
+  board.addEventListener('pointermove', (e) => {
+    if (!fingers.has(e.pointerId)) return;
+    fingers.set(e.pointerId, e.clientX);
+    if (!panning) return;
+    e.stopPropagation();
+    if (fingers.size < 2 || fingers.size > 3 || board.dataset.layout === 'map') return;
+    board.scrollLeft = originScroll + (originX - center());
+    followBoard();
+    updateButtons();
+  }, capture);
+  const release = (e) => {
+    if (!fingers.delete(e.pointerId)) return;
+    if (panning && e.type === 'pointerup') {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    if (!fingers.size) panning = false;
+    else { originX = center(); originScroll = board.scrollLeft; }
+  };
+  window.addEventListener('pointerup', release, capture);
+  window.addEventListener('pointercancel', release, capture);
+  window.addEventListener('blur', () => { fingers.clear(); panning = false; });
+  // 阻止原生雙指縮放搶走 pointermove，單指操作不攔截。
+  for (const type of ['touchstart', 'touchmove', 'touchend']) {
+    board.addEventListener(type, (e) => {
+      if (panning && e.cancelable) e.preventDefault();
+    }, capture);
+  }
+
   const resize = new ResizeObserver(refresh);
   resize.observe(board);
   resize.observe(track);

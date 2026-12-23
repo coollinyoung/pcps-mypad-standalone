@@ -134,9 +134,9 @@ export function setupSketch({
     </svg></main>
     <footer>
       <div id="sketchView" role="group" aria-label="個人視角">
-        <button type="button" id="sketchHand" aria-pressed="false" title="拖曳整張白板">手型</button>
+        <button type="button" id="sketchHand" aria-pressed="false" title="拖曳整張白板，也可用雙指或三指平移">手型</button>
         <label for="sketchViewZoom">畫面</label>
-        <input type="range" id="sketchViewZoom" min="10" max="600" step="1" value="100" aria-label="畫面縮放百分比">
+        <input type="range" id="sketchViewZoom" min="10" max="600" step="1" value="100" aria-label="畫面縮放百分比" title="在白板上滾動滑鼠滾輪，以游標位置縮放">
         <output id="sketchViewPercent" for="sketchViewZoom">100%</output>
         <button type="button" id="sketchOrigin" title="回到初始位置與 100%">回復原點</button>
       </div>
@@ -433,6 +433,7 @@ export function setupSketch({
   }
   function reset() {
     launch.hidden = true;
+    touches.clear();
     session = gesture = null;
     document.getElementById('sketchPageDialog')?.close();
     images.display(el('Background'), null);
@@ -470,6 +471,7 @@ export function setupSketch({
     // 開關或權限變更時保留已開啟的作品。換掉操作佇列，讓舊的儲存回應無法恢復畫筆。
     if (changed || x.epoch !== s.state.epoch || x.write !== s.state.write) {
       const interrupted = !!gesture || !!s.pending.length;
+      touches.clear();
       gesture = null;
       el('Live').replaceChildren();
       document.getElementById('sketchPageDialog')?.close();
@@ -646,13 +648,82 @@ export function setupSketch({
     if (isOwner() && confirm('清空這張白板的所有筆跡？')) enqueue('clear');
   };
 
+  // 個人視角只留在目前視窗。滾輪前後讓游標下的白板座標保持不變。
+  const limitOffset = (v) => Math.max(-950000, Math.min(950000, v));
+  const touches = new Map();
+  const centroid = () => {
+    let x = 0, y = 0;
+    for (const p of touches.values()) { x += p.x; y += p.y; }
+    return { x: x / touches.size, y: y / touches.size };
+  };
+  function anchorHand(s) {
+    gesture = { multi: true, hand: true, ...centroid(), ox: s.offsetX, oy: s.offsetY,
+      scale: surface.getScreenCTM().a };
+    surface.style.cursor = 'grabbing';
+  }
+  function moveHand(s, p) {
+    const { x, y, ox, oy, scale } = gesture;
+    s.offsetX = limitOffset(ox - (p.x - x) / scale);
+    s.offsetY = limitOffset(oy - (p.y - y) / scale);
+    fit();
+  }
+  surface.addEventListener('wheel', (e) => {
+    const s = session;
+    if (!s || !e.cancelable || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey ||
+        !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    e.preventDefault();
+    if (gesture || touches.size) return;
+    const delta = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? paper.clientHeight : 1);
+    const factor = Math.exp(-Math.max(-300, Math.min(300, delta)) / 600);
+    const step = Math.sign(-delta);
+    const next = Math.min(600, Math.max(10, Math.round(s.zoom * factor) === s.zoom
+      ? s.zoom + step : Math.round(s.zoom * factor)));
+    if (next === s.zoom) return;
+    const [x, y] = point(e);
+    const ratio = 1 - s.zoom / next;
+    s.offsetX = limitOffset(s.offsetX + (x - pageWidth / 2 - s.offsetX) * ratio);
+    s.offsetY = limitOffset(s.offsetY + (y - (s.state.height || pageHeight) / 2 - s.offsetY) * ratio);
+    s.zoom = next;
+    fit();
+  }, { passive: false });
+  function discardInput() {
+    if (gesture?.pan && session) { session.preview = null; paintBackground(session); }
+    gesture = null;
+    el('Live').replaceChildren();
+    if (session) renderTools();
+  }
+  dialog.addEventListener('close', () => touches.clear());
+  window.addEventListener('blur', () => {
+    touches.clear();
+    if (session && gesture) discardInput();
+  });
+  // 指數改變就重設拖曳基準。最後一指離開前不重新落筆或切換原先工具。
+  function endTouch(e) {
+    if (!touches.delete(e.pointerId) || !gesture?.multi) return false;
+    if (touches.size && session) anchorHand(session);
+    else discardInput();
+    return true;
+  }
+
   function point(e) {
     const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(surface.getScreenCTM().inverse());
     return [p.x, p.y].map((v) => Math.round(v * 100) / 100);
   }
   surface.onpointerdown = (e) => {
     const s = session;
-    if (!s || gesture || e.button !== 0) return;
+    if (!s || e.button !== 0) return;
+    if (e.pointerType === 'touch') {
+      if (gesture && !touches.size) return;
+      e.preventDefault();
+      surface.setPointerCapture(e.pointerId);
+      touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (touches.size > 1) {
+        discardInput();
+        anchorHand(s);
+        return;
+      }
+    }
+    if (gesture) return;
     if (s.hand || !canWrite(s.state)) {
       e.preventDefault();
       surface.setPointerCapture(e.pointerId);
@@ -680,7 +751,11 @@ export function setupSketch({
       const id = e.target.closest('[data-mark]')?.dataset.mark;
       const mark = s.marks.find((m) => m.id === id);
       if (!mark) return;
-      if (mark.mine || board().role === 'teacher') enqueue('erase', { markId: id });
+      if (mark.mine || board().role === 'teacher') {
+        // 觸控先保留擦除意圖，等放開才提交，讓第二指有機會改為平移。
+        if (e.pointerType === 'touch') gesture = { id: e.pointerId, erase: id };
+        else enqueue('erase', { markId: id });
+      }
       else report('只能擦除自己的筆跡。', true);
       return;
     }
@@ -703,14 +778,16 @@ export function setupSketch({
     el('Live').replaceChildren(path(mark));
   };
   surface.onpointermove = (e) => {
-    if (gesture?.id !== e.pointerId) return;
+    if (touches.has(e.pointerId)) {
+      touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (gesture?.multi) {
+        if (touches.size === 2 || touches.size === 3) moveHand(session, centroid());
+        return;
+      }
+    }
+    if (gesture?.id !== e.pointerId || gesture.erase) return;
     if (gesture.hand) {
-      const { x, y, ox, oy, scale } = gesture;
-      // 為最小倍率的視窗保留餘量，不讓視角落在 cleanInk 儲存範圍外。
-      const limit = (v) => Math.max(-950000, Math.min(950000, v));
-      session.offsetX = limit(ox - (e.clientX - x) / scale);
-      session.offsetY = limit(oy - (e.clientY - y) / scale);
-      fit();
+      moveHand(session, { x: e.clientX, y: e.clientY });
       return;
     }
     if (gesture.pan) {
@@ -732,7 +809,13 @@ export function setupSketch({
     el('Live').replaceChildren(path(mark));
   };
   surface.onpointerup = (e) => {
-    if (gesture?.id !== e.pointerId) return;
+    if (endTouch(e) || gesture?.id !== e.pointerId) return;
+    if (gesture.erase) {
+      const markId = gesture.erase;
+      gesture = null;
+      enqueue('erase', { markId });
+      return;
+    }
     surface.onpointermove(e);
     if (gesture.hand) {
       gesture = null;
@@ -760,12 +843,8 @@ export function setupSketch({
     enqueue('append', { mark });
   };
   surface.onpointercancel = surface.onlostpointercapture = (e) => {
-    if (gesture?.id === e.pointerId) {
-      if (gesture.hand) surface.style.cursor = 'grab';
-      if (gesture.pan) { session.preview = null; paintBackground(session); }
-      gesture = null;
-      el('Live').replaceChildren();
-    }
+    if (e.type === 'lostpointercapture' && e.target !== surface) return;
+    if (!endTouch(e) && gesture?.id === e.pointerId) discardInput();
   };
 
   function card(p) {
