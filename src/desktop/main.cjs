@@ -23,7 +23,7 @@ let window,
   pendingLaunch = false;
 let tlsManager, refreshHttps, ensureHttpsTrust, tlsRefreshTimer;
 const managementOnly = process.argv.includes("--manage");
-let backupBusy = false;
+let backupBusy = false, updateConfirming = false;
 function backupJob(input, report) {
   // 收到進度只更新畫面。工作執行緒也可能在尚未回報結果時結束，這時必須讓呼叫端收到失敗，以便解除忙碌狀態。
   return new Promise((resolve, reject) => {
@@ -218,7 +218,7 @@ if (!app.requestSingleInstanceLock()) {
           event.senderFrame.url !== pathToFileURL(panel).href
         )
           throw Error("無法執行這個本機操作");
-        if (backupBusy && !["state", "copy", "open-help", "contact-maker", "drive-status", "drive-cancel"].includes(name))
+        if ((backupBusy || updateConfirming) && !["state", "copy", "open-help", "contact-maker", "drive-status", "drive-cancel"].includes(name))
           throw Error("備份或還原正在進行，請等待完成。");
         if ((service?.drive.jobs.size || service?.drive.starting.size || service?.drive.imports.size) && ["restore", "restore-folder", "confirm-migration"].includes(name))
           throw Error("Drive 備份或教材匯入正在進行，請完成後再還原或轉換帳號。");
@@ -288,6 +288,12 @@ if (!app.requestSingleInstanceLock()) {
     });
     // 下載完成後仍須獨立確認安裝時機。這一段負責將更新交給 Windows，修改結束程序的順序時也要檢查 update-launch.cjs。
     handler('update-install', async () => {
+      if (updateConfirming || backupBusy) throw Error('更新或備份正在進行中。');
+      updateConfirming = true;
+      try { return await installConfirmedUpdate(); }
+      finally { updateConfirming = false; }
+    });
+    async function installConfirmedUpdate() {
       if (!app.isPackaged || process.platform !== 'win32' || customData) throw Error('線上安裝僅適用已安裝的 Windows 版。自訂資料目錄請由資訊組備份後手動更新。');
       const installer = updater.installer(), readyStatus = { ...updater.status };
       const stage = message => updater.setStatus({ ...readyStatus, message });
@@ -297,7 +303,7 @@ if (!app.requestSingleInstanceLock()) {
       const answer = await dialog.showMessageBox(window, { type: 'question', title: '結束授課並更新',
         buttons: ['繼續上課，稍後更新', '結束授課並更新'], defaultId: 0, cancelId: 0,
         message: '現在結束學生連線並更新至 ' + (updater.info.releaseLabel || 'v' + updater.info.version) + '？',
-        detail: '安裝器會先自動備份課程、附件、登入設定及 HTTPS 憑證，再保留資料更新。備份失敗就停止。更新期間請勿關機；上課中可選擇稍後。' });
+        detail: '確認後自動停止看板。安裝器會先自動備份課程、附件、登入設定及 HTTPS 憑證，再保留資料更新。備份失敗就停止。更新期間請勿關機；上課中可選擇稍後。' });
       if (answer.response !== 1) { updater.setStatus(readyStatus); return { canceled: true }; }
       // 對話框期間仍可授課，因此必須在本人確認後才鎖定寫入並重新校驗安裝檔。
       backupBusy = true;
@@ -325,7 +331,7 @@ if (!app.requestSingleInstanceLock()) {
         return { updating: true };
       } catch (e) { service?.cancelUpdate(); updater.setStatus({ ...readyStatus, message: '更新尚未完成：' + e.message }); throw e; }
       finally { backupBusy = false; }
-    });
+    }
     handler("trust-https", async () => ({ trusted: await ensureHttpsTrust() }));
     handler("export-https", async () => {
       const der = tlsManager.publicCertificate();

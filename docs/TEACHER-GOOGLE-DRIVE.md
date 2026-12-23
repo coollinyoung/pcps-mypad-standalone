@@ -1,6 +1,14 @@
 # 教師 Google Drive 教材與 ZIP 備份
 
-[完整離線部署包（含 Windows 安裝程式）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.48/MyPad-PCPS-Offline-v1.0.48.zip) · [獨立 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.48/MyPad-PCPS-Offline-v1.0.48.zip.sha256) · [協同教師與 Google 授權說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/CO-TEACHING-DRIVE.md)
+[完整離線部署包（含 Windows 安裝程式）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.49/MyPad-PCPS-Offline-v1.0.49.zip) · [獨立 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.49/MyPad-PCPS-Offline-v1.0.49.zip.sha256) · [協同教師與 Google 授權說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/CO-TEACHING-DRIVE.md)
+
+## 自動停板與版本更新說明
+
+在「軟體更新」檢視各版更新說明。檢查、下載及取消安裝時仍可繼續上課。
+
+下課後先備份。確認安裝後，啟動程式會自動停止看板及學生連線，無須另外按停止。
+
+可離線查閱自 v1.0.30 起的修正紀錄。
 
 ## 清空回收桶
 
