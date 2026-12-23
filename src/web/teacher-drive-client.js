@@ -405,7 +405,7 @@ export function setupTeacherDrive({
     void authorize(false);
   };
   $("teacherDrivePick").onclick = () => authorize(true);
-  $("teacherDriveButton").onclick = $("homeTeacherDrive").onclick = () =>
+  $("homeTeacherDrive").onclick = () =>
     open(false);
   $("driveMaterialTool").onclick = () => open(true);
   $("teacherDriveRefresh").onclick = () => refresh(true);

@@ -111,3 +111,19 @@ test('OPS-03/04 隔離匯出及回讀，台灣日期、重名、取消與權限'
  await assert.rejects(boardBackup(drive,'bad','',{action:'read',id:'old',offset:0}));
  await assert.rejects(boardBackup(drive,'ok','',{action:'read',id:'../foo',offset:0}));
 });
+
+
+test('OPS-03 看板資料只有備份與匯入看板，整機控制不在齒輪內', async () => {
+  const { readFileSync } = await import('node:fs');
+  const read = name => readFileSync(new URL('../src/web/' + name, import.meta.url), 'utf8');
+  const html = read('Index.html');
+  const panel = html.match(/<dialog id="padOptions"[\s\S]*?<\/dialog>/)?.[0];
+  assert.ok(panel);
+  assert.deepEqual([...panel.matchAll(/<button[^>]*>([^<]+)<\/button>/g)].map(m => m[1]), ['關閉', '備份看板', '匯入看板']);
+  assert.doesNotMatch(panel, /整機|主機|Server|全部看板|hostPrefix|teacherDrive/i);
+  assert.match(panel, /MyPad\/Pad/);
+  const js = read('board-backup-client.js');
+  assert.doesNotMatch(js, /saveHostBackup|loadHostBackup|hostOptions|teacherDriveDialog/);
+  assert.doesNotMatch(js, /hostsave|hostload|整機/);
+  assert.match(html, /id="teacherDriveBackups"/);
+});

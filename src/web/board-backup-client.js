@@ -1,7 +1,6 @@
-/** 齒輪中的兩種備份分流。每次開啟重新取得清單，匯入一定另做確認。 */
+/** 齒輪只處理單一看板。每次開啟重新取得清單，匯入一定另做確認。 */
 export function setupBoardBackup({ context, api, id, handle }) {
   const $ = key => document.getElementById(key);
-  const cloud = !!$('saveHostBackup');
   const dialog = document.createElement('dialog');
   dialog.id = 'boardVault';
   dialog.className = 'small-dialog';
@@ -16,7 +15,7 @@ export function setupBoardBackup({ context, api, id, handle }) {
   const intentKey = 'mypad:backup-intent';
   let intent = document.body.dataset.vault || new URLSearchParams(document.location?.search).get('vault');
   try {
-    if (['save','load','hostsave','hostload'].includes(intent))
+    if (['save','load'].includes(intent))
       sessionStorage.setItem(intentKey, JSON.stringify({intent, until:Date.now()+600000}));
     else {
       const prior = JSON.parse(sessionStorage.getItem(intentKey) || 'null');
@@ -26,7 +25,6 @@ export function setupBoardBackup({ context, api, id, handle }) {
   let home = null;
   const isHome = () => $('teacherHome')?.hidden === false && home?.token === context().token;
   const allowed = () => isHome() ? home.canCreate : enabled;
-  const hostAllowed = () => cloud && (isHome() ? home.canBackupHost : context().board?.canBackupHost);
   let serial = 0, enabled = false, busy = false;
   const msg = s => { $('vaultStatus').textContent = s; };
   const controls = lock => {
@@ -41,27 +39,25 @@ export function setupBoardBackup({ context, api, id, handle }) {
     $('loadBoardBackup').dispatchEvent(new CustomEvent('board-file', { detail: file }));
   };
   $('vaultPick').onclick = () => toImport(null);
-  async function open(load, host) {
-    if (!allowed() || busy || (host && !hostAllowed())) return;
-    const run = ++serial, { token, board } = context(), operation = id();
+  async function open(load) {
+    if (!allowed() || busy) return;
+    const run = ++serial, { token } = context(), operation = id();
     const valid = () => serial === run && token === context().token && allowed();
-    const scope = host ? 'host' : 'board', folder = host ? 'Server' : 'Pad';
+    const scope = 'board', folder = 'Pad';
     const select = $('vaultFiles'), start = $('vaultStart');
     $('functionDrawer').close();
-    $(cloud ? 'padOptions' : 'teacherDriveDialog').close();
-    $('vaultTitle').textContent = load ? host ? '匯入整機備份' : '匯入看板' : host ? '整機備份' : '備份看板';
+    $('padOptions').close();
+    $('vaultTitle').textContent = load ? '匯入看板' : '備份看板';
     $('vaultHint').textContent = (load
-      ? (host ? '匯入全部看板為獨立副本，保留現有部署。' : '匯入為新看板，保留原看板。') +
-        (cloud ? '請選擇備份。' : '可選取本機或 Drive 紀錄，也可自行選取看板 ZIP。')
-      : (host ? '保存全部看板與附件。' : '請選擇您擁有的看板。') +
-        (cloud ? '存至部署者的 Google Drive。' : '存至教師主機，已授權時同步至 Google Drive。')) +
+      ? '匯入為新看板，保留原看板。可選取本機或 Drive 紀錄，也可自行選取看板 ZIP。'
+      : '請選擇您擁有的看板。存至教師主機，已授權時同步至 Google Drive。') +
       ' 位置為 MyPad/' + folder + '。';
     select.setAttribute('aria-label', load ? '備份檔案' : '選擇看板');
     $('vaultLink').hidden = true;
-    $('vaultPick').hidden = !load || cloud;
+    $('vaultPick').hidden = !load;
     select.hidden = true;
     select.replaceChildren();
-    start.hidden = load || !host;
+    start.hidden = true;
     start.textContent = load ? '確認匯入' : '開始備份';
     msg('');
     dialog.showModal();
@@ -78,7 +74,7 @@ export function setupBoardBackup({ context, api, id, handle }) {
       } finally { if (valid()) controls(false); }
     }
     let files = [];
-    if (!load && !host) await task(async () => {
+    if (!load) await task(async () => {
       msg('正在核對可備份的看板…');
       const result = await api('listMyBoards', token);
       if (!valid()) return;
@@ -96,8 +92,8 @@ export function setupBoardBackup({ context, api, id, handle }) {
     start.onclick = () => task(async () => {
       msg(load ? '正在讀取及核對備份…' : '正在建立備份，請保持視窗開啟…');
       const item = files[select.selectedIndex];
-      if ((load || !host) && !item) return;
-      if (load && !cloud) {
+      if (!item) return;
+      if (load) {
         const chunks = [];
         for (let offset = 0; offset < item.size;) {
           const data = await rpc('read', { id: item.id, offset, source: item.source, version: item.version });
@@ -113,13 +109,12 @@ export function setupBoardBackup({ context, api, id, handle }) {
       }
       let result;
       do {
-        result = await rpc(load ? 'restore' : 'save', load ? { source: item.id } : host ? {} : { boardId: item.id });
+        result = await rpc('save', { boardId: item.id });
         if (!valid()) return;
         if (result.more) msg('正在核對看板及附件… ' + result.done + ' / ' + result.total);
       } while (result.more);
       start.hidden = select.hidden = true;
-      msg(load ? '已匯入 ' + result.boards + ' 個看板。請到「我的看板」重新整理。'
-        : '已保存 ' + result.name + '\n' + (cloud ? 'Google Drive' : result.cloud ? '本機及 Google Drive' : '本機') +
+      msg('已保存 ' + result.name + '\n' + (result.cloud ? '本機及 Google Drive' : '本機') +
           '／MyPad／' + folder + (result.warning ? '\n' + result.warning : ''));
       if (result.folder && /^[a-zA-Z0-9_-]+$/.test(result.folder)) {
         $('vaultLink').href = 'https://drive.google.com/drive/folders/' + result.folder;
@@ -131,47 +126,42 @@ export function setupBoardBackup({ context, api, id, handle }) {
       const result = await rpc('list');
       if (!valid()) return;
       files = result.files;
-      for (const f of files) select.add(new Option((cloud ? '' : f.source === 'drive' ? 'Drive · ' : '本機 · ') + f.name, f.id));
+      for (const f of files) select.add(new Option((f.source === 'drive' ? 'Drive · ' : '本機 · ') + f.name, f.id));
       select.hidden = start.hidden = !files.length;
       msg(result.warning || (files.length ? '' : '尚無可選的備份。'));
     });
   }
-  for (const key of ['saveBoardBackup', 'loadBoardBackup', 'saveHostBackup', 'loadHostBackup']) {
-    if ($(key)) $(key).onclick = () => open(key.startsWith('load'), key.includes('Host'));
-  }
+  $('saveBoardBackup').onclick = () => open(false);
+  $('loadBoardBackup').onclick = () => open(true);
   function syncButtons() {
+    $('homePadMenu').hidden = !isHome() || !home.canCreate;
     $('saveBoardBackup').hidden = $('loadBoardBackup').hidden = !allowed();
-    if (cloud) {
-      $('padMenu').hidden = !enabled;
-      $('homePadMenu').hidden = !isHome() || !home.canCreate;
-      $('hostOptions').hidden = !hostAllowed();
-    }
   }
-  if (cloud) $('homePadMenu').onclick = $('padMenu').onclick = () => {
+  $('homePadMenu').onclick = $('teacherDriveButton').onclick = () => {
     if (!allowed()) return;
     $('functionDrawer').close();
     syncButtons();
     $('padOptions').showModal();
   };
   document.addEventListener('vault-home', e => {
-    home = {token:context().token, canCreate:e.detail.canCreate, canBackupHost:e.detail.canBackupHost};
+    home = {token:context().token, canCreate:e.detail.canCreate};
     syncButtons();
     const request = intent;
     intent = null;
     try { sessionStorage.removeItem(intentKey); } catch {}
-    if (!['save','load','hostsave','hostload'].includes(request)) return;
-    if (!home.canCreate || (request.startsWith('host') && !home.canBackupHost)) {
-      $('homeStatus').textContent = '請改用有權限的教師帳號，整機操作限部署擁有者。';
+    if (!['save','load'].includes(request)) return;
+    if (!home.canCreate) {
+      $('homeStatus').textContent = '請改用有權限的教師帳號。';
       return;
     }
-    void open(request.endsWith('load'), request.startsWith('host'));
+    void open(request === 'load');
   });
   return {
     sync(ok) {
       enabled = !!ok;
       syncButtons();
       if (!allowed() && dialog.open) close();
-      if (!allowed() && cloud && $('padOptions').open) $('padOptions').close();
+      if (!allowed() && $('padOptions').open) $('padOptions').close();
     },
   };
 }

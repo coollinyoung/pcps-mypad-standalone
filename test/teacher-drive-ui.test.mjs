@@ -278,6 +278,17 @@ test("browser: NTPC identity, Drive consent/picker, imported post, backup, reloa
   );
   await page.locator("#menuButton").click();
   await page.locator("#teacherDriveButton").click();
+  await page.locator("#padOptions").waitFor();
+  assert.equal(await page.locator("#padOptions .pad-choice button:visible").count(), 2);
+  assert.doesNotMatch(await page.locator("#padOptions").innerText(), /整機|Server|主機|全部看板/);
+  assert.ok(await page.isHidden("#teacherDriveDialog"));
+  await page.locator("#padOptions form button").click();
+  await page.goto(service.localUrl + "?view=home");
+  await page.locator("#homePadMenu").click();
+  assert.ok(await page.isVisible("#padOptions"));
+  assert.ok(await page.isHidden("#teacherDriveDialog"));
+  await page.locator("#padOptions form button").click();
+  await page.locator("#homeTeacherDrive").click();
   await page.locator("#teacherDriveBackup").click();
   await page.locator("#teacherDriveBackupLink:not([hidden])").waitFor();
   assert.equal(

@@ -1,4 +1,12 @@
-# MyPad 板橋國小版 v1.0.54 · 文件修訂 1
+# MyPad 板橋國小版 v1.0.55 · 文件修訂 1
+
+## 看板選單僅備份及匯入單一看板
+
+齒輪「看板資料」只提供「備份看板」與「匯入看板」。只列登入帳號擁有的看板，匯入建立副本，原看板不變。
+
+單一看板存入 MyPad/Pad。選單不顯示整機操作、前綴、狀態及連結。
+
+整機請從啟動程式或雲端工具的「資料與備份」操作，MyPad/Server 和 612-MyPad-YYYYMMDD-1 等自訂命名保留。本機 ZIP 與已授權的 Drive 同結構，換機請匯入整機 ZIP。
 
 ## 整機備份自訂檔名前綴
 
@@ -24,4 +32,4 @@
 
 下載後請先比對 SHA-256。離線包可在無網路時解壓與安裝，登入及使用 Google 服務需要網路。Windows 更新清單有數位簽章，安裝程式未加上 Authenticode 簽章。
 
-[研習首頁](https://coollinyoung.github.io/pcps-mypad-standalone/installation/) · [下載與版本說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.54.md)
+[研習首頁](https://coollinyoung.github.io/pcps-mypad-standalone/installation/) · [下載與版本說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.55.md)
