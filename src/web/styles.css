@@ -7396,6 +7396,30 @@ body:has(> #board:not([hidden])) > .topbar {
   line-height: 1.4;
   overflow: hidden;
 }
+
+/* 兩個帳號使用共同欄寬。只有頁首會省略過長的信箱，選單及首頁可完整換行。 */
+.account-email-pair {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: .25em;
+  align-items: baseline;
+  text-align: left;
+  max-width: 100%;
+  min-width: 0;
+}
+.account-email-pair > span:nth-child(odd) { white-space: nowrap; }
+.account-email-pair > span:nth-child(even) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.topbar .account-identity:has(.account-email-pair) { text-align: left; }
+.topbar .account-email-pair > span:nth-child(even) {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.drawer-account .account-email:has(.account-email-pair) { width: 100%; }
 .topbar #accountName, .topbar #accountEmail {
   min-width: 0;
   max-width: 100%;

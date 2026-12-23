@@ -4,6 +4,7 @@
  * 身分切換會遞增操作代次，拒絕舊請求回寫；背景只在卡片接近可見區時經成員權限驗證後讀取，不公開本機檔案。
  * 閱讀索引：README.md、docs/ARCHITECTURE.md；沿用 MyPad 共用資料規則，Windows 持久化見 src/server。
  */
+import { showAccountEmails } from './account-identity-client.js';
 import { filterTeacherBoards } from './teacher-home.js';
 import { backgroundStyle } from './backgrounds.js';
 import { setupBoardDeletion } from './board-delete-client.js';
@@ -284,9 +285,7 @@ export function setupTeacherHome({
       if (r.identity) onIdentity(r.identity);
       const identity = context().identity, profile = identity?.loginProfile || identity;
       $('homeGreeting').textContent = '您好，' + (context().identity?.displayName || profile?.name || '歡迎回來');
-      $('homeEmail').textContent = identity?.googleDriveAccount?.email
-        ? 'Google Drive：' + identity.googleDriveAccount.email + ' · 新北帳號登入'
-        : profile?.email || '新北教育帳號登入';
+      showAccountEmails($('homeEmail'), identity);
       if ($('homeTeacherDrive')) $('homeTeacherDrive').hidden = !canCreate;
       $('homeCreate').disabled = false;
       $('homeCreate').hidden = !canCreate;
@@ -321,7 +320,7 @@ export function setupTeacherHome({
     clearImages();
     deletion.reset();
     $('homeGrid').replaceChildren();
-    $('homeEmail').textContent = '';
+    showAccountEmails($('homeEmail'), null);
     $('homeGreeting').textContent = '';
     $('homeSearch').value = '';
     filter = 'all';

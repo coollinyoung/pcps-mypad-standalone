@@ -9,15 +9,42 @@ export function showAccountIdentity(nameElement, emailElement, identity, placeho
   const profile = identity?.loginProfile || identity;
   nameElement.textContent = identity?.displayName || profile?.name || identity?.name || identity?.email || placeholder;
   nameElement.title = nameElement.textContent;
-  if (emailElement) {
-    const google = identity?.googleDriveAccount;
-    // 保留新北登入來源。Google 是選用的教材帳號，不以同名或信箱合併兩個 MyPad 身分。
-    emailElement.textContent = google?.email
-      ? 'Google Drive：' + google.email + (profile?.email ? ' · 新北：' + profile.email : ' · 新北帳號登入')
-      : profile?.email || (identity?.authProvider === 'ntpc' ? '新北教育帳號登入' : '');
-    emailElement.title = emailElement.textContent;
-    emailElement.hidden = !emailElement.textContent;
+  showAccountEmails(emailElement, identity);
+}
+
+// 只讀本次登入資料。即使兩個信箱相同，也分別標示用途。
+export function showAccountEmails(element, identity) {
+  if (!element) return;
+  const profile = identity?.loginProfile || identity;
+  const drive = identity?.googleDriveAccount?.email;
+  const login = profile?.email || (identity?.authProvider === 'ntpc' ? '新北教育帳號登入' :
+    identity?.authProvider === 'google' ? 'Google 帳號登入' : '');
+  element.textContent = '';
+  element.title = '';
+  element.hidden = !login && !drive;
+  if (!drive) {
+    element.textContent = login;
+    element.title = login;
+    return;
   }
+  const values = [['登入帳號', login || '未提供信箱'], ['Google Drive', drive]];
+  element.title = values.map(([key, value]) => key + '：' + value).join('\n');
+  const doc = element.ownerDocument;
+  if (!doc) {
+    element.textContent = element.title;
+    return;
+  }
+  const grid = doc.createElement('span');
+  grid.className = 'account-email-pair';
+  for (const [key, value] of values) {
+    const label = doc.createElement('span');
+    const email = doc.createElement('span');
+    label.textContent = key + '：';
+    email.textContent = value;
+    email.dir = 'auto';
+    grid.append(label, email);
+  }
+  element.append(grid);
 }
 
 // 兩個入口共用同一個表單。登入身分一旦切換，就丟棄尚未完成的回應。

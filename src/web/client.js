@@ -33,7 +33,7 @@ import { setupGroups } from "./groups-client.js";
 import { mayPostToSection, groupAllowsPosting } from "./group-access.js";
 import { setupCourseSharing } from "./course-client.js";
 import { setupTeacherCourse } from "./teacher-course-client.js";
-import { showAccountIdentity, setupDisplayName } from "./account-identity-client.js";
+import { showAccountIdentity, showAccountEmails, setupDisplayName } from "./account-identity-client.js";
 import { setupBlankBoards } from "./board-create-client.js";
 import { setupCoTeachers } from "./co-teachers-client.js";
 import { enabledFeature } from "./feature-settings.js";
@@ -3091,11 +3091,7 @@ const teacherDriveUI = setupTeacherDrive({
     if (homeUI.active) {
       const profile = identity.loginProfile || identity;
       $("homeGreeting").textContent = "您好，" + (identity.displayName || profile.name || "歡迎回來");
-      $("homeEmail").textContent = identity.googleDriveAccount
-        ? "Google Drive：" +
-          identity.googleDriveAccount.email +
-          " · 新北帳號登入"
-        : profile.email || "新北教育帳號登入";
+      showAccountEmails($("homeEmail"), identity);
     }
   },
   addAttachment(asset) {
