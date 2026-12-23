@@ -186,7 +186,7 @@
         </div>
         <div class="home-feedback">
           <p id="homeStatus" role="status" aria-live="polite"></p>
-          <span id="homeResults"></span
+          <button type="button" class="danger small" id="emptyBoardTrash" hidden disabled>清空回收桶</button><span id="homeResults"></span
           ><button id="homeRetry" class="secondary" type="button" hidden>
             重新讀取
           </button>
@@ -1642,7 +1642,7 @@
       <details id="deletedBoardsSection" hidden>
         <summary>已刪除看板</summary>
         <p class="hint">可還原看板，恢復原網址、班級代碼及所有內容。</p>
-        <div id="deletedBoardsList" class="boards-list"></div>
+        <button type="button" class="danger small" id="emptyManagedTrash" disabled>清空回收桶</button><div id="deletedBoardsList" class="boards-list"></div>
       </details>
     </dialog>
     <dialog
@@ -1816,10 +1816,10 @@
         </button>
       </div>
       <p class="hint" id="trashPolicy">
-        只有你能還原自己的貼文。附件保留在老師電腦；此處不會永久刪除檔案。
+        只有你能還原自己的貼文。清空後，貼文與專用附件將無法還原。
       </p>
       <p id="trashError" class="dialog-error" role="alert"></p>
-      <div id="trashList"></div>
+      <button type="button" class="danger small" id="emptyPostTrash" disabled>清空回收桶</button><p id="trashResult" role="status"></p><div id="trashList"></div>
     </dialog>
     <dialog
       id="reloadDialog"

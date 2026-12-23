@@ -94,6 +94,10 @@ function localCall(lab, identity, method, input, time) {
     b.version++;
     return { displayName };
   }
+  if (method === "emptyPostTrash") {
+    core.purgePostTrash(b, identity, input);
+    return {saved:true, count:input.items.length};
+  }
   if (posts.includes(method)) {
     const { post } = core[method](b, identity, input, time);
     return { saved: true, id: post.id, version: b.version, status: post.status,

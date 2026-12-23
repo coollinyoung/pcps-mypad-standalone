@@ -1,3 +1,4 @@
+import {confirmPurge, trashResult} from './teacher-home-client.js';
 /**
  * 【繁體中文註解版】我的看板及整板複製介面
  * 讓老師選擇看板、輸入副本名稱並追蹤分段複製進度。大型附件可能需要多次請求才能完成。
@@ -194,6 +195,30 @@ export function setupBoardCopies({
         }
         deletion.decorate(row, board);
         $(board.deleted ? 'deletedBoardsList' : 'boardsList').append(row);
+      }
+      const empty = $('emptyManagedTrash');
+      if (empty) {
+        const mine = (r.deletedBoards || []).filter(b => b.isOwner);
+        empty.disabled = !mine.length;
+        empty.textContent = '清空回收桶（' + mine.length + '）';
+        empty.onclick = async () => {
+          if (!canManage() || busy || deletion.busy || empty.disabled || run !== generation) return;
+          empty.disabled = true;
+          try {
+            const items = mine.map(b => [b.id, b.revision, b.title]);
+            if (!await confirmPurge('將永久刪除您擁有的 ' + items.length + ' 個已刪除看板，以及其中所有人的貼文和專用教材。協同管理的看板會保留。')) return;
+            if (run !== generation || !canManage() || token !== context().token) return;
+            const result = await api('emptyBoardTrash', token, {operationId:id(), items});
+            if (run !== generation || token !== context().token) return;
+            if (!result.saved) throw Error('請重新整理後確認回收桶。');
+            await list();
+            if (token === context().token) $('boardsStatus').textContent = trashResult(result, '個看板');
+          } catch (e) {
+            if (run === generation) $('boardsStatus').textContent = e.message || '請重新整理後確認回收桶。';
+          } finally {
+            if (run === generation) empty.disabled = false;
+          }
+        };
       }
       $('deletedBoardsSection').hidden = !(r.deletedBoards || []).length;
       if (!r.boards.length) $('deletedBoardsSection').open = true;

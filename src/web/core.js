@@ -2168,3 +2168,54 @@ function saveSketch(b, identity, input) {
   b.version++;
   return result(true);
 }
+
+// 不信任用戶端傳來的檔案位置。只比對剛才列出的整批項目，清單變動時要求重新確認。
+export function verifyTrash(input, expected) {
+  operation(input);
+  const key = rows => rows.map(row => JSON.stringify(row)).sort();
+  if (!expected.length || !Array.isArray(input.items) ||
+      input.items.length !== expected.length ||
+      JSON.stringify(key(input.items)) !== JSON.stringify(key(expected)))
+    fail("TRASH_CHANGED", "回收桶內容或權限已變更，請重新整理後再確認。");
+}
+
+// 和「我的回收區」使用同一個作者範圍。先核對整批才異動，避免半途刪到被還原的貼文。
+export function purgePostTrash(b, identity, input) {
+  requireMember(b, identity);
+  const posts = b.posts.filter(p => p.deletedAt && p.authorSub === identity.sub);
+  verifyTrash(input, posts.map(p => [p.id, postRevision(p), p.deletedAt]));
+  for (const p of posts) {
+    postForMutation(b, identity, { ...input, postId: p.id, baseRevision: postRevision(p) }, "restore");
+    assertCanPostInSection(b, identity, p.sectionId);
+  }
+  const ids = new Set(posts.map(p => p.id));
+  b.posts = b.posts.filter(p => !ids.has(p.id));
+  const linked = rows => new Set(rows.flatMap(p => (p.attachments || []).map(a => a.id)));
+  const candidates = linked(posts), retained = linked(b.posts);
+  for (const p of posts) candidates.add(p.sketch?.background?.assetId);
+  for (const p of b.posts) retained.add(p.sketch?.background?.assetId);
+  retained.add(b.backgroundId);
+  candidates.delete(undefined);
+  const removed = [];
+  b.assets = (b.assets || []).filter(a => {
+    if (retained.has(a.id) || !(ids.has(a.postId) || candidates.has(a.id))) return true;
+    removed.push(a);
+    return false;
+  });
+  if (b.storage?.files) {
+    const unused = new Set(removed.map(a => a.fileId));
+    for (const a of b.assets) unused.delete(a.fileId);
+    b.storage.files = b.storage.files.filter(f => !unused.has(f.fileId));
+  }
+  if (b.wallInk?.marks) {
+    const anchors = new Set(posts.map(p => "p:" + p.id));
+    const marks = b.wallInk.marks.filter(m => !anchors.has(m.a) && !anchors.has(m.end));
+    if (marks.length !== b.wallInk.marks.length) {
+      b.wallInk.marks = marks;
+      b.wallInk.rev++;
+    }
+  }
+  touchPostOrder(b);
+  b.version++;
+  return removed;
+}

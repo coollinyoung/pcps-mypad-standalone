@@ -13,7 +13,7 @@ import { setupPinEditor, setupBoardMap } from './map-client.js';
  */
 import { setupPostTime, appendScheduled, appendTimeBadge, createPostClock } from './post-time-client.js';
 import { pollVersion, postVisibleAt } from './post-time.js';
-import { setupTeacherHome } from "./teacher-home-client.js";
+import { setupTeacherHome, confirmPurge, trashResult } from "./teacher-home-client.js";
 import { setupTeacherDrive } from "./teacher-drive-client.js";
 import { classCodeText } from "./class-code.js";
 import sha256 from "node-forge/lib/sha256.js";
@@ -1019,7 +1019,7 @@ function renderReviewMode() {
     (required
       ? "學生還原後須重新經老師審核。"
       : "目前免審核，學生還原後會直接發布。") +
-    "附件保留在老師電腦；此處不會永久刪除檔案。";
+    "清空後，貼文與專用附件將無法還原。";
 }
 /**
  * renderDeletedBoard：顯示已刪除看板狀態及具權限者的還原入口。
@@ -2109,6 +2109,36 @@ async function reloadEditContent() {
 function renderTrash() {
   $("trashList").replaceChildren();
   const posts = state.board?.trash || [];
+  const empty = $("emptyPostTrash");
+  if (empty) {
+    empty.hidden = !!state.board?.studentView;
+    empty.disabled = !posts.length || !!state.restoring || (state.board?.locked && state.board.role !== "teacher");
+    empty.textContent = "清空回收桶（" + posts.length + "）";
+    empty.onclick = async () => {
+      if (state.restoring || empty.disabled || empty.hidden) return;
+      const token = state.token;
+      const items = posts.map(p => [p.id, p.revision, p.deletedAt]);
+      state.restoring = true;
+      empty.disabled = true;
+      try {
+        if (!await confirmPurge("將永久刪除此看板中您已刪除的 " + items.length +
+          " 篇貼文，以及其中的留言、白板和專用附件。其他作者的貼文會保留。")) return;
+        if (token !== state.token || state.board?.studentView || !$("trashDialog").open) return;
+        const result = await api("emptyPostTrash", token, { operationId: id(), items });
+        if (token !== state.token) return;
+        if (!result.saved) throw Error("尚未確認清空結果，請重新整理。");
+        await refresh();
+        $("trashError").textContent = "";
+        $("trashResult").textContent = trashResult(result, "篇貼文");
+      } catch (e) {
+        if (token === state.token) $("trashError").textContent = e.message || "請重新整理後確認回收桶。";
+      } finally {
+        state.restoring = false;
+        if (token === state.token) renderTrash();
+      }
+    };
+  }
+
   if (!posts.length)
     $("trashList").append(el("p", "hint", "目前沒有已刪除的貼文。"));
   posts.forEach((p) => {
@@ -2217,6 +2247,7 @@ $("reloadDialog").addEventListener("cancel", (e) => {
 const deletion = setupDeletion({ $, context: () => state, id, removePost });
 const { askDelete } = deletion;
 $("trashButton").onclick = () => {
+  if ($("trashResult")) $("trashResult").textContent = "";
   renderTrash();
   $("trashError").textContent =
     state.board.locked && state.board.role !== "teacher"

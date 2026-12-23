@@ -1,8 +1,8 @@
 /* 純本機的教學內容；不讀取帳號、金鑰或看板資料。兩套樣式共用此檔。 */
 const RELEASE =
-  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.47";
+  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.48";
 const DOWNLOAD =
-  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.47/";
+  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.48/";
 const GUIDE = "https://coollinyoung.github.io/pcps-mypad-standalone/installation/";
 
 const external = (href, text, cls = "") =>
@@ -28,7 +28,7 @@ const SLIDES = [
     "讓每個想法，<br><em>在課堂相遇。</em>",
     "",
     split(
-      `<p class="eyebrow">PCPS MyPad / Windows 11</p><h1>讓每個想法，<br><em>在課堂相遇。</em></h1><p class="intro">從安裝到第一堂共學課。<br>板橋國小專用，新北教育帳號登入。</p>${qr}<span class="edition">v1.0.47 正式版　／　2026.12.14</span>`,
+      `<p class="eyebrow">PCPS MyPad / Windows 11</p><h1>讓每個想法，<br><em>在課堂相遇。</em></h1><p class="intro">從安裝到第一堂共學課。<br>板橋國小專用，新北教育帳號登入。</p>${qr}<span class="edition">v1.0.48 正式版　／　2026.12.14</span>`,
       `<div class="cover-art" aria-label="共學牆版型示意"><p class="label">MY TEACHING SPACE</p><div class="mini-title">今天，我們一起探索。</div><div class="mini-board"><div class="mini-column">觀察與提問<div class="mini-post">一個問題，<br>打開新的世界。<small>留下你的第一個想法</small></div></div><div class="mini-column">我們的發現<div class="mini-post">讓不同觀點<br>彼此連結。<small>傾聽・回應・一起學習</small></div></div></div><div class="stamp">Windows 電腦安裝<br>學生用瀏覽器加入</div></div>`,
     ),
     { cover: true },
@@ -57,18 +57,18 @@ const SLIDES = [
   section(
     "安裝",
     "01　下載同一版本的安裝程式",
-    "v1.0.47 正式版；更新保留課程與設定",
+    "v1.0.48 正式版；更新保留課程與設定",
     split(
       steps([
         ["開啟 Release", "下載 Windows x64 EXE 與 SHA256SUMS.txt。"],
         [
           "核對版本與校驗碼",
-          "檔名含 1.0.47；資訊組可協助核對 SHA-256。",
+          "檔名含 1.0.48；資訊組可協助核對 SHA-256。",
         ],
         ["執行安裝", "一般安裝保留資料；更新前自動備份，不要先解除安裝。"],
       ]),
       '<div class="diagram"><p class="label">官方下載</p><h3>先安裝，再開啟教學空間</h3><div class="actions">' +
-        external(DOWNLOAD + "MyPad-PCPS-Setup-1.0.47-x64.exe", "下載 Windows 安裝程式", "button") + '<button type="button" data-ws-open class="button secondary">程式下載碼</button>' + external(RELEASE, "校驗清單 ↗", "button secondary") +
+        external(DOWNLOAD + "MyPad-PCPS-Setup-1.0.48-x64.exe", "下載 Windows 安裝程式", "button") + '<button type="button" data-ws-open class="button secondary">程式下載碼</button>' + external(RELEASE, "校驗清單 ↗", "button secondary") +
         "</div></div>",
     ),
   ),
@@ -435,7 +435,7 @@ const SLIDES = [
   section(
     "教師 Google Drive",
     "匯出與還原完整備份 ZIP",
-    "備份包含全部看板。還原前請先結束授課，核對帳號與檔名。",
+    "「已刪除看板」或「我的回收區」→「清空回收桶」。請先備份，永久刪除後無法還原。",
     split(
       steps([
         ["匯出到「我的雲端硬碟 → MyPad」", "按「匯出備份 ZIP 到 Google Drive」。等大小與 SHA-256 核對完成。"],
@@ -466,7 +466,7 @@ const SLIDES = [
       steps([
         ["開啟同一個 MyPad 主入口", "教學空間建立後，其他教師不必再次認領桌面程式。"],
         ["以自己的新北帳號登入", "共用電腦請先登出，或使用獨立瀏覽器設定檔／無痕視窗。"],
-        ["按「空白看板」", "新課程歸自己擁有；從「我的看板」選擇授課課程。"],
+        ["按「空白看板」", "新課程歸自己擁有；從「我的看板」選課。"],
       ]),
       '<div class="diagram"><p class="label">MY WORKSPACE</p><h3>自己的課程，自己管理</h3><p>首頁列出我擁有、協同教學及我參加的看板。</p><p>教師身分不會自動開放其他老師的課程。</p></div>',
     ),
@@ -735,12 +735,12 @@ const SLIDES = [
     split(
       '<div class="actions">' +
         external(
-          DOWNLOAD + "MyPad-PCPS-Setup-1.0.47-x64.exe",
+          DOWNLOAD + "MyPad-PCPS-Setup-1.0.48-x64.exe",
           "Windows 安裝程式 ↓",
           "button",
         ) +
         external(
-          DOWNLOAD + "MyPad-PCPS-Guide-1.0.47.docs.1.zip",
+          DOWNLOAD + "MyPad-PCPS-Guide-1.0.48.docs.1.zip",
           "完整離線指南 ↓",
           "button secondary",
         ) +

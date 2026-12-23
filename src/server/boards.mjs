@@ -1,3 +1,4 @@
+import { statSync, unlinkSync } from "node:fs";
 /**
  * 真正的 Windows／SQLite 業務服務，不使用 Apps Script 或 Google Drive 保存。
  * 沿用原版純資料規則，所有身分都由已驗證 session 提供；學生傳入 role 無效。
@@ -35,6 +36,7 @@ function bytes64(value, limit = 5 * 1024 * 1024) {
 export class BoardService {
   constructor(store) {
     this.store = store;
+    this.finishTrash();
     this.teacherCourses = new TeacherCourses(this);
   }
   /** 教師建立資格採伺服器保存的新北驗證結果；既有舊教師資料保留相容性。 */
@@ -156,11 +158,70 @@ export class BoardService {
     };
   }
   /** API 白名單由明確分派構成，不允許用請求字串任意執行共用模組函式。 */
+  // 回收桶只傳識別碼與版本。清空後重算所有看板的引用，包含其他回收桶與準備中的副本。
+  emptyTrash(id, name, input, identity) {
+    const candidates = new Set();
+    if (name === "emptyBoardTrash") {
+      this.requireCreator(identity);
+      const rows = this.store.boards().filter(r => r.meta.status === "deleted" &&
+        !r.meta.purged && C.isOwner(r.data, identity));
+      C.verifyTrash(input, rows.map(r => [r.id, r.meta.revision || 1, r.data.title]));
+      for (const r of rows) {
+        for (const a of r.data.assets || []) candidates.add(a.fileId);
+        if (r.id) this.store.db.prepare("DELETE FROM boards WHERE id=?").run(r.id);
+        else {
+          // 保留預設教室的初始化位置，不重建已刪除的看板或沿用舊的班級代碼。
+          this.store.saveBoard({id: "", data: C.createBoard(identity, now()), meta: {
+            status: "deleted", purged: true, revision: (r.meta.revision || 1) + 1,
+            joinCode: this.joinCode(), joinRevision: (r.meta.joinRevision || 1) + 1,
+          }});
+        }
+      }
+    } else {
+      const row = this.entry(id);
+      for (const a of C.purgePostTrash(row.data, identity, input)) candidates.add(a.fileId);
+      this.store.saveBoard(row);
+    }
+    for (const r of this.store.boards()) {
+      for (const a of r.data.assets || []) candidates.delete(a.fileId);
+    }
+    for (const key of candidates) {
+      if (typeof key !== "string" || !/^[a-f0-9]{64}$/.test(key)) continue;
+      this.store.db.prepare("DELETE FROM files WHERE id=?").run(key);
+      this.store.put("trash-unlink", key, true);
+    }
+    return { saved: true, count: input.items.length };
+  }
+
+  // 必須在 SQLite 成功提交後才動實體檔。若 Windows 仍鎖定檔案，保留工作供下次啟動重試。
+  finishTrash() {
+    let pending = 0, bytes = 0;
+    const queue = this.store.db.prepare("SELECT id FROM records WHERE kind='trash-unlink'").all();
+    for (const {id} of queue) {
+      try {
+        if (!this.store.file(id)) for (const partial of [false, true]) {
+          const file = this.store.filePath(id, partial);
+          const entry = statSync(file, {throwIfNoEntry: false});
+          if (!entry) continue;
+          unlinkSync(file);
+          bytes += entry.size;
+        }
+        this.store.remove("trash-unlink", id);
+      } catch { pending++; }
+    }
+    return { pending, bytes };
+  }
+
+
   call(id, name, args, identity, origin) {
     // 保持讀取、權限判斷、套用異動和保存都在同一交易中，讓第二位共貼者讀到第一位已提交的內容。
-    return this.store.transaction(() =>
+    const result = this.store.transaction(() =>
       this.dispatch(id, name, args, identity, origin),
     );
+    if (name === "emptyBoardTrash" || name === "emptyPostTrash")
+      return {...result, ...this.finishTrash()};
+    if (name === "listMyBoards") this.finishTrash();
+    return result;
   }
   /**
    * 全部加入入口共用同一身分的猜碼限制，避免切換看板繞過限制。
@@ -200,6 +261,8 @@ export class BoardService {
       return { displayName };
     }
     identity = this.displayIdentity(identity);
+    if (name === "emptyBoardTrash" || name === "emptyPostTrash")
+      return this.emptyTrash(id, name, args[0], identity);
     if (TRANSFER_CALLS.has(name))
       return this.teacherCourses.call(id, name, args, identity, origin);
     if (name === "createBlankBoard") {
@@ -213,7 +276,7 @@ export class BoardService {
         .boards()
         .filter(
           (r) =>
-            r.meta.status !== "preparing" &&
+            !r.meta.purged && r.meta.status !== "preparing" &&
             (C.isTeacher(r.data, identity) ||
               (r.meta.status === "ready" &&
                 C.memberOf(r.data, identity)?.status === "active")),
@@ -331,7 +394,7 @@ export class BoardService {
       const entries = this.store
         .boards()
         .filter(
-          (r) => r.meta.status !== "preparing" && C.isTeacher(r.data, identity),
+          (r) => !r.meta.purged && r.meta.status !== "preparing" && C.isTeacher(r.data, identity),
         );
       if (!entries.length) fail("FORBIDDEN", "只有教師可以查看我的看板。");
       const items = entries.map((r) => this.card(r, identity, origin));
@@ -386,6 +449,7 @@ export class BoardService {
       );
     if (name === "deleteBoard" || name === "restoreBoard") {
       const target = this.entry(input?.boardId, true);
+      if (target.meta.purged) fail("NOT_FOUND", "看板已永久刪除。");
       C.requireTeacher(target.data, identity);
       inputId(input?.operationId);
       const deleted = name === "deleteBoard",

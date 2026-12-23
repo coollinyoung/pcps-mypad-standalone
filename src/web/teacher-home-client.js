@@ -33,6 +33,7 @@ export function setupTeacherHome({
 }) {
   const $ = (n) => document.getElementById(n),
     panel = $('teacherHome');
+  let clearing = false;
   let active = false,
     authorized = false,
     canCreate = false,
@@ -146,6 +147,36 @@ export function setupTeacherHome({
       joined: '我參加的看板',
       trash: '已刪除看板',
     }[filter];
+    const empty = $('emptyBoardTrash');
+    if (empty) {
+      const mine = boards.filter(b => b.deleted && b.isOwner);
+      empty.hidden = filter !== 'trash' || !allowed();
+      const searching = !!$('homeSearch').value.trim();
+      empty.disabled = clearing || !mine.length || searching;
+      empty.textContent = searching ? '請先清除搜尋條件' : '清空回收桶（' + mine.length + '）';
+      empty.onclick = async () => {
+        if (!allowed() || clearing || deletion.busy || empty.disabled || empty.hidden) return;
+        const run = generation, token = context().token;
+        const items = mine.map(b => [b.id, b.revision, b.title]);
+        clearing = true;
+        empty.disabled = true;
+        try {
+          if (!await confirmPurge('將永久刪除您擁有的 ' + items.length +
+            ' 個已刪除看板，以及其中所有人的貼文和專用教材。協同管理的看板會保留。')) return;
+          if (!current(run, token) || !allowed() || filter !== 'trash') return;
+          const result = await api('emptyBoardTrash', token, { operationId: id(), items });
+          if (!current(run, token)) return;
+          if (!result.saved) throw Error('尚未確認清空結果，請重新整理。');
+          if (await open()) $('homeStatus').textContent = trashResult(result, '個看板');
+        } catch (e) {
+          if (current(run, token)) $('homeStatus').textContent = e.message || '請重新整理後確認回收桶。';
+        } finally {
+          clearing = false;
+          if (active && authorized) render();
+        }
+      };
+    }
+
     $('homeResults').textContent = items.length + ' 個看板';
     $('homeGrid').replaceChildren();
     if (allowed() && filter !== 'trash' && !$('homeSearch').value.trim()) {
@@ -232,6 +263,7 @@ export function setupTeacherHome({
     clearImages();
     deletion.reset();
     visibility(true);
+    if ($('emptyBoardTrash')) $('emptyBoardTrash').hidden = true;
     $('homeGrid').replaceChildren();
     $('homeEmpty').hidden = true;
     $('homeCreate').disabled = true;
@@ -369,4 +401,38 @@ export function setupTeacherHome({
       return sourceBoardId;
     },
   };
+}
+
+// 使用頁內對話框，讓嵌在 Apps Script 的看板和行動裝置也能明確取消。
+export function confirmPurge(message) {
+  const dialog = document.createElement('dialog');
+  dialog.className = 'purge-dialog';
+  dialog.setAttribute('aria-label', '清空回收桶');
+  const heading = document.createElement('h2'), detail = document.createElement('p');
+  heading.textContent = '確定清空回收桶？';
+  detail.textContent = message + '清空後無法還原。';
+  const cancel = document.createElement('button'), yes = document.createElement('button');
+  cancel.type = yes.type = 'button';
+  cancel.className = 'secondary';
+  cancel.textContent = '取消';
+  cancel.autofocus = true;
+  yes.className = 'danger';
+  yes.textContent = '永久刪除';
+  cancel.onclick = () => dialog.close('cancel');
+  yes.onclick = () => dialog.close('delete');
+  dialog.append(heading, detail, cancel, yes);
+  document.body.append(dialog);
+  return new Promise(resolve => {
+    dialog.onclose = () => {
+      dialog.remove();
+      resolve(dialog.returnValue === 'delete');
+    };
+    dialog.showModal();
+  });
+}
+
+export function trashResult(result, unit) {
+  const freed = result.bytes > 0 ? '，已釋放 ' + result.bytes.toLocaleString() + ' 位元組' : '';
+  return '已永久刪除 ' + result.count + ' ' + unit + freed + '。' +
+    (result.pending ? '部分檔案尚待清理，請稍後重新開啟「我的看板」。' : '');
 }

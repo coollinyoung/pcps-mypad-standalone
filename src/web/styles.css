@@ -7585,3 +7585,12 @@ dialog.sticky-remove-confirm {
   }
   .sticky-dialog .sticky-palette .sticky-color-choice { flex: 0 0 44px; height: 44px; }
 }
+
+.purge-dialog { box-sizing:border-box; width:min(420px,92vw); padding:24px; border:0; border-radius:18px; color:#20352e; background:white; }
+.purge-dialog h2 { font-size:1.3rem; margin:0; }
+.purge-dialog p { line-height:1.65; margin:14px 0 22px; }
+.purge-dialog button { min-height:44px; margin:3px 10px 3px 0; }
+.purge-dialog .danger { background:#a0281d; color:white; }
+.home-feedback { flex-wrap:wrap; }
+#emptyBoardTrash, #emptyPostTrash, #emptyManagedTrash { min-height:44px; background:#fff4ed; border:1px solid #ecb3a6; color:#96281c; }
+#trashResult:empty { display:none; }

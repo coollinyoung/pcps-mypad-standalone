@@ -1,0 +1,80 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {existsSync,mkdtempSync,writeFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
+import {Store,randomId} from '../src/server/database.mjs';
+import {BoardService} from '../src/server/boards.mjs';
+const owner={sub:'owner',name:'教師',email:'owner@example.test'}, other={sub:'other',name:'同學',email:'other@example.test'};
+function setup(t){
+ const store=new Store(mkdtempSync(join(tmpdir(),'mypad-trash-')));
+ const service=new BoardService(store);
+ t.after(()=>store.close());
+ service.initialize(owner);
+ const run=(name,input,who=owner,id='')=>service.call(id,name,[input],who,'http://127.0.0.1:43110');
+ const snapshot=()=>({operationId:randomId(),items:run('listMyBoards').deletedBoards.map(r=>[r.id,r.revision,r.title])});
+ function del(id=''){
+   const row=store.board(id);
+   run('deleteBoard',{boardId:id,expectedTitle:row.data.title,baseRevision:row.meta.revision,operationId:randomId()});
+ }
+ return {store,service,run,snapshot,del};
+}
+test('清空看板回收桶核對整批擁有權與版本，保留其他看板引用的實體檔',t=>{
+ const {store,run,snapshot,del}=setup(t);
+ const a=store.saveFile(Buffer.from('shared')), b=store.saveFile(Buffer.from('remove'));
+ const root=store.board(''), next=randomId();
+ root.data.assets=[{id:randomId(),fileId:a},{id:randomId(),fileId:b}];
+ store.saveBoard(root);
+ const copy=structuredClone(root);copy.id=next;copy.data.assets.pop();store.saveBoard(copy);
+ del(next);del();
+ const old=snapshot();
+ assert.throws(()=>run('emptyBoardTrash',old,other));
+ run('restoreBoard',{boardId:next,expectedTitle:copy.data.title,baseRevision:2,operationId:randomId()});
+ assert.throws(()=>run('emptyBoardTrash',old));
+ assert.ok(existsSync(store.filePath(b)));
+ const req=snapshot();
+ assert.equal(run('emptyBoardTrash',req).bytes,6);
+ assert.equal(existsSync(store.filePath(b)),false);
+ assert.equal(store.file(b),undefined);
+ assert.equal(store.readFile(a).toString(),'shared');
+ assert.equal(run('listMyBoards').boards.length,1);
+ assert.equal(snapshot().items.length,0);
+ assert.throws(()=>run('emptyBoardTrash',req));
+ assert.throws(()=>run('restoreBoard',{boardId:'',expectedTitle:store.board('').data.title,baseRevision:3,operationId:randomId()}));
+ assert.ok(run('createBlankBoard',{title:'新課程',operationId:randomId()}).saved);
+ del(next);run('emptyBoardTrash',snapshot());assert.equal(existsSync(store.filePath(a)),false);
+});
+test('我的回收區清掉本人貼文與專用教材，保留其他作品及使用中背景',t=>{
+ const {store,run}=setup(t);
+ const post=()=>run('submitPost',{operationId:randomId(),title:'教材',body:'練習',sectionId:'share'}).id;
+ const id=post(),live=post();
+ const row=store.board(''),asset=randomId(),file=store.saveFile(Buffer.from('lesson')),bg=store.saveFile(Buffer.from('keep'));
+ const p=row.data.posts.find(p=>p.id===id);
+ p.attachments=[{id:asset}];row.data.backgroundId=randomId();
+ row.data.assets=[{id:asset,postId:id,fileId:file},{id:row.data.backgroundId,fileId:bg}];
+ store.saveBoard(row);
+ run('deletePost',{postId:id,operationId:randomId(),baseRevision:1});
+ const trash=store.board('').data.posts.find(q=>q.id===id);
+ const req={operationId:randomId(),items:[[id,trash.revision,trash.deletedAt]]};
+ assert.throws(()=>run('emptyPostTrash',req,other));
+ assert.throws(()=>run('emptyPostTrash',{...req,items:[[id,1,trash.deletedAt]]}));
+ assert.equal(run('emptyPostTrash',req).bytes,6);
+ assert.equal(store.board('').data.posts[0].id,live);
+ assert.equal(store.board('').data.posts.length,1);
+ assert.ok(existsSync(store.filePath(bg)));
+ assert.equal(existsSync(store.filePath(file)),false);
+ assert.throws(()=>run('restorePost',{postId:id,operationId:randomId(),baseRevision:2}));
+});
+test('交易回滾不刪實體檔，重啟只重試待清理檔案',t=>{
+ const {store,service,del,snapshot,run}=setup(t);
+ const f=store.saveFile(Buffer.from('safe')),row=store.board('');
+ row.data.assets=[{id:randomId(),fileId:f}];store.saveBoard(row);del();
+ store.db.exec("CREATE TRIGGER abort_unlink BEFORE INSERT ON records WHEN NEW.kind='trash-unlink' BEGIN SELECT RAISE(ABORT,'test'); END");
+ assert.throws(()=>run('emptyBoardTrash',snapshot()));
+ assert.equal(store.readFile(f).toString(),'safe');assert.equal(snapshot().items.length,1);
+ store.db.exec('DROP TRIGGER abort_unlink');
+ const job=randomId();writeFileSync(store.filePath(job,true),'temp');
+ store.put('trash-unlink',job,true);store.put('trash-unlink',f,true);
+ new BoardService(store);
+ assert.equal(service.finishTrash().pending,0);assert.equal(existsSync(store.filePath(job,true)),false);assert.ok(existsSync(store.filePath(f)));
+});
