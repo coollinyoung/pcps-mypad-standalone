@@ -1167,3 +1167,25 @@ test("OPS-04 單板存入獨立 Drive 子資料夾，重送不重複，學生無
   assert.equal((await boardBackup(h.drive, h.token, "", request)).name, saved.name);
   assert.equal(h.uploads.length, 1);
 });
+
+test("整機前綴按班級及日期分別編號，保留原名、拒絕路徑",async t=>{
+  const {backupDatePrefix}=await import("../src/server/drive-backups.mjs");
+  assert.equal(backupDatePrefix(new Date("2026-12-22T16:00:01Z")," 612 "),"612-MyPad-20261223");
+  const h=harness(t);
+  h.connect();
+  for(const bad of ["../612","a\\b","*?",".","a".repeat(41),123])
+    await assert.rejects(h.drive.startBackup(h.token,randomId(),bad));
+  const save=async label=>{
+    const job=await h.drive.startBackup(h.token,randomId(),label);
+    await h.drive.jobs.get(teacher.sub);
+    assert.equal(job.status,"done",job.message);
+    assert.equal(job.localName,h.uploads.at(-1).name);
+    return job.localName;
+  };
+  const base=backupDatePrefix();
+  assert.equal(await save(" 612 "),"612-"+base+"-1.zip");
+  assert.equal(await save("613"),"613-"+base+"-1.zip");
+  assert.equal(await save("612"),"612-"+base+"-2.zip");
+  assert.equal(await save(" " ),base+"-1.zip");
+  assert.equal(await save("自然(一)"),"自然(一)-"+base+"-1.zip");
+});

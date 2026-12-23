@@ -14,7 +14,7 @@ import { Worker } from "node:worker_threads";
 import { randomId, hash, md5, fileHash } from "./database.mjs";
 import {
   backupFields,
-  backupDatePrefix,
+  backupDatePrefix, serverLabel,
   backupInfo,
   downloadBackup,
 } from "./drive-backups.mjs";
@@ -879,7 +879,8 @@ export class TeacherDrive {
     });
     return { status: job.status, message: job.message };
   }
-  async startBackup(token, operationId) {
+  async startBackup(token, operationId, value = "") {
+    const label = serverLabel(value);
     // 備份以工作識別追蹤。畫面更新進度時應繼續查詢同一筆工作，不再次產生新 ZIP。
     const who = this.teacher(token, null, true);
     if (this.restore?.status === "running")
@@ -902,7 +903,7 @@ export class TeacherDrive {
     }
     const job = {
       email: grant.profile.email,
-      operationId,
+      operationId, label,
       status: "running",
       message: "正在建立完整 ZIP 備份…",
       startedAt: new Date().toISOString(),
@@ -1068,11 +1069,11 @@ export class TeacherDrive {
       // 大型備份壓縮可能超過存取權杖有效期；刷新後仍核對原連接，避免中途換帳號。
       grant = await this.access(who.sub);
       this.assertCurrent(token, who.sub, connectionId, null, true);
-      const prefix = backupDatePrefix(new Date(job.startedAt));
+      const prefix = backupDatePrefix(new Date(job.startedAt), job.label);
       let folder, minimum = 1;
       try {
         folder = await this.vaultFolder(token, who, grant);
-        const remote = await this.nextBackupName(token, who, grant, folder, job.startedAt);
+        const remote = await this.nextBackupName(token, who, grant, folder, job.startedAt, prefix);
         minimum = Number(remote.slice(prefix.length + 1, -4));
       } finally {
         this.assertCurrent(token, who.sub, grant.connectionId, null, true);

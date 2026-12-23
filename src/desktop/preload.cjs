@@ -33,10 +33,10 @@ contextBridge.exposeInMainWorld(
     driveCancel: () => ipcRenderer.invoke("drive-cancel"),
     drivePick: (email) => ipcRenderer.invoke("drive-pick", email),
     driveList: (email, pageToken) => ipcRenderer.invoke("drive-list", email, pageToken),
-    driveBackup: (email) => ipcRenderer.invoke("drive-backup", email),
+    driveBackup: (email, label) => ipcRenderer.invoke("drive-backup", email, label),
     driveRestore: (email, fileId, checksum) => ipcRenderer.invoke("drive-restore", email, fileId, checksum),
     driveFolder: (email) => ipcRenderer.invoke("drive-folder", email),
-    backup: () => ipcRenderer.invoke("backup"),
+    backup: (label) => ipcRenderer.invoke("backup", label),
     restore: () => ipcRenderer.invoke("restore"),
     restoreFolder: () => ipcRenderer.invoke("restore-folder"),
     onBackupProgress: (callback) => {

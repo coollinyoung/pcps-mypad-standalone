@@ -104,9 +104,9 @@ export class DesktopDrive {
     return this.#drive.listBackups(this, true, pageToken);
   }
 
-  async backup(email) {
+  async backup(email, label) {
     this.#check(email);
-    await this.#drive.startBackup(this, randomId());
+    await this.#drive.startBackup(this, randomId(), label);
   }
 
   restore(email, fileId, checksum) {

@@ -210,7 +210,7 @@ $("copyShare").onclick = async () => {
 $("backup").onclick = () =>
   storageRun($("backup"), async () => {
     tell("正在建立並核對備份…");
-    const result = await window.desktop.backup();
+    const result = await window.desktop.backup(document.getElementById("hostPrefix").value);
     tell(
       result
         ? `備份完成：${result.boards} 個看板、${result.posts} 篇貼文、${result.files} 份附件／背景。ZIP：${result.file}`

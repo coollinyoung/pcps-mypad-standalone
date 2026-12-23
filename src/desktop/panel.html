@@ -158,6 +158,7 @@
           <p class="lead">SQLite 保存課程，附件與背景保存為本機檔案。</p>
         </header>
         <article class="card"><h2>看板備份</h2><p>在瀏覽器用教師帳號登入，選擇自己擁有的看板或要匯入的備份。匯入會建立新看板。</p><div class="row"><button id="padSave" class="primary">備份看板 ↗</button> <button id="padLoad" class="secondary">匯入看板 ↗</button></div><p>MyPad/Pad　看板名稱-YYYYMMDD-1.zip，同日依序編號。本機保存，已連接 Google Drive 時同步備份。</p></article>
+        <article class="card"><h2>整機備份檔名</h2><p>下方的本機 ZIP 與 Google Drive 整機備份共用這項設定。</p><label for="hostPrefix">整機備份檔名前綴（選填）</label> <input type="text" id="hostPrefix" maxlength="40" autocomplete="off" placeholder="例如 612" aria-describedby="hostPrefixHelp"><p class="hint" id="hostPrefixHelp">輸入 612 可存為 612-MyPad-YYYYMMDD-1.zip。留空沿用原名，同日各班分別編號。</p></article>
         <article class="card" id="driveCard" aria-labelledby="driveTitle">
           <div class="drive-header">
             <h2 id="driveTitle">整機備份 · Google Drive</h2>
@@ -233,7 +234,8 @@
         </article>
         <article class="card release-notes" aria-labelledby="notesTitle">
           <h2 id="notesTitle">版本更新說明</h2>
-          <ol><li data-version="1.0.53"><strong>v1.0.53</strong><span>啟動程式「資料與備份」分為整機備份與看板備份。看板選單「看板資料」可依登入帳號選擇看板及匯入副本。</span></li>
+          <ol><li data-version="1.0.54"><strong>v1.0.54</strong><span>整機備份可加班級或科目前綴，例如 612-MyPad-YYYYMMDD-1。留空沿用原名，單板備份不變。</span></li>
+              <li data-version="1.0.53"><strong>v1.0.53</strong><span>啟動程式「資料與備份」分為整機備份與看板備份。看板選單「看板資料」可依登入帳號選擇看板及匯入副本。</span></li>
               <li data-version="1.0.52"><strong>v1.0.52</strong><span>文字雲 QR 碼隨視窗縮放，投影或轉向時保留完整白邊，班級代碼和按鈕不再遮住圖案。</span></li>
               <li data-version="1.0.51"><strong>v1.0.51</strong><span>新增文字雲、抽籤捷徑，勾選試教補欄同步設定投稿權限。齒輪可分開備份與匯入看板。</span></li>
               <li data-version="1.0.50"><strong>v1.0.50</strong><span>共作白板按「蓋章」後可直接點選六款圖章，選好即可連續蓋印。</span></li>

@@ -8,7 +8,18 @@ import { fail } from "../web/core.js";
 export const backupFields =
   "id,name,mimeType,size,createdTime,ownedByMe,trashed,capabilities(canDownload),appProperties,sha256Checksum,md5Checksum";
 
-export function backupDatePrefix(date = new Date()) {
+// 整機備份的班級或科目是檔名的一部分，不接受路徑或控制字元。
+export function serverLabel(value = "") {
+  if (typeof value !== "string" || /[<>:"/\\|?*\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/.test(value))
+    fail("INVALID_INPUT", "整機備份前綴含有無法使用的檔名字元，請改用班級或科目。");
+  const label = value.trim().normalize("NFC");
+  if (label.length > 40 || /^\.+$/.test(label) || /[\ud800-\udfff]/u.test(label))
+    fail("INVALID_INPUT", "請輸入 40 字以內的有效備份前綴，或留空沿用原名。");
+  return label;
+}
+
+export function backupDatePrefix(date = new Date(), value = "") {
+  const label = serverLabel(value);
   // 檔名以臺灣日期分日。不能直接截 UTC 日期，否則臺灣凌晨會延用前一天的序號。
   const day = new Intl.DateTimeFormat("sv-SE", {
     timeZone: "Asia/Taipei",
@@ -18,7 +29,7 @@ export function backupDatePrefix(date = new Date()) {
   })
     .format(date)
     .replaceAll("-", "");
-  return "MyPad-" + day;
+  return (label ? label + "-" : "") + "MyPad-" + day;
 }
 
 // 只接受 MyPad 標記的整機備份，或本人用 Google 選檔器明確授權的舊 ZIP。

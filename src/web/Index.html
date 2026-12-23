@@ -163,7 +163,7 @@
           <button id="homeDriveAuthorize" type="button">授權我的 Google Drive</button>
         </section>
         <section id="homeDriveBackups" class="home-drive-setup" aria-label="Google Drive 完整教材備份" hidden>
-          <div><h2>Google Drive／MyPad</h2><p id="homeDriveAccount"></p><p id="homeDriveHint"></p></div>
+          <div><h2>Google Drive／MyPad</h2><p id="homeDriveAccount"></p><p id="homeDriveHint"></p><div class="host-prefix"><label for="homeHostPrefix">整機備份檔名前綴（選填）</label> <input type="text" id="homeHostPrefix" maxlength="40" autocomplete="off" placeholder="例如 612" aria-describedby="homeHostPrefixHelp"><p class="hint" id="homeHostPrefixHelp">輸入 612 可存為 612-MyPad-YYYYMMDD-1.zip。留空沿用原名，同日各班分別編號。</p></div></div>
           <div class="teacher-drive-actions">
             <button id="homeDriveImport" type="button" class="secondary">從 Google Drive 匯入備份 ZIP</button>
             <button id="homeDriveExport" type="button" class="secondary">匯出備份 ZIP 到 Google Drive</button>
@@ -2745,6 +2745,7 @@
       </section>
       <section id="teacherDriveBackups" hidden>
         <h3>整機備份 · MyPad/Server</h3>
+        <div class="host-prefix"><label for="teacherHostPrefix">整機備份檔名前綴（選填）</label> <input type="text" id="teacherHostPrefix" maxlength="40" autocomplete="off" placeholder="例如 612" aria-describedby="teacherHostPrefixHelp"><p class="hint" id="teacherHostPrefixHelp">輸入 612 可存為 612-MyPad-YYYYMMDD-1.zip。留空沿用原名，同日各班分別編號。</p></div>
         <p id="teacherDriveBackupHint" class="hint"></p>
         <div class="teacher-drive-actions">
           <button id="teacherDriveImport" type="button" aria-controls="teacherDriveChooser" aria-expanded="false">從 Google Drive 匯入備份 ZIP</button>

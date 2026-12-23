@@ -467,21 +467,22 @@ if (!app.requestSingleInstanceLock()) {
     handler("drive-cancel", () => drive.cancel());
     handler("drive-pick", (email) => drive.authorize(email, true));
     handler("drive-list", (email, pageToken) => drive.list(email, pageToken));
-    handler("drive-backup", (email) => drive.backup(email));
+    handler("drive-backup", (email, label) => drive.backup(email, label));
     handler("drive-restore", (email, fileId, checksum) => drive.restore(email, fileId, checksum));
     handler("drive-folder", (email) => drive.openFolder(email));
-    handler("backup", async () => {
+    handler("backup", async (label) => {
       backupBusy = true;
       try {
         const { keepCopy, vaultPath } = await import("../server/board-backup.mjs");
         const { backupDatePrefix } = await import("../server/drive-backups.mjs");
+        const prefix = backupDatePrefix(new Date(), label);
         const { discardStage } = await import("../server/backup-archive.mjs");
         const parent = path.dirname(directory);
         const stage = fs.mkdtempSync(path.join(parent, ".mypad-server-"));
         try {
           const destination = path.join(stage, "server.zip");
           const result = await backupJob({ action: "export", directory, destination });
-          const file = await keepCopy(directory, destination, backupDatePrefix(), 1, false);
+          const file = await keepCopy(directory, destination, prefix, 1, false);
           return { ...result, file: path.join(vaultPath(directory, false), file) };
         } finally { discardStage(stage, parent); }
       } finally {

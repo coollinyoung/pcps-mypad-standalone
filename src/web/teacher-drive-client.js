@@ -393,6 +393,7 @@ export function setupTeacherDrive({
       message("連接的帳號已變更，請確認後重新操作。");
       return;
     }
+    if (button === "teacherDriveBackup") $("teacherHostPrefix").value = $("homeHostPrefix").value;
     $(button).click();
   }
   $("homeDriveImport").onclick = () => homeAction("teacherDriveImport");
@@ -429,7 +430,7 @@ export function setupTeacherDrive({
     const epoch = generation;
     $("teacherDriveBackup").disabled = true;
     try {
-      const result = await api("backupTeacherDrive", token, id());
+      const result = await api("backupTeacherDrive", token, id(), $("teacherHostPrefix").value);
       if (epoch !== generation || token !== context().token) return;
       snapshot.backup = result;
       syncBackupButtons(snapshot);

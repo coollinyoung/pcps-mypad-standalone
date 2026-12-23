@@ -219,7 +219,7 @@ function setupDesktopDrive($, desktop, setupOwner, clearMessage) {
     action((email) => desktop.driveAuthorize(email));
   $("driveCancel").onclick = () => action(() => desktop.driveCancel());
   $("driveExport").onclick = () =>
-    action((email) => desktop.driveBackup(email));
+    action((email) => desktop.driveBackup(email, $("hostPrefix").value));
   $("driveImport").onclick = () => (chooser.hidden ? list() : closeList());
   $("driveReload").onclick = () => list();
   $("drivePick").onclick = () => action((email) => desktop.drivePick(email));

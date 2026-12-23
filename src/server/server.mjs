@@ -299,7 +299,7 @@ export async function startServer({
       else if (name === "restoreTeacherDrive")
         value = drive.startRestore(args[0], localDrive, args[1]);
       else if (name === "backupTeacherDrive")
-        value = await drive.startBackup(args[0], args[1]);
+        value = await drive.startBackup(args[0], args[1], args[2]);
       else if (name === "disconnectTeacherDrive")
         value = drive.disconnect(args[0]);
       else if (name === "getLoginAccounts") value = auth.account(args[0]);
