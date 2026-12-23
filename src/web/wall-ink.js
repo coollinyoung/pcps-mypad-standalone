@@ -1,6 +1,12 @@
 // 牆面筆跡獨立版號。只接受向量座標與內建款式，禁止保存 HTML、SVG 或任意字型。
 export const inkColors=['#df3946','#1c64d6','#078456','#f3b018','#152f42'];
-export const inkWidths={step:[28,38,52],stamp:[62,88,116],hi:[12,22,34],pen:[2.5,4.5,8],arrow:[2.5,4.5,8]};
+// INK-03 儲存固定代號，顯示標籤及 SVG 不進入備份。
+export const figureLabels=Object.freeze({
+ rectangle:'矩形',square:'正方形',triangle:'三角形',trapezoid:'梯形',diamond:'菱形',parallel:'平行四邊形',
+ pentagon:'五邊形',hexagon:'六邊形',octagon:'八邊形',circle:'圓形',ellipse:'橢圓形',star:'星形',
+ pencil:'鉛筆',rubber:'橡皮擦圖形',compass:'圓規',set45:'45°三角板',set30:'30°三角板',protractor:'量角器',ruler:'直尺'
+});
+export const inkWidths={figure:[2.5,4.5,8],step:[28,38,52],stamp:[62,88,116],hi:[12,22,34],pen:[2.5,4.5,8],arrow:[2.5,4.5,8]};
 export function emptyInk(){return {rev:0,next:1,co:true,visible:true,marks:[]}}
 function reject(){throw Object.assign(new Error('筆跡格式或大小不符，請檢查資料。'),{code:'INVALID_INPUT'})}
 function validAnchor(a){
@@ -19,6 +25,11 @@ export function cleanInk(x){
    if(!Array.isArray(p)||p.length!==2||!p.every(v=>Number.isFinite(v)&&Math.abs(v)<=1000000))reject();
    return p.map(v=>Math.round(v*100)/100);
   })};
+  if(type==='figure'){
+   if(typeof m.figure!=='string'||!Object.prototype.hasOwnProperty.call(figureLabels,m.figure)||mark.points.length!==2||
+      mark.points[0].some((v,i)=>v===mark.points[1][i]))reject();
+   mark.figure=m.figure;
+  }
   if(type==='arrow'){
    if(mark.points.length!==2||!validAnchor(m.end))reject();
    mark.end=m.end;

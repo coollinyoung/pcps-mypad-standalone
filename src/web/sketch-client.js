@@ -94,6 +94,7 @@ export function setupSketch({
   tools,
   palette,
   stampChoices,
+  figurePicker, figureBox,
   icon,
   choices,
   closeTools,
@@ -341,11 +342,20 @@ export function setupSketch({
   el('Remove').onclick = () => {
     if (confirm('只移除底圖？白板筆跡會保留。')) setBackground(session, null);
   };
+  let selectedFigure = 'rectangle';
+  const picker = figurePicker(dialog, key => {
+    if (!session || !canWrite(session.state)) return;
+    session.hand = session.pan = false;
+    tool = 'figure';
+    selectedFigure = key;
+    renderTools();
+  });
   function renderTools() {
     const s = session;
     if (!s) return;
     const view = !canWrite(s.state),
       busy = s.loading || s.publishing || s.blocked || !!s.pending.length;
+    if (view) picker.close();
     el('Hand').disabled = view;
     el('Hand').setAttribute('aria-pressed', String(s.hand || view));
     el('Tools').hidden = el('Options').hidden = view;
@@ -382,6 +392,7 @@ export function setupSketch({
     b.innerHTML = (key === 'step' ? '' : icon(key)) + label;
     b.onclick = () => {
       if (session) session.hand = session.pan = false;
+      if (key === 'figure') { picker.open(selectedFigure); return; }
       tool = key;
       if (key === 'hi') color = 3;
       renderTools();
@@ -432,6 +443,7 @@ export function setupSketch({
     renderTools();
   }
   function reset() {
+    picker.close();
     launch.hidden = true;
     touches.clear();
     session = gesture = null;
@@ -767,6 +779,10 @@ export function setupSketch({
       w: inkWidths[tool][el('Width').selectedIndex],
       c: palette[color][0],
     };
+    if (tool === 'figure') {
+      mark.figure = selectedFigure;
+      mark.points = figureBox(selectedFigure, p, p, 1 / surface.getScreenCTM().a);
+    }
     if (tool === 'stamp') mark.badge = selectedStamp;
     if (tool === 'step') mark.number = Math.max(s.state.next, nextStep(s.marks));
     if (tool === 'arrow') {
@@ -774,7 +790,7 @@ export function setupSketch({
       mark.points.push(p);
     }
     surface.setPointerCapture(e.pointerId);
-    gesture = { id: e.pointerId, mark };
+    gesture = { id: e.pointerId, mark, start: p };
     el('Live').replaceChildren(path(mark));
   };
   surface.onpointermove = (e) => {
@@ -804,7 +820,8 @@ export function setupSketch({
     if (mark.type === 'step' || mark.type === 'stamp') return;
     const p = point(e),
       last = pts[pts.length - 1];
-    if (mark.type === 'arrow') pts[1] = p;
+    if (mark.type === 'figure') mark.points = figureBox(mark.figure, gesture.start, p, 1 / surface.getScreenCTM().a);
+    else if (mark.type === 'arrow') pts[1] = p;
     else if (pts.length < 5000 && Math.hypot(last[0] - p[0], last[1] - p[1]) >= 1.5) pts.push(p);
     el('Live').replaceChildren(path(mark));
   };

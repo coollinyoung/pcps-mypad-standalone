@@ -1,18 +1,114 @@
 import { setupSketch } from './sketch-client.js';
-import {emptyInk,cleanInk} from './wall-ink.js';
+import {emptyInk,cleanInk,figureLabels} from './wall-ink.js';
+
+// INK-03、COL-05 共用同一個圖庫。資料只帶內建代號及兩個角，向量輪廓由本機產生。
+const stationery = {
+ pencil: 'M2 98 L9 72 78 3 Q82 -1 86 3 L97 14 Q101 18 97 22 L28 91 Z M9 72 L20 76 24 85 28 91 M20 76 L80 16 M68 13 L87 32 M74 7 L93 26 M6 86 L14 94',
+ rubber: 'M3 62 L48 5 Q53 -1 59 3 L97 33 Q102 37 97 44 L53 98 35 98 4 74 Q-1 70 3 62 Z M24 35 L72 74 M34 98 L99 98',
+ compass: 'M46 12 L46 1 54 1 54 12 M38 24 C38 8 62 8 62 24 C62 40 38 40 38 24 Z M43 34 L9 88 19 91 50 37 81 91 91 88 57 34 M14 90 L9 100 M86 90 L91 100 M19 59 L81 59 M50 54 L50 64 M48 24 L52 24',
+ set45:'M0 0 L0 100 100 100 Z M17 41 L17 83 59 83 Z M0 90 L10 90 10 100',
+ set30:'M0 0 L0 100 100 100 Z M12 36 L12 84 60 84 Z M0 84 L9 84 9 100',
+ ruler:'M0 0 L100 0 100 100 0 100 Z'+Array.from({length:19},(_,i)=>' M'+(i+1)*5+' 0 L'+(i+1)*5+' '+((i+1)%5?28:54)).join(''),
+ protractor:'M0 100 C0 -33.333 100 -33.333 100 100 Z M19 100 C19 17.333 81 17.333 81 100 M50 100 L50 84'+
+   Array.from({length:17},(_,i)=>{
+     const a=(i+1)*Math.PI/18, r=(i+1)%3?0.88:0.76;
+     const pos=k=>[50+50*k*Math.cos(a),100-100*k*Math.sin(a)].join(' ');
+     return ' M'+pos(1)+' L'+pos(r);
+   }).join('')
+};
+const ratios={square:1,circle:1,star:1,pencil:1,rubber:1.34,compass:.83,set45:1,set30:Math.sqrt(3),ruler:4,protractor:2};
+function figureBox(key,start,finish,unit=1){
+ const [x,y]=start,dx=finish[0]-x,dy=finish[1]-y;
+ const k=ratios[key];
+ if(Math.hypot(dx,dy)<5*unit){
+  const w=(key==='ruler'?160:110)*unit,h=w/(k||1.45);
+  return [[x-w/2,y-h/2],[x+w/2,y+h/2]];
+ }
+ let w=Math.max(8*unit,Math.abs(dx)),h=Math.max(8*unit,Math.abs(dy));
+ if(k){ const edge=Math.max(w,h,12*unit);w=edge*Math.min(k,1);h=edge/Math.max(k,1) }
+ return [start,[x+(dx<0?-w:w),y+(dy<0?-h:h)]];
+}
+function figurePath(key,[[x1,y1],[x2,y2]]){
+ const x=Math.min(x1,x2),y=Math.min(y1,y2),w=Math.abs(x2-x1),h=Math.abs(y2-y1);
+ const xy=(a,b)=>[x+a*w/100,y+b*h/100].map(n=>Number(n.toFixed(3))).join(' ');
+ if(key==='circle'||key==='ellipse'){
+  const arc=' A'+w/2+' '+h/2+' 0 1 1 ';
+  return 'M'+xy(0,50)+arc+xy(100,50)+arc+xy(0,50)+' Z';
+ }
+ const plain={rectangle:'M0 0 L100 0 100 100 0 100 Z',square:'M0 0 L100 0 100 100 0 100 Z',
+  triangle:'M50 0 L100 100 0 100 Z',trapezoid:'M24 0 L76 0 100 100 0 100 Z',
+  diamond:'M50 0 L100 50 50 100 0 50 Z',parallel:'M24 0 L100 0 76 100 0 100 Z'};
+ const template=plain[key]||stationery[key];
+ if(template)return template.replace(/(-?[\d.]+) (-?[\d.]+)/g,(_,a,b)=>xy(+a,+b));
+ const n={pentagon:5,hexagon:6,octagon:8,star:10}[key];
+ const vertices=Array.from({length:n},(_,i)=>{
+  const a=2*Math.PI*i/n-Math.PI/2+(n===8?Math.PI/8:0),r=key==='star'&&i%2 ? .42 : 1;
+  return [r*Math.cos(a),r*Math.sin(a)];
+ });
+ const fit=j=>{const t=vertices.map(p=>p[j]),min=Math.min(...t);return v=>100*(v-min)/(Math.max(...t)-min)};
+ const fx=fit(0),fy=fit(1);
+ return 'M'+vertices.map(([a,b])=>xy(fx(a),fy(b))).join(' L')+' Z';
+}
+// 依實際輪廓擦除，空心圖形中央不會擋住其他筆跡。
+function hitFigure(mark,p,r){
+ const ctx=hitFigure.ctx ||= document.createElement('canvas').getContext('2d');
+ ctx.lineWidth=2*r+mark.w;ctx.lineJoin=ctx.lineCap='round';
+ return ctx.isPointInStroke(new Path2D(figurePath(mark.figure,mark.points)),...p);
+}
+function figurePicker(parent,select){
+ const host=document.createElement('div');
+ host.style.display='contents';parent.append(host);
+ const shadow=host.attachShadow({mode:'open'});
+ shadow.innerHTML=`<style>
+ *{box-sizing:border-box}
+ dialog{width:min(580px,96vw);max-width:96vw;max-height:92vh;max-height:92dvh;padding:17px;border:1px solid #c3dad6;border-radius:21px;color:#173e39;background:#fff;box-shadow:0 15px 64px #092f2e38;font:15px/1.4 system-ui,sans-serif;overscroll-behavior:contain;pointer-events:auto}
+ dialog::backdrop{background:#12373462}
+ header{display:flex;align-items:center;justify-content:space-between;gap:6px}
+ h2{font-size:20px;margin:0}h3{font-size:14px;margin:12px 0 6px;color:#41685f}
+ p{margin:4px 0 0;color:#486660;font-size:13px}
+ section{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+ button{cursor:pointer;background:#f2f8f6;color:#14554f;font:600 13px system-ui,sans-serif;min-height:40px;border:1px solid #d6e6e0;border-radius:11px;padding:5px;display:grid;justify-items:center;align-content:center;gap:4px}
+ header button{width:40px;font-size:20px}
+ section+ h3+section button{background:#fffaec;color:#845019;border-color:#f0dfb8}
+ button:hover{box-shadow:inset 0 0 0 2px #168579}
+ section button[aria-pressed=true]{background:#106e66;color:white;border-color:#106e66}
+ button:focus-visible{outline:3px solid #9064d9;outline-offset:1px}
+ svg{width:33px;height:33px;overflow:visible}
+ @media(max-width:530px){section{grid-template-columns:repeat(4,minmax(0,1fr))}dialog{padding:12px}button{font-size:12px;padding:4px 0}svg{width:29px;height:29px}}
+ </style><dialog aria-label="選擇圖形"><header><h2>圖形</h2><button type="button" aria-label="關閉圖形">×</button></header>
+ <p>點一下放置，或拖曳調整大小。可連續繪製同一圖形。</p>
+ <h3>幾何圖形</h3><section></section><h3>文具圖形</h3><section></section></dialog>`;
+ const dlg=shadow.querySelector('dialog'),sections=shadow.querySelectorAll('section');
+ for(const [key,label] of Object.entries(figureLabels)){
+  const b=document.createElement('button');b.type='button';b.dataset.figure=key;
+  const k=ratios[key]||1.22,w=34*Math.min(k,1),h=34/Math.max(k,1);
+  const d=figurePath(key,[[20-w/2,20-h/2],[20+w/2,20+h/2]]);
+  b.innerHTML='<svg viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"><path d="'+d+'"/></svg>'+label;
+  b.onclick=()=>{dlg.close();select(key)};
+  sections[stationery[key]?1:0].append(b);
+ }
+ dlg.querySelector('header button').onclick=()=>dlg.close();
+ dlg.onkeydown=e=>e.stopPropagation();
+ return {close:()=>dlg.close(),open(key){
+  for(const b of dlg.querySelectorAll('[data-figure]'))b.setAttribute('aria-pressed',b.dataset.figure===key);
+  dlg.showModal();dlg.querySelector('[aria-pressed=true]')?.focus();
+ }};
+}
+
 export function setupWallInk(api,getContext,refresh){
 const root=document.createElement('div');
 root.id='wallInkLayer';root.hidden=true;
 root.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:8';
 document.body.append(root);
 const ui=root.attachShadow({mode:'open'});
-ui.innerHTML="<style>*{box-sizing:border-box}\nbody{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}\n[hidden]{display:none!important}\nbutton{border:0;font:inherit;font-weight:650;color:inherit;background:none;display:inline-flex;gap:7px;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 10px;border-radius:11px;cursor:pointer;touch-action:manipulation;white-space:nowrap}\nbutton:hover:not(:disabled){background:#e5efeb}\nbutton:disabled{opacity:.32;cursor:default}\nbutton:focus-visible,[tabindex]:focus-visible{outline:3px solid #a773f1;outline-offset:2px}\nsvg.icon{height:21px;width:21px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}\nsvg.icon{height:21px;width:21px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}\nheader,.row,.group,.item,.hero,footer,nav{display:flex;align-items:center}\n#ink{position:absolute;inset:0;z-index:2;width:100%;height:100%;pointer-events:none;touch-action:none}\n#port.active #ink{pointer-events:auto;cursor:crosshair}\n#port.active{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}\n#port.active+footer{display:none}\n#port.active[data-tool=hand] #ink{cursor:grab}\n#port.active[data-tool=hand] #ink:active{cursor:grabbing}\n#port.active[data-tool=eraser] #ink{cursor:cell}\nfooter{font-size:13px;padding:8px var(--side) calc(8px + env(safe-area-inset-bottom));line-height:1.55;gap:12px;background:#fbfdfa;border-top:1px solid var(--line);color:#536c67}\nfooter .row{gap:8px}\nfooter .icon{width:17px;height:17px;color:#19766d}\n#tools{position:fixed;bottom:calc(58px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:4;display:flex;align-items:center;justify-content:center;gap:8px;padding:9px 10px;background:white;color:#2a4945;box-shadow:0 9px 38px #092d2930,0 2px 6px #092d2912;border:1px solid #d6e1dc;border-radius:21px;max-width:calc(100% - 20px);font-size:14px}\n.group{gap:2px}\n.group+.group{border-left:1px solid #dce5e1;padding-left:8px}\n#tools button{padding:0}\n#tools .tool{flex-direction:column;gap:2px;font-size:12px;padding:4px 7px;min-width:50px;min-height:55px}\n#tools .tool[aria-pressed=true]{color:#fff;background:#116e66}\n#tools .tool .icon{width:23px;height:23px}\n#choices .step-dot{display:grid;place-items:center;min-width:23px;height:23px;border-radius:18px;padding:0 3px;color:white;background:var(--step);box-shadow:0 0 0 1.5px white;font:bold 15px \"Segoe UI\",sans-serif;line-height:1}\n#choices .step-dot.long{font-size:11px}\n#palette{justify-content:center;min-width:349px}\n#tools #resetNumber{color:var(--teal);font-size:13px;min-width:64px;background:#eaf4f0}\n#tools #resetNumber:hover:not(:disabled){background:#d5ede3}\n#stamps{display:flex;gap:1px}\n#tools .stamp-choice{min-width:46px;min-height:55px;font-size:12px;flex-direction:column;gap:0;line-height:1.4}\n#tools .stamp-choice svg{width:35px;height:35px}\n#tools .stamp-choice[aria-pressed=true]{color:#0a514d;background:#e5f5f0;box-shadow:inset 0 0 0 2px #15817a}\n#tools .sized #size i{border-radius:50%}\n#tools .sized .sample{background:#216d68;border-radius:50%}\n#lines{pointer-events:none}\n.color{position:relative}\n.color i{width:25px;height:25px;background:var(--c);border-radius:50%;display:grid;place-items:center;color:#fff;outline-offset:3px}\n.color i .icon{width:17px;stroke-width:3;visibility:hidden}\n.color[aria-pressed=true] i{outline:2px solid var(--c)}\n.color[aria-pressed=true] .icon{visibility:visible}\n#size{display:flex;gap:4px;flex-direction:column;justify-content:center;min-width:52px;font-size:12px}\n#size i,.sample{display:block;width:30px;border-radius:20px;background:currentColor}\n#sizeBox{position:relative}\n#widths{position:absolute;bottom:calc(100% + 23px);left:50%;transform:translateX(-50%);background:white;border-radius:16px;border:1px solid var(--line);padding:6px;box-shadow:0 6px 30px #12393230}\n#widths button{display:flex;width:108px;gap:14px;font-size:15px}\n#widths [aria-pressed=true]{background:#e2f1ed;color:#106a63}\n#clear{color:#a73739}\n#tools #done,#confirm{padding:0 16px;color:white;background:var(--dark);font-size:15px}\n#tools #done:hover,#confirm:hover{background:#235d58}\n#status{position:fixed;bottom:var(--tip,60px);left:50%;transform:translateX(-50%);border-radius:12px;color:#fff;background:#173c39ed;width:max-content;max-width:90vw;box-shadow:0 3px 16px #1224;padding:10px 15px;font-size:14px;pointer-events:none;z-index:3}\n#status:empty{display:none}\ndialog{color:#153936;border:0;border-radius:21px;box-shadow:0 15px 70px #113d3945;width:min(365px,92vw);padding:24px}\ndialog::backdrop{background:#102f3159}\ndialog h2{font-size:21px}\ndialog p{margin:12px 0 23px;line-height:1.6;color:var(--sub)}\ndialog .row{justify-content:flex-end;gap:10px}\n#confirm{background:#ae353b}\n#confirm:hover{background:#98252c}\n@media(max-width:1050px){\n #tools{gap:4px;padding:7px}\n #tools .tool{min-width:45px;padding:4px}\n #palette{min-width:323px}\n #tools .stamp-choice{min-width:43px}\n #tools #size{min-width:44px}\n .group{gap:0}\n .group+.group{padding-left:4px}\n #tools #done{padding:0 10px}\n}\n@media(max-width:890px){\n .tagline{display:none}\n #tools{display:grid;grid-template-columns:auto auto;gap:3px 7px;justify-items:center;padding:7px 9px}\n #palette{grid-column:1;grid-row:2;padding-left:0;border:none}\n #actions{grid-area:1/2}\n #tools #done{grid-area:2/2;width:100%;min-height:42px}\n #tools .tool{min-width:48px}\n #tools #widths{bottom:calc(100% + 78px);left:auto;right:-30px;transform:none}\n}\n@media(max-width:610px){\n header{gap:6px;padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top))}\n .wordmark{font-size:23px}\n nav{gap:6px}nav button{padding:0 10px}\n #full span,footer span:last-child{display:none}\n .hero{padding:12px var(--side);align-items:start;position:relative}\n .hero p{font-size:14px}\n .hero h1{min-height:39px;gap:7px}\n h1 span{font-size:11px;padding:3px 5px}\n #zoom{position:absolute;right:12px;top:9px;font-size:13px;border:none;background:none}\n #actual{min-width:43px}\n #zoom button{padding:0;min-width:35px}\n #wall{padding-top:17px}\n}\n@media(max-width:525px){\n #tools{width:min(392px,calc(100vw - 12px));max-width:none;gap:4px 0;padding:6px;border-radius:16px;grid-template-columns:1fr 1fr}\n #tools .tool{padding:3px 1px;min-width:0;flex:1;font-size:12px;min-height:48px}\n #choices{grid-column:1/3;width:100%}\n #tools .group+.group{padding-left:0;border:none}\n #tools .color{min-width:0;flex:1}\n #tools #size{min-width:40px}\n #tools #resetNumber{min-width:60px}\n .color i{width:22px;height:22px}\n #tools #palette{grid-column:1/3;width:100%;min-width:0;padding-block:3px;border-block:1px solid #e2ebe7}\n #stamps{flex:1}\n #tools .stamp-choice{min-width:0;flex:1;min-height:49px;font-size:11px}\n #tools .stamp-choice svg{width:31px;height:31px}\n #actions{grid-area:3/1;width:100%;justify-content:space-evenly}\n #tools #done{grid-area:3/2;justify-self:end;width:85%}\n #tools #widths{right:0;bottom:calc(100% + 68px)}\n}\n@media(max-height:420px){#tools #widths{display:flex;right:0;transform:none;left:auto}#tools #widths button{width:76px;gap:6px}}\n@media(max-height:520px){.hero{padding-block:4px}.hero p{display:none}.hero h1{font-size:20px;min-height:40px}#zoom{top:2px}header{padding-block:4px}#tools{bottom:44px}}\n\n:host{--line:#d3e0dc;--dark:#163e3c;--teal:#116e66;--sub:#506361;font:15px \"Microsoft JhengHei\",system-ui,sans-serif;color:#173834}\n#ink{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}\n#tools,#ask,#prefs,#saving{pointer-events:auto}\n#prefs{position:fixed;bottom:var(--toolTop);left:50%;transform:translateX(-50%);width:min(320px,96vw);padding:14px 18px;border-radius:16px;background:white;z-index:9;box-shadow:0 4px 24px #133a3544;max-height:50vh;overflow:auto}\n#prefs label{display:flex;align-items:center;justify-content:space-between;min-height:44px}\n#prefs input{width:20px;height:20px;accent-color:#126d68}\n#prefs p{font-size:13px;line-height:1.6}\n#tools #inkPrefs{border:1px solid #d2dfdb}\n#saving{position:fixed;bottom:8px;left:50%;transform:translateX(-50%);z-index:7;border-radius:12px;background:#16443f;color:white;padding:8px 12px;max-width:80vw;font-size:14px}\n#saving:has(#retry[hidden]){pointer-events:none}\n#retry{margin-left:10px;background:#fff;color:#16443f}\n#status{z-index:6}\n#port.active[data-tool=hand] #ink{touch-action:auto;pointer-events:none}\n#tools{z-index:5}\n@media(max-width:1110px) and (min-width:891px){#tools{gap:2px;padding:6px}#tools .tool{min-width:44px;padding:3px}#tools .group{gap:0}#tools .group+.group{padding-left:4px}#palette{min-width:318px}#tools .stamp-choice{min-width:43px}#tools #size{min-width:43px}#tools .color{min-width:41px}#tools #done{padding:0 10px}}\n@media(max-width:960px) and (min-width:891px){#tools button{min-width:38px}#tools .tool{min-width:40px}#tools #palette{min-width:312px}}\n@media(max-width:890px){#tools #inkPrefs{grid-area:2/2;justify-self:start}#tools #done{grid-area:2/2;justify-self:end;width:60%}}\n@media(max-width:525px){#tools #inkPrefs{grid-area:3/2}#tools #done{grid-area:3/2}#tools{bottom:54px}}\n</style><div id=\"port\"><svg id=\"ink\" xmlns=\"http://www.w3.org/2000/svg\" aria-label=\"牆面筆跡\" aria-hidden=\"true\"><g id=\"lines\" fill=\"none\" stroke-linejoin=\"round\" stroke-linecap=\"round\"></g></svg></div><section id=\"tools\" role=\"group\" aria-label=\"電子白板工具列\" hidden>\n  <div id=\"choices\" class=\"group\" role=\"group\" aria-label=\"繪圖工具\"></div>\n  <div id=\"palette\" class=\"group\" role=\"group\" aria-label=\"工具選項\">\n    <div id=\"stamps\" role=\"group\" aria-label=\"選擇圖章\" hidden></div>\n    <div id=\"sizeBox\"><button id=\"size\" aria-controls=\"widths\" aria-expanded=\"false\" title=\"筆畫粗細\"><i></i><span>中</span></button><div id=\"widths\" role=\"group\" aria-label=\"筆畫粗細\" hidden></div></div>\n    <button id=\"resetNumber\" title=\"下個步驟從 1 開始，保留已畫的編號\" hidden>從 1 開始</button>\n  </div>\n  <div id=\"actions\" class=\"group\" role=\"group\" aria-label=\"筆跡操作\">\n    <button id=\"undo\" title=\"復原 (Ctrl+Z)\" aria-label=\"復原\"><i data-icon=\"undo\"></i></button>\n    <button id=\"redo\" title=\"重做 (Ctrl+Y)\" aria-label=\"重做\"><i data-icon=\"redo\"></i></button>\n    <button id=\"clear\" title=\"清除全部筆跡\" aria-label=\"清除全部筆跡\"><i data-icon=\"trash\"></i></button>\n  </div>\n  <button id=\"inkPrefs\" title=\"畫筆設定\" aria-label=\"畫筆設定\" aria-expanded=\"false\"><i data-icon=\"settings\"></i></button><button id=\"done\" title=\"收起工具列並保留筆跡\">完成</button>\n</section>\n<output id=\"status\" role=\"status\"></output>\n<dialog id=\"ask\" aria-labelledby=\"askTitle\"><h2 id=\"askTitle\">要清除所有筆跡嗎？</h2><p>只清除此頁的筆跡，保留看板內容。清除後仍可按「復原」。</p><form class=\"row\" method=\"dialog\"><button value=\"cancel\" autofocus>取消</button><button value=\"clear\" id=\"confirm\">清除筆跡</button></form></dialog>\n\n<div id=\"saving\" hidden role=\"status\"><span id=\"saveState\"></span><button id=\"retry\" hidden>重試</button></div>\n<aside id=\"prefs\" hidden>\n<strong>畫筆設定</strong>\n<label>此裝置顯示筆跡<input id=\"visible\" type=\"checkbox\" checked></label>\n<label>只用觸控筆書寫<input id=\"penOnly\" type=\"checkbox\"></label>\n<div id=\"admin\">\n<label>允許協同教師畫記<input id=\"allowCo\" type=\"checkbox\"></label>\n<label>學生端同步顯示<input id=\"broadcast\" type=\"checkbox\"></label>\n</div>\n<p>選「移動」可捲動看板。開啟觸控筆模式後，手指只移動畫面。筆跡隨看板保存，按「完成」收起工具列。</p></aside>\n";
+ui.innerHTML="<style>*{box-sizing:border-box}\nbody{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}\n[hidden]{display:none!important}\nbutton{border:0;font:inherit;font-weight:650;color:inherit;background:none;display:inline-flex;gap:7px;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 10px;border-radius:11px;cursor:pointer;touch-action:manipulation;white-space:nowrap}\nbutton:hover:not(:disabled){background:#e5efeb}\nbutton:disabled{opacity:.32;cursor:default}\nbutton:focus-visible,[tabindex]:focus-visible{outline:3px solid #a773f1;outline-offset:2px}\nsvg.icon{height:21px;width:21px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}\nsvg.icon{height:21px;width:21px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}\nheader,.row,.group,.item,.hero,footer,nav{display:flex;align-items:center}\n#ink{position:absolute;inset:0;z-index:2;width:100%;height:100%;pointer-events:none;touch-action:none}\n#port.active #ink{pointer-events:auto;cursor:crosshair}\n#port.active{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}\n#port.active+footer{display:none}\n#port.active[data-tool=hand] #ink{cursor:grab}\n#port.active[data-tool=hand] #ink:active{cursor:grabbing}\n#port.active[data-tool=eraser] #ink{cursor:cell}\nfooter{font-size:13px;padding:8px var(--side) calc(8px + env(safe-area-inset-bottom));line-height:1.55;gap:12px;background:#fbfdfa;border-top:1px solid var(--line);color:#536c67}\nfooter .row{gap:8px}\nfooter .icon{width:17px;height:17px;color:#19766d}\n#tools{position:fixed;bottom:calc(58px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:4;display:flex;align-items:center;justify-content:center;gap:8px;padding:9px 10px;background:white;color:#2a4945;box-shadow:0 9px 38px #092d2930,0 2px 6px #092d2912;border:1px solid #d6e1dc;border-radius:21px;max-width:calc(100% - 20px);font-size:14px}\n.group{gap:2px}\n.group+.group{border-left:1px solid #dce5e1;padding-left:8px}\n#tools button{padding:0}\n#tools .tool{flex-direction:column;gap:2px;font-size:12px;padding:4px 7px;min-width:50px;min-height:55px}\n#tools .tool[aria-pressed=true]{color:#fff;background:#116e66}\n#tools .tool .icon{width:23px;height:23px}\n#choices .step-dot{display:grid;place-items:center;min-width:23px;height:23px;border-radius:18px;padding:0 3px;color:white;background:var(--step);box-shadow:0 0 0 1.5px white;font:bold 15px \"Segoe UI\",sans-serif;line-height:1}\n#choices .step-dot.long{font-size:11px}\n#palette{justify-content:center;min-width:349px}\n#tools #resetNumber{color:var(--teal);font-size:13px;min-width:64px;background:#eaf4f0}\n#tools #resetNumber:hover:not(:disabled){background:#d5ede3}\n#stamps{display:flex;gap:1px}\n#tools .stamp-choice{min-width:46px;min-height:55px;font-size:12px;flex-direction:column;gap:0;line-height:1.4}\n#tools .stamp-choice svg{width:35px;height:35px}\n#tools .stamp-choice[aria-pressed=true]{color:#0a514d;background:#e5f5f0;box-shadow:inset 0 0 0 2px #15817a}\n#tools .sized #size i{border-radius:50%}\n#tools .sized .sample{background:#216d68;border-radius:50%}\n#lines{pointer-events:none}\n.color{position:relative}\n.color i{width:25px;height:25px;background:var(--c);border-radius:50%;display:grid;place-items:center;color:#fff;outline-offset:3px}\n.color i .icon{width:17px;stroke-width:3;visibility:hidden}\n.color[aria-pressed=true] i{outline:2px solid var(--c)}\n.color[aria-pressed=true] .icon{visibility:visible}\n#size{display:flex;gap:4px;flex-direction:column;justify-content:center;min-width:52px;font-size:12px}\n#size i,.sample{display:block;width:30px;border-radius:20px;background:currentColor}\n#sizeBox{position:relative}\n#widths{position:absolute;bottom:calc(100% + 23px);left:50%;transform:translateX(-50%);background:white;border-radius:16px;border:1px solid var(--line);padding:6px;box-shadow:0 6px 30px #12393230}\n#widths button{display:flex;width:108px;gap:14px;font-size:15px}\n#widths [aria-pressed=true]{background:#e2f1ed;color:#106a63}\n#clear{color:#a73739}\n#tools #done,#confirm{padding:0 16px;color:white;background:var(--dark);font-size:15px}\n#tools #done:hover,#confirm:hover{background:#235d58}\n#status{position:fixed;bottom:var(--tip,60px);left:50%;transform:translateX(-50%);border-radius:12px;color:#fff;background:#173c39ed;width:max-content;max-width:90vw;box-shadow:0 3px 16px #1224;padding:10px 15px;font-size:14px;pointer-events:none;z-index:3}\n#status:empty{display:none}\ndialog{color:#153936;border:0;border-radius:21px;box-shadow:0 15px 70px #113d3945;width:min(365px,92vw);padding:24px}\ndialog::backdrop{background:#102f3159}\ndialog h2{font-size:21px}\ndialog p{margin:12px 0 23px;line-height:1.6;color:var(--sub)}\ndialog .row{justify-content:flex-end;gap:10px}\n#confirm{background:#ae353b}\n#confirm:hover{background:#98252c}\n@media(max-width:1050px){\n #tools{gap:4px;padding:7px}\n #tools .tool{min-width:45px;padding:4px}\n #palette{min-width:323px}\n #tools .stamp-choice{min-width:43px}\n #tools #size{min-width:44px}\n .group{gap:0}\n .group+.group{padding-left:4px}\n #tools #done{padding:0 10px}\n}\n@media(max-width:945px){\n .tagline{display:none}\n #tools{display:grid;grid-template-columns:auto auto;gap:3px 7px;justify-items:center;padding:7px 9px}\n #palette{grid-column:1;grid-row:2;padding-left:0;border:none}\n #actions{grid-area:1/2}\n #tools #done{grid-area:2/2;width:100%;min-height:42px}\n #tools .tool{min-width:48px}\n #tools #widths{bottom:calc(100% + 78px);left:auto;right:-30px;transform:none}\n}\n@media(max-width:610px){\n header{gap:6px;padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top))}\n .wordmark{font-size:23px}\n nav{gap:6px}nav button{padding:0 10px}\n #full span,footer span:last-child{display:none}\n .hero{padding:12px var(--side);align-items:start;position:relative}\n .hero p{font-size:14px}\n .hero h1{min-height:39px;gap:7px}\n h1 span{font-size:11px;padding:3px 5px}\n #zoom{position:absolute;right:12px;top:9px;font-size:13px;border:none;background:none}\n #actual{min-width:43px}\n #zoom button{padding:0;min-width:35px}\n #wall{padding-top:17px}\n}\n@media(max-width:635px){\n #tools{width:min(392px,calc(100vw - 12px));max-width:none;gap:4px 0;padding:6px;border-radius:16px;grid-template-columns:1fr 1fr}\n #tools .tool{padding:3px 1px;min-width:0;flex:1;font-size:12px;min-height:48px}\n #choices{grid-column:1/3;width:100%}\n #tools .group+.group{padding-left:0;border:none}\n #tools .color{min-width:0;flex:1}\n #tools #size{min-width:40px}\n #tools #resetNumber{min-width:60px}\n .color i{width:22px;height:22px}\n #tools #palette{grid-column:1/3;width:100%;min-width:0;padding-block:3px;border-block:1px solid #e2ebe7}\n #stamps{flex:1}\n #tools .stamp-choice{min-width:0;flex:1;min-height:49px;font-size:11px}\n #tools .stamp-choice svg{width:31px;height:31px}\n #actions{grid-area:3/1;width:100%;justify-content:space-evenly}\n #tools #done{grid-area:3/2;justify-self:end;width:85%}\n #tools #widths{right:0;bottom:calc(100% + 68px)}\n}\n@media(max-height:420px){#tools #widths{display:flex;right:0;transform:none;left:auto}#tools #widths button{width:76px;gap:6px}}\n@media(max-height:520px){.hero{padding-block:4px}.hero p{display:none}.hero h1{font-size:20px;min-height:40px}#zoom{top:2px}header{padding-block:4px}#tools{bottom:44px}}\n\n:host{--line:#d3e0dc;--dark:#163e3c;--teal:#116e66;--sub:#506361;font:15px \"Microsoft JhengHei\",system-ui,sans-serif;color:#173834}\n#ink{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}\n#tools,#ask,#prefs,#saving{pointer-events:auto}\n#prefs{position:fixed;bottom:var(--toolTop);left:50%;transform:translateX(-50%);width:min(320px,96vw);padding:14px 18px;border-radius:16px;background:white;z-index:9;box-shadow:0 4px 24px #133a3544;max-height:50vh;overflow:auto}\n#prefs label{display:flex;align-items:center;justify-content:space-between;min-height:44px}\n#prefs input{width:20px;height:20px;accent-color:#126d68}\n#prefs p{font-size:13px;line-height:1.6}\n#tools #inkPrefs{border:1px solid #d2dfdb}\n#saving{position:fixed;bottom:8px;left:50%;transform:translateX(-50%);z-index:7;border-radius:12px;background:#16443f;color:white;padding:8px 12px;max-width:80vw;font-size:14px}\n#saving:has(#retry[hidden]){pointer-events:none}\n#retry{margin-left:10px;background:#fff;color:#16443f}\n#status{z-index:6}\n#port.active[data-tool=hand] #ink{touch-action:auto;pointer-events:none}\n#tools{z-index:5}\n@media(max-width:1110px) and (min-width:891px){#tools{gap:2px;padding:6px}#tools .tool{min-width:44px;padding:3px}#tools .group{gap:0}#tools .group+.group{padding-left:4px}#palette{min-width:318px}#tools .stamp-choice{min-width:43px}#tools #size{min-width:43px}#tools .color{min-width:41px}#tools #done{padding:0 10px}}\n@media(max-width:1030px) and (min-width:946px){#tools button{min-width:38px}#tools .tool{min-width:40px}#tools #palette{min-width:312px}}\n@media(max-width:945px){#tools #inkPrefs{grid-area:2/2;justify-self:start}#tools #done{grid-area:2/2;justify-self:end;width:60%}}\n@media(max-width:635px){#tools #inkPrefs{grid-area:3/2}#tools #done{grid-area:3/2}#tools{bottom:54px}}\n@media(max-width:410px){#tools .tool{font-size:11px;white-space:normal}#tools #choices .tool:last-child{flex:1.6}}@media(min-width:946px) and (max-width:1150px){#tools{gap:3px;padding:5px}#tools .tool{padding:3px;min-width:40px}.group{gap:1px}#tools .stamp-choice{min-width:40px}}</style><div id=\"port\"><svg id=\"ink\" xmlns=\"http://www.w3.org/2000/svg\" aria-label=\"牆面筆跡\" aria-hidden=\"true\"><g id=\"lines\" fill=\"none\" stroke-linejoin=\"round\" stroke-linecap=\"round\"></g></svg></div><section id=\"tools\" role=\"group\" aria-label=\"電子白板工具列\" hidden>\n  <div id=\"choices\" class=\"group\" role=\"group\" aria-label=\"繪圖工具\"></div>\n  <div id=\"palette\" class=\"group\" role=\"group\" aria-label=\"工具選項\">\n    <div id=\"stamps\" role=\"group\" aria-label=\"選擇圖章\" hidden></div>\n    <div id=\"sizeBox\"><button id=\"size\" aria-controls=\"widths\" aria-expanded=\"false\" title=\"筆畫粗細\"><i></i><span>中</span></button><div id=\"widths\" role=\"group\" aria-label=\"筆畫粗細\" hidden></div></div>\n    <button id=\"resetNumber\" title=\"下個步驟從 1 開始，保留已畫的編號\" hidden>從 1 開始</button>\n  </div>\n  <div id=\"actions\" class=\"group\" role=\"group\" aria-label=\"筆跡操作\">\n    <button id=\"undo\" title=\"復原 (Ctrl+Z)\" aria-label=\"復原\"><i data-icon=\"undo\"></i></button>\n    <button id=\"redo\" title=\"重做 (Ctrl+Y)\" aria-label=\"重做\"><i data-icon=\"redo\"></i></button>\n    <button id=\"clear\" title=\"清除全部筆跡\" aria-label=\"清除全部筆跡\"><i data-icon=\"trash\"></i></button>\n  </div>\n  <button id=\"inkPrefs\" title=\"畫筆設定\" aria-label=\"畫筆設定\" aria-expanded=\"false\"><i data-icon=\"settings\"></i></button><button id=\"done\" title=\"收起工具列並保留筆跡\">完成</button>\n</section>\n<output id=\"status\" role=\"status\"></output>\n<dialog id=\"ask\" aria-labelledby=\"askTitle\"><h2 id=\"askTitle\">要清除所有筆跡嗎？</h2><p>只清除此頁的筆跡，保留看板內容。清除後仍可按「復原」。</p><form class=\"row\" method=\"dialog\"><button value=\"cancel\" autofocus>取消</button><button value=\"clear\" id=\"confirm\">清除筆跡</button></form></dialog>\n\n<div id=\"saving\" hidden role=\"status\"><span id=\"saveState\"></span><button id=\"retry\" hidden>重試</button></div>\n<aside id=\"prefs\" hidden>\n<strong>畫筆設定</strong>\n<label>此裝置顯示筆跡<input id=\"visible\" type=\"checkbox\" checked></label>\n<label>只用觸控筆書寫<input id=\"penOnly\" type=\"checkbox\"></label>\n<div id=\"admin\">\n<label>允許協同教師畫記<input id=\"allowCo\" type=\"checkbox\"></label>\n<label>學生端同步顯示<input id=\"broadcast\" type=\"checkbox\"></label>\n</div>\n<p>選「移動」可捲動看板。開啟觸控筆模式後，手指只移動畫面。筆跡隨看板保存，按「完成」收起工具列。</p></aside>\n";
 const launch=document.createElement('button');
 launch.type='button';launch.id='wallInkButton';launch.hidden=true;
 launch.className='role-switch';launch.title='畫筆';launch.setAttribute('aria-label','畫筆');
 document.getElementById('menuButton').before(launch);
 const $=id=>id==='toggle'?launch:ui.getElementById(id);
 const icons={
+ figure:'M3 21h10V11H3Zm6-13 4-6 4 6zM21 15a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
  stamp:'M3 21h18M3 17v-2a3 3 0 0 1 3-3h3c.8-2-1-4-1-6a4 4 0 0 1 8 0c0 2-1.8 4-1 6h3a3 3 0 0 1 3 3v2Z',
  pen:'M4 16 16 4a2.8 2.8 0 0 1 4 4L8 20l-5 1 1-5Zm10-10 4 4M4 16l4 4',
  hi:'m15 3 6 6-9 9-2-2-4 4-3-3 4-4-1-1zM7 11l6 6M3 21h11',
@@ -56,10 +152,10 @@ function badgeArt(index,mini=false){
   (mini?'':'<circle r="39.5" fill="none" stroke="'+tint+'" stroke-width="2" stroke-dasharray="1 5"/>')+
   '<g transform="'+(mini?'scale(1.28)':'translate(0 -10)')+'">'+art+'</g>'+(mini?'':ribbon)+'</g>';
 }
-const tools=[['pen','畫筆'],['hi','螢光筆'],['step','步驟'],['arrow','箭頭'],['stamp','蓋章'],['eraser','橡皮擦'],['hand','移動']];
+const tools=[['pen','畫筆'],['hi','螢光筆'],['step','步驟'],['arrow','箭頭'],['figure','圖形'],['stamp','蓋章'],['eraser','橡皮擦'],['hand','移動']];
 const palette=[['#df3946','紅'],['#1c64d6','藍'],['#078456','綠'],['#f3b018','黃'],['#152f42','黑']];
 const sizes=['細','中','粗'];
-const toolHints={step:'每點一下增加一個步驟',stamp:'選擇圖章後點按牆面',arrow:'拖曳畫箭頭，點一下快速標示',eraser:'擦掉整筆',hand:'拖曳牆面'};
+const toolHints={figure:'選擇幾何或文具圖形',step:'每點一下增加一個步驟',stamp:'選擇圖章後點按牆面',arrow:'拖曳畫箭頭，點一下快速標示',eraser:'擦掉整筆',hand:'拖曳牆面'};
 for(const [key,name] of tools){
  const glyph=key==='step'?'<span id="nextNumber" class="step-dot" aria-hidden="true">1</span>':icon(key);
  $('choices').insertAdjacentHTML('beforeend','<button class="tool" data-tool="'+key+'" aria-label="'+name+'" title="'+(toolHints[key]||name)+'">'+glyph+name+'</button>');
@@ -71,7 +167,7 @@ palette.forEach(([hex,name],i)=>$('sizeBox').insertAdjacentHTML('beforebegin','<
 sizes.forEach((name,i)=>$('widths').insertAdjacentHTML('beforeend','<button data-size="'+i+'"><i class="sample" style="height:'+[2,4,8][i]+'px"></i>'+name+'</button>'));
 const port=$('port'),ink=$('ink'),lines=$('lines');
 let zoom=1,opened=false,mode='pen',gesture=null,records=[],undo=[],redo=[],timer;
-const color={pen:0,hi:3,arrow:0,step:0},size={pen:1,hi:1,arrow:1,step:1,stamp:1};
+const color={figure:1,pen:0,hi:3,arrow:0,step:0},size={figure:1,pen:1,hi:1,arrow:1,step:1,stamp:1};
 const diameters={step:[28,38,52],stamp:[62,88,116]};
 let nextNumber=1,stampIndex=0;
 const brush=()=>mode==='hand'||mode==='eraser'?'pen':mode;
@@ -209,6 +305,7 @@ $('retry').onclick=flush;
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
 window.addEventListener('online',flush);
 function reset(){
+ wallPicker.close();
  sketch.reset();
  document.body.style.removeProperty('--ink-page-height');
  board.classList.remove('has-ink');board.style.removeProperty('--ink-height');board.style.removeProperty('--ink-width');
@@ -240,7 +337,15 @@ function message(s){
  $('status').style.setProperty('--tip',(opened?window.innerHeight-$('tools').getBoundingClientRect().top+10:52)+'px');
  timer=setTimeout(()=>$('status').textContent='',2100);
 }
+let selectedFigure='rectangle';
+const wallPicker=figurePicker(ui,key=>{
+ if(!opened||!mayWrite())return;
+ selectedFigure=key;mode='figure';sync();
+ message(figureLabels[key]+' · 點一下放置，或拖曳調整大小。');
+});
 function sync(){
+ if(!opened)wallPicker.close();
+ ui.querySelector('[data-tool=figure]').title='圖形 · '+figureLabels[selectedFigure];
  $('toggle').setAttribute('aria-pressed',opened);
  port.classList.toggle('active',opened);port.dataset.tool=mode;
  $('tools').hidden=!opened;
@@ -309,7 +414,9 @@ document.addEventListener('pointerdown',e=>{
  if(!e.composedPath().includes(root)){widths(false);openPrefs(false)}
 },true);
 $('choices').onclick=e=>{
- const b=e.target.closest('button');if(!b)return;stop();widths(false);mode=b.dataset.tool;sync();
+ const b=e.target.closest('button');if(!b)return;stop();widths(false);
+ if(b.dataset.tool==='figure'){wallPicker.open(selectedFigure);return}
+ mode=b.dataset.tool;sync();
  $('status').textContent='';
  if(mode==='step')message('點一下放一個編號，下一個是 '+nextNumber+'。');
  if(mode==='stamp')message('選擇圖章，再點牆面蓋章。');
@@ -336,6 +443,7 @@ function arrow(p,q,w){
  return [p,q,end(a+.52),q,end(a-.52)];
 }
 function trace(s){
+ if(s.type==='figure')return figurePath(s.figure,s.points);
  const pts=s.points,first=pts[0];
  if(pts.length<2)return 'M'+pt(first)+'l.01 .01';
  if(s.type==='arrow')return 'M'+arrow(first,pts.at(-1),s.w).map(pt).join('L');
@@ -365,6 +473,7 @@ function path(s){
   return group;
  }
  const el=document.createElementNS('http://www.w3.org/2000/svg','path');
+ if(s.type==='figure')el.dataset.figure=s.figure;
  el.setAttribute('d',trace(s));el.setAttribute('stroke',s.c);
  el.setAttribute('stroke-width',s.w);if(s.type==='hi')el.setAttribute('opacity','.38');
  return el
@@ -399,6 +508,7 @@ function erase(g,p){
   const points=s.type==='arrow'?arrow(s.points[0],s.points.at(-1),s.w):s.points;
   for(let j=1;j<=steps;j++){
    const pos=[last[0]+(p[0]-last[0])*j/steps,last[1]+(p[1]-last[1])*j/steps];
+   if(s.type==='figure'){if(hitFigure(s,pos,10/zoom))return false;continue}
    for(let i=0;i<points.length;i++)if(near(pos,points[i-1]||points[i],points[i],10/zoom+s.w/2))return false;
   }
   return true
@@ -441,6 +551,9 @@ ink.addEventListener('pointerdown',e=>{
   if(kind==='step'){g.stroke.number=nextNumber;g.stroke.c=palette[color.step][0]}
   else g.stroke.badge=stampIndex;
  }else g.stroke={type:kind,c:palette[color[kind]][0],w:width(),points:[p]};
+ if(kind==='figure'){
+  g.start=p;g.stroke.figure=selectedFigure;g.stroke.points=figureBox(selectedFigure,p,p);
+ }
  g.el=path(g.stroke);lines.append(g.el);
 });
 function move(e){
@@ -456,7 +569,8 @@ function move(e){
   const p=xy(sample,r);
   if(g.kind==='eraser'){erase(g,p);continue}
   const a=g.stroke.points; if(a.length>=5000)continue;
-  if(g.kind==='arrow')a[1]=p;
+  if(g.kind==='figure')g.stroke.points=figureBox(g.stroke.figure,g.start,p);
+  else if(g.kind==='arrow')a[1]=p;
   else if(dist(a.at(-1),p)*zoom>=1.1)a.push(p)
  }
  if(g.el&&!g.raf)g.raf=requestAnimationFrame(()=>{g.raf=0;g.el.setAttribute('d',trace(g.stroke))});
@@ -479,7 +593,7 @@ document.addEventListener('keydown',e=>{
   e.preventDefault();historyMove(key==='z'&&!e.shiftKey)
  }
 });
-const sketch = setupSketch({ api, getContext, refresh, path, tools, palette, stampChoices: $('stamps'), icon,
+const sketch = setupSketch({ api, getContext, refresh, path, tools, palette, figurePicker, figureBox, stampChoices: $('stamps'), icon,
  choices: $('choices'), closeTools: () => edit(false) });
 sync();
 return {update,reset,sketchCard:sketch.card};
