@@ -1,3 +1,4 @@
+import { keepCopy, activeBoardBackup } from "./board-backup.mjs";
 /**
  * 教師選用的 Google Drive 連接器。
  * 新北 session 是 MyPad 的唯一登入來源；Drive 權杖不能建立帳號或授予課程權限。
@@ -923,14 +924,19 @@ export class TeacherDrive {
    * 以應用程式標記及 ownedByMe 辨識，不能把其他人分享的同名資料夾當成備份目的地。
    * 每次查雲端，可在重裝或換機後重用；已刪除／無寫入權限者不採用。
    */
-  async exportFolder(token, who, grant) {
+  async vaultFolder(token, who, grant, boardId = null) {
+    const root = await this.exportFolder(token, who, grant, boardId);
+    const name = boardId === null ? "主機備份" : "看板備份";
+    return this.exportFolder(token, who, grant, boardId, root.id, name);
+  }
+  async exportFolder(token, who, grant, boardId = null, parent = "root", name = "MyPad") {
     // 同一帳號的多次請求可能同時發現沒有 MyPad 資料夾。共用建立中的結果，避免備份散落到多個同名目錄。
-    const lockKey = key(this.clientId + ":" + grant.profile.accountId);
+    const lockKey = key(this.clientId + ":" + grant.profile.accountId + ":" + parent + ":" + name);
     if (!this.folderLocks.has(lockKey)) {
       const task = (async () => {
         const valid = (f) =>
           idPattern.test(f?.id || "") &&
-          f.name === "MyPad" &&
+          f.name === name &&
           f.shared !== true &&
           f.mimeType === FOLDER_MIME &&
           !f.trashed &&
@@ -942,14 +948,14 @@ export class TeacherDrive {
             "appProperties has { key='mypadRole' and value='" + role + "' }",
         );
         const query =
-          "trashed = false and name = 'MyPad' and 'root' in parents and mimeType = '" +
+          "trashed = false and name = '" + name + "' and '" + parent + "' in parents and mimeType = '" +
           FOLDER_MIME +
           "' and 'me' in owners and (" +
           roles.join(" or ") +
           ")";
         let next;
         for (let page = 0; page < 10; page++) {
-          this.assertCurrent(token, who.sub, grant.connectionId, null, true);
+          this.assertCurrent(token, who.sub, grant.connectionId, boardId, boardId === null);
           const params = new URLSearchParams({
             q: query,
             spaces: "drive",
@@ -961,7 +967,7 @@ export class TeacherDrive {
           const result = await json(
             await this.request(grant, "files?" + params),
           );
-          this.assertCurrent(token, who.sub, grant.connectionId, null, true);
+          this.assertCurrent(token, who.sub, grant.connectionId, boardId, boardId === null);
           if (!Array.isArray(result.files) || result.incompleteSearch)
             fail(
               "DRIVE_FOLDER",
@@ -974,7 +980,7 @@ export class TeacherDrive {
           if (page === 9)
             fail("DRIVE_FOLDER", "MyPad 資料夾搜尋尚未完成，請稍後重試。");
         }
-        this.assertCurrent(token, who.sub, grant.connectionId, null, true);
+        this.assertCurrent(token, who.sub, grant.connectionId, boardId, boardId === null);
         const created = await json(
           await this.request(
             grant,
@@ -983,15 +989,15 @@ export class TeacherDrive {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
-                name: "MyPad",
+                name,
                 mimeType: FOLDER_MIME,
-                parents: ["root"],
+                parents: [parent],
                 appProperties: { mypadRole: FOLDER_ROLE },
               }),
             },
           ),
         );
-        this.assertCurrent(token, who.sub, grant.connectionId, null, true);
+        this.assertCurrent(token, who.sub, grant.connectionId, boardId, boardId === null);
         if (!valid(created))
           fail(
             "DRIVE_FOLDER",
@@ -1002,26 +1008,26 @@ export class TeacherDrive {
       this.folderLocks.set(lockKey, task);
     }
     const folder = await this.folderLocks.get(lockKey);
-    this.assertCurrent(token, who.sub, grant.connectionId, null, true);
+    this.assertCurrent(token, who.sub, grant.connectionId, boardId, boardId === null);
     return folder;
   }
-  async nextBackupName(token, who, grant, folder, startedAt) {
+  async nextBackupName(token, who, grant, folder, startedAt, prefix, boardId = null) {
     // 以工作開始日決定前綴。若今天只有第 1、3 份，下一份仍取 4，不能以檔案總數推算或重用缺號。
-    const base = backupDatePrefix(new Date(startedAt));
-    const match = new RegExp("^" + base + "(?:-([0-9]+))?\\.zip$", "i");
+    const base = prefix || backupDatePrefix(new Date(startedAt));
+    const match = new RegExp("^" + Array.from(base.split(""), c => "\\u" + c.charCodeAt(0).toString(16).padStart(4,"0")).join("") + "(?:-([0-9]+))?\\.zip$", "i");
     // 剛上傳的 ZIP 可能尚未被 Drive 搜尋索引收錄，沿用同資料夾最後驗證成功的序號當下限。
     const last = this.store.record("teacher-drive-sequence", key(folder.id));
     let next = "",
       highest = Number(match.exec(last || "")?.[1] || 0);
     // Drive 允許同名檔，從已存在的最大序號往後排，不以項目總數或本機計數器猜測。
     do {
-      this.assertCurrent(token, who.sub, grant.connectionId, null, true);
+      this.assertCurrent(token, who.sub, grant.connectionId, boardId, boardId === null);
       const params = new URLSearchParams({
         q:
           "trashed = false and 'me' in owners and '" +
           folder.id +
           "' in parents and name contains '" +
-          base +
+          base.replaceAll("'", "\\'") +
           "'",
         spaces: "drive",
         fields: "nextPageToken,incompleteSearch,files(name,trashed)",
@@ -1029,7 +1035,7 @@ export class TeacherDrive {
         ...(next ? { pageToken: next } : {}),
       });
       const result = await json(await this.request(grant, "files?" + params));
-      this.assertCurrent(token, who.sub, grant.connectionId, null, true);
+      this.assertCurrent(token, who.sub, grant.connectionId, boardId, boardId === null);
       if (
         !Array.isArray(result.files) ||
         result.incompleteSearch ||
@@ -1061,15 +1067,26 @@ export class TeacherDrive {
       // 大型備份壓縮可能超過存取權杖有效期；刷新後仍核對原連接，避免中途換帳號。
       grant = await this.access(who.sub);
       this.assertCurrent(token, who.sub, connectionId, null, true);
-      const folder = await this.exportFolder(token, who, grant);
-      const filename = await this.nextBackupName(
-        token,
-        who,
-        grant,
-        folder,
-        job.startedAt,
-      );
-      job.filename = filename;
+      const prefix = backupDatePrefix(new Date(job.startedAt));
+      let folder, minimum = 1;
+      try {
+        folder = await this.vaultFolder(token, who, grant);
+        const remote = await this.nextBackupName(token, who, grant, folder, job.startedAt);
+        minimum = Number(remote.slice(prefix.length + 1, -4));
+      } finally {
+        this.assertCurrent(token, who.sub, grant.connectionId, null, true);
+        job.localName = await keepCopy(this.store.directory, file, prefix, minimum, false);
+        report("已保存本機 MyPad／主機備份／" + job.localName);
+      }
+      const filename = job.filename = job.localName;
+      await this.uploadZip(token, who, grant, job, report, file, snapshot, folder, filename, length, expected, null);
+    } finally {
+      discardStage(stage, parent);
+    }
+  }
+  // 單板與整機共用分段傳送與遠端校驗。Drive 的備份標記保持互斥。
+  async uploadZip(token, who, grant, job, report, file, snapshot, folder, filename, length, expected, boardId) {
+  const connectionId = grant.connectionId;
       job.folder = {
         id: folder.id,
         name: folder.name,
@@ -1091,8 +1108,8 @@ export class TeacherDrive {
             name: filename,
             mimeType: "application/zip",
             parents: [folder.id],
-            description: "MyPad 本機完整 ZIP 備份（不包含登入憑證）",
-            appProperties: { mypadBackup: "1", operationId: job.operationId },
+            description: boardId === null ? "MyPad 完整備份" : "MyPad 單一看板備份",
+            appProperties: { ...(boardId === null ? { mypadBackup: "1" } : { mypadBoardBackup: "1", teacher: key(who.sub) }), operationId: job.operationId },
           }),
         },
       );
@@ -1109,9 +1126,9 @@ export class TeacherDrive {
       try {
         // 每次只保留當段資料。下一段起點以實際確認的進度為準，斷線時不可先把整段計為成功。
         for (let offset = 0; offset < length;) {
-          this.assertCurrent(token, who.sub, connectionId, null, true);
+          this.assertCurrent(token, who.sub, connectionId, boardId, boardId === null);
           grant = await this.access(who.sub);
-          this.assertCurrent(token, who.sub, connectionId, null, true);
+          this.assertCurrent(token, who.sub, connectionId, boardId, boardId === null);
           const block = Buffer.alloc(
             Math.min(4 * 1024 * 1024, length - offset),
           );
@@ -1144,7 +1161,7 @@ export class TeacherDrive {
       } finally {
         fs.closeSync(fd);
       }
-      this.assertCurrent(token, who.sub, grant.connectionId, null, true);
+      this.assertCurrent(token, who.sub, connectionId, boardId, boardId === null);
       if (!idPattern.test(final?.id || ""))
         fail("DRIVE_INTEGRITY", "Google 未確認備份檔案。");
       const verified = await json(
@@ -1153,7 +1170,7 @@ export class TeacherDrive {
           `files/${final.id}?fields=id,name,size,sha256Checksum,md5Checksum,parents`,
         ),
       );
-      this.assertCurrent(token, who.sub, grant.connectionId, null, true);
+      this.assertCurrent(token, who.sub, connectionId, boardId, boardId === null);
       let actualHash = verified.sha256Checksum;
       if (
         !Array.isArray(verified.parents) ||
@@ -1174,7 +1191,7 @@ export class TeacherDrive {
         const digest = createHash("sha256");
         let total = 0;
         for await (const chunk of downloaded.body || []) {
-          this.assertCurrent(token, who.sub, grant.connectionId, null, true);
+          this.assertCurrent(token, who.sub, connectionId, boardId, boardId === null);
           total += chunk.length;
           if (total > length)
             fail("DRIVE_INTEGRITY", "雲端備份大小不一致，尚未確認成功。");
@@ -1184,7 +1201,7 @@ export class TeacherDrive {
           fail("DRIVE_INTEGRITY", "雲端備份讀取不完整，尚未確認成功。");
         actualHash = digest.digest("hex");
       }
-      this.assertCurrent(token, who.sub, grant.connectionId, null, true);
+      this.assertCurrent(token, who.sub, connectionId, boardId, boardId === null);
       if (actualHash !== expected)
         fail(
           "DRIVE_INTEGRITY",
@@ -1207,17 +1224,15 @@ export class TeacherDrive {
         files: snapshot.files,
       };
       report(
-        "ZIP 已保存到 Google Drive／" +
+        "ZIP 已保存到本機備份資料夾及 Google Drive／MyPad／" +
           folder.name +
           "／" +
           filename +
           "，雲端大小及 SHA-256 核對一致。",
       );
-    } finally {
-      discardStage(stage, parent);
-    }
   }
   async close() {
+    await activeBoardBackup(this.store)?.catch(() => {});
     this.closed = true;
     this.shutdown.abort();
     if (this.downloadingBackup) await this.restoreTask;

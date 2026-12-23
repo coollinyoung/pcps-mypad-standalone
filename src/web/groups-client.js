@@ -296,6 +296,29 @@ export function setupGroups({ api, context, id, apply, handle, lab, showStudents
     'SECTION_LIMIT',
     'OPERATION_CONFLICT',
   ]);
+  // 只把組數交給主機。重試沿用同一憑據；亂數與學生身分僅在試教副本處理。
+  let layout;
+  async function fillPractice(token, run) {
+    const input = pending;
+    const valid = () => run === generation && token === context().token && allowed() && pending === input;
+    if (layout?.operationId !== input.operationId) {
+      const current = await api('getStudentGroups', token);
+      if (!valid()) return;
+      if (current.sectionsRevision !== context().board.sectionsRevision)
+        throw Object.assign(Error('欄位有異動，請重新載入。'), { code: 'GROUP_CONFLICT' });
+      layout = { action: 'practiceSections', count: input.count, operationId: input.operationId,
+        method: 'sequential', joinedCount: 0, createSections: true,
+        baseRevision: current.revision, sectionsRevision: current.sectionsRevision };
+    }
+    const saved = await api('manageStudentGroups', token, layout);
+    if (!valid() || !saved.saved) return;
+    apply(saved.board);
+    const view = await api('getStudentBoard', token);
+    if (!valid()) return;
+    if (view.version !== saved.board.version || view.version !== context().board.version)
+      throw Object.assign(Error('看板已更新，請重新載入測試名單。'), { code: 'GROUP_CONFLICT' });
+    return lab.assignSections(context(), view, saved.roster.groups, input);
+  }
   async function commit() {
     // 練習名單的修改只留在目前分頁，正式名單則交給服務端。兩條路徑都要重畫組別與可選欄位。
     if (busy || !pending || !allowed()) return;
@@ -306,7 +329,8 @@ export function setupGroups({ api, context, id, apply, handle, lab, showStudents
     status('正在儲存分組設定…');
     try {
       const result = practice
-        ? lab.updateGroups(context(), pending)
+        ? pending.action === 'auto' && pending.createSections
+          ? await fillPractice(token, run) : lab.updateGroups(context(), pending)
         : await api('manageStudentGroups', token, pending);
       if (run !== generation || token !== context().token || !allowed()) return;
       if (!result.saved) throw Error('尚未確認保存，請重試。');
@@ -324,7 +348,7 @@ export function setupGroups({ api, context, id, apply, handle, lab, showStudents
       paint();
       status(action === 'removeStudent' ? '已從目前名單移除。' :
         action === 'restoreStudent' ? '已還原，請視需要重新指定組別。' : automatic
-        ? '已將 ' + joined().length + (practice ? ' 位測試學生分為 ' : ' 位學生分為 ') + count + ' 組。請在學生總表查看結果。'
+        ? '已將 ' + joined().length + (practice ? ' 位測試學生分為 ' : ' 位學生分為 ') + count + ' 組。' + (practice && layout?.operationId === result.layoutId && result.layoutId ? '已補齊看板欄位與投稿權限。' : '請在學生總表查看結果。')
         : practice ? '已更新練習副本，正式看板不受影響。' : '已儲存。欄位投稿權限會同步更新。');
     } catch (e) {
       if (run !== generation) return;

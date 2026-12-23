@@ -7594,3 +7594,26 @@ dialog.sticky-remove-confirm {
 .home-feedback { flex-wrap:wrap; }
 #emptyBoardTrash, #emptyPostTrash, #emptyManagedTrash { min-height:44px; background:#fff4ed; border:1px solid #ecb3a6; color:#96281c; }
 #trashResult:empty { display:none; }
+/* 兩個活動捷徑與原本頁首共用單列。窄螢幕可左右滑動。 */
+body:has(> #board:not([hidden])) > .topbar:has(#quickLottery:not([hidden]),#quickWordCloud:not([hidden])) {
+  overflow-x:auto; scrollbar-width:thin;
+}
+@media(max-width:1280px){
+  body:has(> #board:not([hidden])) > .topbar:has(#quickWordCloud:not([hidden]),#quickLottery:not([hidden])) {
+    --bar-gap:4px; --bar-pad:7px; --bar-text:12px;
+  }
+}
+@media(max-width:580px), (min-width:741px) and (max-width:830px) {
+  body:has(> #board:not([hidden])) > .topbar:has(#quickWordCloud:not([hidden]),#quickLottery:not([hidden])) {
+    --bar-gap:2px; --bar-pad:3px; --bar-size:34px;
+  }
+}
+@media(max-width:359px) {
+  body:has(> #board:not([hidden])) > .topbar:has(#quickWordCloud:not([hidden]),#quickLottery:not([hidden])) {
+    --bar-text:11px; --bar-pad:2px; --bar-size:32px;
+  }
+}
+#boardVault { width:min(480px,94vw); text-align:left; overflow-wrap:anywhere }
+#boardVault .vault-actions {display:flex; flex-wrap:wrap; gap:10px; margin-top:18px}
+#boardVault select {max-width:100%;width:100%;padding:10px}
+#boardVault [role=status] {white-space:pre-line;line-height:1.65}

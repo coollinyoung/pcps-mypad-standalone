@@ -151,9 +151,15 @@ export function setupTeacherCourse({
           "。請保存到 MyPad 程式資料目錄以外。",
       );
     });
-  $("teacherCourseFile").onchange = () => {
+  $("teacherCourseFile").onchange = () => loadFile($("teacherCourseFile").files?.[0]);
+  $("loadBoardBackup").addEventListener("board-file", e => {
+    if (!owns() || busy) return;
+    open("import");
+    $("teacherCourseTitle").textContent = "匯入看板備份";
+    if (e.detail) loadFile(e.detail);
+  });
+  function loadFile(file) {
     archive = null;
-    const file = $("teacherCourseFile").files?.[0];
     if (!file) {
       controls();
       return;

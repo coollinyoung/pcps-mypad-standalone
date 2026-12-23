@@ -84,7 +84,7 @@ function harness(t, overrides = {}) {
     if (u.pathname.endsWith("/about")) return response({ user: account });
     if (u.pathname === "/drive/v3/files") {
       if (options.method === "POST") {
-        const folder = folderRecord("mypad_folder", JSON.parse(options.body));
+        const folder = folderRecord(JSON.parse(options.body).name === "MyPad" ? "mypad_folder" : "backup_child", JSON.parse(options.body));
         folders.push(folder);
         return response(folder);
       }
@@ -451,7 +451,7 @@ test("Exports create an owned MyPad folder once, reuse it after restart, and rec
   await h.drive.jobs.get(teacher.sub);
   let result = h.drive.status(h.token).backup;
   assert.equal(result.status, "done", result.message);
-  assert.equal(result.folder.id, "mypad_folder");
+  assert.equal(result.folder.id, "backup_child");
   assert.deepEqual(h.folders[0].parents, ["root"]);
   const reloaded = new TeacherDrive(h.store, h.boards, h.auth, vault, {
     clientId,
@@ -462,7 +462,9 @@ test("Exports create an owned MyPad folder once, reuse it after restart, and rec
   await reloaded.jobs.get(teacher.sub);
   result = reloaded.status(h.token).backup;
   assert.equal(result.status, "done", result.message);
-  assert.equal(h.folders.length, 1);
+  assert.equal(h.folders.length, 2);
+  assert.deepEqual(h.folders[1].parents, ["mypad_folder"]);
+  assert.equal(h.folders[1].name, "主機備份");
   assert.equal(h.uploads.length, 2);
   // 此替身刻意不立即將上傳結果加入搜尋索引，重新啟動後仍應接續編號。
   const first = h.uploads[0].name, second = h.uploads[1].name;
@@ -471,7 +473,7 @@ test("Exports create an owned MyPad folder once, reuse it after restart, and rec
     assert.equal(second, first.replace("-1.zip", "-2.zip"));
   assert.ok(
     h.uploads.every(
-      (u) => u.parents.length === 1 && u.parents[0] === "mypad_folder",
+      (u) => u.parents.length === 1 && u.parents[0] === "backup_child",
     ),
   );
   assert.equal(
@@ -621,7 +623,7 @@ test("Missing Google checksum is verified by reading back the uploaded ZIP", asy
         : response({
             id: "backup_file",
             size: String(data.length),
-            parents: ["mypad_folder"],
+            parents: ["backup_child"],
           });
     },
   });
@@ -687,7 +689,7 @@ test("Multi-chunk backup accepts real HTTP 308 without following Location or for
           id: "backup_file",
           size: String(total),
           sha256Checksum: hash(Buffer.concat(received)),
-          parents: ["mypad_folder"],
+          parents: ["backup_child"],
         });
       return null;
     },
@@ -759,7 +761,7 @@ test("Wrong cloud checksum is never reported as backup success", async (t) => {
             id: "backup_file",
             size: "1",
             sha256Checksum: "incorrect",
-            parents: ["mypad_folder"],
+            parents: ["backup_child"],
           })
         : null,
   });
@@ -1146,4 +1148,22 @@ test("Windows Drive cancellation is isolated and a failed browser launch keeps t
   assert.equal(panel.status().email, h.account.emailAddress);
   assert.equal(h.drive.pending.size, 0);
   assert.equal(h.calls.length, 0);
+});
+
+import { boardBackup } from "../src/server/board-backup.mjs";
+
+test("OPS-04 單板存入獨立 Drive 子資料夾，重送不重複，學生無權操作", async t => {
+  const h = harness(t);
+  h.connect();
+  const request = { action: "save", scope: "board", id: randomId() };
+  await assert.rejects(boardBackup(h.drive, h.studentToken, "", request));
+  const saved = await boardBackup(h.drive, h.token, "", request);
+  assert.equal(saved.cloud, true, saved.warning);
+  assert.equal(h.folders[1].name, "看板備份");
+  const meta = h.uploads[0];
+  assert.equal(meta.appProperties.mypadBoardBackup, "1");
+  assert.equal(meta.appProperties.mypadBackup, undefined);
+  assert.equal(meta.name, saved.name);
+  assert.equal((await boardBackup(h.drive, h.token, "", request)).name, saved.name);
+  assert.equal(h.uploads.length, 1);
 });

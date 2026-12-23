@@ -471,10 +471,12 @@ if (!app.requestSingleInstanceLock()) {
     handler("backup", async () => {
       backupBusy = true;
       try {
+        const folder = path.join(path.dirname(directory), "backups", path.basename(directory), "MyPad", "主機備份");
+        fs.mkdirSync(folder, { recursive: true });
         const result = await dialog.showSaveDialog(window, {
           title: "匯出完整備份 ZIP",
           defaultPath: path.join(
-            app.getPath("documents"),
+            folder,
             "MyPad-backup-" +
               new Date().toISOString().replace(/[:.]/g, "-") +
               ".zip",

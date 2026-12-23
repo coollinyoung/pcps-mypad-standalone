@@ -1,3 +1,4 @@
+import { setupBoardBackup } from './board-backup-client.js';
 /**
  * 【繁體中文註解版】齒輪設定面板的開關與導覽
  * 以老師／學生角色及學生檢視狀態決定可操作項目；各功能對話框由主控制器傳入回呼開啟。
@@ -28,6 +29,9 @@ export function setupMenu({
   const $ = (name) => document.getElementById(name),
     dialog = $('functionDrawer'),
     launcher = $('menuButton');
+  const backups = setupBoardBackup({ context, api, id, handle });
+  $('quickWordCloud').onclick = () => $('wordCloudButton').click();
+  $('quickLottery').onclick = () => $('lotteryButton').click();
   const assistant = createAiAssistant({ context, api, refresh, id });
   const names = FEATURE_NAMES;
   const list = $('featureSettingsList');
@@ -90,6 +94,10 @@ export function setupMenu({
       embed = !!document.body.dataset.embed,
       teacher = !embed && board?.role === 'teacher';
     launcher.hidden = !identity;
+    const active = !!identity && !!board && !board.deleted && !embed;
+    $('quickWordCloud').hidden = !active || board.settings?.wordCloud === false;
+    $('quickLottery').hidden = !active || !teacher || board.settings?.lottery === false;
+    backups.sync(active && teacher && board.isBoardOwner && !board.studentView);
     showAccountIdentity($('drawerAccountName'), $('drawerAccountEmail'), identity);
     $('drawerDisplayName').hidden = !identity || embed || !!board?.studentView;
     $('drawerBoardActions').hidden = !board || embed;
@@ -258,6 +266,8 @@ export function setupMenu({
     sync,
     reset() {
       assistant.reset();
+      $('quickWordCloud').hidden = $('quickLottery').hidden = true;
+      backups.sync(false);
       generation++;
       busy = false;
       pending = null;

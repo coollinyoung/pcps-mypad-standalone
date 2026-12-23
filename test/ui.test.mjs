@@ -1039,6 +1039,8 @@ test("教師切換名單、移除與還原正式學生，保留作品並立即�
   await page.click('#groupsPractice');
   await rows.nth(11).waitFor();
   assert.ok(await page.isDisabled('#groupAssign'));
+  // 未勾選時僅在分頁試教，不改動正式看板與名單。
+  await page.uncheck('#groupAutoSections');
   await page.click('#groupAuto');
   await page.waitForSelector('#groupStudents .assigned');
   assert.equal(call('getStudentGroups').groups.length,0);
@@ -1149,6 +1151,8 @@ test("12 位測試學生切換、投稿、返回教師與窄螢幕排版", async
   assert.equal(await rows.count(),12);
   assert.equal(await page.getAttribute('#groupsPractice','aria-pressed'),'true');
   await page.fill('#groupCount','3');
+  // 未勾選時僅在分頁試教，不改動正式看板與名單。
+  await page.uncheck('#groupAutoSections');
   await page.click('#groupAuto');
   await page.waitForSelector('#groupStudents .group-tag.assigned');
   const tags = page.locator('#groupStudents .group-tag');

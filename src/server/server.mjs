@@ -11,6 +11,7 @@ import { Store, hash } from "./database.mjs";
 import { LinkPreviews } from "./link-preview.mjs";
 import { BoardService, mediaStream } from "./boards.mjs";
 import { Authentication } from "./auth.mjs";
+import { boardBackup } from "./board-backup.mjs";
 import { TeacherDrive } from "./teacher-drive.mjs";
 import { Presentations, PRESENTATION_CALLS } from "./presentations.mjs";
 import { PresentationDrive } from "./presentation-drive.mjs";
@@ -279,6 +280,8 @@ export async function startServer({
           args[1],
           name === "stopPresentationDrive",
         );
+      else if (name === "boardBackup")
+        value = await boardBackup(drive, args[0], boardId, args[1]);
       else if (name === "getTeacherDrive")
         value = drive.status(args[0], localDrive);
       else if (name === "beginTeacherDrive")

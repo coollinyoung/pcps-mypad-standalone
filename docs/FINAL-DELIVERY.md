@@ -1,12 +1,12 @@
-# MyPad 板橋國小版 v1.0.50 · 文件修訂 1
+# MyPad 板橋國小版 v1.0.51 · 文件修訂 1
 
-## 共作白板六款圖章按鈕
+## 活動捷徑、試教補欄與看板備份
 
-開啟可書寫的共作白板，按「蓋章」。工具列會直接顯示好寶寶、冠軍、皇冠、太棒了、加油、創意六款圖章。
+在齒輪的功能開關分別啟用文字雲和老師抽籤，即可從上方直接開啟。學生只能使用文字雲。
 
-點選圖案，綠框會標出目前選擇。點畫布即可蓋印，連續點按可重複使用。要換章，直接點另一款。
+測試學生自動分組時勾選「補齊各組專屬欄位」，教師看板會補欄並限制各組投稿。測試身分不加入正式名冊。
 
-切回畫筆會收起圖章。原有作品和小組權限保留，唯讀時隱藏繪圖工具。
+看板擁有者從齒輪的「班級與資料」選「備份看板」或「匯入看板備份」。匯入為獨立看板，保留原板。MyPad 下分「主機備份」及「看板備份」，單板按看板名稱、臺灣日期及序號保存。本機先保存 ZIP，已連接 Google Drive 時同步上傳。完整教室請從啟動程式備份或還原。
 
 ## 安裝與更新
 
@@ -16,23 +16,23 @@
 
 ## 發布前驗收
 
-337 項自動測試通過。驗證共作白板圖章按鈕、選取狀態、連續蓋印及唯讀模式。以 Playwright WebKit 模擬五種 iPhone 直橫向設定，驗證看板 QR 解碼、模擬身分回傳、錯碼後直接重試及貼文操作。未使用實體 iPhone、相機或真實帳號授權。 本次未安排真人學生跨裝置測試。
+343 項自動測試通過。隔離驗證活動捷徑、分組補欄與備份範圍。以 Playwright WebKit 模擬五種 iPhone 直橫向設定，驗證看板 QR 解碼、模擬身分回傳、錯碼後直接重試及貼文操作。未使用實體 iPhone、相機或真實帳號授權。 本次未安排真人學生跨裝置測試。
 
 ## 下載與教學
 
-- [正式版](https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.50)
-- [Windows 安裝程式](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.50/MyPad-PCPS-Setup-1.0.50-x64.exe)
-- [完整離線部署包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.50/MyPad-PCPS-Offline-v1.0.50.zip)
-- [離線包 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.50/MyPad-PCPS-Offline-v1.0.50.zip.sha256)
-- [教師部署包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.50/MyPad-PCPS-IT-Deployment-1.0.50.docs.1.zip)
-- [教師包 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.50/MyPad-PCPS-IT-Deployment-1.0.50.docs.1.sha256.txt)
-- [離線教學包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.50/MyPad-PCPS-Guide-1.0.50.docs.1.zip)
-- [教學包 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.50/MyPad-PCPS-Guide-1.0.50.docs.1.sha256.txt)
+- [正式版](https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.51)
+- [Windows 安裝程式](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.51/MyPad-PCPS-Setup-1.0.51-x64.exe)
+- [完整離線部署包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.51/MyPad-PCPS-Offline-v1.0.51.zip)
+- [離線包 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.51/MyPad-PCPS-Offline-v1.0.51.zip.sha256)
+- [教師部署包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.51/MyPad-PCPS-IT-Deployment-1.0.51.docs.1.zip)
+- [教師包 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.51/MyPad-PCPS-IT-Deployment-1.0.51.docs.1.sha256.txt)
+- [離線教學包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.51/MyPad-PCPS-Guide-1.0.51.docs.1.zip)
+- [教學包 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.51/MyPad-PCPS-Guide-1.0.51.docs.1.sha256.txt)
 - [研習網站](https://coollinyoung.github.io/pcps-mypad-standalone/installation/)
 - [藍色簡報](https://coollinyoung.github.io/pcps-mypad-standalone/installation/blue.html)
 - [綠色簡報](https://coollinyoung.github.io/pcps-mypad-standalone/installation/forest.html)
-- [雙配色 HTML 下載](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.50/MyPad-PCPS-Workshop-v1.0.50-docs-r1.zip)
-- [簡報 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.50/MyPad-PCPS-Workshop-v1.0.50-docs-r1.zip.sha256)
+- [雙配色 HTML 下載](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.51/MyPad-PCPS-Workshop-v1.0.51-docs-r1.zip)
+- [簡報 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.51/MyPad-PCPS-Workshop-v1.0.51-docs-r1.zip.sha256)
 - [操作說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/INSTALL.md)
 - [協同教師與授權](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/CO-TEACHING-DRIVE.md)
-- [發布驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.50-docs-r1-publication.json)
+- [發布驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.51-docs-r1-publication.json)

@@ -79,10 +79,14 @@ function autoGroup(board, input, groups, assignments, sections) {
   // 順序模式切成連續區段，亂數模式先洗牌再切。例：10 人分 3 組依序取 4、3、3 人。
   // 重新分配只替換本次參加者的紀錄，保留其他名單項目。
   const { count, method, createSections, joinedCount } = input;
-  const joined = students(board).filter(s => s.status === 'joined');
+  // 試教只同步組別與限制，不接受或改派任何正式成員。
+  const layoutOnly = input.action === 'practiceSections';
+  if (layoutOnly && (!createSections || count > 12 || joinedCount !== 0))
+    fail('INVALID_INPUT', '試教只能為 1 至 12 組補齊欄位。');
+  const joined = layoutOnly ? [] : students(board).filter(s => s.status === 'joined');
   if (joinedCount !== joined.length)
     fail('INVALID_STUDENT', '已加入的人數有變動，請重新載入名單再分組。');
-  if (!Number.isInteger(count) || count < 1 || count > 50 || count > joined.length ||
+  if (!Number.isInteger(count) || count < 1 || count > 50 || (!layoutOnly && count > joined.length) ||
       !['sequential', 'random'].includes(method) || typeof createSections !== 'boolean')
     fail('INVALID_INPUT', '請選擇分組方式，組數須為 1 至已加入人數之間的整數，最多 50 組。');
   if (createSections && input.sectionsRevision !== sectionsRevision(board))
@@ -113,6 +117,7 @@ function autoGroup(board, input, groups, assignments, sections) {
       sections.push({ id: nextId(true, i), name, postingGroupId: group.id });
     }
   }
+  if (layoutOnly) return assignments;
   if (method === 'random') {
     for (let i = joined.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -173,7 +178,7 @@ export function manageGroups(board, identity, input) {
     !/^[a-f0-9]{64}$/.test(input.operationId || '') ||
     !Number.isInteger(input.baseRevision) ||
     input.baseRevision < 1 ||
-    !['create', 'rename', 'delete', 'assign', 'restrict', 'auto', 'removeStudent', 'restoreStudent'].includes(input.action)
+    !['create', 'rename', 'delete', 'assign', 'restrict', 'auto', 'practiceSections', 'removeStudent', 'restoreStudent'].includes(input.action)
   )
     fail('INVALID_INPUT', '分組設定不正確，請重新載入。');
   const { action, groupId = null, sectionId = null } = input;
@@ -208,7 +213,7 @@ export function manageGroups(board, identity, input) {
     sectionId,
     keys,
     baseRevision: input.baseRevision,
-    ...(action === 'auto' ? {
+    ...(action === 'auto' || action === 'practiceSections' ? {
       count: input.count, method: input.method, joinedCount: input.joinedCount,
       createSections: input.createSections, sectionsRevision: input.sectionsRevision,
     } : {}),
@@ -239,7 +244,7 @@ export function manageGroups(board, identity, input) {
   if (enrollment) {
     changeEnrollment(board, input);
     assignments = assignments.filter(a => a.key !== input.studentKey);
-  } else if (action === 'auto') {
+  } else if (action === 'auto' || action === 'practiceSections') {
     assignments = autoGroup(board, input, groups, assignments, sections);
   } else if (action === 'create') {
     if (groups.length >= 50) fail('GROUP_LIMIT', '每個看板最多 50 組。');

@@ -53,7 +53,7 @@ test("browser: NTPC identity, Drive consent/picker, imported post, backup, reloa
       if (options.method === "POST") {
         const folder = {
           ...JSON.parse(options.body),
-          id: "my_drive_folder",
+          id: folders.length ? "child_backup" : "my_drive_folder",
           ownedByMe: true,
           capabilities: { canAddChildren: true },
         };
@@ -282,9 +282,9 @@ test("browser: NTPC identity, Drive consent/picker, imported post, backup, reloa
   await page.locator("#teacherDriveBackupLink:not([hidden])").waitFor();
   assert.equal(
     await page.locator("#teacherDriveFolderLink").getAttribute("href"),
-    "https://drive.google.com/drive/folders/my_drive_folder",
+    "https://drive.google.com/drive/folders/child_backup",
   );
-  assert.deepEqual(backupParents, ["my_drive_folder"]);
+  assert.deepEqual(backupParents, ["child_backup"]);
   assert.ok(Buffer.concat(uploaded).length > 0);
   assert.match(
     await page.locator("#teacherDriveBackupStatus").innerText(),
@@ -334,8 +334,10 @@ test("browser: NTPC identity, Drive consent/picker, imported post, backup, reloa
   } else {
     assert.match(uploadedMeta.name, /^MyPad-\d{8}-1\.zip$/);
   }
-  assert.equal(folders.length, 1);
-  assert.deepEqual(backupParents, ["my_drive_folder"]);
+  assert.equal(folders.length, 2);
+  assert.equal(folders[1].name, "主機備份");
+  assert.deepEqual(folders[1].parents, ["my_drive_folder"]);
+  assert.deepEqual(backupParents, ["child_backup"]);
   await page.locator("#teacherDriveDisconnect").click();
   await page.waitForFunction(
     () =>

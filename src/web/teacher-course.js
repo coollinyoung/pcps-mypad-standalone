@@ -34,6 +34,7 @@ const FIELDS = [
   "boardFont",
   "boardLayout",
   "postingRevision",
+  "wallInk",
   "wordClouds",
   "lottery",
   "studentGroups",

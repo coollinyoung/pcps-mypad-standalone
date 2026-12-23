@@ -173,6 +173,20 @@ export function createStudentLab(send) {
     manageGroups(lab.board, teacher, input);
     return { saved: true, roster: roster(state) };
   }
+  function assignSections(state, view, groups, input) {
+    if (!eligible(state) || !lab || lab.owner !== state.token || !view.studentView ||
+        view.role !== 'student' || view.version !== state.board.version || view.deleted)
+      core.fail('GROUP_CONFLICT', '請重新載入測試名單。');
+    // 沿用試教作品與移除狀態，按正式組別順序套用相同的欄位識別碼。
+    lab.sourceVersion = view.version;
+    lab.displayRevision = view.displayRevision;
+    lab.changeAt = view.nextPostChangeAt;
+    lab.board.sections = view.sections.map(s => ({ ...s }));
+    lab.board.sectionsRevision = view.sectionsRevision;
+    lab.board.studentGroups.groups = groups.map(({ id, name }) => ({ id, name }));
+    const result = updateGroups(state, { ...input, createSections: false });
+    return { ...result, layoutId: input.operationId };
+  }
   function checkEntry(state, index, groupId, view) {
     if (!eligible(state) || !Number.isInteger(index) || !testStudents[index])
       core.fail('FORBIDDEN', '只有本看板的教師可以使用測試學生。');
@@ -265,7 +279,7 @@ export function createStudentLab(send) {
     return localCall(data, identity, method, input, now());
   }
   return {
-    call, enter, leave, checkEntry, roster, openGroups, updateGroups,
+    call, enter, leave, checkEntry, roster, openGroups, updateGroups, assignSections,
     get active() { return !!session; },
     get current() { return session?.student; },
     get group() { return lab?.board.studentGroups.groups.find(g => g.id === session?.groupId)?.name; },

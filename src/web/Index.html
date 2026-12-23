@@ -58,6 +58,8 @@
           ><span>複製看板</span>
         </button>
         <button id="presentationButton" class="role-switch" type="button" hidden>匯出課程簡報</button>
+        <button id="quickWordCloud" type="button" class="role-switch" aria-controls="wordCloudDialog" hidden>文字雲</button>
+        <button id="quickLottery" type="button" class="role-switch" aria-controls="lotteryDialog" hidden>抽籤</button>
         <div class="header-view-controls">
           <button
             id="fullscreenButton"
@@ -787,6 +789,8 @@
               <div class="drawer-action-list">
                 <button id="teacherCourseExport" type="button" hidden>匯出我的完整課程 ZIP</button>
                 <button id="teacherCourseImport" type="button" hidden>匯入教師課程 ZIP</button>
+                <button type="button" id="saveBoardBackup" hidden>備份看板</button>
+                <button type="button" id="loadBoardBackup" hidden>匯入看板備份</button>
                 <button id="exportButton" type="button">
                   匯出完整文字與索引（JSON）
                 </button>
@@ -1316,7 +1320,7 @@
         <button type="button" id="groupsPractice" aria-pressed="false">測試學生</button>
       </div>
       <div id="practiceTools" hidden>
-        <p>12 位測試學生可獨立分組。組別、專屬欄位和移除操作只影響本分頁的練習副本。</p>
+        <p>勾選補齊時，會在看板建立各組專屬欄位並限制投稿。測試名單與作品只留在此分頁，不會重新分配正式學生。</p>
         <button type="button" class="secondary small" id="groupTryStudent">選擇測試學生</button>
       </div>
       <p class="hint">

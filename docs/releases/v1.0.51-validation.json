@@ -1,0 +1,23 @@
+{
+  "release": "v1.0.51",
+  "edition": "板橋國小版",
+  "date": "2026-12-23",
+  "documentationRevision": 1,
+  "tests": {
+    "windows": 343
+  },
+  "passed": 343,
+  "failed": 0,
+  "iphoneSafari": "隔離驗證活動捷徑、分組補欄與備份範圍。以 Playwright WebKit 模擬五種 iPhone 直橫向設定，驗證看板 QR 解碼、模擬身分回傳、錯碼後直接重試及貼文操作。未使用實體 iPhone、相機或真實帳號授權。",
+  "drive": {
+    "newGoogleAuthorization": false,
+    "scope": "隔離環境驗證，未使用真人授權。"
+  },
+  "installer": {
+    "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.51/MyPad-PCPS-Setup-1.0.51-x64.exe",
+    "sha256": "43fec29d301c532ceba2973c9db1a2ef3cf35fb852a05b0d3aaa68dcc0f4ca97"
+  },
+  "preserveOriginal": true,
+  "productionClassroomTest": false,
+  "studentCrossDevice": false
+}
