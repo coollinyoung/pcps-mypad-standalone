@@ -1,6 +1,14 @@
 # 教師 Google Drive 教材與 ZIP 備份
 
-[完整離線部署包（含 Windows 安裝程式）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.55/MyPad-PCPS-Offline-v1.0.55.zip) · [獨立 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.55/MyPad-PCPS-Offline-v1.0.55.zip.sha256) · [協同教師與 Google 授權說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/CO-TEACHING-DRIVE.md)
+[完整離線部署包（含 Windows 安裝程式）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.56/MyPad-PCPS-Offline-v1.0.56.zip) · [獨立 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.56/MyPad-PCPS-Offline-v1.0.56.zip.sha256) · [協同教師與 Google 授權說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/CO-TEACHING-DRIVE.md)
+
+## 看板首頁與選單全面移除整機備份
+
+「我的看板」、齒輪「看板資料」、Drive 管理及貼文都不提供整機操作、前綴、結果或連結。保留 Drive 授權及教材。
+
+看板資料只提供「備份看板」與「匯入看板」。只列自己擁有的看板，存入 MyPad/Pad，匯入建立副本。
+
+整機僅用啟動程式或雲端工具「資料與備份」。保留 MyPad/Server、612-MyPad-YYYYMMDD-1 及舊備份。本機 ZIP 與已授權的 Drive 同結構，換機請匯入整機 ZIP。
 
 ## 看板選單僅備份及匯入單一看板
 
@@ -223,13 +231,13 @@ MyPad 仍以新北教育帳號登入，課程與教材保存在教師電腦。Go
 
 1. 在教師電腦開啟 MyPad 的「資料與備份」，找到最上方的「Google Drive 備份」。若尚未建立教學空間，請先按「新北教師登入」完成首次登入。舊帳號請先完成轉換。
 2. 按「授權 Google Drive」，在預設瀏覽器的 Google 官方頁面確認帳號並允許。若關閉授權分頁或選錯帳號，可回到管理視窗按「取消授權流程」再重試。
-3. 回到「資料與備份」，確認顯示「已連接」和正確的 Google 信箱，就可以直接按「從 Google Drive 匯入備份 ZIP」或「匯出備份 ZIP 到 Google Drive」。要換帳號請按「重新授權 Google Drive」。
+3. 回到「資料與備份」，確認顯示「已連接」和正確的 Google 信箱，就可以直接按「從 Google Drive 匯入備份 ZIP」或「整機備份到本機與 Google Drive」。要換帳號請按「重新授權 Google Drive」。
 
 Windows 管理視窗與本機教學空間擁有者的「我的看板」及「看板資料」共用有效的授權。先前已連接就不必重複授權。桌面管理視窗可直接操作完整備份，使用共用電腦時請保護自己的 Windows 帳戶。
 
 ### 匯出
 
-1. 按「匯出備份 ZIP 到 Google Drive」，保持 MyPad 開啟。
+1. 按「整機備份到本機與 Google Drive」，保持 MyPad 開啟。
 2. 備份會存入「我的雲端硬碟 → MyPad → Server」。檔名按臺灣日期編號，例如 2026 年 12 月 13 日依序為 `MyPad-20261213-1.zip`、`MyPad-20261213-2.zip`、`MyPad-20261213-3.zip`。新的一天從 `-1` 開始。每次新增檔案，不覆寫舊檔。
 3. 顯示「雲端大小及 SHA-256 核對一致」後，桌面可按「開啟 MyPad 資料夾」。在看板也可按「開啟已驗證的 ZIP 備份」。
 

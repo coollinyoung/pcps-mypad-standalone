@@ -282,24 +282,21 @@ export async function startServer({
         );
       else if (name === "boardBackup")
         value = await boardBackup(drive, args[0], boardId, args[1]);
-      else if (name === "getTeacherDrive")
-        value = drive.status(args[0], localDrive);
+      else if (name === "getTeacherDrive") {
+        // 瀏覽器只接收教材與授權狀態。整機作業由桌面程式獨立處理。
+        const { available, local, account, connected, selected, pending } = drive.status(args[0], localDrive);
+        value = { available, local, account, connected, selected, pending: pending?.backup ? null : pending };
+      }
       else if (name === "beginTeacherDrive")
         value = await drive.begin(args[0], {
           local: localDrive,
-          pick: args[1] === "backup" ? "backup" : args[1] === "pick",
+          pick: args[1] === "pick",
           switchAccount: args[1] === "switch",
         });
       else if (name === "listTeacherDriveSelection")
         value = await drive.selected(args[0]);
       else if (name === "importTeacherDriveMaterial")
         value = await drive.importMaterial(args[0], boardId, args[1]);
-      else if (name === "listTeacherDriveBackups")
-        value = await drive.listBackups(args[0], localDrive, args[1]);
-      else if (name === "restoreTeacherDrive")
-        value = drive.startRestore(args[0], localDrive, args[1]);
-      else if (name === "backupTeacherDrive")
-        value = await drive.startBackup(args[0], args[1], args[2]);
       else if (name === "disconnectTeacherDrive")
         value = drive.disconnect(args[0]);
       else if (name === "getLoginAccounts") value = auth.account(args[0]);

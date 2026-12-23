@@ -125,5 +125,16 @@ test('OPS-03 看板資料只有備份與匯入看板，整機控制不在齒輪�
   const js = read('board-backup-client.js');
   assert.doesNotMatch(js, /saveHostBackup|loadHostBackup|hostOptions|teacherDriveDialog/);
   assert.doesNotMatch(js, /hostsave|hostload|整機/);
-  assert.match(html, /id="teacherDriveBackups"/);
+  assert.doesNotMatch(html, /id="(?:teacher|home)DriveBackups"/);
+});
+
+test("OPS-04 首頁與看板移除整機備份，保留單板與工具入口", async () => {
+  const { readFileSync } = await import("node:fs");
+  const src = file => readFileSync(new URL("../src/" + file, import.meta.url), "utf8");
+  const web = ["Index.html","teacher-drive-client.js","teacher-home-client.js","styles.css"].map(f => src("web/" + f)).join("\n");
+  assert.doesNotMatch(web, /整機備份|MyPad\/Server|homeDrive(?:Backups|Import|Export)|teacherDrive(?:Backup|Chooser|FolderLink)|(?:teacher|home)HostPrefix/);
+  assert.match(web, /id="homePadMenu"/);
+  assert.match(web, /id="teacherDrivePick"/);
+  assert.doesNotMatch(src("server/server.mjs"), /"(?:backupTeacherDrive|restoreTeacherDrive|listTeacherDriveBackups)"/);
+  assert.match(src("server/server.mjs"), /"boardBackup"/);
 });

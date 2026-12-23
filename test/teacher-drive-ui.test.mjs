@@ -13,7 +13,7 @@ import {
 } from "../src/server/backup-archive.mjs";
 import { DRIVE_SCOPE } from "../src/server/teacher-drive.mjs";
 
-test("browser: NTPC identity, Drive consent/picker, imported post, backup, reload and student access", async (t) => {
+test("browser: NTPC identity, Drive consent/picker, imported post, no host actions, reload and student access", async (t) => {
   const material = Buffer.from("Drive 教材測試副本：學生不需要 Google 授權。"),
     uploaded = [],
     folders = [];
@@ -229,8 +229,9 @@ test("browser: NTPC identity, Drive consent/picker, imported post, backup, reloa
     /drive@example.test/,
   );
   fs.mkdirSync("artifacts", { recursive: true });
-  assert.ok(await page.locator("#teacherDriveImport").isEnabled());
-  assert.ok(await page.locator("#teacherDriveBackup").isEnabled());
+  assert.equal(await page.locator("#homeDriveBackups,#teacherDriveBackups,#homeDriveExport,#homeDriveImport,#teacherDriveImport,#teacherDriveBackup,#teacherDriveFolderLink,#teacherDriveBackupLink,#homeHostPrefix,#teacherHostPrefix").count(), 0);
+  assert.doesNotMatch(await page.locator("#teacherHome").textContent(), /整機|MyPad\s*\/\s*Server|匯入備份 ZIP|備份 ZIP 到|已驗證的 ZIP/);
+  assert.doesNotMatch(await page.locator("#teacherDriveDialog").textContent(), /整機|MyPad\s*\/\s*Server|匯入備份 ZIP|備份 ZIP 到|已驗證的 ZIP/);
   await page.screenshot({ path: "artifacts/teacher-drive-connected-ui.png" });
   await page.locator("#teacherDriveClose").click();
   assert.equal(await page.locator("#homeDriveSetup").isVisible(), false);
@@ -238,18 +239,19 @@ test("browser: NTPC identity, Drive consent/picker, imported post, backup, reloa
   await page.locator("#homeTeacherDrive:not([hidden])").waitFor();
   await page.waitForTimeout(400);
   assert.equal(await page.locator("#homeDriveSetup").isVisible(), false);
-  await page.locator("#homeDriveImport").waitFor();
-  assert.ok(await page.locator("#homeDriveExport").isVisible());
-  await page.locator("#homeDriveImport").click();
-  await page.getByText("尚未找到 MyPad 自動備份", { exact: false }).waitFor();
+  assert.equal(await page.locator("#homeDriveBackups,#teacherDriveBackups,#homeDriveExport,#homeDriveImport,#teacherDriveImport,#teacherDriveBackup,#teacherDriveFolderLink,#teacherDriveBackupLink,#homeHostPrefix,#teacherHostPrefix").count(), 0);
+  assert.doesNotMatch(await page.locator("#teacherHome").textContent(), /整機|MyPad\s*\/\s*Server|匯入備份 ZIP|備份 ZIP 到|已驗證的 ZIP/);
+  assert.doesNotMatch(await page.locator("#teacherDriveDialog").textContent(), /整機|MyPad\s*\/\s*Server|匯入備份 ZIP|備份 ZIP 到|已驗證的 ZIP/);
   assert.equal(folders.length, 0);
-  await page.locator("#teacherDriveClose").click();
   assert.equal(c.pages().length, 1); // 重整不另開 Google 授權視窗。
   await page.goto(service.localUrl + "?view=board");
   await page.locator("#newPostButton").click();
   await page.locator("#postTitle").fill("匯入的 Drive 教材");
   await page.locator("#postBody").fill("本機保存，學生直接閱讀。");
   await page.locator("#driveMaterialTool").click();
+  assert.equal(await page.locator("#homeDriveBackups,#teacherDriveBackups,#homeDriveExport,#homeDriveImport,#teacherDriveImport,#teacherDriveBackup,#teacherDriveFolderLink,#teacherDriveBackupLink,#homeHostPrefix,#teacherHostPrefix").count(), 0);
+  assert.doesNotMatch(await page.locator("#teacherHome").textContent(), /整機|MyPad\s*\/\s*Server|匯入備份 ZIP|備份 ZIP 到|已驗證的 ZIP/);
+  assert.doesNotMatch(await page.locator("#teacherDriveDialog").textContent(), /整機|MyPad\s*\/\s*Server|匯入備份 ZIP|備份 ZIP 到|已驗證的 ZIP/);
   await fakeConsent("#teacherDrivePick");
   await page.locator("#teacherDriveFiles button").click();
   await page.getByText("教材已保存到老師電腦", { exact: false }).waitFor();
@@ -289,66 +291,12 @@ test("browser: NTPC identity, Drive consent/picker, imported post, backup, reloa
   assert.ok(await page.isHidden("#teacherDriveDialog"));
   await page.locator("#padOptions form button").click();
   await page.locator("#homeTeacherDrive").click();
-  await page.locator("#teacherDriveBackup").click();
-  await page.locator("#teacherDriveBackupLink:not([hidden])").waitFor();
-  assert.equal(
-    await page.locator("#teacherDriveFolderLink").getAttribute("href"),
-    "https://drive.google.com/drive/folders/child_backup",
-  );
-  assert.deepEqual(backupParents, ["child_backup"]);
-  assert.ok(Buffer.concat(uploaded).length > 0);
-  assert.match(
-    await page.locator("#teacherDriveBackupStatus").innerText(),
-    /SHA-256/,
-  );
-  await page.screenshot({ path: "artifacts/teacher-drive-backup-ui.png" });
-  assert.match(uploadedMeta.name, /^MyPad-\d{8}-1\.zip$/);
-  await page.locator("#teacherDriveImport").click();
-  await page.locator("#teacherDriveBackupFiles button").waitFor();
-  assert.ok(
-    (await page.locator("#teacherDriveBackupFiles").innerText()).includes(
-      uploadedMeta.name,
-    ),
-  );
-  await page.screenshot({ path: "artifacts/teacher-drive-restore-ui.png" });
-  await page.locator("#teacherDriveBackupFiles button").click();
-  const waitCancelled = () =>
-    page.waitForFunction(() =>
-      document
-        .querySelector("#teacherDriveRestoreStatus")
-        .textContent.includes("已取消還原"),
-    );
-  await waitCancelled();
-  assert.deepEqual(checks, [["zip_backup", 2, 1]]);
-  await page.locator("#teacherDriveImport").click();
-  await fakeConsent("#teacherDriveBackupPicker");
-  await page.getByText("舊教材.zip", { exact: false }).waitFor();
-  await page.locator("#teacherDriveSelectedBackups button").click();
-  await waitCancelled();
-  assert.deepEqual(checks.at(-1), ["picked_zip", 2, 1]);
-  assert.deepEqual(service.store.board(""), board);
-  // 再由首頁執行第二次匯出，兩個入口共用同一個日期編號和私人資料夾。
-  const firstName = uploadedMeta.name;
-  await page.locator("#teacherDriveClose").click();
-  await page.goto(service.localUrl + "?view=home");
-  await page.locator("#homeDriveExport").waitFor();
-  await page.screenshot({ path: "artifacts/teacher-drive-home-ui.png" });
-  await page.locator("#homeDriveExport").click();
-  await page.waitForFunction((first) => {
-    const text = document.querySelector(
-      "#teacherDriveBackupStatus",
-    ).textContent;
-    return text.includes("SHA-256") && !text.includes(first);
-  }, firstName);
-  if (uploadedMeta.name.slice(0, 14) === firstName.slice(0, 14)) {
-    assert.equal(uploadedMeta.name, firstName.replace("-1.zip", "-2.zip"));
-  } else {
-    assert.match(uploadedMeta.name, /^MyPad-\d{8}-1\.zip$/);
-  }
-  assert.equal(folders.length, 2);
-  assert.equal(folders[1].name, "Server");
-  assert.deepEqual(folders[1].parents, ["my_drive_folder"]);
-  assert.deepEqual(backupParents, ["child_backup"]);
+  await page.locator("#teacherDriveDisconnect").waitFor();
+  assert.equal(await page.locator("#homeDriveBackups,#teacherDriveBackups,#homeDriveExport,#homeDriveImport,#teacherDriveImport,#teacherDriveBackup,#teacherDriveFolderLink,#teacherDriveBackupLink,#homeHostPrefix,#teacherHostPrefix").count(), 0);
+  assert.doesNotMatch(await page.locator("#teacherHome").textContent(), /整機|MyPad\s*\/\s*Server|匯入備份 ZIP|備份 ZIP 到|已驗證的 ZIP/);
+  assert.doesNotMatch(await page.locator("#teacherDriveDialog").textContent(), /整機|MyPad\s*\/\s*Server|匯入備份 ZIP|備份 ZIP 到|已驗證的 ZIP/);
+  assert.equal(folders.length, 0);
+  assert.deepEqual(checks, []);
   await page.locator("#teacherDriveDisconnect").click();
   await page.waitForFunction(
     () =>
