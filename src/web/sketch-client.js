@@ -1,6 +1,6 @@
 import { readSketchFile, placeBackground, backgroundImages } from './sketch-background.js';
 import { inkWidths } from './wall-ink.js';
-import { sketchMarks, nextStep, pageWidth, pageHeight } from './sketch-board.js';
+import { sketchBounds, sketchMarks, nextStep, pageWidth, pageHeight } from './sketch-board.js';
 
 const uid = () =>
   Array.from(crypto.getRandomValues(new Uint8Array(32)), (n) => n.toString(16).padStart(2, '0')).join('');
@@ -30,11 +30,15 @@ const style = `
 #sketchLabel{max-width:40vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #sketchDialog #sketchNotice{font-size:14px;color:#356563;line-height:1.45;overflow-wrap:anywhere}
 #sketchDialog #sketchNotice[data-error=true]{color:#ac2517}
-#sketchDialog main{display:grid;place-items:center;min-height:0;min-width:0;max-width:none;width:auto;
+#sketchDialog main{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;min-height:0;min-width:0;max-width:none;width:auto;
   position:static;margin:0;padding:0;background:#e4edeb;overflow:hidden}
 #sketchSurface{display:block;touch-action:none;user-select:none;background:white;width:100%;height:100%;cursor:crosshair;outline:none}
 #sketchDialog #sketchTools{justify-content:center}
-#sketchDialog #sketchTools svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;
+#sketchDialog #sketchView{display:flex;align-items:center;justify-content:center;gap:6px;max-width:100%;min-width:0}
+#sketchDialog #sketchViewZoom{width:clamp(88px,14vw,210px);min-width:54px;accent-color:#116e68;padding:0;cursor:pointer}
+#sketchViewPercent{min-width:4ch;text-align:right;font-variant-numeric:tabular-nums}
+#sketchDialog #sketchHand:disabled{opacity:1}
+#sketchDialog #sketchTools svg,#sketchDialog #sketchHand svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;
   stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;margin-right:4px}
 #sketchDialog #sketchBackgroundTools{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 #sketchDialog #sketchImageControls{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
@@ -67,7 +71,14 @@ const style = `
 #sketchDialog #sketchBadge button:hover{background:#e7f2f0}
 #sketchDialog #sketchBadge button[aria-pressed=true]{border-color:#108279;color:#085851;background:#e1f3ef}
 #sketchDialog #sketchBadge svg{width:clamp(28px,8.8vw,37px);height:auto;aspect-ratio:1}
+@media(max-width:480px){
+ #sketchDialog #sketchView{width:100%;font-size:14px;gap:4px}
+ #sketchDialog #sketchViewZoom{flex:1}
+}
 @media(max-height:480px){
+ #sketchDialog header,#sketchDialog footer{gap:3px;padding:3px 6px}
+ #sketchDialog :is(button,select,input){min-height:32px;padding:4px 6px;font-size:13px}
+ #sketchDialog footer{max-height:42dvh;overflow:auto}
  #sketchDialog #sketchBadge svg{width:25px}
  #sketchDialog #sketchBadge button{font-size:12px;gap:0;padding:1px 0}
 }
@@ -122,6 +133,13 @@ export function setupSketch({
       <image id="sketchBackground"/><g id="sketchDrawn"></g><g id="sketchLive"></g>
     </svg></main>
     <footer>
+      <div id="sketchView" role="group" aria-label="個人視角">
+        <button type="button" id="sketchHand" aria-pressed="false" title="拖曳整張白板">手型</button>
+        <label for="sketchViewZoom">畫面</label>
+        <input type="range" id="sketchViewZoom" min="10" max="600" step="1" value="100" aria-label="畫面縮放百分比">
+        <output id="sketchViewPercent" for="sketchViewZoom">100%</output>
+        <button type="button" id="sketchOrigin" title="回到初始位置與 100%">回復原點</button>
+      </div>
       <div id="sketchTools" role="group" aria-label="白板工具"></div>
       <div class="sketchControls" id="sketchOptions">
         <div id="sketchColors" class="sketchControls" aria-label="顏色"></div>
@@ -148,16 +166,44 @@ export function setupSketch({
   function fit() {
     const s = session;
     if (!s || !paper.clientWidth || !paper.clientHeight) return;
-    if (!s.postId && !s.state.background && !s.loading && !s.marks.length && !gesture && !s.publishing) {
+    if (!s.postId && !s.state.height) {
       const ratio = paper.clientHeight / paper.clientWidth;
       s.state.height = Math.max(400, Math.min(2000, Math.round(pageWidth * ratio)));
     }
     const height = s.state.height || pageHeight;
-    const scale = Math.min(paper.clientWidth / pageWidth, paper.clientHeight / height);
-    surface.setAttribute('viewBox', viewBox(height));
-    surface.style.width = pageWidth * scale + 'px';
-    surface.style.height = height * scale + 'px';
+    // 只有視窗移動。底圖與筆跡永遠使用同一套白板座標。
+    const scale = Math.min(paper.clientWidth / pageWidth, paper.clientHeight / height) * s.zoom / 100;
+    const width = paper.clientWidth / scale, visibleHeight = paper.clientHeight / scale;
+    const left = (pageWidth - width) / 2 + s.offsetX, top = (height - visibleHeight) / 2 + s.offsetY;
+    surface.setAttribute('viewBox', [left, top, width, visibleHeight].join(' '));
+    // 空白區仍可依點陣辨認拖曳方向。
+    const gap = 32 * scale * 2 ** Math.round(Math.log2(1 / scale));
+    surface.style.backgroundImage = s.hand || s.offsetX || s.offsetY || s.zoom !== 100
+      ? 'radial-gradient(circle, #d7e5e3 1px, transparent 1.2px)' : 'none';
+    surface.style.backgroundSize = gap + 'px ' + gap + 'px';
+    surface.style.backgroundPosition = (-left * scale - gap / 2) + 'px ' + (-top * scale - gap / 2) + 'px';
+    el('ViewZoom').value = s.zoom;
+    el('ViewPercent').textContent = s.zoom + '%';
   }
+  el('Hand').insertAdjacentHTML('afterbegin', icon('hand'));
+  el('Hand').onclick = () => {
+    if (!session || gesture || !canWrite(session.state)) return;
+    session.hand = !session.hand;
+    session.pan = false;
+    renderTools();
+    fit();
+  };
+  el('ViewZoom').oninput = () => {
+    if (!session) return;
+    if (!gesture) session.zoom = Number(el('ViewZoom').value);
+    fit();
+  };
+  el('Origin').onclick = () => {
+    if (!session || gesture) return;
+    session.zoom = 100;
+    session.offsetX = session.offsetY = 0;
+    fit();
+  };
   new ResizeObserver(fit).observe(paper);
   function report(text, error = false) {
     el('Notice').textContent = text;
@@ -286,6 +332,7 @@ export function setupSketch({
     if (session?.preview) setBackground(session, session.preview);
   };
   el('Pan').onclick = () => {
+    session.hand = false;
     session.pan = !session.pan;
     renderTools();
     report(session.pan ? '拖曳調整底圖位置，再按「移動底圖」返回畫筆。' : '已返回畫筆。');
@@ -299,6 +346,8 @@ export function setupSketch({
     if (!s) return;
     const view = !canWrite(s.state),
       busy = s.loading || s.publishing || s.blocked || !!s.pending.length;
+    el('Hand').disabled = view;
+    el('Hand').setAttribute('aria-pressed', String(s.hand || view));
     el('Tools').hidden = el('Options').hidden = view;
     el('Mode').hidden = view || !isOwner();
     el('Mode').disabled = busy;
@@ -315,10 +364,10 @@ export function setupSketch({
     el('Cancel').hidden = !!s.postId;
     el('Cancel').disabled = el('Title').disabled = el('Section').disabled = s.publishing;
     el('Retry').hidden = !s.blocked;
-    for (const b of el('Tools').children) b.setAttribute('aria-pressed', b.dataset.kind === tool);
+    for (const b of el('Tools').children) b.setAttribute('aria-pressed', !s.hand && !s.pan && b.dataset.kind === tool);
     for (const [i, b] of Array.from(el('Colors').children).entries())
       b.setAttribute('aria-pressed', i === color);
-    surface.style.cursor = view ? 'default' : 'crosshair';
+    surface.style.cursor = gesture?.hand ? 'grabbing' : view || s.hand ? 'grab' : 'crosshair';
     backgroundTools(s, busy);
     const group = s.state.groupName;
     el('Info').textContent = s.postId
@@ -332,7 +381,7 @@ export function setupSketch({
     b.dataset.kind = key;
     b.innerHTML = (key === 'step' ? '' : icon(key)) + label;
     b.onclick = () => {
-      if (session) session.pan = false;
+      if (session) session.hand = session.pan = false;
       tool = key;
       if (key === 'hi') color = 3;
       renderTools();
@@ -355,7 +404,7 @@ export function setupSketch({
     button.type = 'button';
     button.onclick = () => {
       if (!canWrite(session?.state)) return;
-      session.pan = false;
+      session.hand = session.pan = false;
       selectedStamp = Number(button.dataset.stamp);
       renderTools();
     };
@@ -449,6 +498,7 @@ export function setupSketch({
     session = {
       key: getContext().key,
       settingRevision: b.settingRevisions.sketchBoard,
+      zoom: 100, offsetX: 0, offsetY: 0, hand: false,
       createId: uid(),
       postId: p?.id,
       sectionId: p?.sectionId,
@@ -597,22 +647,25 @@ export function setupSketch({
   };
 
   function point(e) {
-    const r = surface.getBoundingClientRect();
-    const clamp = (v, size) => Math.max(0, Math.min(size, Math.round(v * 10) / 10));
-    return [
-      clamp(((e.clientX - r.left) * pageWidth) / r.width, pageWidth),
-      clamp(((e.clientY - r.top) * session.state.height) / r.height, session.state.height),
-    ];
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(surface.getScreenCTM().inverse());
+    return [p.x, p.y].map((v) => Math.round(v * 100) / 100);
   }
   surface.onpointerdown = (e) => {
     const s = session;
+    if (!s || gesture || e.button !== 0) return;
+    if (s.hand || !canWrite(s.state)) {
+      e.preventDefault();
+      surface.setPointerCapture(e.pointerId);
+      gesture = { id: e.pointerId, hand: true, x: e.clientX, y: e.clientY,
+        ox: s.offsetX, oy: s.offsetY, scale: surface.getScreenCTM().a };
+      surface.style.cursor = 'grabbing';
+      return;
+    }
     if (
       !canWrite(s?.state) ||
       s.blocked ||
       s.loading ||
       s.publishing ||
-      gesture ||
-      e.button !== 0 ||
       s.pending.some((op) => ['scope', 'clear'].includes(op.sketchAction))
     )
       return;
@@ -651,6 +704,15 @@ export function setupSketch({
   };
   surface.onpointermove = (e) => {
     if (gesture?.id !== e.pointerId) return;
+    if (gesture.hand) {
+      const { x, y, ox, oy, scale } = gesture;
+      // 為最小倍率的視窗保留餘量，不讓視角落在 cleanInk 儲存範圍外。
+      const limit = (v) => Math.max(-950000, Math.min(950000, v));
+      session.offsetX = limit(ox - (e.clientX - x) / scale);
+      session.offsetY = limit(oy - (e.clientY - y) / scale);
+      fit();
+      return;
+    }
     if (gesture.pan) {
       const { start, bg } = gesture, p = point(e);
       const offset = (v, size) => Math.round(Math.sign(v) * Math.min(Math.abs(v), size * bg.zoom / 200));
@@ -672,6 +734,11 @@ export function setupSketch({
   surface.onpointerup = (e) => {
     if (gesture?.id !== e.pointerId) return;
     surface.onpointermove(e);
+    if (gesture.hand) {
+      gesture = null;
+      surface.style.cursor = 'grab';
+      return;
+    }
     if (gesture.pan) {
       gesture = null;
       setBackground(session, session.preview);
@@ -694,6 +761,7 @@ export function setupSketch({
   };
   surface.onpointercancel = surface.onlostpointercapture = (e) => {
     if (gesture?.id === e.pointerId) {
+      if (gesture.hand) surface.style.cursor = 'grab';
       if (gesture.pan) { session.preview = null; paintBackground(session); }
       gesture = null;
       el('Live').replaceChildren();
@@ -712,7 +780,7 @@ export function setupSketch({
       return b;
     }
     const thumb = document.createElementNS(svgNS, 'svg');
-    thumb.setAttribute('viewBox', viewBox(p.sketch.height));
+    thumb.setAttribute('viewBox', sketchBounds(p.sketch).join(' '));
     thumb.setAttribute('aria-hidden', 'true');
     thumb.setAttribute('fill', 'none');
     thumb.setAttribute('stroke-linecap', 'round');

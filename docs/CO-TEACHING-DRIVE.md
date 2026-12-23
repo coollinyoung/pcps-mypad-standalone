@@ -1,4 +1,12 @@
-# MyPad 板橋國小版 v1.0.56 · 文件修訂 1
+# MyPad 板橋國小版 v1.0.57 · 文件修訂 1
+
+## 共作白板縮放、手型平移與回復原點
+
+所有共作者可用畫面滑桿縮放 10%～600%。選手型向四方拖曳，再選畫筆即可在原框外書寫。按「回復原點」回到初始 100%。
+
+每人獨立檢視，底圖、筆跡一起移動。底圖本身仍可另調 10%～500%。唯讀可移動畫面，不可書寫。
+
+網頁只備份單板 MyPad/Pad。整機由啟動程式或雲端工具操作，保留 MyPad/Server、612-MyPad-YYYYMMDD-1 及舊備份。本機 ZIP 與已授權的 Drive 同結構，換機請匯入整機 ZIP。
 
 ## 看板首頁與選單全面移除整機備份
 
@@ -40,4 +48,4 @@
 
 下載後請先比對 SHA-256。離線包可在無網路時解壓與安裝，登入及使用 Google 服務需要網路。Windows 更新清單有數位簽章，安裝程式未加上 Authenticode 簽章。
 
-[研習首頁](https://coollinyoung.github.io/pcps-mypad-standalone/installation/) · [下載與版本說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.56.md)
+[研習首頁](https://coollinyoung.github.io/pcps-mypad-standalone/installation/) · [下載與版本說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.57.md)

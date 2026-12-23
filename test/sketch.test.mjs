@@ -5,6 +5,7 @@ import * as core from '../src/web/core.js';
 import { courseSnapshot, buildCourseBoard } from '../src/web/course-package.js';
 import { createCourseArchive, openCourseArchive } from '../src/web/course-archive.js';
 import { createStudentLab } from '../src/web/student-lab.js';
+import { sketchBounds } from '../src/web/sketch-board.js';
 import { emptyInk } from '../src/web/wall-ink.js';
 
 const teacher = { sub: 'teacher', name: '教師' },
@@ -145,7 +146,7 @@ test('清空、調整範圍與封存後，過期筆畫不會寫回，拒絕非�
   toggle(teacher, true);
   create(teacher);
   assert.throws(() => write(a, { mark: { ...step, a: 'page' } }));
-  assert.throws(() => write(a, { mark: { ...step, points: [[1201, 0]] } }));
+  assert.throws(() => write(a, { mark: { ...step, points: [[1000001, 0]] } }));
   assert.throws(() => write(a, { sketchAction: 'clear', rev: 1 }));
   assert.throws(() => write(co, { sketchAction: 'scope', mode: 'teacher' }));
   assert.throws(() => write(teacher, { sketchAction: 'scope', mode: 'class' }));
@@ -300,4 +301,25 @@ test('六款圖章按鈕沿用原編號，組員可連續蓋印，關閉共作�
   toggle(teacher, false);
   assert.deepEqual(badges(a), order);
   assert.throws(() => write(a, { mark: stamp(5, 1), settingRevision: 3 }), { code: 'FEATURE_DISABLED' });
+});
+
+test('組員在原框兩側共作，投影、縮圖與課程 ZIP 保留座標，視角不存入作品', async () => {
+  const { board, toggle, create, write, view } = fixture();
+  toggle(teacher, true);
+  create(teacher);
+  const points = [[-2400.25, -1250], [3500, 2450.75]];
+  for (const [i, member] of [a, b].entries())
+    write(member, { mark: { ...step, points: [points[i]] } });
+  assert.throws(() => write(c));
+  for (const member of [a, b, teacher]) {
+    const projection = view(member);
+    assert.deepEqual(projection.marks.slice(1).map(m => m.points[0]), points);
+    assert.equal('offsetX' in projection || 'zoom' in projection, false);
+    const [x, y, w, h] = sketchBounds(projection);
+    assert.ok(x < -2400 && y < -1250 && x + w > 3500 && y + h > 2450);
+  }
+  const zip = await createCourseArchive(courseSnapshot(board, teacher), async () => {});
+  const { manifest } = await openCourseArchive(zip);
+  const copy = buildCourseBoard(manifest, board, teacher, 'd'.repeat(64), '匯入', when);
+  assert.deepEqual(copy.posts[0].sketch.marks.slice(1).map(m => m.points[0]), points);
 });

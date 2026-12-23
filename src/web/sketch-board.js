@@ -9,13 +9,29 @@ export function sketchHeight(height = pageHeight) {
   return height;
 }
 export function sketchMarks(marks, height) {
-  const bottom = sketchHeight(height);
+  // 畫幅只定義起始視角。延伸筆跡仍由 cleanInk 驗證座標、筆數及點數。
+  sketchHeight(height);
   const result = cleanInk({ ...emptyInk(), marks }).marks;
   for (const m of result) {
-    if (m.a || m.end || m.points.some(([x, y]) => x < 0 || x > pageWidth || y < 0 || y > bottom))
+    if (m.a || m.end)
       throw Object.assign(new Error('白板筆跡超出範圍。'), { code: 'INVALID_INPUT' });
   }
   return result;
+}
+
+// 貼文預覽涵蓋原始區域與所有延伸筆跡，不採用任何人的檢視位置。
+export function sketchBounds({ height = pageHeight, marks }) {
+  let left = 0, top = 0, right = pageWidth, bottom = height;
+  for (const m of marks) {
+    const pad = m.type === 'arrow' ? m.w * 5 : m.w;
+    for (const [x, y] of m.points) {
+      left = Math.min(left, x - pad);
+      top = Math.min(top, y - pad);
+      right = Math.max(right, x + pad);
+      bottom = Math.max(bottom, y + pad);
+    }
+  }
+  return [left, top, right - left, bottom - top];
 }
 
 // COL-07 位置使用白板座標，縮放以適合整幅畫布為 100%。不在白板資料中接受 URL 或原始檔案。
