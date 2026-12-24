@@ -1,6 +1,14 @@
 # 教師 Google Drive 教材與 ZIP 備份
 
-[完整離線部署包（含 Windows 安裝程式）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.61/MyPad-PCPS-Offline-v1.0.61.zip) · [獨立 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.61/MyPad-PCPS-Offline-v1.0.61.zip.sha256) · [協同教師與 Google 授權說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/CO-TEACHING-DRIVE.md)
+[完整離線部署包（含 Windows 安裝程式）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.62/MyPad-PCPS-Offline-v1.0.62.zip) · [獨立 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.62/MyPad-PCPS-Offline-v1.0.62.zip.sha256) · [協同教師與 Google 授權說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/CO-TEACHING-DRIVE.md)
+
+## 畫筆與共作白板的紫色圖形指標
+
+在畫筆或共作白板選「圖形」後，滑鼠指標會變成紫色箭頭。點一下，圖形中心就落在箭頭尖端。
+
+按住滑鼠拖曳時，箭頭尖端是起點。平移或縮放後仍可精準定位，切換工具後恢復對應指標。
+
+網頁只備份單板 MyPad/Pad。整機由啟動程式或雲端工具操作，保留 MyPad/Server、612-MyPad-YYYYMMDD-1 及舊備份。本機 ZIP 與已授權的 Drive 同結構，換機請匯入整機 ZIP。
 
 ## 登入帳號與 Google Drive 分列對齊
 

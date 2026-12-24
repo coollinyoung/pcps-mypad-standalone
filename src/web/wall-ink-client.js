@@ -17,6 +17,11 @@ const stationery = {
    }).join('')
 };
 const ratios={square:1,circle:1,star:1,pencil:1,rubber:1.34,compass:.83,set45:1,set30:Math.sqrt(3),ruler:4,protractor:2};
+// 圖形共用原生游標，箭頭尖端和熱點都在 (2, 2)。縮放只影響畫布，不偏移事件座標。
+const pointerSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">' +
+  '<path d="M2 2 L4 26 L10 20 L15 30 L21 27 L16 17 L26 16 Z" fill="#7c3aed" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>';
+const figureCursor = 'url("data:image/svg+xml,' + encodeURIComponent(pointerSvg) + '") 2 2, default';
+
 function figureBox(key,start,finish,unit=1){
  const [x,y]=start,dx=finish[0]-x,dy=finish[1]-y;
  const k=ratios[key];
@@ -350,6 +355,7 @@ function sync(){
  ui.querySelector('[data-tool=figure]').title='圖形 · '+figureLabels[selectedFigure];
  $('toggle').setAttribute('aria-pressed',opened);
  port.classList.toggle('active',opened);port.dataset.tool=mode;
+ ink.style.cursor=opened&&mode==='figure'?figureCursor:'';
  $('tools').hidden=!opened;
  $('admin').hidden=!owner;$('allowCo').checked=co;$('broadcast').checked=visible;
  toggle.hidden=!teacher;
@@ -707,7 +713,7 @@ document.addEventListener('keydown',e=>{
   e.preventDefault();historyMove(key==='z'&&!e.shiftKey)
  }
 });
-const sketch = setupSketch({ api, getContext, refresh, path, tools, palette, figurePicker, figureBox, eraseBox, intersectsInk, stampChoices: $('stamps'), icon,
+const sketch = setupSketch({ api, getContext, refresh, path, tools, palette, figurePicker, figureBox, figureCursor, eraseBox, intersectsInk, stampChoices: $('stamps'), icon,
  choices: $('choices'), closeTools: () => edit(false) });
 sync();
 return {update,reset,sketchCard:sketch.card};

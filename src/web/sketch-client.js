@@ -94,7 +94,7 @@ export function setupSketch({
   tools,
   palette,
   stampChoices,
-  figurePicker, figureBox, eraseBox, intersectsInk,
+  figurePicker, figureBox, figureCursor, eraseBox, intersectsInk,
   icon,
   choices,
   closeTools,
@@ -377,7 +377,8 @@ export function setupSketch({
     for (const b of el('Tools').children) b.setAttribute('aria-pressed', !s.hand && !s.pan && b.dataset.kind === tool);
     for (const [i, b] of Array.from(el('Colors').children).entries())
       b.setAttribute('aria-pressed', i === color);
-    surface.style.cursor = gesture?.hand ? 'grabbing' : view || s.hand ? 'grab' : 'crosshair';
+    surface.style.cursor = gesture?.hand ? 'grabbing' : view || s.hand ? 'grab' :
+      tool === 'figure' ? figureCursor : 'crosshair';
     backgroundTools(s, busy);
     const group = s.state.groupName;
     el('Info').textContent = s.postId

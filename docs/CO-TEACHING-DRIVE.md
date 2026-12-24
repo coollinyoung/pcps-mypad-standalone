@@ -1,4 +1,12 @@
-# MyPad 板橋國小版 v1.0.61 · 文件修訂 1
+# MyPad 板橋國小版 v1.0.62 · 文件修訂 1
+
+## 畫筆與共作白板的紫色圖形指標
+
+在畫筆或共作白板選「圖形」後，滑鼠指標會變成紫色箭頭。點一下，圖形中心就落在箭頭尖端。
+
+按住滑鼠拖曳時，箭頭尖端是起點。平移或縮放後仍可精準定位，切換工具後恢復對應指標。
+
+網頁只備份單板 MyPad/Pad。整機由啟動程式或雲端工具操作，保留 MyPad/Server、612-MyPad-YYYYMMDD-1 及舊備份。本機 ZIP 與已授權的 Drive 同結構，換機請匯入整機 ZIP。
 
 ## 登入帳號與 Google Drive 分列對齊
 
@@ -80,4 +88,4 @@
 
 下載後請先比對 SHA-256。離線包可在無網路時解壓與安裝，登入及使用 Google 服務需要網路。Windows 更新清單有數位簽章，安裝程式未加上 Authenticode 簽章。
 
-[研習首頁](https://coollinyoung.github.io/pcps-mypad-standalone/installation/) · [下載與版本說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.61.md)
+[研習首頁](https://coollinyoung.github.io/pcps-mypad-standalone/installation/) · [下載與版本說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.62.md)
