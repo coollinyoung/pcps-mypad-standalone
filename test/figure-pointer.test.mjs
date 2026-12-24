@@ -7,7 +7,7 @@ import * as core from '../src/web/core.js';
 
 const dir = fileURLToPath(new URL('../src/web/', import.meta.url));
 for (const engine of [chromium, webkit]) {
- test('INK-03 / COL-05 紫色圖形指標尖端對準中心與拖曳起點 ' + engine.name(), async ctx => {
+ test('INK-03 / COL-05 九工具紫色指標、移動切換及圖形尖端定位 ' + engine.name(), async ctx => {
  const browser = await engine.launch(engine === chromium ? {channel:'chrome'} : {});
  ctx.after(() => browser.close());
  const t={sub:'teacher',name:'模擬教師'},a={sub:'guest',name:'隔離成員'},now=new Date().toISOString(),board=core.createBoard(t,now)
@@ -63,6 +63,17 @@ for (const engine of [chromium, webkit]) {
  await wall.click('#wallInkButton');
  const layer = wall.locator('#wallInkLayer');
  const ink = layer.locator('#ink');
+ // 初次開啟即為畫筆，切換八種非圖形工具後也須維持同一個熱點。
+ const tools = ['pen','hi','step','line','arrow','stamp','eraser','box'];
+ await check(ink);
+ for (const tool of tools) {
+  await layer.locator('#choices [data-tool='+tool+']').click();
+  await check(ink);
+ }
+ await layer.locator('#choices [data-tool=hand]').click();
+ assert.equal(await cursor(ink),'grab');
+ // 牆面移動模式把事件交給下方看板，不能攔截滑動與點擊。
+ assert.equal(await ink.evaluate(el=>getComputedStyle(el).pointerEvents),'none');
  await layer.locator('[data-tool=figure]').click();
  await layer.locator('[data-figure=rectangle]').first().click();
  await check(ink);
@@ -84,10 +95,21 @@ for (const engine of [chromium, webkit]) {
  near(boxes[1].x+boxes[1].width/2,524);
  near(boxes[1].y+boxes[1].height/2,214);
  await layer.locator('[data-tool=pen]').click();
- assert.equal(await cursor(ink),'crosshair');
+ await check(ink);
+ await layer.locator('#done').click();
+ assert.equal(await ink.evaluate(el=>el.style.cursor),'');
 
  const page = await make(a,1366,768);
  const surface = page.locator('#sketchSurface');
+ await check(surface);
+ for (const tool of tools) {
+  await page.click('#sketchTools [data-kind='+tool+']');
+  await check(surface);
+  await page.click('#sketchHand');
+  assert.equal(await cursor(surface),'grab');
+  await page.click('#sketchHand');
+  await check(surface);
+ }
  await page.click('#sketchTools [data-kind=figure]');
  await page.click('#sketchDialog button[data-figure=pencil]');
  await check(surface);
@@ -96,6 +118,9 @@ for (const engine of [chromium, webkit]) {
  const drag = async (x,y) => {
   await page.mouse.move(x,y);
   await page.mouse.down();
+  if(await page.locator('#sketchHand').getAttribute('aria-pressed')==='true')
+   assert.equal(await cursor(surface),'grabbing');
+  else await check(surface);
   await page.mouse.move(x+70,y+45,{steps:4});
   await page.mouse.up();
  };

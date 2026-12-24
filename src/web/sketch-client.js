@@ -32,7 +32,7 @@ const style = `
 #sketchDialog #sketchNotice[data-error=true]{color:#ac2517}
 #sketchDialog main{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;min-height:0;min-width:0;max-width:none;width:auto;
   position:static;margin:0;padding:0;background:#e4edeb;overflow:hidden}
-#sketchSurface{display:block;touch-action:none;user-select:none;background:white;width:100%;height:100%;cursor:crosshair;outline:none}
+#sketchSurface{display:block;touch-action:none;user-select:none;background:white;width:100%;height:100%;outline:none}
 #sketchDialog #sketchTools{justify-content:center}
 #sketchDialog #sketchView{display:flex;align-items:center;justify-content:center;gap:6px;max-width:100%;min-width:0}
 #sketchDialog #sketchViewZoom{width:clamp(88px,14vw,210px);min-width:54px;accent-color:#116e68;padding:0;cursor:pointer}
@@ -94,7 +94,7 @@ export function setupSketch({
   tools,
   palette,
   stampChoices,
-  figurePicker, figureBox, figureCursor, eraseBox, intersectsInk,
+  figurePicker, figureBox, inkCursor, eraseBox, intersectsInk,
   icon,
   choices,
   closeTools,
@@ -265,7 +265,6 @@ export function setupSketch({
     el('Choose').title = board().settings?.uploads === false ? '請先開啟檔案上傳' : 'JPG、PNG、WebP、GIF 或 PDF（選取一頁），原檔上限 100 MB';
     if (!manage(s) || !exists) s.pan = false;
     el('Pan').setAttribute('aria-pressed', String(!!s.pan));
-    if (s.pan) surface.style.cursor = 'move';
     paintBackground(s);
   }
   function uploadImage(s, file, assetId) {
@@ -374,12 +373,13 @@ export function setupSketch({
     el('Cancel').hidden = !!s.postId;
     el('Cancel').disabled = el('Title').disabled = el('Section').disabled = s.publishing;
     el('Retry').hidden = !s.blocked;
+    // 先確認底圖仍可移動。平移和唯讀導覽優先於九種書寫、標記與擦除工具。
+    backgroundTools(s, busy);
+    surface.style.cursor = gesture?.hand ? 'grabbing' : view || s.hand ? 'grab' : s.pan ? 'move' : inkCursor;
     for (const b of el('Tools').children) b.setAttribute('aria-pressed', !s.hand && !s.pan && b.dataset.kind === tool);
     for (const [i, b] of Array.from(el('Colors').children).entries())
       b.setAttribute('aria-pressed', i === color);
-    surface.style.cursor = gesture?.hand ? 'grabbing' : view || s.hand ? 'grab' :
-      tool === 'figure' ? figureCursor : 'crosshair';
-    backgroundTools(s, busy);
+
     const group = s.state.groupName;
     el('Info').textContent = s.postId
       ? (s.state.mode === 'group' ? group || '原組別' : s.state.mode === 'class' ? '全班' : '教師') +
@@ -392,8 +392,8 @@ export function setupSketch({
     b.dataset.kind = key;
     b.innerHTML = (key === 'step' ? '' : icon(key)) + label;
     b.onclick = () => {
-      if (session) session.hand = session.pan = false;
       if (key === 'figure') { picker.open(selectedFigure); return; }
+      if (session) session.hand = session.pan = false;
       tool = key;
       if (key === 'hi') color = 3;
       if (key === 'box') report(board().role === 'teacher' ? '拖出矩形，放開擦除範圍內相交的整筆。' : '拖出矩形，放開只擦除自己的筆跡。');
