@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from "node:crypto";
+import { constants, createHash, randomBytes } from "node:crypto";
 import { networkInterfaces } from "node:os";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
@@ -81,38 +81,37 @@ export class School {
     this.deps = { physical, prepareLan, probe, lanBroker, ...deps };
     this.notice = "";
   }
-  tls(options) {
-    return { ...options, SNICallback:(name, done) => {
+  tls() {
+    // 不提供預設金鑰。停用 TLS 1.2 票證，確保每次重連都核對 SNI。
+    return {secureOptions:constants.SSL_OP_NO_TICKET, minVersion:"TLSv1.2", SNICallback:(name, done) => {
       const active = this.candidate || this.current();
-      if (active && name === active.name) return done(null, active.context);
-      if (trialName(name)) return done(Error("請重新掃碼。"));
-      done(null, null);
+      if (active && name === active.name && active.expiry > Date.now()) return done(null, active.context);
+      done(Error("請重新掃碼。"));
     }};
   }
   current() {
     const a = this.active;
-    if (!a || a.expiry <= Date.now() || !Object.values(networkInterfaces()).some(rows =>
+    if (!a || a.ip !== this.selected?.() || !a.publicTLS || !Number.isFinite(a.expiry) || a.expiry <= Date.now() || !Object.values(networkInterfaces()).some(rows =>
       rows?.some(n => n.address === a.ip && n.mac === a.mac))) return null;
     return a;
   }
   get origin() { return this.current()?.origin; }
   invite(raw) {
     const a = this.current();
-    if (!a) return raw;
+    if (!a) throw Error(message);
     const u = new URL(raw, a.origin);
     if (u.origin !== a.origin) throw Error(message);
     u.searchParams.set("join",a.ticket);
     return u.href;
   }
-  // 只處理專屬名稱，原 IP、既有校方憑證和本機介面維持原驗證。
+  // 每次請求都重新核對教室名稱、有效期限、網卡與邀請。
   route(req,res) {
     const socket = req.socket;
     const host = req.headers.host || "";
-    if (!trialName(socket.servername) && !host.toLowerCase().includes(".mypad.dns.army")) return false;
     const probe = req.method === "GET" && req.path === "/health";
     const a = (probe && this.candidate) || this.current();
     const remote = addr(socket.remoteAddress);
-    if (!a || socket.servername !== a.name || "https://" + host !== a.origin ||
+    if (!a || !trialName(socket.servername) || socket.servername !== a.name || "https://" + host !== a.origin ||
         addr(socket.localAddress) !== a.ip || !privateIP(remote)) throw Error(message);
     req.mypadOrigin = a.origin;
     if (probe || req.path.startsWith("/handouts/") || req.path === "/auth/ntpc/callback") return true;
@@ -129,7 +128,7 @@ export class School {
   }
   status() {
     const a = this.current();
-    return { enabled: !!this.saved, busy: !!this.busy, notice:this.notice, origin:a?.origin,
+    return { enabled: !!this.saved, reselect: !!this.saved && (this.saved.ip !== this.selected() || (!a && !this.busy)), busy: !!this.busy, notice:this.active && !a ? "憑證已到期或網路已變動，請重新核對網卡並啟用。" : this.notice, origin:a?.origin,
       expiry:a?.expiry, qr:a?.qr, renewAt:a?.renewAt, fingerprint:a?.fingerprint };
   }
   start(port, selected) {
@@ -137,6 +136,10 @@ export class School {
     this.selected = selected;
     try { this.saved = this.secret.read("enabled.bin"); }
     catch { this.notice = "無法讀取加密設定，請確認 Windows 登入身分。"; }
+    if (this.saved && (this.saved.ip !== selected() || this.saved.terms !== "1.8")) {
+      this.saved = null;
+      this.notice = "網路或協議已變更，請核對網卡後重新啟用。";
+    }
     if (this.saved) return this.refresh();
   }
   async enable() {
@@ -146,6 +149,7 @@ export class School {
     if (!mac || ip !== this.selected() || this.busy || this.closed) throw Error(message);
     const saved = { ip, mac, terms:"1.8" };
     this.secret.write("enabled.bin",saved);
+    if (this.active && (this.active.ip !== ip || this.active.mac !== mac)) this.active = null;
     this.saved = saved;
     void this.refresh();
   }
@@ -169,14 +173,14 @@ export class School {
       const {info,material,warning} = await this.deps.prepareLan({
         broker:this.deps.lanBroker(this.secret), secret:this.secret, ip
       });
-      if (!valid() || !trialName(info.name)) throw Error(message);
+      if (!valid() || !trialName(info.name) || !info.publicTLS || !Number.isFinite(info.expiry) || info.expiry <= Date.now() || (this.active && this.active.name !== info.name)) throw Error(message);
       const origin = "https://" + info.name + ":" + this.port;
       const ticket = this.current()?.ticket || random();
-      const next = {...info, origin, ip, mac, context:createSecureContext(material), ticket};
+      const next = {...info, origin, ip, mac, context:createSecureContext({key:material.key,cert:material.cert,minVersion:"TLSv1.2",secureOptions:constants.SSL_OP_NO_TICKET}), ticket};
       this.candidate = next;
       await this.deps.probe(origin,ip,info.fingerprint);
       next.qr = await QRCode.toDataURL(origin + "/?join=" + ticket, {width:320,margin:4});
-      if (!valid()) throw Error(message);
+      if (!valid() || next.expiry <= Date.now() || await this.deps.physical(ip) !== mac || !valid()) throw Error(message);
       this.active = next;
       this.notice = warning || "專屬網址已驗證，iPad 可用 Safari 掃碼登入。";
     } catch (e) {

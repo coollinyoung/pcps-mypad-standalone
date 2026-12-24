@@ -23,7 +23,7 @@ function harness(response,fail=false) {
     service:{async prepareUpdate(){events.push('drain');if(fail)throw Error('busy')},close:record('stop'),cancelUpdate:record('resume')},
     tlsRefreshTimer:0,clearInterval(){},parseInstallScope(){},__dirname:'.',updateResult:'result',launchUpdateRunner:record('runner')
   };
-  vm.runInNewContext(source.slice(source.indexOf("handler('update-install'"),source.indexOf('handler("trust-https"')),sandbox);
+  vm.runInNewContext(source.slice(source.indexOf("handler('update-install'"),source.indexOf('handler("copy-login-diagnostics"')),sandbox);
   return {install,events};
 }
 test('Cancel keeps the class running and a second click cannot launch twice',async()=>{

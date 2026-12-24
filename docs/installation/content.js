@@ -1,8 +1,8 @@
 /* 純本機的教學內容；不讀取帳號、金鑰或看板資料。兩套樣式共用此檔。 */
 const RELEASE =
-  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.63";
+  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.64";
 const DOWNLOAD =
-  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.63/";
+  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.64/";
 const GUIDE = "https://coollinyoung.github.io/pcps-mypad-standalone/installation/";
 
 const external = (href, text, cls = "") =>
@@ -28,7 +28,7 @@ const SLIDES = [
     "讓每個想法，<br><em>在課堂相遇。</em>",
     "",
     split(
-      `<p class="eyebrow">PCPS MyPad / Windows 11</p><h1>讓每個想法，<br><em>在課堂相遇。</em></h1><p class="intro">從安裝到第一堂共學課。<br>板橋國小專用，新北教育帳號登入。</p>${qr}<span class="edition">v1.0.63 正式版　／　2026.12.14</span>`,
+      `<p class="eyebrow">PCPS MyPad / Windows 11</p><h1>讓每個想法，<br><em>在課堂相遇。</em></h1><p class="intro">從安裝到第一堂共學課。<br>板橋國小專用，新北教育帳號登入。</p>${qr}<span class="edition">v1.0.64 正式版　／　2026.12.14</span>`,
       `<div class="cover-art" aria-label="共學牆版型示意"><p class="label">MY TEACHING SPACE</p><div class="mini-title">今天，我們一起探索。</div><div class="mini-board"><div class="mini-column">觀察與提問<div class="mini-post">一個問題，<br>打開新的世界。<small>留下你的第一個想法</small></div></div><div class="mini-column">我們的發現<div class="mini-post">讓不同觀點<br>彼此連結。<small>傾聽・回應・一起學習</small></div></div></div><div class="stamp">Windows 電腦安裝<br>學生用瀏覽器加入</div></div>`,
     ),
     { cover: true },
@@ -42,7 +42,7 @@ const SLIDES = [
       steps([
         ["安裝桌面程式", "下載 → 安裝 → 選擇連線方式"],
         ["用新北帳號建立空間", "首次教師認領；舊帳號另走核對轉換"],
-        ["邀請學生、開始教學", "裝置信任 → 分享 QR 與代碼 → 投稿互動"],
+        ["邀請學生、開始教學", "啟用專屬網址 → 分享 QR 與代碼 → 投稿互動"],
         ["備份、換機與派送", "完整 ZIP 帶走資料，資訊組統一安裝"],
       ]),
       '<div class="diagram"><p class="label">課前準備</p><ul class="checklist"><li>Windows 11 x64 教師電腦</li><li>可登入的新北教育帳號</li><li>可互連的校園網路／Wi-Fi</li><li>一台學生測試裝置</li></ul></div>',
@@ -57,18 +57,18 @@ const SLIDES = [
   section(
     "安裝",
     "01　下載同一版本的安裝程式",
-    "v1.0.63 正式版；更新保留課程與設定",
+    "v1.0.64 正式版；更新保留課程與設定",
     split(
       steps([
         ["開啟 Release", "下載 Windows x64 EXE 與 SHA256SUMS.txt。"],
         [
           "核對版本與校驗碼",
-          "檔名含 1.0.63；資訊組可協助核對 SHA-256。",
+          "檔名含 1.0.64；資訊組可協助核對 SHA-256。",
         ],
         ["執行安裝", "一般安裝保留資料；更新前自動備份，不要先解除安裝。"],
       ]),
       '<div class="diagram"><p class="label">官方下載</p><h3>先安裝，再開啟教學空間</h3><div class="actions">' +
-        external(DOWNLOAD + "MyPad-PCPS-Setup-1.0.63-x64.exe", "下載 Windows 安裝程式", "button") + '<button type="button" data-ws-open class="button secondary">程式下載碼</button>' + external(RELEASE, "校驗清單 ↗", "button secondary") +
+        external(DOWNLOAD + "MyPad-PCPS-Setup-1.0.64-x64.exe", "下載 Windows 安裝程式", "button") + '<button type="button" data-ws-open class="button secondary">程式下載碼</button>' + external(RELEASE, "校驗清單 ↗", "button secondary") +
         "</div></div>",
     ),
   ),
@@ -103,15 +103,15 @@ const SLIDES = [
   ),
   section(
     "HTTPS",
-    "04　原 IP 模式的憑證信任",
-    "已啟用專屬網址請跳過。原 IP 模式先在「HTTPS 連線」信任教師電腦。",
+    "04　確認公開憑證與連線",
+    "只使用 Let’s Encrypt 專屬網址。iPad 與教師電腦都免裝根憑證。",
     split(
       steps([
-        ["老師匯出公開憑證", "桌面「HTTPS 連線」→「匯出公開憑證 .cer」。"],
-        ["透過校方管道分發", "核對 SHA-256 指紋後，由資訊組協助安裝至學生裝置。"],
-        ["再開班級 QR 碼", "確認 HTTPS 無憑證警告，再用自己的新北帳號登入加入。"],
+        ["核對網路", "選擇學生可連到的實體網卡，確認能連上網際網路。"],
+        ["等待驗證", "在「HTTPS 連線」查看專屬網址的驗證結果及網站憑證指紋。"],
+        ["使用新碼", "老師先登入，再請學生掃本次班級 QR 碼。舊 IP 書籤請改掃新碼。"],
       ]),
-      '<div class="diagram"><p class="label">DEVICE TRUST</p><h3>依裝置完成設定</h3><p><b>Windows</b>：目前使用者 → 受信任的根憑證授權單位。</p><p><b>iPhone／iPad</b>：安裝描述檔後，再啟用憑證完整信任。</p><p><b>Android</b>：由資訊組依機型安裝 CA 憑證。</p>' + note("只分發公開 .cer。老師電腦重設或換機後，學生需信任新憑證。") + '</div>',
+      '<div class="diagram"><p class="label">HTTPS</p><h3>憑證自動續期</h3><p>無有效公開憑證時停止連線。請核對網路、DNS 和系統時間，再重新啟用。</p>' + note("遇警告請停止登入。切換網卡後請重新啟用並掃新碼。") + '</div>',
     ),
   ),
   section(
@@ -176,7 +176,7 @@ const SLIDES = [
         ["選擇授課網路", "使用與學生相同、可互連的校園網路／Wi-Fi。"],
         [
           "分享管理頁顯示的位址",
-          "使用實際 IP 與連接埠；不能把 localhost 給另一台裝置。",
+          "只分享本次專屬網址與邀請碼。",
         ],
         [
           "從另一台裝置開啟",
@@ -283,7 +283,7 @@ const SLIDES = [
       ]),
       '<div class="diagram"><p class="label">在 Safari 發布照片</p><p>點「裝置相機／選取照片」。若照片無法讀取，改選 JPG 或 PNG，再點「發布」。</p>' +
         note(
-          "若出現憑證警告，請交由資訊組確認主機與校園憑證。",
+          "若出現憑證警告，請停止登入，核對專屬網址及系統時間。",
         ) +
         "</div>",
     ),
@@ -514,7 +514,7 @@ const SLIDES = [
     "產生後可從「已產生的簡報」再次開啟",
     steps([
       ["確認可分享，再產生", "有連結的人可下載所選教材，請先檢查貼文中的個人資料。"],
-      ["顯示現場 QR 碼", "學員連到同一網路；老師保持 MyPad 開啟，裝置沿用原 HTTPS 信任設定。"],
+      ["顯示現場 QR 碼", "學員連到同一網路；老師保持 MyPad 開啟，請使用已驗證的專屬網址。"],
       ["下載 PPTX、PDF 或教材附件", "學員不必取得看板編輯權。本機連結七天有效。"],
       ["需要收回時停止本機下載", "停止後連結失效；原課程不變，已下載的檔案無法收回。"],
     ]),
@@ -735,12 +735,12 @@ const SLIDES = [
     split(
       '<div class="actions">' +
         external(
-          DOWNLOAD + "MyPad-PCPS-Setup-1.0.63-x64.exe",
+          DOWNLOAD + "MyPad-PCPS-Setup-1.0.64-x64.exe",
           "Windows 安裝程式 ↓",
           "button",
         ) +
         external(
-          DOWNLOAD + "MyPad-PCPS-Guide-1.0.63.docs.1.zip",
+          DOWNLOAD + "MyPad-PCPS-Guide-1.0.64.docs.1.zip",
           "完整離線指南 ↓",
           "button secondary",
         ) +

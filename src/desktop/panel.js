@@ -23,7 +23,7 @@ async function run(button, fn) {
   } catch (e) {
     tell((e.message || "操作未完成").replace(/^Error invoking remote method '[^']+': Error: /, ''), true);
   } finally {
-    button.disabled = false;
+    button.disabled = button.id === "schoolEnable" && !!state?.school?.busy;
   }
 }
 let schoolPoll;
@@ -31,20 +31,17 @@ function showSchool(s) {
   if (!s) return;
   clearTimeout(schoolPoll);
   const valid = !!s.origin;
-  $("schoolStatus").textContent = (s.notice || "使用原 IP 模式。") +
+  $("schoolStatus").textContent = (s.notice || "請啟用專屬網址，通過公開憑證驗證後即可開啟看板。") +
     (valid ? " 憑證有效至 " + new Date(s.expiry).toLocaleDateString("zh-TW") + "。重開後請掃新碼。" : "");
-  $("schoolEnable").textContent = s.enabled ? "重新檢查" : "啟用專屬網址";
+  $("schoolEnable").textContent = s.enabled && !s.reselect ? "重新檢查" : "啟用專屬網址";
   $("schoolEnable").disabled = s.busy;
-  $("copyShare").disabled = s.enabled && !valid;
+  for (const id of ["copyShare","openBoard","padSave","padLoad"]) if ($(id)) $(id).disabled = !valid;
   $("schoolOff").hidden = !s.enabled;
   $("schoolQR").hidden = !valid || !state.ready;
   if (valid && state.ready) $("schoolQR").src = s.qr;
   else $("schoolQR").removeAttribute("src");
-  if (valid) {
-    $("httpsStatus").textContent = "專屬網址已驗證，無須手動安裝憑證。";
-    $("trustHttps").hidden = $("exportHttps").hidden = true;
-    $("httpsFingerprint").textContent = s.fingerprint;
-  }
+  $("httpsStatus").textContent = valid ? "Let’s Encrypt 公開憑證已驗證" : "等待專屬網址驗證";
+  $("httpsFingerprint").textContent = valid ? s.fingerprint : "尚無有效憑證";
   if (s.enabled || s.busy) schoolPoll = setTimeout(async () => {
     try {
       const fresh = (await window.desktop.state()).school;
@@ -55,7 +52,7 @@ function showSchool(s) {
 }
 for (const [id, action] of [["schoolEnable","enable"],["schoolOff","off"],["schoolTerms","terms"]]) {
   $(id).onclick = async () => {
-    await run($(id), () => window.desktop.school(action === "enable" && state.school?.enabled ? "retry" : action));
+    await run($(id), () => window.desktop.school(action === "enable" && state.school?.enabled && !state.school.reselect ? "retry" : action));
     await reload();
   };
 }
@@ -63,9 +60,6 @@ async function reload() {
   state = await window.desktop.state();
   showUpdate(await window.desktop.updateState());
   $("version").textContent = (state.releaseLabel || "v" + state.version) + " · Windows 11";
-  $("httpsStatus").textContent = state.https?.mode === 'external' ? '使用學校提供的 HTTPS 憑證，信任設定請洽資訊組。' : state.https?.trusted ? '目前 Windows 使用者已信任此 MyPad。' : '尚未信任此 MyPad，請先完成一次憑證確認。';
-  $("httpsFingerprint").textContent = state.https?.fingerprint || '';
-  $("trustHttps").hidden = $("exportHttps").hidden = state.https?.mode === 'external';
   $("teacherLabel").textContent = state.owner
     ? [state.owner.name, state.owner.email, state.owner.googleDriveAccount ? "Google Drive：" + state.owner.googleDriveAccount.email : "新北帳號登入"].filter(Boolean).join(" · ")
     : "首次使用，只需完成新北官方登入。";
@@ -74,24 +68,24 @@ async function reload() {
     : "使用新北帳號建立教學空間 ↗";
   $("setupHint").textContent = state.migrationCandidates.some((x) => x.owner)
     ? "原教師尚未轉換，請先到「舊帳號轉換」核對身分。原課程仍完整保留。"
-    : "教師與學生都使用新北市教育帳號，無需填寫應用程式設定。";
+    : "先在下方啟用專屬網址，再用新北市教育帳號登入。";
   $("updateDirectory").textContent = state.updateDirectory || '';
   $("boardCount").textContent = state.boards;
   $("dataDirectory").textContent = state.dataDirectory;
   showSchool(state.school);
-  $("shareUrl").textContent = state.school?.enabled && !state.school?.origin ? "等待專屬網址驗證" : state.shareUrl;
+  $("shareUrl").textContent = state.school && !state.school.origin ? "等待專屬網址驗證" : state.shareUrl;
   $("network").replaceChildren();
   for (const url of state.lanUrls.length ? state.lanUrls : [state.localUrl]) {
     const option = document.createElement("option");
     option.value = url;
     option.textContent =
-      (state.networks.find((n) => n.url === url)?.name || "本機") + " · " + url;
+      (state.networks.find((n) => n.url === url)?.name || "本機") + " · " + String(url || "").replace(/^https?:\/\//,"").split(":")[0];
     option.selected = url === (state.networkUrl || state.shareUrl);
     $("network").append(option);
   }
   $("networkHint").textContent = state.lanUrls.length
     ? "校園 Wi-Fi 須允許裝置互連；由資訊組確認 Windows 防火牆允許授課網段的 TCP 43120。"
-    : "尚未偵測到校園網路；127.0.0.1 只供本機使用。";
+    : "尚未偵測到校園網路；請連接實體網卡。";
   const selected = $("migrationAccount").value;
   $("migrationAccount").replaceChildren();
   for (const account of state.migrationCandidates) {
@@ -164,7 +158,7 @@ async function openTeachingSpace(vault) {
     return;
   }
   const result = await window.desktop.setupNtpc(vault);
-  if (result?.canceled) { selectPanel('https'); tell('請先完成 HTTPS 信任，再開始登入。'); return; }
+  if (result?.canceled) { selectPanel('https'); tell('請先啟用專屬網址，再開始登入。'); return; }
   tell("已開啟瀏覽器，請完成新北本人驗證。");
 }
 $("openBoard").onclick = () => run($("openBoard"), openTeachingSpace);
@@ -186,24 +180,18 @@ $("copyMigration").onclick = () =>
     tell("已複製 10 分鐘有效的本人驗證連結，請只交給原帳號本人。");
   });
 $("help").onclick = () => window.desktop.openHelp();
-$("trustHttps").onclick = () => run($("trustHttps"), async () => {
-  const result = await window.desktop.trustHttps(); await reload();
-  tell(result.trusted ? '已信任，可回到教學空間開啟看板。' : '已取消信任設定。');
-});
-$("exportHttps").onclick = () => run($("exportHttps"), async () => {
-  const result = await window.desktop.exportHttps();
-  if (result) tell('已匯出公開憑證：' + result.file + '；不含私鑰或課程資料。');
-});
 $("openData").onclick = () => window.desktop.openData();
 $("network").onchange = () =>
   run($("network"), async () => {
     await window.desktop.chooseNetwork($("network").value);
     await reload();
-    tell("分享與 QR 碼已使用選定網址。");
+    tell("已選擇網卡，請確認專屬網址已啟用。");
   });
 for (const id of ["refreshNetwork", "refreshMigration"])
   $(id).onclick = () => run($(id), reload);
 $("copyShare").onclick = async () => {
+  await reload();
+  if (!state.shareUrl) return tell("請先啟用專屬網址。");
   await window.desktop.copy(state.shareUrl);
   tell("已複製學生連線網址。");
 };

@@ -1,4 +1,12 @@
-# MyPad 板橋國小版 v1.0.63 · 文件修訂 1
+# MyPad 板橋國小版 v1.0.64 · 文件修訂 1
+
+## 一律使用 Let’s Encrypt 公開憑證
+
+在教學空間選擇有線網路或 Wi-Fi 的內網 IPv4，首次使用請閱讀訂戶協議並同意啟用專屬網址。
+
+隨機子網域和內網 IP 會寫入公開 DNS，教材留在教師主機。驗證通過再登入並分享本次 QR 碼，無須安裝根憑證。
+
+憑證自動續期。無有效憑證時暫停連線，請檢查網路、DNS 和系統時間後重試。原有專屬網址和教材保留，舊 IP 書籤請改掃新碼。
 
 ## 畫筆與共作白板九種工具統一紫色指標
 
@@ -88,4 +96,4 @@
 
 下載後請先比對 SHA-256。離線包可在無網路時解壓與安裝，登入及使用 Google 服務需要網路。Windows 更新清單有數位簽章，安裝程式未加上 Authenticode 簽章。
 
-[研習首頁](https://coollinyoung.github.io/pcps-mypad-standalone/installation/) · [下載與版本說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.63.md)
+[研習首頁](https://coollinyoung.github.io/pcps-mypad-standalone/installation/) · [下載與版本說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.64.md)

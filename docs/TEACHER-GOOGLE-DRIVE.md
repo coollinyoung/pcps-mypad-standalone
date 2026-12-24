@@ -1,6 +1,14 @@
 # 教師 Google Drive 教材與 ZIP 備份
 
-[完整離線部署包（含 Windows 安裝程式）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.63/MyPad-PCPS-Offline-v1.0.63.zip) · [獨立 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.63/MyPad-PCPS-Offline-v1.0.63.zip.sha256) · [協同教師與 Google 授權說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/CO-TEACHING-DRIVE.md)
+[完整離線部署包（含 Windows 安裝程式）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.64/MyPad-PCPS-Offline-v1.0.64.zip) · [獨立 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.64/MyPad-PCPS-Offline-v1.0.64.zip.sha256) · [協同教師與 Google 授權說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/CO-TEACHING-DRIVE.md)
+
+## 一律使用 Let’s Encrypt 公開憑證
+
+在教學空間選擇有線網路或 Wi-Fi 的內網 IPv4，首次使用請閱讀訂戶協議並同意啟用專屬網址。
+
+隨機子網域和內網 IP 會寫入公開 DNS，教材留在教師主機。驗證通過再登入並分享本次 QR 碼，無須安裝根憑證。
+
+憑證自動續期。無有效憑證時暫停連線，請檢查網路、DNS 和系統時間後重試。原有專屬網址和教材保留，舊 IP 書籤請改掃新碼。
 
 ## 畫筆與共作白板九種工具統一紫色指標
 
@@ -128,7 +136,7 @@
 
 驗證通過後，老師先以新北市教育帳號建立教學空間，再讓學生用 Safari 掃本次班級 QR 碼。Let’s Encrypt 憑證自動續期，無須在 iPad 安裝。重開請重掃，換網卡或 IP 後請重新啟用。
 
-跨網段須允許內網路由、DNS 及 TCP 43120。若出現警告請停止，核對校內網路並按「重新檢查」。可切回原 IP 模式，沿用原來的信任設定。
+跨網段須允許內網路由、DNS 及 TCP 43120。若出現警告請停止，核對校內網路並按「重新檢查」。只使用已驗證的 Let’s Encrypt 專屬網址。
 
 ## iPhone Safari 登入與班級碼重試
 

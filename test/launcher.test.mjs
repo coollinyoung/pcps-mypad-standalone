@@ -15,3 +15,10 @@ test("desktop shortcut always opens home at the selected live origin, including 
   assert.equal(home(network, []), localUrl + "?view=home");
   assert.equal(home(null, []), localUrl + "?view=home");
 });
+
+test("NET-03 桌面教室不可在等待公開憑證時改用 IP",()=>{
+ const service={school:{},localUrl:"https://127.0.0.1:43110",lanUrls:()=>[],store:{setting:()=>""}};
+ assert.throws(()=>launcher.teachingHomeUrl(service));
+ service.school.origin="https://mp-"+"a".repeat(24)+".mypad.dns.army:43110";
+ assert.equal(launcher.teachingHomeUrl(service),service.school.origin+"/?view=home");
+});

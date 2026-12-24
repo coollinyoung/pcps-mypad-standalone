@@ -1,7 +1,7 @@
 import acme from "acme-client";
 import { X509Certificate, createPrivateKey } from "node:crypto";
 import { lookup } from "node:dns/promises";
-import { connect, createServer } from "node:tls";
+import { connect, createServer, rootCertificates } from "node:tls";
 import { once } from "node:events";
 import { setTimeout as wait } from "node:timers/promises";
 import { isIPv4 } from "node:net";
@@ -9,9 +9,21 @@ const PORT = 43120;
 export const privateIP = ip => typeof ip === "string" && isIPv4(ip) && /^(?:10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.)/.test(ip);
 export const trialName = name => typeof name === "string" && /^mp-[a-f0-9]{24}\.mypad\.dns\.army$/.test(name);
 
+const isrgRoots = rootCertificates.filter(pem => {
+  const { subject } = new X509Certificate(pem);
+  return /^C=US\nO=Internet Security Research Group\nCN=ISRG Root X[12]$/.test(subject)
+    || /^C=US\nO=ISRG\nCN=Root Y[ER]$/.test(subject);
+});
+
+export function publicRoots(leaf) {
+  if (!isrgRoots.length || !leaf.issuer.split("\n").includes("O=Let's Encrypt"))
+    throw Error("需要有效的 Let’s Encrypt 公開憑證。");
+  return [...isrgRoots];
+}
+
 const day = 86400000;
 const message = {
-  plan: "暫時無法取得專屬網址，可能是連線異常或新網址配額已滿。可先關閉專屬網址，沿用原 IP 模式。",
+  plan: "暫時無法取得專屬網址，可能是連線異常或新網址配額已滿。請檢查網路後再試。",
   dns: "校內網址尚未指向所選網卡。請稍候再試，並確認校園 DNS 允許解析至內網。",
   issue:
     "無法完成網域驗證或簽發憑證。請確認網路與系統時間，稍後再試。請勿略過 Safari 安全警告。",
@@ -40,7 +52,8 @@ export async function verifyMaterial(name, material, ca) {
     Date.parse(leaf.validTo) <= Date.now() + 600000
   )
     throw Error(message.issue);
-  const server = createServer(material, (s) => s.end());
+  const roots = ca ?? publicRoots(leaf);
+  const server = createServer({key:material.key,cert:material.cert}, (s) => s.end());
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
   try {
@@ -48,7 +61,7 @@ export async function verifyMaterial(name, material, ca) {
       host: "127.0.0.1",
       port: server.address().port,
       servername: name,
-      ca,
+      ca: roots,
       rejectUnauthorized: true,
     });
     socket.setTimeout(5000, () => socket.destroy(Error(message.issue)));
@@ -122,12 +135,17 @@ async function provision(
     await cleanup();
     if (!onlyCertificate) {
       phase = "dns";
-      await update("address", ip);
-      for (let i = 0; ; i++) {
+      // 已經完全吻合時不重寫 DNS。換網路仍須等所有解析結果一致才可繼續。
+      const matches = async () => {
         const answers = await resolve(name, { all: true }).catch(() => []);
-        if (answers.length && answers.every((row) => row.address === ip)) break;
-        if (i >= 9) throw Error();
-        await pause(3000);
+        return answers.length > 0 && answers.every(row => row.address === ip);
+      };
+      if (!await matches()) {
+        await update("address", ip);
+        for (let i = 0; !await matches(); i++) {
+          if (i >= 9) throw Error();
+          await pause(3000);
+        }
       }
     }
 

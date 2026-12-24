@@ -38,7 +38,7 @@
         </header>
         <article class="card hero">
           <p id="teacherLabel"></p>
-          <button id="openBoard" class="primary">
+          <button id="openBoard" disabled class="primary">
             使用新北帳號建立教學空間 ↗
           </button>
           <p id="setupHint" class="hint"></p>
@@ -53,7 +53,7 @@
               <h2>教師登入</h2>
             </div>
             <p>
-              點上方按鈕，在新北官方頁面完成本人驗證與資料授權，即可建立教學空間。
+              請先在下方選網卡並啟用專屬網址，再按上方按鈕到新北官方頁面完成登入。
             </p>
             <p class="hint">
               首次教師身分只可由這台電腦的管理程式指定。已綁定新北的舊帳號可直接登入。
@@ -81,12 +81,12 @@
           <p id="networkHint" class="hint"></p>
           <div class="school-box" id="schoolBox">
             <div>
-              <h2>校內專屬網址</h2>
+              <h2>Let’s Encrypt 專屬網址</h2>
               <p id="schoolStatus" role="status"></p>
-              <p class="hint">選好校內實體網卡後啟用。隨機網址與內網 IP 會寫入公開 DNS，教材留在本機。憑證自動續期，換網卡或 IP 後請重新啟用。</p>
+              <p class="hint">選好實體網卡後，請先啟用 Let’s Encrypt 專屬網址。隨機網址與內網 IP 會寫入公開 DNS，教材留在本機。憑證自動續期，換網卡或 IP 後請重新啟用。</p>
               <div class="row">
                 <button id="schoolEnable" class="primary">啟用專屬網址</button>
-                <button id="schoolOff" class="secondary" hidden>切回原 IP 模式</button>
+                <button id="schoolOff" class="secondary" hidden>停用專屬網址</button>
                 <button id="schoolTerms" class="secondary">訂戶協議 ↗</button>
               </div>
             </div>
@@ -98,21 +98,12 @@
         </article>
       </section>
       <section id="https" class="panel" hidden>
-        <header><p class="eyebrow">SECURE CLASSROOM</p><h1>選擇校內連線方式</h1>
-          <p class="lead">受管 iPad 建議在「教學空間 → 學生連線網址」啟用校內專屬網址。驗證成功後免安裝憑證。下方信任步驟只適用原 IP 模式。</p></header>
+        <header><div class="eyebrow">HTTPS</div><h1>專屬網址與公開憑證</h1>
+          <p class="lead">在「教學空間」選擇實體網卡並啟用專屬網址。只有通過 Let’s Encrypt 公開憑證驗證後才能開啟看板。</p></header>
         <article class="card">
-          <h2>1 · 教師電腦</h2><p id="httpsStatus"></p>
-          <button id="trustHttps" class="primary">信任此電腦的 HTTPS 憑證</button>
-          <p class="hint">只加入目前 Windows 使用者的信任清單；請核對 Windows 確認視窗。其他 Windows 使用者需各自信任。</p>
-        </article>
-        <article class="card">
-          <h2>2 · 學生電腦與手機</h2>
-          <p>匯出公開憑證，交給資訊組派送，或以 USB／校方管道傳給學生。先核對下方 SHA-256 指紋，再安裝至裝置的受信任根憑證清單。</p>
-          <button id="exportHttps" class="secondary">匯出公開憑證 .cer</button>
-          <p class="hint">Windows：安裝至「目前使用者 → 受信任的根憑證授權單位」。iPhone／iPad：安裝描述檔後，至「設定 → 一般 → 關於本機 → 憑證信任設定」啟用完整信任。Android：由裝置的安全性／憑證設定安裝 CA；路徑依機型與校方管理政策而異。</p>
-          <p class="hint">無法安裝憑證的裝置請洽資訊組；不要略過瀏覽器警告。裝置信任完成後，使用上方教學空間的 HTTPS 網址／QR 碼。</p>
-          <code id="httpsFingerprint" style="overflow-wrap:anywhere"></code>
-          <p class="hint">一般重新啟動與 ZIP 還原保留本機憑證。明確重設會清除並重建憑證，學生裝置需重新信任；舊憑證請由資訊組或裝置本人移除。</p>
+          <h2 id="httpsStatus"></h2>
+          <p>憑證會自動續期。學生使用當次 QR 碼，無須安裝根憑證。若遇警告請停止連線，檢查網路和日期時間。</p>
+          <p class="hint">網站憑證 SHA-256</p><p id="httpsFingerprint" style="overflow-wrap:anywhere"></p>
         </article>
       </section>
       <section id="migration" class="panel" hidden>
@@ -234,7 +225,8 @@
         </article>
         <article class="card release-notes" aria-labelledby="notesTitle">
           <h2 id="notesTitle">版本更新說明</h2>
-          <ol><li data-version="1.0.63"><strong>v1.0.63</strong><span>畫筆與共作白板的九種工具統一使用紫色箭頭，尖端就是繪圖與擦除位置。移動畫面或底圖時保留原指標。</span></li>
+          <ol><li data-version="1.0.64"><strong>v1.0.64</strong><span>只用 Let’s Encrypt 公開憑證。驗證後分享專屬網址，自動續期，無須手動安裝根憑證。</span></li>
+              <li data-version="1.0.63"><strong>v1.0.63</strong><span>畫筆與共作白板的九種工具統一使用紫色箭頭，尖端就是繪圖與擦除位置。移動畫面或底圖時保留原指標。</span></li>
               <li data-version="1.0.62"><strong>v1.0.62</strong><span>畫筆和共作白板選「圖形」後，紫色箭頭尖端就是點選中心或拖曳起點。</span></li>
               <li data-version="1.0.61"><strong>v1.0.61</strong><span>看板姓名下方的登入帳號與 Google Drive 分列對齊。長信箱可在功能表查看。</span></li>
               <li data-version="1.0.60"><strong>v1.0.60</strong><span>畫筆與共作白板可拖曳畫直線，或用「框選擦除」一次移除碰到範圍的整筆內容。</span></li>
