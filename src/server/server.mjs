@@ -133,6 +133,9 @@ export async function startServer({
       if (res.headersSent) return;
       next();
     } catch (e) {
+      if (req.method === "GET" && req.get("Accept")?.includes("text/html") && !req.path.startsWith("/api/") &&
+          school?.onThisComputer?.(req.socket))
+        return res.status(403).type("html").send('<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MyPad 教師登入</title><main style="max-width:32em;margin:10vh auto;font:18px/1.7 system-ui;padding:1em"><h1>請從教師主機重新開啟看板</h1><p>請回到 MyPad，確認專屬網址已就緒，再按「開啟我的看板」，使用原本的新北市教育帳號登入。若出現憑證警告，請停止登入。</p></main></html>');
       if (req.method === "GET" && req.get("Accept")?.includes("text/html") && !req.path.startsWith("/api/"))
         return res.status(403).type("html").send('<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MyPad 連線</title><main style="max-width:32em;margin:10vh auto;font:18px/1.7 system-ui;padding:1em"><h1>請重新掃描班級 QR 碼</h1><p>網址、網路或邀請已變更。請連上校園 Wi-Fi，向老師取得本次 QR 碼，再用 Safari 開啟。若出現憑證警告，請停止並通知老師。</p></main></html>');
       if (!e.code && school) return res.status(403).json({ ok:false, error:{ code:"HOST", message:"請重新掃描本次班級 QR 碼。" } });

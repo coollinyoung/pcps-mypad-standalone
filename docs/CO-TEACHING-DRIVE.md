@@ -1,4 +1,12 @@
-# MyPad 板橋國小版 v1.0.67 · 文件修訂 1
+# MyPad 板橋國小版 v1.0.68 · 文件修訂 1
+
+## 換網卡後以教師帳號開啟看板
+
+換網卡後，請等專屬網址就緒，從啟動程式按「開啟我的看板」。教師不用掃學生 QR 碼。
+
+看板依已登入的帳號和每個看板的授權顯示。若登入逾期，請以原本的教師帳號重新登入。學生請掃本次新碼。
+
+真實 IP、虛擬 IP 都沿用原專屬網址與 Let’s Encrypt 公開憑證。若連到舊網卡，等 DNS 生效再重開看板。遇到憑證警告請停止登入。
 
 ## 啟動進度、DNS 等待與自動重試
 
@@ -113,4 +121,4 @@
 
 下載後請先比對 SHA-256。離線包可在無網路時解壓與安裝，登入及使用 Google 服務需要網路。Windows 更新清單有數位簽章，安裝程式未加上 Authenticode 簽章。
 
-[研習首頁](https://coollinyoung.github.io/pcps-mypad-standalone/installation/) · [下載與版本說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.67.md)
+[研習首頁](https://coollinyoung.github.io/pcps-mypad-standalone/installation/) · [下載與版本說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.68.md)

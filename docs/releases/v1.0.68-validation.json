@@ -1,0 +1,23 @@
+{
+  "release": "v1.0.68",
+  "edition": "板橋國小版",
+  "date": "2026-12-25",
+  "documentationRevision": 1,
+  "tests": {
+    "windows": 383
+  },
+  "passed": 383,
+  "failed": 0,
+  "iphoneSafari": "NET-03、NET-04 已驗證兩張網卡雙向切換，教師依登入帳號與看板授權開啟原看板。過期登入、撤權、舊邀請與遠端裝置不得取得教師權限。保留 NET-05 的 DNS 等待、取消與重試。五種 iPhone WebKit 設定共 55 次模擬通過。已解開安裝檔，在隔離教室驗證原教師及三面看板、公網與私有 IPv4 實體網卡切換、啟用前確認、取消與重試。公網來源核對通過，未寫入正式 DNS。真人登入與校內受管 iPad Safari 的新北教師登入依本次安排另列補測。",
+  "drive": {
+    "newGoogleAuthorization": false,
+    "scope": "隔離環境驗證，未使用真人授權。"
+  },
+  "installer": {
+    "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.68/MyPad-PCPS-Setup-1.0.68-x64.exe",
+    "sha256": "9c08c7cedc3f1d2531fc01d754ffbfa5ce424922266475f806fdf0747a9a1c73"
+  },
+  "preserveOriginal": true,
+  "productionClassroomTest": false,
+  "studentCrossDevice": false
+}

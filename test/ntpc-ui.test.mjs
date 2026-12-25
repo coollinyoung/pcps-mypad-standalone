@@ -253,3 +253,29 @@ test("browser: native migration returns pending status and only confirmed old id
   assert.equal(JSON.stringify(service.store.boards()), before);
   assert.deepEqual(errors, []);
 });
+
+test("NET-03 新北登入回跳不先讀取另一分頁的舊教師看板", async (t) => {
+  const {service, page, errors} = await environment(t);
+  await page.goto(service.localUrl + "?view=home");
+  await page.locator("#ntpcLoginButton:enabled").click();
+  await page.locator("#test-return").waitFor();
+  const previous = randomId();
+  service.store.put("session", hash(previous), {identity:teacher}, 600000);
+  await page.context().addCookies([{
+    url:service.localUrl, name:"mypad_session", value:previous, httpOnly:true, sameSite:"Strict"
+  }]);
+  const calls=[];
+  page.on("request", req=>{
+    if(req.url()===service.localUrl+"api/rpc") calls.push(req.postDataJSON().name);
+  });
+  const exchange=page.waitForResponse(res=>res.url()===service.localUrl+"api/rpc" &&
+    res.request().postDataJSON().name==="finishNtpcBrowserLogin");
+  await page.locator("#test-return").click();
+  const result=(await (await exchange).json()).value;
+  assert.notEqual(result.identity.sub,teacher.sub);
+  const before=calls.slice(0,calls.indexOf("finishNtpcBrowserLogin"));
+  assert(!before.some(name=>["resumeLogin","listMyBoards","listBoards","getBoard"].includes(name)), before.join(","));
+  await page.locator("#homeTotal").waitFor();
+  assert.equal(await page.locator("#homeGrid .home-card").count(),0);
+  assert.deepEqual(errors,[]);
+});

@@ -162,7 +162,12 @@ if (!app.requestSingleInstanceLock()) {
       return rows.some(n => n.url === selected) ? selected : rows[0]?.url;
     }
     const school = service.school;
-    const schoolReady = school.start(service.port, () => new URL(service.store.setting("shareOrigin") || service.localUrl).hostname);
+    const schoolReady = school.start(
+      service.port,
+      () => new URL(service.store.setting("shareOrigin") || service.localUrl).hostname,
+      // 同機瀏覽器可能暫時沿用另一張卡。每次均以目前仍存在的實體網卡核對。
+      ip => available().some(row => new URL(row.url).hostname === ip),
+    );
     const panel = path.join(__dirname, "panel.html");
     window = new BrowserWindow({
       width: 1120,

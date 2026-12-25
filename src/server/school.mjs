@@ -204,6 +204,11 @@ export class School {
     u.searchParams.set("join",a.ticket);
     return u.href;
   }
+  // 只分辨教師主機自己的瀏覽器。IP、邀請及 view 參數都無法授予看板角色。
+  onThisComputer(socket) {
+    const local = addr(socket.localAddress);
+    return usable(local) && local === addr(socket.remoteAddress) && this.isDesktopAddress?.(local) === true;
+  }
   // 每次請求都重新核對教室名稱、有效期限、網卡與邀請。
   route(req,res) {
     const socket = req.socket;
@@ -211,14 +216,29 @@ export class School {
     const probe = req.method === "GET" && req.path === "/health";
     const a = (probe && this.candidate) || this.current();
     const remote = addr(socket.remoteAddress);
-    if (!a || !trialName(socket.servername) || socket.servername !== a.name || "https://" + host !== a.origin ||
-        addr(socket.localAddress) !== a.ip || !(privateIP(remote) || (classroomPublic(a.ip) && classroomPublic(remote)))) throw Error(message);
+    if (!a || !trialName(socket.servername) || socket.servername !== a.name ||
+        "https://" + host !== a.origin) throw Error(message);
+
+    const selected = addr(socket.localAddress) === a.ip;
+    const desktop = selected ? remote === a.ip : this.onThisComputer(socket);
+    // DNS 或 keep-alive 暫留舊卡時，只接續這台電腦本身的網頁和登入。
+    // 不放寬遠端入口，也不讓舊卡通過健康檢查或兌換 QR。工作階段與逐板授權照常驗證。
+    if (!selected) {
+      const browserPath = req.path === "/" || req.path === "/auth/ntpc/callback" ||
+        req.path.startsWith("/static/") || req.path.startsWith("/api/");
+      if (!browserPath || req.query.join !== undefined || !desktop ||
+          !socket.encrypted || !a.fingerprint || socket.getCertificate?.()?.fingerprint256 !== a.fingerprint)
+        throw Error(message);
+    } else if (!(privateIP(remote) || (classroomPublic(a.ip) && classroomPublic(remote)))) {
+      throw Error(message);
+    }
     req.mypadOrigin = a.origin;
-    if (this.openedAt && !probe && remote === a.ip && req.method === "GET" &&
-        (req.path === "/" || req.path.startsWith("/auth/"))) {
+    if (desktop && this.openedAt && req.method === "POST" && req.path === "/api/rpc") {
       const started = this.openedAt;
+      // 必須由頁面完成初始化，不能只憑登入回跳或首頁 HTML 就判定已開啟。
       res.once("finish", () => {
-        if (this.openedAt === started && res.statusCode >= 200 && res.statusCode < 400) this.openedAt = 0;
+        if (this.openedAt === started && res.statusCode === 200 && req.body?.name === "getPublicInfo")
+          this.openedAt = 0;
       });
     }
     if (probe || (!classroomPublic(a.ip) && req.path.startsWith("/handouts/")) || req.path === "/auth/ntpc/callback") return true;
@@ -230,7 +250,7 @@ export class School {
       res.redirect(303,"/" + next.search + next.hash);
       return true;
     }
-    if (remote !== a.ip && !(req.headers.cookie || "").split(/;\s*/).includes(cookie + a.ticket)) throw Error(message);
+    if (!desktop && !(req.headers.cookie || "").split(/;\s*/).includes(cookie + a.ticket)) throw Error(message);
     return true;
   }
   cancelDNS() {
@@ -249,7 +269,8 @@ export class School {
       retryBrowser:!!a && !!this.openedAt && Date.now()-this.openedAt>=8000, enabled: !!this.saved, reselect: !!this.saved && (this.saved.ip !== this.selected() || (!a && !this.busy)), busy: !!this.busy, notice:this.active && !a ? "憑證已到期或網路已變動，請重新核對網卡並啟用。" : this.notice, origin:a?.origin,
       expiry:a?.expiry, qr:a?.qr, renewAt:a?.renewAt, fingerprint:a?.fingerprint };
   }
-  start(port, selected) {
+  start(port, selected, isDesktopAddress) {
+    this.isDesktopAddress = isDesktopAddress;
     this.port = port;
     this.selected = selected;
     try { this.saved = this.secret.read("enabled.bin"); }
