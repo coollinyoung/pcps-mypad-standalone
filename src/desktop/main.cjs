@@ -144,6 +144,7 @@ if (!app.requestSingleInstanceLock()) {
     requirePublicOrigin = async () => {
       if (service.school.busy && !service.school.origin) await schoolReady;
       if (!service.school.origin) throw Error("請先在教學空間選擇實體網卡，啟用專屬網址並完成 Let’s Encrypt 憑證驗證。");
+      await service.school.beforeOpen();
       return true;
     };
     const { physicalAdapters, classroomNetworks } = await import("../server/school.mjs");
@@ -364,6 +365,7 @@ if (!app.requestSingleInstanceLock()) {
     handler("cancel-migration", (id) => service.auth.migrations.cancel(id));
     let enabling = false;
     handler("school", async (action, expectedUrl) => {
+      if (action === "cancelDNS") return school.cancelDNS();
       if (action === "terms") {
         await shell.openExternal("https://letsencrypt.org/repository/");
       } else if (action === "enable") {

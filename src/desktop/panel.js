@@ -42,6 +42,10 @@ function loginControls() {
     s.origin ? (state.ready ? "開啟我的看板 ↗" : "使用新北帳號建立教學空間 ↗") :
     (state.ready ? "啟用專屬網址並開啟看板 ↗" : "啟用專屬網址並登入 ↗");
 }
+$("cancelDNS").onclick = async () => {
+  $("cancelDNS").hidden = true;
+  await window.desktop.school("cancelDNS");
+};
 async function enableSchool() {
   if (enabling || state.school.busy) return false;
   const url = state.networkUrl;
@@ -51,6 +55,8 @@ async function enableSchool() {
   const status = $("schoolStatus");
   status.textContent = "請核對所選 IP 並確認授權。首次申請及驗證憑證可能需要幾分鐘。";
   try {
+    clearTimeout(schoolPoll);
+    schoolPoll = setTimeout(()=>reload().catch(()=>tell("請重新核對網卡。",true)), 600);
     const result = await window.desktop.school("enable", url);
     await reload();
     if (result?.canceled) {
@@ -67,6 +73,8 @@ function showSchool(s) {
   if (!s) return;
   clearTimeout(schoolPoll);
   const valid = !!s.origin;
+  $("cancelDNS").hidden = !s.waiting;
+  $("browserHint").hidden = !s.retryBrowser;
   $("schoolStatus").textContent = !valid && !state.lanUrls.length
     ? (state.scanFailed ? "無法核對實體網卡，請按「重新偵測」。" : "沒有可用的公網或私有 IPv4。請連接實體 Wi-Fi 或有線網路後按「重新偵測」。")
     : (s.notice || (enabling ? "正在準備專屬網址，請稍候。" : "首次啟用需同意將隨機名稱和所選 IP 寫入公開 DNS。教材留在本機。")) +
@@ -80,13 +88,13 @@ function showSchool(s) {
   else $("schoolQR").removeAttribute("src");
   $("httpsStatus").textContent = valid ? "Let’s Encrypt 公開憑證已驗證" : "等待專屬網址驗證";
   $("httpsFingerprint").textContent = valid ? s.fingerprint : "尚無有效憑證";
-  if (s.enabled || s.busy) schoolPoll = setTimeout(async () => {
+  if (enabling || s.enabled || s.busy) schoolPoll = setTimeout(async () => {
     try {
       const fresh = (await window.desktop.state()).school;
       if (fresh?.origin !== s.origin || fresh?.notice !== s.notice || fresh?.busy !== s.busy || fresh?.expiry !== s.expiry) await reload();
       else showSchool(fresh);
     } catch { tell("請重新偵測校園網路。",true); }
-  }, s.busy ? 2500 : 60000);
+  }, s.busy || enabling || (s.browserPending && !s.retryBrowser) ? 1000 : 60000);
 }
 for (const [id, action] of [["schoolEnable","enable"],["schoolOff","off"],["schoolTerms","terms"]]) {
   $(id).onclick = async () => {
@@ -221,6 +229,7 @@ async function beginTeacherLogin(vault) {
   }
   const result = await window.desktop.setupNtpc(vault);
   if (result?.canceled) { selectPanel('https'); tell('請先啟用專屬網址，再開始登入。'); return; }
+  await reload();
   tell("已開啟瀏覽器，請完成新北本人驗證。");
 }
 $("openBoard").onclick = () => run($("openBoard"), openTeachingSpace);

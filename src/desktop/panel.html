@@ -44,6 +44,8 @@
             <button id="refreshNetwork" class="secondary">重新偵測</button>
           </div>
           <p id="schoolStatus" role="status"></p>
+          <button id="cancelDNS" class="secondary" hidden>取消等待</button>
+          <p id="browserHint" role="status" hidden>尚未收到教師瀏覽器連線。若顯示拒絕連線，請稍候重載或按「開啟我的看板」，不用停板。遇憑證警告請停止登入。</p>
           <button id="openBoard" disabled class="primary">
             使用新北帳號建立教學空間 ↗
           </button>
@@ -225,7 +227,8 @@
         </article>
         <article class="card release-notes" aria-labelledby="notesTitle">
           <h2 id="notesTitle">版本更新說明</h2>
-          <ol><li data-version="1.0.66"><strong>v1.0.66</strong><span>真實 IP 與虛擬 IP 皆可使用專屬網址。公網會核對來源，仍須驗證公開憑證。</span></li>
+          <ol><li data-version="1.0.67"><strong>v1.0.67</strong><span>加快網卡偵測。換卡時顯示 DNS 等待進度，可取消。短暫拒絕連線時自動重試。</span></li>
+            <li data-version="1.0.66"><strong>v1.0.66</strong><span>真實 IP 與虛擬 IP 皆可使用專屬網址。公網會核對來源，仍須驗證公開憑證。</span></li>
 <li data-version="1.0.65"><strong>v1.0.65</strong><span>首頁可直接選取內網網卡，啟用專屬網址並在公開憑證驗證成功後接續登入。</span></li>
             <li data-version="1.0.64"><strong>v1.0.64</strong><span>只用 Let’s Encrypt 公開憑證。驗證後分享專屬網址，自動續期，無須手動安裝根憑證。</span></li>
               <li data-version="1.0.63"><strong>v1.0.63</strong><span>畫筆與共作白板的九種工具統一使用紫色箭頭，尖端就是繪圖與擦除位置。移動畫面或底圖時保留原指標。</span></li>
