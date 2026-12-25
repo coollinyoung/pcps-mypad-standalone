@@ -8,7 +8,7 @@ import { classroomNetworks, School } from "../src/server/school.mjs";
 const networkUrl = "https://10.0.0.5:43120/";
 const origin = "https://mp-" + "b".repeat(24) + ".mypad.dns.army:43120";
 const nic = {name:"虛擬IP",url:networkUrl};
-test("NET-01 依實體介面與內網位址篩選，排除公網、虛擬介面及重複 IP", () => {
+test("NET-01 依實體介面與可用位址篩選，排除文件保留位址、虛擬介面及重複 IP", () => {
   const rows = [nic, {name:"真實IP",url:"https://203.0.113.7:43120/"},
     {name:"VPN",url:"https://192.168.5.1:43120/"}];
   const physical = new Set(["虛擬IP","真實IP"]);
@@ -83,5 +83,5 @@ test("NET-03 已有帳號的升級首頁能直接設定專屬網址，取消、�
   await el("refreshNetwork").onclick();
   assert.equal(button.disabled,true);
   assert.equal(el("refreshNetwork").disabled,false);
-  assert.match(el("schoolStatus").textContent,/內網 IPv4/);
+  assert.match(el("schoolStatus").textContent,/公網或私有 IPv4/);
 });

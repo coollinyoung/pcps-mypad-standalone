@@ -38,7 +38,7 @@
         </header>
         <article class="card hero">
           <p id="teacherLabel"></p>
-          <label for="network">教室內網</label>
+          <label for="network">教室網卡</label>
           <div class="network-row">
             <select id="network" aria-describedby="networkHint"></select>
             <button id="refreshNetwork" class="secondary">重新偵測</button>
@@ -60,7 +60,7 @@
               <h2>教師登入</h2>
             </div>
             <p>
-              在上方選擇學生可連到的內網，按藍色按鈕。首次啟用需同意訂戶協議，驗證完成會自動開啟瀏覽器。
+              在上方選擇學生可連到的實體網卡，按藍色按鈕。首次啟用需同意訂戶協議，驗證完成會自動開啟瀏覽器。
             </p>
             <p class="hint">
               首次教師身分只可由這台電腦的管理程式指定。已綁定新北的舊帳號可直接登入。
@@ -86,7 +86,7 @@
           <div class="school-box" id="schoolBox">
             <div>
               <h2>Let’s Encrypt 專屬網址</h2>
-              <p class="hint">選好實體網卡後，請先啟用 Let’s Encrypt 專屬網址。隨機網址與內網 IP 會寫入公開 DNS，教材留在本機。憑證自動續期，換網卡或 IP 後請重新啟用。</p>
+              <p class="hint">選好實體網卡後，請先啟用 Let’s Encrypt 專屬網址。隨機網址與所選 IP 會寫入公開 DNS，教材留在本機。憑證自動續期，換網卡或 IP 後請重新啟用。</p>
               <div class="row">
                 <button id="schoolEnable" class="primary">啟用專屬網址</button>
                 <button id="schoolOff" class="secondary" hidden>停用專屬網址</button>
@@ -225,7 +225,8 @@
         </article>
         <article class="card release-notes" aria-labelledby="notesTitle">
           <h2 id="notesTitle">版本更新說明</h2>
-          <ol><li data-version="1.0.65"><strong>v1.0.65</strong><span>首頁可直接選取內網網卡，啟用專屬網址並在公開憑證驗證成功後接續登入。</span></li>
+          <ol><li data-version="1.0.66"><strong>v1.0.66</strong><span>真實 IP 與虛擬 IP 皆可使用專屬網址。公網會核對來源，仍須驗證公開憑證。</span></li>
+<li data-version="1.0.65"><strong>v1.0.65</strong><span>首頁可直接選取內網網卡，啟用專屬網址並在公開憑證驗證成功後接續登入。</span></li>
             <li data-version="1.0.64"><strong>v1.0.64</strong><span>只用 Let’s Encrypt 公開憑證。驗證後分享專屬網址，自動續期，無須手動安裝根憑證。</span></li>
               <li data-version="1.0.63"><strong>v1.0.63</strong><span>畫筆與共作白板的九種工具統一使用紫色箭頭，尖端就是繪圖與擦除位置。移動畫面或底圖時保留原指標。</span></li>
               <li data-version="1.0.62"><strong>v1.0.62</strong><span>畫筆和共作白板選「圖形」後，紫色箭頭尖端就是點選中心或拖曳起點。</span></li>

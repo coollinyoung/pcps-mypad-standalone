@@ -49,7 +49,7 @@ async function enableSchool() {
   enabling = true;
   loginControls();
   const status = $("schoolStatus");
-  status.textContent = "請核對內網 IP 並確認授權。首次申請及驗證憑證可能需要幾分鐘。";
+  status.textContent = "請核對所選 IP 並確認授權。首次申請及驗證憑證可能需要幾分鐘。";
   try {
     const result = await window.desktop.school("enable", url);
     await reload();
@@ -68,8 +68,8 @@ function showSchool(s) {
   clearTimeout(schoolPoll);
   const valid = !!s.origin;
   $("schoolStatus").textContent = !valid && !state.lanUrls.length
-    ? (state.scanFailed ? "無法核對實體網卡，請按「重新偵測」。" : "沒有可用的內網 IPv4。請連接實體 Wi-Fi 或有線內網後按「重新偵測」。")
-    : (s.notice || (enabling ? "正在準備專屬網址，請稍候。" : "首次啟用需同意將隨機名稱和內網 IP 寫入公開 DNS。教材留在本機。")) +
+    ? (state.scanFailed ? "無法核對實體網卡，請按「重新偵測」。" : "沒有可用的公網或私有 IPv4。請連接實體 Wi-Fi 或有線網路後按「重新偵測」。")
+    : (s.notice || (enabling ? "正在準備專屬網址，請稍候。" : "首次啟用需同意將隨機名稱和所選 IP 寫入公開 DNS。教材留在本機。")) +
     (valid ? " 憑證有效至 " + new Date(s.expiry).toLocaleDateString("zh-TW") + "。重開後請掃新碼。" : "");
   $("schoolEnable").textContent = s.enabled && !s.reselect ? "重新檢查" : "啟用專屬網址";
   loginControls();
@@ -116,14 +116,16 @@ async function reload(rescan = false) {
   $("network").replaceChildren();
   if (!state.lanUrls.length) {
     const option = document.createElement("option");
-    option.textContent = "未偵測到實體內網";
+    option.textContent = "未偵測到實體網卡";
     $("network").append(option);
   }
   for (const url of state.lanUrls) {
     const option = document.createElement("option");
     option.value = url;
-    option.textContent =
-      (state.networks.find((n) => n.url === url)?.name || "本機") + " · " + String(url || "").replace(/^https?:\/\//,"").split(":")[0];
+    const ip = String(url).replace(/^https?:\/\//,"").split(":")[0];
+    const label = /^(?:10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.)/.test(ip)
+      ? "虛擬 IP · 私有 IPv4" : "真實 IP · 公網 IPv4";
+    option.textContent = (state.networks.find(n => n.url === url)?.name || "本機") + " · " + label + " · " + ip;
     option.selected = url === (state.networkUrl || state.shareUrl);
     $("network").append(option);
   }

@@ -7,6 +7,17 @@ import { setTimeout as wait } from "node:timers/promises";
 import { isIPv4 } from "node:net";
 const PORT = 43120;
 export const privateIP = ip => typeof ip === "string" && isIPv4(ip) && /^(?:10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.)/.test(ip);
+// 公網必須是單播 IPv4。剔除共享、文件、測試、保留和多播位址。
+export function classroomPublic(ip) {
+  if (!isIPv4(ip) || privateIP(ip)) return false;
+  const [a,b,c] = ip.split(".").map(Number);
+  return a > 0 && a < 224 && a !== 127 &&
+    !(a === 100 && b >= 64 && b <= 127) &&
+    !(a === 169 && b === 254) &&
+    !(a === 192 && ((b === 0 && (c === 0 || c === 2)) || (b === 88 && c === 99))) &&
+    !(a === 198 && (b === 18 || b === 19 || (b === 51 && c === 100))) &&
+    !(a === 203 && b === 0 && c === 113);
+}
 export const trialName = name => typeof name === "string" && /^mp-[a-f0-9]{24}\.mypad\.dns\.army$/.test(name);
 
 const isrgRoots = rootCertificates.filter(pem => {
@@ -23,6 +34,7 @@ export function publicRoots(leaf) {
 
 const day = 86400000;
 const message = {
+  publicDNS: "無法核對公網 IP 或 DNS。請確認所選實體網卡能以該 IP 直連網際網路，或改選可達的私有 IP。",
   plan: "暫時無法取得專屬網址，可能是連線異常或新網址配額已滿。請檢查網路後再試。",
   dns: "校內網址尚未指向所選網卡。請稍候再試，並確認校園 DNS 允許解析至內網。",
   issue:
@@ -119,7 +131,7 @@ async function provision(
 ) {
   let phase = "plan";
   try {
-    if (onlyCertificate ? ip !== undefined : !privateIP(ip)) throw Error();
+    if (onlyCertificate ? ip !== undefined : !(privateIP(ip) || classroomPublic(ip))) throw Error();
     const { name } = await broker.lan("plan");
     if (!trialName(name)) throw Error();
     const file = "lan-" + name + ".bin",
@@ -134,13 +146,13 @@ async function provision(
     phase = "cleanup";
     await cleanup();
     if (!onlyCertificate) {
-      phase = "dns";
+      phase = classroomPublic(ip) ? "publicDNS" : "dns";
       // 已經完全吻合時不重寫 DNS。換網路仍須等所有解析結果一致才可繼續。
       const matches = async () => {
         const answers = await resolve(name, { all: true }).catch(() => []);
         return answers.length > 0 && answers.every(row => row.address === ip);
       };
-      if (!await matches()) {
+      if (classroomPublic(ip) || !await matches()) {
         await update("address", ip);
         for (let i = 0; !await matches(); i++) {
           if (i >= 9) throw Error();

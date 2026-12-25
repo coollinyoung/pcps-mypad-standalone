@@ -1,3 +1,29 @@
+import { request as httpsRequest } from "node:https";
+
+// 雙網卡主機必須從教師選定的公網 IP 發出 A 紀錄請求，讓登入站核對來源。
+// 固定目的地，不跟隨重新導向。DNS-01、登入及私有 IP 仍走原來的連線。
+export function boundAddressRequest(url, options, localAddress, send = httpsRequest) {
+  if (url !== "https://mypad-login-lab.pages.dev/v2/lan" ||
+      !classroomPublic(localAddress) || options.body.get("action") !== "address" ||
+      options.body.get("value") !== localAddress) throw Error("無法核對所選公網 IPv4。");
+  return new Promise((resolve, reject) => {
+    const req = send(url, {
+      method:"POST", family:4, localAddress, agent:false, signal:options.signal,
+      headers:{...options.headers, "Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"}
+    }, res => {
+      let data = "";
+      res.setEncoding("utf8");
+      res.on("error", reject);
+      res.on("data", chunk => {
+        data += chunk;
+        if (data.length > 4096) res.destroy(Error("專屬網址回應過大。"));
+      });
+      res.on("end", () => resolve({ok:res.statusCode === 200, status:res.statusCode, json:async()=>JSON.parse(data)}));
+    });
+    req.on("error", reject);
+    req.end(options.body.toString());
+  });
+}
 import { constants, createHash, randomBytes } from "node:crypto";
 import { networkInterfaces } from "node:os";
 import { execFile } from "node:child_process";
@@ -7,7 +33,7 @@ import path from "node:path";
 import { createSecureContext } from "node:tls";
 import https from "node:https";
 import QRCode from "qrcode";
-import { privateIP, trialName, prepareLan } from "./lan-https.mjs";
+import { privateIP, classroomPublic, trialName, prepareLan } from "./lan-https.mjs";
 
 const random = () => randomBytes(32).toString("base64url");
 const addr = s => (s || "").replace(/^::ffff:/, "");
@@ -36,7 +62,9 @@ export function lanBroker(secret, request = fetch) {
   if (!key) { key = random(); secret.write("device.bin", key); }
   const id = "local-" + createHash("sha256").update(key).digest("hex").slice(0,32);
   return { async lan(action, name, value) {
-    const res = await request("https://mypad-login-lab.pages.dev/v2/lan", {
+    const send = action === "address" && classroomPublic(value) && request === fetch
+      ? (url,args) => boundAddressRequest(url,args,value) : request;
+    const res = await send("https://mypad-login-lab.pages.dev/v2/lan", {
       method: "POST", redirect: "error", signal: AbortSignal.timeout(30000),
       headers: { Authorization: "Bearer " + key, "X-MyPad-Host": id },
       body: new URLSearchParams(action === "plan" ? { action, terms:"1.8" } : { action, name, value })
@@ -65,15 +93,18 @@ export async function physicalAdapters() {
 }
 
 // Check the OS adapter type, not the teacher's display name (e.g. 虛擬IP).
+const usable = ip => privateIP(ip) || classroomPublic(ip);
 export function classroomNetworks(rows, adapters) {
-  return rows.filter(({name, url}) => adapters.has(name) && privateIP(new URL(url).hostname) &&
-    rows.filter(row => row.url === url).length === 1);
+  return rows.filter(({name, url}) => adapters.has(name) && usable(new URL(url).hostname) &&
+    rows.filter(row => row.url === url).length === 1)
+    .sort((a,b) => Number(classroomPublic(new URL(a.url).hostname)) - Number(classroomPublic(new URL(b.url).hostname)));
 }
 
 export async function physical(ip) {
-  if (!privateIP(ip)) throw Error(message);
+  if (!usable(ip)) throw Error(message);
   const adapters = await physicalAdapters();
   const entries = networkInterfaces();
+  if (Object.values(entries).flat().filter(n => n.address === ip).length !== 1) throw Error(message);
   for (const name of adapters) {
     const nic = entries[name]?.find(n => n.address === ip && !n.internal);
     if (nic?.mac && nic.mac !== "00:00:00:00:00:00") return nic.mac;
@@ -131,9 +162,9 @@ export class School {
     const a = (probe && this.candidate) || this.current();
     const remote = addr(socket.remoteAddress);
     if (!a || !trialName(socket.servername) || socket.servername !== a.name || "https://" + host !== a.origin ||
-        addr(socket.localAddress) !== a.ip || !privateIP(remote)) throw Error(message);
+        addr(socket.localAddress) !== a.ip || !(privateIP(remote) || (classroomPublic(a.ip) && classroomPublic(remote)))) throw Error(message);
     req.mypadOrigin = a.origin;
-    if (probe || req.path.startsWith("/handouts/") || req.path === "/auth/ntpc/callback") return true;
+    if (probe || (!classroomPublic(a.ip) && req.path.startsWith("/handouts/")) || req.path === "/auth/ntpc/callback") return true;
     if (req.method === "GET" && req.path === "/" && req.query.join !== undefined) {
       if (req.query.join !== a.ticket) throw Error(message);
       const next = new URL(req.originalUrl, a.origin);
@@ -163,7 +194,7 @@ export class School {
   }
   async enable() {
     const ip = this.selected();
-    if (this.busy || !privateIP(ip)) throw Error(message);
+    if (this.busy || !usable(ip)) throw Error(message);
     const mac = await this.deps.physical(ip);
     if (!mac || ip !== this.selected() || this.busy || this.closed) throw Error(message);
     const saved = { ip, mac, terms:"1.8" };
@@ -203,7 +234,7 @@ export class School {
       this.active = next;
       this.notice = warning || "專屬網址已驗證，iPad 可用 Safari 掃碼登入。";
     } catch (e) {
-      if (this.saved) this.notice = /^(無法核對實體網卡|校內網址|無法完成網域|驗證紀錄|暫時無法取得)/.test(e.message) ? e.message : message;
+      if (this.saved) this.notice = /^(無法核對公網|無法核對實體網卡|校內網址|無法完成網域|驗證紀錄|暫時無法取得)/.test(e.message) ? e.message : message;
     } finally {
       this.candidate = null;
       this.busy = false;

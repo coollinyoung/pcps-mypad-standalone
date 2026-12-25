@@ -1,18 +1,19 @@
-# MyPad 板橋國小版 v1.0.65 · 文件修訂 1
+# MyPad 板橋國小版 v1.0.66 · 文件修訂 1
 
-## 修正升級後無法登入
+## 真實 IP 與虛擬 IP 都能啟用專屬網址
 
-在「教學空間」首頁的「教室內網」選擇學生可連到的實體有線或 Wi-Fi 內網。已有教師帳號時按「啟用專屬網址並開啟看板」，首次使用則按「啟用專屬網址並登入」。
+在「教學空間」選擇學生可連到的實體有線或 Wi-Fi 網卡。真實 IP 是公網 IPv4，虛擬 IP 是私有 IPv4。優先使用可達的私有 IP。
 
-核對所選內網 IP 與訂戶協議。同意後隨機名稱與 IP 會寫入公開 DNS。Let’s Encrypt 公開憑證驗證成功後會自動開啟瀏覽器，請使用原新北市教育帳號。已有有效專屬網址時，直接按「開啟我的看板」。
+核對所選 IP 與訂戶協議，隨機名稱與 IP 會寫入公開 DNS。公網可能從校外連到，須確認允許公開且能從所選位址直接連線。來源不符時請改選可達的私有網卡。
 
-取消或驗證失敗不會開啟登入。網路異動時可按「重新偵測」。沿用原帳號、專屬網址與教材，不必重建教室。學生請掃描當次 QR 碼。
+驗證 Let’s Encrypt 公開憑證後，以原新北市教育帳號登入。保留原專屬網址與教材。更換網卡請重新啟用，只向班級分享當次 QR 碼。
+
 
 ## 一律使用 Let’s Encrypt 公開憑證
 
-在教學空間選擇有線網路或 Wi-Fi 的內網 IPv4，首次使用請閱讀訂戶協議並同意啟用專屬網址。
+在教學空間選擇有線網路或 Wi-Fi 的私有或公網 IPv4，首次使用請閱讀訂戶協議並同意啟用專屬網址。
 
-隨機子網域和內網 IP 會寫入公開 DNS，教材留在教師主機。驗證通過再登入並分享本次 QR 碼，無須安裝根憑證。
+隨機子網域和所選 IP 會寫入公開 DNS，教材留在教師主機。驗證通過再登入並分享本次 QR 碼，無須安裝根憑證。
 
 憑證自動續期。無有效憑證時暫停連線，請檢查網路、DNS 和系統時間後重試。原有專屬網址和教材保留，舊 IP 書籤請改掃新碼。
 
@@ -104,4 +105,4 @@
 
 下載後請先比對 SHA-256。離線包可在無網路時解壓與安裝，登入及使用 Google 服務需要網路。Windows 更新清單有數位簽章，安裝程式未加上 Authenticode 簽章。
 
-[研習首頁](https://coollinyoung.github.io/pcps-mypad-standalone/installation/) · [下載與版本說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.65.md)
+[研習首頁](https://coollinyoung.github.io/pcps-mypad-standalone/installation/) · [下載與版本說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.66.md)
