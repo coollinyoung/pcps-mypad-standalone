@@ -1,0 +1,23 @@
+{
+  "release": "v1.0.69",
+  "edition": "板橋國小版",
+  "date": "2026-12-25",
+  "documentationRevision": 1,
+  "tests": {
+    "windows": 384
+  },
+  "passed": 384,
+  "failed": 0,
+  "iphoneSafari": "NET-05 選好網卡後可直接啟動，網卡下方逐秒顯示進度。等待 DNS 時可取消，重試歸零。解開安裝程式，以隔離教室核對公網與私有 IPv4、計時、原教師及三面看板。NET-03、NET-04 依有效登入帳號及逐板授權開啟，學生仍須當次邀請。五種 iPhone WebKit 設定共 55 次模擬通過。未改寫正式 DNS。真人登入與校內受管 iPad Safari 的新北教師登入依本次安排另列補測。",
+  "drive": {
+    "newGoogleAuthorization": false,
+    "scope": "隔離環境驗證，未使用真人授權。"
+  },
+  "installer": {
+    "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.69/MyPad-PCPS-Setup-1.0.69-x64.exe",
+    "sha256": "613f0b2eccd1c90e955df03c5004590c3556e0fddaab230d952d795e6f08685e"
+  },
+  "preserveOriginal": true,
+  "productionClassroomTest": false,
+  "studentCrossDevice": false
+}

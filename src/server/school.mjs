@@ -319,8 +319,8 @@ export class School {
           if (!valid()) return;
           this.waiting = stage === "waiting";
           this.notice = this.waiting ? "等待 DNS 指向所選網卡，最多再等 " + seconds + " 秒。會自動重試。" :
-            ({plan:"核對專屬網址…",dns:"核對 DNS…",address:"更新專屬網址的 IP…",
-              certificate:"核對已儲存的公開憑證…",issue:"申請或續期 Let’s Encrypt 憑證…"})[stage];
+            ({plan:"取得教室連線設定…",dns:"核對 DNS…",address:"更新網路位址…",
+              certificate:"檢查安全連線…",issue:"準備安全連線…"})[stage];
         }
       });
       if (!valid() || !trialName(info.name) || !info.publicTLS || !Number.isFinite(info.expiry) || info.expiry <= Date.now() || (this.active && this.active.name !== info.name)) throw Error(message);
@@ -328,14 +328,14 @@ export class School {
       const ticket = this.current()?.ticket || random();
       const next = {...info, origin, ip, mac, context:createSecureContext({key:material.key,cert:material.cert,minVersion:"TLSv1.2",secureOptions:constants.SSL_OP_NO_TICKET}), ticket};
       this.candidate = next;
-      this.notice = "測試專屬網址與 HTTPS 連線…";
+      this.notice = "啟動看板並測試 HTTPS 連線…";
       await verifyReady(next,this.deps);
       next.qr = await QRCode.toDataURL(origin + "/?join=" + ticket, {width:320,margin:4});
       if (!valid() || next.expiry <= Date.now() || await this.deps.physical(ip) !== mac || !valid()) throw Error(message);
       this.secret.write("verified-ip.bin",{ip});
       if (this.secret.read("lan-switch.bin")?.pending) this.secret.write("lan-switch.bin", null);
       this.active = next;
-      this.notice = warning || "專屬網址已驗證，iPad 可用 Safari 掃碼登入。";
+      this.notice = warning || "看板運作中，iPad 可用 Safari 掃碼登入。";
     } catch (e) {
       if (this.saved) this.notice = /^(已取消等待|專屬網址|無法核對公網|無法核對實體網卡|校內網址|無法完成網域|驗證紀錄|暫時無法取得)/.test(e.message) ? e.message : message;
     } finally {

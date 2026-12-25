@@ -17,7 +17,7 @@ test("NET-01 依實體介面與可用位址篩選，排除文件保留位址、�
   assert.deepEqual(classroomNetworks(rows,new Set()),[]);
 });
 
-test("NET-03 啟用等待驗證完成，變更地址時不得沿用原同意", async () => {
+test("NET-03 啟用等待驗證完成，變更地址時重新核對網卡", async () => {
   let ip = "10.0.0.5", count=0;
   const school=new School({read:()=>null,write:()=>count++},{physical:async () =>"mac"});
   school.start(43120,()=>ip);
@@ -63,9 +63,12 @@ test("NET-03 已有帳號的升級首頁能直接設定專屬網址，取消、�
   const button=el("openBoard");
   assert.equal(button.disabled,false);
   assert.ok(button.parentElement.contains(el("network")));
-  assert.match(button.textContent,/啟用專屬網址/);
+  assert.match(button.textContent,/啟動並開啟我的看板/);
+  assert.equal(el("schoolTerms"),null);
+  assert.equal(el("waitTime").hidden,true);
   await button.onclick();
   assert.match(el("schoolStatus").textContent,/取消/);
+  assert.match(el("waitTime").textContent,/已等待 \d+ 秒/);
   action="fail";
   await button.onclick();
   assert.equal(launches,0);
@@ -84,4 +87,40 @@ test("NET-03 已有帳號的升級首頁能直接設定專屬網址，取消、�
   assert.equal(button.disabled,true);
   assert.equal(el("refreshNetwork").disabled,false);
   assert.match(el("schoolStatus").textContent,/公網或私有 IPv4/);
+});
+
+test("NET-05 啟動進度在網卡下方，每秒更新，既有教室重試會重新計時", async t => {
+  const win=new Window();
+  t.after(()=>win.happyDOM.abort());
+  const src=file=>readFileSync(new URL("../src/desktop/"+file,import.meta.url),"utf8");
+  win.document.write(src("panel.html"));
+  const el=id=>win.document.getElementById(id);
+  const state={version:"test",ready:true,boards:3,networks:[nic],lanUrls:[networkUrl],
+    networkUrl,school:{busy:true,waiting:true,notice:"等待 DNS 更新…"},migrationCandidates:[],migrationPending:[]};
+  win.desktop={state:async()=>structuredClone(state),onBackupProgress(){},onUpdateProgress(){},
+    updateState:async()=>({phase:"idle",sequence:0,message:""})};
+  let now=100;
+  Object.defineProperty(win.performance,"now",{value:()=>now});
+  const timers=new Set();
+  runInNewContext(src("panel.js"),{window:win,document:win.document,
+    setTimeout:fn=>{timers.add(fn);return fn},clearTimeout:id=>timers.delete(id)});
+  const tick=async()=>{now+=1000;const callbacks=[...timers];timers.clear();for(const cb of callbacks)await cb()};
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(el("network").parentElement.nextElementSibling,el("startup"));
+  assert.equal(el("waitTime").textContent,"已等待 0 秒");
+  await tick();
+  assert.equal(el("waitTime").textContent,"已等待 1 秒");
+  assert.match(el("schoolStatus").textContent,/DNS/);
+  state.school={busy:true,notice:"檢查安全連線…"};
+  await tick();
+  assert.equal(el("waitTime").textContent,"已等待 2 秒");
+  assert.equal(el("cancelDNS").hidden,true);
+  state.school={busy:false,notice:"已取消等待"};
+  await tick();
+  const final=el("waitTime").textContent;
+  await tick();
+  assert.equal(el("waitTime").textContent,final);
+  state.school={busy:true,notice:"重新啟動…"};
+  await el("refreshNetwork").onclick();
+  assert.equal(el("waitTime").textContent,"已等待 0 秒");
 });

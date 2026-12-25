@@ -27,6 +27,32 @@ async function run(button, fn) {
     loginControls();
   }
 }
+// 以單調時鐘累計整次啟動。背景視窗的計時回呼可能延遲，不能靠次數計秒。
+let waitStart, waitTimer;
+function updateWaitTime() {
+  const seconds = Math.floor((window.performance.now() - waitStart) / 1000);
+  $("waitTime").textContent = "已等待 " + seconds + " 秒";
+}
+function beginWait() {
+  if (waitStart !== undefined) return;
+  waitStart = window.performance.now();
+  $("startup").dataset.phase = "working";
+  $("waitTime").hidden = false;
+  function tick() {
+    updateWaitTime();
+    waitTimer = setTimeout(tick, 1000);
+  }
+  tick();
+}
+function endWait(phase) {
+  if (waitStart !== undefined) {
+    clearTimeout(waitTimer);
+    updateWaitTime();
+    waitStart = undefined;
+  }
+  $("startup").dataset.phase = phase;
+  $("cancelDNS").hidden = true;
+}
 let schoolPoll, opening = false, enabling = false;
 function loginControls() {
   const s = state?.school;
@@ -38,9 +64,9 @@ function loginControls() {
   $("schoolEnable").disabled = busy || noNetwork;
   $("schoolOff").disabled = busy;
   $("openBoard").disabled = busy || (!s.origin && noNetwork);
-  $("openBoard").textContent = busy && !s.origin ? "正在準備專屬網址…" :
+  $("openBoard").textContent = busy && !s.origin ? "正在啟動看板…" :
     s.origin ? (state.ready ? "開啟我的看板 ↗" : "使用新北帳號建立教學空間 ↗") :
-    (state.ready ? "啟用專屬網址並開啟看板 ↗" : "啟用專屬網址並登入 ↗");
+    (state.ready ? "啟動並開啟我的看板 ↗" : "啟動並登入 ↗");
 }
 $("cancelDNS").onclick = async () => {
   $("cancelDNS").hidden = true;
@@ -53,33 +79,39 @@ async function enableSchool() {
   enabling = true;
   loginControls();
   const status = $("schoolStatus");
-  status.textContent = "請核對所選 IP 並確認授權。首次申請及驗證憑證可能需要幾分鐘。";
+  beginWait();
+  status.textContent = "正在核對實體網卡…";
   try {
     clearTimeout(schoolPoll);
     schoolPoll = setTimeout(()=>reload().catch(()=>tell("請重新核對網卡。",true)), 600);
     const result = await window.desktop.school("enable", url);
     await reload();
-    if (result?.canceled) {
-      status.textContent = "已取消啟用，原教室與教材已保留。可直接重試。";
+    if (result?.canceled || state.school?.notice?.startsWith("已取消等待")) {
+      status.textContent = "已取消等待，原教室與教材已保留。可直接重試。";
       return false;
     }
     return result?.verified === true && state.networkUrl === url && !!state.school.origin;
   } catch (e) {
     status.textContent = (e.message || "啟用未完成，請重新偵測網路。").replace(/^Error invoking remote method '[^']+': Error: /, "");
     return false;
-  } finally { enabling = false; loginControls(); }
+  } finally {
+    enabling = false;
+    endWait(state.school?.origin ? "ready" : "error");
+    loginControls();
+  }
 }
 function showSchool(s) {
   if (!s) return;
   clearTimeout(schoolPoll);
   const valid = !!s.origin;
+  if (s.busy) beginWait();
+  else if (!enabling) endWait(valid ? "ready" : "idle");
   $("cancelDNS").hidden = !s.waiting;
   $("browserHint").hidden = !s.retryBrowser;
   $("schoolStatus").textContent = !valid && !state.lanUrls.length
     ? (state.scanFailed ? "無法核對實體網卡，請按「重新偵測」。" : "沒有可用的公網或私有 IPv4。請連接實體 Wi-Fi 或有線網路後按「重新偵測」。")
-    : (s.notice || (enabling ? "正在準備專屬網址，請稍候。" : "首次啟用需同意將隨機名稱和所選 IP 寫入公開 DNS。教材留在本機。")) +
-    (valid ? " 憑證有效至 " + new Date(s.expiry).toLocaleDateString("zh-TW") + "。重開後請掃新碼。" : "");
-  $("schoolEnable").textContent = s.enabled && !s.reselect ? "重新檢查" : "啟用專屬網址";
+    : s.notice || (valid ? "看板運作中" : enabling || s.busy ? "正在啟動看板…" : "等待啟動");
+  $("schoolEnable").textContent = s.enabled && !s.reselect ? "重新檢查" : "啟動看板";
   loginControls();
   for (const id of ["copyShare","padSave","padLoad"]) if ($(id)) $(id).disabled = !valid;
   $("schoolOff").hidden = !s.enabled;
@@ -96,10 +128,11 @@ function showSchool(s) {
     } catch { tell("請重新偵測校園網路。",true); }
   }, s.busy || enabling || (s.browserPending && !s.retryBrowser) ? 1000 : 60000);
 }
-for (const [id, action] of [["schoolEnable","enable"],["schoolOff","off"],["schoolTerms","terms"]]) {
+for (const [id, action] of [["schoolEnable","enable"],["schoolOff","off"]]) {
   $(id).onclick = async () => {
     if (action === "enable" && (!state.school?.enabled || state.school.reselect)) return enableSchool();
-    await run($(id), () => window.desktop.school(action === "enable" && state.school?.enabled && !state.school.reselect ? "retry" : action));
+    if (action === "off") $("waitTime").hidden = true;
+    await run($(id), () => window.desktop.school(action === "enable" ? "retry" : action));
     await reload();
   };
 }
@@ -120,7 +153,7 @@ async function reload(rescan = false) {
   $("boardCount").textContent = state.boards;
   $("dataDirectory").textContent = state.dataDirectory;
   showSchool(state.school);
-  $("shareUrl").textContent = state.school && !state.school.origin ? "等待專屬網址驗證" : state.shareUrl;
+  $("shareUrl").textContent = state.school && !state.school.origin ? "等待啟動" : state.shareUrl;
   $("network").replaceChildren();
   if (!state.lanUrls.length) {
     const option = document.createElement("option");
@@ -228,7 +261,7 @@ async function beginTeacherLogin(vault) {
     return;
   }
   const result = await window.desktop.setupNtpc(vault);
-  if (result?.canceled) { selectPanel('https'); tell('請先啟用專屬網址，再開始登入。'); return; }
+  if (result?.canceled) { selectPanel('https'); tell('請先啟動看板，再開始登入。'); return; }
   await reload();
   tell("已開啟瀏覽器，請完成新北本人驗證。");
 }
@@ -254,15 +287,16 @@ $("help").onclick = () => window.desktop.openHelp();
 $("openData").onclick = () => window.desktop.openData();
 $("network").onchange = () =>
   run($("network"), async () => {
+    $("waitTime").hidden = true;
     await window.desktop.chooseNetwork($("network").value);
     await reload();
-    tell("已選擇網卡，請確認專屬網址已啟用。");
+    tell("已選擇網卡，可以啟動看板。");
   });
 $("refreshNetwork").onclick = () => run($("refreshNetwork"), () => reload(true));
 $("refreshMigration").onclick = () => run($("refreshMigration"), reload);
 $("copyShare").onclick = async () => {
   await reload();
-  if (!state.shareUrl) return tell("請先啟用專屬網址。");
+  if (!state.shareUrl) return tell("請先啟動看板。");
   await window.desktop.copy(state.shareUrl);
   tell("已複製學生連線網址。");
 };

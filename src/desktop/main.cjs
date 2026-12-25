@@ -371,9 +371,7 @@ if (!app.requestSingleInstanceLock()) {
     let enabling = false;
     handler("school", async (action, expectedUrl) => {
       if (action === "cancelDNS") return school.cancelDNS();
-      if (action === "terms") {
-        await shell.openExternal("https://letsencrypt.org/repository/");
-      } else if (action === "enable") {
+      if (action === "enable") {
         if (enabling || school.busy) throw Error("正在驗證專屬網址，請稍候。");
         const verifySelection = () => {
           if (!expectedUrl || expectedUrl !== selectedNetwork(available()))
@@ -381,13 +379,6 @@ if (!app.requestSingleInstanceLock()) {
         };
         enabling = true;
         try {
-          verifySelection();
-          const ip = new URL(expectedUrl).hostname;
-          const answer = await dialog.showMessageBox(window, {type:"question", title:"校內專屬網址",
-            message:"同意 Let's Encrypt 訂戶協議並啟用專屬網址？",
-            detail:"選擇的 IPv4 為 " + ip + "。公網位址可能從校外連到，啟用時會核對來源。請只向班級分享當次邀請。本機會自動申請和續期。隨機子網域和此 IP 會寫入公開 DNS，憑證名稱也會公開。課程不會送往憑證或 DNS 服務。停用會停止續期與連線，已公開的記錄可能保留。",
-            buttons:["取消","同意並啟用"], defaultId:0, cancelId:0});
-          if (answer.response !== 1) return { canceled:true };
           verifySelection();
           service.store.setSetting("shareOrigin", expectedUrl);
           await school.enable();
