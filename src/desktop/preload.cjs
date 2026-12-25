@@ -4,7 +4,7 @@ const { contextBridge, ipcRenderer } = require("electron");
 contextBridge.exposeInMainWorld(
   "desktop",
   Object.freeze({
-    state: () => ipcRenderer.invoke("state"),
+    state: (rescan) => ipcRenderer.invoke("state", rescan === true),
     updateState: () => ipcRenderer.invoke('update-state'),
     checkUpdate: () => ipcRenderer.invoke('update-check'),
     downloadUpdate: () => ipcRenderer.invoke('update-download'),
@@ -22,7 +22,7 @@ contextBridge.exposeInMainWorld(
     cancelMigration: (id) => ipcRenderer.invoke("cancel-migration", id),
     setupNtpc: vault => ipcRenderer.invoke("setup-ntpc", vault),
     openBoard: () => ipcRenderer.invoke("open-board"),
-    school: (action) => ipcRenderer.invoke("school", action),
+    school: (action, url) => ipcRenderer.invoke("school", action, url),
     chooseNetwork: (url) => ipcRenderer.invoke("choose-network", url),
     openHelp: () => ipcRenderer.invoke("open-help"),
     openData: () => ipcRenderer.invoke("open-data"),

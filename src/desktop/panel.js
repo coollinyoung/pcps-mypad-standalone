@@ -23,19 +23,57 @@ async function run(button, fn) {
   } catch (e) {
     tell((e.message || "操作未完成").replace(/^Error invoking remote method '[^']+': Error: /, ''), true);
   } finally {
-    button.disabled = button.id === "schoolEnable" && !!state?.school?.busy;
+    button.disabled = false;
+    loginControls();
   }
 }
-let schoolPoll;
+let schoolPoll, opening = false, enabling = false;
+function loginControls() {
+  const s = state?.school;
+  if (!s) return;
+  const busy = opening || enabling || !!s.busy;
+  const noNetwork = !state.networkUrl || !state.lanUrls.includes(state.networkUrl);
+  $("network").disabled = busy || noNetwork;
+  $("refreshNetwork").disabled = busy;
+  $("schoolEnable").disabled = busy || noNetwork;
+  $("schoolOff").disabled = busy;
+  $("openBoard").disabled = busy || (!s.origin && noNetwork);
+  $("openBoard").textContent = busy && !s.origin ? "正在準備專屬網址…" :
+    s.origin ? (state.ready ? "開啟我的看板 ↗" : "使用新北帳號建立教學空間 ↗") :
+    (state.ready ? "啟用專屬網址並開啟看板 ↗" : "啟用專屬網址並登入 ↗");
+}
+async function enableSchool() {
+  if (enabling || state.school.busy) return false;
+  const url = state.networkUrl;
+  if (!url || !state.lanUrls.includes(url)) return false;
+  enabling = true;
+  loginControls();
+  const status = $("schoolStatus");
+  status.textContent = "請核對內網 IP 並確認授權。首次申請及驗證憑證可能需要幾分鐘。";
+  try {
+    const result = await window.desktop.school("enable", url);
+    await reload();
+    if (result?.canceled) {
+      status.textContent = "已取消啟用，原教室與教材已保留。可直接重試。";
+      return false;
+    }
+    return result?.verified === true && state.networkUrl === url && !!state.school.origin;
+  } catch (e) {
+    status.textContent = (e.message || "啟用未完成，請重新偵測網路。").replace(/^Error invoking remote method '[^']+': Error: /, "");
+    return false;
+  } finally { enabling = false; loginControls(); }
+}
 function showSchool(s) {
   if (!s) return;
   clearTimeout(schoolPoll);
   const valid = !!s.origin;
-  $("schoolStatus").textContent = (s.notice || "請啟用專屬網址，通過公開憑證驗證後即可開啟看板。") +
+  $("schoolStatus").textContent = !valid && !state.lanUrls.length
+    ? (state.scanFailed ? "無法核對實體網卡，請按「重新偵測」。" : "沒有可用的內網 IPv4。請連接實體 Wi-Fi 或有線內網後按「重新偵測」。")
+    : (s.notice || (enabling ? "正在準備專屬網址，請稍候。" : "首次啟用需同意將隨機名稱和內網 IP 寫入公開 DNS。教材留在本機。")) +
     (valid ? " 憑證有效至 " + new Date(s.expiry).toLocaleDateString("zh-TW") + "。重開後請掃新碼。" : "");
   $("schoolEnable").textContent = s.enabled && !s.reselect ? "重新檢查" : "啟用專屬網址";
-  $("schoolEnable").disabled = s.busy;
-  for (const id of ["copyShare","openBoard","padSave","padLoad"]) if ($(id)) $(id).disabled = !valid;
+  loginControls();
+  for (const id of ["copyShare","padSave","padLoad"]) if ($(id)) $(id).disabled = !valid;
   $("schoolOff").hidden = !s.enabled;
   $("schoolQR").hidden = !valid || !state.ready;
   if (valid && state.ready) $("schoolQR").src = s.qr;
@@ -52,12 +90,13 @@ function showSchool(s) {
 }
 for (const [id, action] of [["schoolEnable","enable"],["schoolOff","off"],["schoolTerms","terms"]]) {
   $(id).onclick = async () => {
+    if (action === "enable" && (!state.school?.enabled || state.school.reselect)) return enableSchool();
     await run($(id), () => window.desktop.school(action === "enable" && state.school?.enabled && !state.school.reselect ? "retry" : action));
     await reload();
   };
 }
-async function reload() {
-  state = await window.desktop.state();
+async function reload(rescan = false) {
+  state = await window.desktop.state(rescan === true);
   showUpdate(await window.desktop.updateState());
   $("version").textContent = (state.releaseLabel || "v" + state.version) + " · Windows 11";
   $("teacherLabel").textContent = state.owner
@@ -68,14 +107,19 @@ async function reload() {
     : "使用新北帳號建立教學空間 ↗";
   $("setupHint").textContent = state.migrationCandidates.some((x) => x.owner)
     ? "原教師尚未轉換，請先到「舊帳號轉換」核對身分。原課程仍完整保留。"
-    : "先在下方啟用專屬網址，再用新北市教育帳號登入。";
+    : "";
   $("updateDirectory").textContent = state.updateDirectory || '';
   $("boardCount").textContent = state.boards;
   $("dataDirectory").textContent = state.dataDirectory;
   showSchool(state.school);
   $("shareUrl").textContent = state.school && !state.school.origin ? "等待專屬網址驗證" : state.shareUrl;
   $("network").replaceChildren();
-  for (const url of state.lanUrls.length ? state.lanUrls : [state.localUrl]) {
+  if (!state.lanUrls.length) {
+    const option = document.createElement("option");
+    option.textContent = "未偵測到實體內網";
+    $("network").append(option);
+  }
+  for (const url of state.lanUrls) {
     const option = document.createElement("option");
     option.value = url;
     option.textContent =
@@ -85,7 +129,7 @@ async function reload() {
   }
   $("networkHint").textContent = state.lanUrls.length
     ? "校園 Wi-Fi 須允許裝置互連；由資訊組確認 Windows 防火牆允許授課網段的 TCP 43120。"
-    : "尚未偵測到校園網路；請連接實體網卡。";
+    : "";
   const selected = $("migrationAccount").value;
   $("migrationAccount").replaceChildren();
   for (const account of state.migrationCandidates) {
@@ -149,8 +193,24 @@ document.querySelectorAll("[data-panel]").forEach(
 $("padSave").onclick = () => run($("padSave"), () => openTeachingSpace("save"));
 $("padLoad").onclick = () => run($("padLoad"), () => openTeachingSpace("load"));
 async function openTeachingSpace(vault) {
+  if (opening || enabling) return;
+  opening = true;
+  const selected = state?.networkUrl;
+  try {
+    await reload();
+    if (state.school && !state.school.origin) {
+      selectPanel("classroom");
+      if (selected !== state.networkUrl) {
+        $("schoolStatus").textContent = "網卡已變更，請核對目前選擇後再試。";
+        return;
+      }
+      if (!await enableSchool()) return;
+    }
+    await beginTeacherLogin(vault);
+  } finally { opening = false; loginControls(); }
+}
+async function beginTeacherLogin(vault) {
   // 教學空間與 Drive 共用入口。重新核對擁有者，避免沿用上次選取的課程成員。
-  await reload();
   const owner = state.migrationCandidates.find((account) => account.owner);
   if (owner) {
     $("migrationAccount").value = owner.sub;
@@ -187,8 +247,8 @@ $("network").onchange = () =>
     await reload();
     tell("已選擇網卡，請確認專屬網址已啟用。");
   });
-for (const id of ["refreshNetwork", "refreshMigration"])
-  $(id).onclick = () => run($(id), reload);
+$("refreshNetwork").onclick = () => run($("refreshNetwork"), () => reload(true));
+$("refreshMigration").onclick = () => run($("refreshMigration"), reload);
 $("copyShare").onclick = async () => {
   await reload();
   if (!state.shareUrl) return tell("請先啟用專屬網址。");

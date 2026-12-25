@@ -1,6 +1,14 @@
 # 教師 Google Drive 教材與 ZIP 備份
 
-[完整離線部署包（含 Windows 安裝程式）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.64/MyPad-PCPS-Offline-v1.0.64.zip) · [獨立 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.64/MyPad-PCPS-Offline-v1.0.64.zip.sha256) · [協同教師與 Google 授權說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/CO-TEACHING-DRIVE.md)
+[完整離線部署包（含 Windows 安裝程式）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.65/MyPad-PCPS-Offline-v1.0.65.zip) · [獨立 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.65/MyPad-PCPS-Offline-v1.0.65.zip.sha256) · [協同教師與 Google 授權說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/CO-TEACHING-DRIVE.md)
+
+## 修正升級後無法登入
+
+在「教學空間」首頁的「教室內網」選擇學生可連到的實體有線或 Wi-Fi 內網。已有教師帳號時按「啟用專屬網址並開啟看板」，首次使用則按「啟用專屬網址並登入」。
+
+核對所選內網 IP 與訂戶協議。同意後隨機名稱與 IP 會寫入公開 DNS。Let’s Encrypt 公開憑證驗證成功後會自動開啟瀏覽器，請使用原新北市教育帳號。已有有效專屬網址時，直接按「開啟我的看板」。
+
+取消或驗證失敗不會開啟登入。網路異動時可按「重新偵測」。沿用原帳號、專屬網址與教材，不必重建教室。學生請掃描當次 QR 碼。
 
 ## 一律使用 Let’s Encrypt 公開憑證
 
@@ -132,7 +140,7 @@
 
 ## iPad 掃碼與校內專屬網址
 
-在「教學空間 → 學生連線網址」選校內實體網卡，閱讀訂戶協議後按「啟用專屬網址」。系統透過 dynv6 配發 mypad.dns.army 子網域，公開隨機名稱與內網 IP。教材保留在本機。
+在「教學空間 → 教室內網」選校內實體網卡，按「啟用專屬網址並開啟看板」，再核對 IP 及訂戶協議。系統透過 dynv6 配發 mypad.dns.army 子網域，公開隨機名稱與內網 IP。教材保留在本機。
 
 驗證通過後，老師先以新北市教育帳號建立教學空間，再讓學生用 Safari 掃本次班級 QR 碼。Let’s Encrypt 憑證自動續期，無須在 iPad 安裝。重開請重掃，換網卡或 IP 後請重新啟用。
 

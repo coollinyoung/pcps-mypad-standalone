@@ -1,0 +1,23 @@
+{
+  "release": "v1.0.65",
+  "edition": "板橋國小版",
+  "date": "2026-12-25",
+  "documentationRevision": 1,
+  "tests": {
+    "windows": 367
+  },
+  "passed": 367,
+  "failed": 0,
+  "iphoneSafari": "五種 iPhone WebKit 設定共 55 次模擬通過。已解開安裝檔，在隔離教室驗證原教師及三面看板、實體內網篩選、首頁啟用、取消與重試。真人登入與校內受管 iPad Safari 的新北教師登入排定 2026-12-26 補測。",
+  "drive": {
+    "newGoogleAuthorization": false,
+    "scope": "隔離環境驗證，未使用真人授權。"
+  },
+  "installer": {
+    "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.65/MyPad-PCPS-Setup-1.0.65-x64.exe",
+    "sha256": "7e41d621bd9f42f6f6891c1f03f3d6e57fb694cb51a79902917cd50fe29edf77"
+  },
+  "preserveOriginal": true,
+  "productionClassroomTest": false,
+  "studentCrossDevice": false
+}

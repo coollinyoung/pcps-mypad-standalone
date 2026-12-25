@@ -48,14 +48,33 @@ export function lanBroker(secret, request = fetch) {
   }};
 }
 
-export async function physical(ip) {
-  if (!privateIP(ip)) throw Error(message);
+export async function physicalAdapters() {
   const exe = path.join(process.env.SystemRoot, "System32", "WindowsPowerShell", "v1.0", "powershell.exe");
-  const { stdout } = await promisify(execFile)(exe, ["-NoProfile","-NonInteractive","-Command",
+  const query = () => promisify(execFile)(exe, ["-NoProfile","-NonInteractive","-Command",
     "[Console]::OutputEncoding=[Text.Encoding]::UTF8;$ErrorActionPreference='Stop';Get-NetAdapter -Physical | Where-Object Status -eq 'Up' | ForEach-Object {$_.Name}"],
     { encoding:"utf8", timeout:12000, windowsHide:true });
+  // A busy Windows host may time out during the initial adapter query.
+  // Retry once using the same physical-only filter, never a cached IP list.
+  const { stdout } = await query().catch(async (error) => {
+    if (error.killed) {
+      try { return await query(); } catch {}
+    }
+    throw Error("無法核對實體網卡。請確認網路連線後按「重新偵測」。");
+  });
+  return new Set(stdout.trim().split(/\r?\n/).filter(Boolean));
+}
+
+// Check the OS adapter type, not the teacher's display name (e.g. 虛擬IP).
+export function classroomNetworks(rows, adapters) {
+  return rows.filter(({name, url}) => adapters.has(name) && privateIP(new URL(url).hostname) &&
+    rows.filter(row => row.url === url).length === 1);
+}
+
+export async function physical(ip) {
+  if (!privateIP(ip)) throw Error(message);
+  const adapters = await physicalAdapters();
   const entries = networkInterfaces();
-  for (const name of stdout.trim().split(/\r?\n/)) {
+  for (const name of adapters) {
     const nic = entries[name]?.find(n => n.address === ip && !n.internal);
     if (nic?.mac && nic.mac !== "00:00:00:00:00:00") return nic.mac;
   }
@@ -151,7 +170,7 @@ export class School {
     this.secret.write("enabled.bin",saved);
     if (this.active && (this.active.ip !== ip || this.active.mac !== mac)) this.active = null;
     this.saved = saved;
-    void this.refresh();
+    await this.refresh();
   }
   stop(close = false) {
     if (!close) this.secret.write("enabled.bin",null);
@@ -184,7 +203,7 @@ export class School {
       this.active = next;
       this.notice = warning || "專屬網址已驗證，iPad 可用 Safari 掃碼登入。";
     } catch (e) {
-      if (this.saved) this.notice = /^(校內網址|無法完成網域|驗證紀錄|暫時無法取得)/.test(e.message) ? e.message : message;
+      if (this.saved) this.notice = /^(無法核對實體網卡|校內網址|無法完成網域|驗證紀錄|暫時無法取得)/.test(e.message) ? e.message : message;
     } finally {
       this.candidate = null;
       this.busy = false;

@@ -1,4 +1,12 @@
-# MyPad 板橋國小版 v1.0.64 · 文件修訂 1
+# MyPad 板橋國小版 v1.0.65 · 文件修訂 1
+
+## 修正升級後無法登入
+
+在「教學空間」首頁的「教室內網」選擇學生可連到的實體有線或 Wi-Fi 內網。已有教師帳號時按「啟用專屬網址並開啟看板」，首次使用則按「啟用專屬網址並登入」。
+
+核對所選內網 IP 與訂戶協議。同意後隨機名稱與 IP 會寫入公開 DNS。Let’s Encrypt 公開憑證驗證成功後會自動開啟瀏覽器，請使用原新北市教育帳號。已有有效專屬網址時，直接按「開啟我的看板」。
+
+取消或驗證失敗不會開啟登入。網路異動時可按「重新偵測」。沿用原帳號、專屬網址與教材，不必重建教室。學生請掃描當次 QR 碼。
 
 ## 一律使用 Let’s Encrypt 公開憑證
 
@@ -96,4 +104,4 @@
 
 下載後請先比對 SHA-256。離線包可在無網路時解壓與安裝，登入及使用 Google 服務需要網路。Windows 更新清單有數位簽章，安裝程式未加上 Authenticode 簽章。
 
-[研習首頁](https://coollinyoung.github.io/pcps-mypad-standalone/installation/) · [下載與版本說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.64.md)
+[研習首頁](https://coollinyoung.github.io/pcps-mypad-standalone/installation/) · [下載與版本說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.65.md)

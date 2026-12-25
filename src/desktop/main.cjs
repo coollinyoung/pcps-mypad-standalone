@@ -58,7 +58,7 @@ async function openTeachingSite() {
   try {
     // 升級後未綁定的原教師先回管理程式核對，避免直接進網站卻看不到原課程。
     const ownerNeedsMigration = service.auth.migrations.candidates().some((x) => x.owner);
-    if (!service.auth.ready() || ownerNeedsMigration) {
+    if (!service.auth.ready() || ownerNeedsMigration || (!service.school.origin && !service.school.busy)) {
       if (window) {
         if (window.isMinimized()) window.restore();
         window.show();
@@ -146,18 +146,22 @@ if (!app.requestSingleInstanceLock()) {
       if (!service.school.origin) throw Error("請先在教學空間選擇實體網卡，啟用專屬網址並完成 Let’s Encrypt 憑證驗證。");
       return true;
     };
-    if (
-      !service.store.setting("shareOrigin") ||
-      !service
-        .lanUrls()
-        .some((url) => url === service.store.setting("shareOrigin"))
-    )
-      service.store.setSetting(
-        "shareOrigin",
-        service.lanUrls()[0] || service.localUrl,
-      );
+    const { physicalAdapters, classroomNetworks } = await import("../server/school.mjs");
+    let adapters = new Set(), scanFailed = false;
+    async function detectAdapters() {
+      try { adapters = await physicalAdapters(); scanFailed = false; }
+      catch { scanFailed = true; }
+    }
+    await detectAdapters();
+    const available = () => classroomNetworks(service.lanNetworks(), adapters);
+    // Preserve the previous selection across a temporary outage. Only offer
+    // addresses that can actually be used for a dedicated classroom.
+    function selectedNetwork(rows) {
+      const selected = service.store.setting("shareOrigin");
+      return rows.some(n => n.url === selected) ? selected : rows[0]?.url;
+    }
     const school = service.school;
-    const schoolReady = school.start(service.port, () => new URL(service.store.setting("shareOrigin")).hostname);
+    const schoolReady = school.start(service.port, () => new URL(service.store.setting("shareOrigin") || service.localUrl).hostname);
     const panel = path.join(__dirname, "panel.html");
     window = new BrowserWindow({
       width: 1120,
@@ -192,17 +196,7 @@ if (!app.requestSingleInstanceLock()) {
         return work(...args);
       });
     function state() {
-      // 產生畫面資料時也會核對上次選用的分享網址。電腦換網路後，舊網址可能已由其他裝置使用。
-      const networks = service.lanNetworks();
-      if (
-        ![service.localUrl, ...networks.map((n) => n.url)].includes(
-          service.store.setting("shareOrigin"),
-        )
-      )
-        service.store.setSetting(
-          "shareOrigin",
-          networks[0]?.url || service.localUrl,
-        );
+      const networks = available();
       return {
         version: app.getVersion(),
         releaseLabel,
@@ -218,17 +212,21 @@ if (!app.requestSingleInstanceLock()) {
         migrationCandidates: service.auth.migrations.candidates(),
         migrationPending: service.auth.migrations.pending(),
         localUrl: service.localUrl,
-        lanUrls: service.lanUrls(),
+        lanUrls: networks.map(n => n.url),
+        scanFailed,
         networks,
         school: school.status(),
-        networkUrl: service.store.setting("shareOrigin"),
+        networkUrl: selectedNetwork(networks),
         shareUrl: school.origin ? school.invite("/") : "",
         dataDirectory: directory,
         boards: service.store.boards().filter((b) => b.meta.status === "ready")
           .length,
       };
     }
-    handler("state", state);
+    handler("state", async rescan => {
+      if (rescan === true) await detectAdapters();
+      return state();
+    });
     const updater = new OnlineUpdate({ directory: path.join(app.getPath('userData'), 'updates'), current: app.getVersion(),
       key: fs.readFileSync(path.join(__dirname, 'update-public.pem')), progress: value => {
         if (window && !window.isDestroyed()) window.webContents.send('update-progress', value);
@@ -364,21 +362,36 @@ if (!app.requestSingleInstanceLock()) {
       }
     });
     handler("cancel-migration", (id) => service.auth.migrations.cancel(id));
-    handler("school", async (action) => {
+    let enabling = false;
+    handler("school", async (action, expectedUrl) => {
       if (action === "terms") {
         await shell.openExternal("https://letsencrypt.org/repository/");
       } else if (action === "enable") {
-        const answer = await dialog.showMessageBox(window, {type:"question", title:"校內專屬網址",
-          message:"同意 Let's Encrypt 訂戶協議並啟用專屬網址？",
-          detail:"本機會自動申請和續期。隨機子網域和所選校內 IP 會寫入公開 DNS，憑證名稱也會公開。課程不會送往憑證或 DNS 服務。停用會停止續期與連線，已公開的記錄可能保留。",
-          buttons:["取消","同意並啟用"], defaultId:0, cancelId:0});
-        if (answer.response === 1) await school.enable();
+        if (enabling || school.busy) throw Error("正在驗證專屬網址，請稍候。");
+        const verifySelection = () => {
+          if (!expectedUrl || expectedUrl !== selectedNetwork(available()))
+            throw Error("網卡或 IP 已變更，請重新偵測網路後再啟用。");
+        };
+        enabling = true;
+        try {
+          verifySelection();
+          const ip = new URL(expectedUrl).hostname;
+          const answer = await dialog.showMessageBox(window, {type:"question", title:"校內專屬網址",
+            message:"同意 Let's Encrypt 訂戶協議並啟用專屬網址？",
+            detail:"選擇的內網 IP 為 " + ip + "。本機會自動申請和續期。隨機子網域和此 IP 會寫入公開 DNS，憑證名稱也會公開。課程不會送往憑證或 DNS 服務。停用會停止續期與連線，已公開的記錄可能保留。",
+            buttons:["取消","同意並啟用"], defaultId:0, cancelId:0});
+          if (answer.response !== 1) return { canceled:true };
+          verifySelection();
+          service.store.setSetting("shareOrigin", expectedUrl);
+          await school.enable();
+          return { verified: !!school.origin };
+        } finally { enabling = false; }
       } else if (action === "off") school.stop();
       else if (action === "retry") void school.refresh();
       else throw Error("無效的操作。");
     });
     handler("choose-network", (url) => {
-      if (![service.localUrl, ...service.lanUrls()].includes(url))
+      if (enabling || school.busy || !available().some(n => n.url === url))
         throw Error("請選擇此電腦的網路位址");
       if (school.saved && school.saved.ip !== new URL(url).hostname) school.stop();
       service.store.setSetting("shareOrigin", url);
