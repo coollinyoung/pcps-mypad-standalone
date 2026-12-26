@@ -1,0 +1,41 @@
+{
+  "release": "v1.0.72",
+  "edition": "板橋國小版",
+  "date": "2026-12-27",
+  "documentationRevision": 1,
+  "tests": {
+    "windows": 399
+  },
+  "passed": 399,
+  "failed": 0,
+  "skipped": 0,
+  "summary": "板橋國小版 399 項自動測試通過，0 失敗、0 略過。五種 iPhone WebKit 設定共 55 次模擬通過。解包核對安裝程式、版本及程式碼，隔離測試保留原教師和三面看板。換卡測試涵蓋原網址、實體網卡識別、舊邀請失效、唯一替代卡、取消及不重複啟動。未操作正式教室或改寫 DNS。真人登入、校內受管 iPad、實體換卡、正式簽發續期、Drive 授權與備份還原、實機更新另列補測。",
+  "iphoneSafari": {
+    "simulations": 55,
+    "profiles": 5,
+    "physical": false
+  },
+  "installer": {
+    "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.72/MyPad-PCPS-Setup-1.0.72-x64.exe",
+    "sha256": "2fa6d293e8fc4b8a27a124fe22c0419b19c4fff9b8558a19d601d1862e00efc6"
+  },
+  "preserveOriginal": true,
+  "productionClassroomTest": false,
+  "studentCrossDevice": false,
+  "NET-06": {
+    "stages": 7,
+    "sensitiveDataExcluded": true,
+    "packagedLauncher": true,
+    "automaticUpload": false,
+    "browserWaitSeparate": true,
+    "diagnosticReset": true
+  },
+  "NET-03": {
+    "automaticAdapterRecovery": true,
+    "newTests": 5,
+    "sameClassroomRequired": true,
+    "ambiguousSelectionRequiresTeacher": true,
+    "liveNetworkChange": false,
+    "freshInvitationRequired": true
+  }
+}

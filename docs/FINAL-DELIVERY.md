@@ -1,4 +1,10 @@
-# MyPad 板橋國小版 v1.0.71 · 文件修訂 1
+# MyPad 板橋國小版 v1.0.72 · 文件修訂 1
+
+## 教師換網卡後自動恢復連線
+
+看板運作中改選網卡後，MyPad 會重新驗證並恢復連線。原卡離線時，只自動切換到本次執行中唯一已驗證且硬體相符的替代網卡。無法判定時，請按「重新偵測」再選卡。
+
+沿用原專屬網址及資料。切換會更新公開 DNS 中的 IP，核對原網址、網卡、DNS、Let’s Encrypt 公開憑證及 HTTPS 後才發出新邀請。教師權限仍依有效登入帳號及各看板授權，學生須重掃新 QR 碼。取消等待或停止看板後不會自行重開。
 
 ## 啟動失敗自動診斷
 
@@ -14,28 +20,28 @@
 
 管理者須事先確認 Let’s Encrypt 訂戶協議及公開 DNS 授權。真實 IP 及虛擬 IP 均使用公開憑證。公開 DNS 記錄隨機名稱及所選 IP。教師依原帳號登入，學生重掃本次邀請。
 
-安裝檔 SHA-256　cbe59ed3e2f813e75407c692107a39135a4977fbb1bfd9aba81be440d6f35a91
+安裝檔 SHA-256　2fa6d293e8fc4b8a27a124fe22c0419b19c4fff9b8558a19d601d1862e00efc6
 
 ## 下載與教學
 
-- [Windows 安裝程式](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.71/MyPad-PCPS-Setup-1.0.71-x64.exe)
-- [完整離線部署包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.71/MyPad-PCPS-Offline-v1.0.71.zip)
-- [離線包 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.71/MyPad-PCPS-Offline-v1.0.71.zip.sha256)
+- [Windows 安裝程式](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.72/MyPad-PCPS-Setup-1.0.72-x64.exe)
+- [完整離線部署包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.72/MyPad-PCPS-Offline-v1.0.72.zip)
+- [離線包 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.72/MyPad-PCPS-Offline-v1.0.72.zip.sha256)
 - [研習網站](https://coollinyoung.github.io/pcps-mypad-standalone/installation/)
-- [藍色簡報](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.71/blue.html)
-- [綠色簡報](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.71/forest.html)
-- [雙配色 HTML 下載](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.71/MyPad-PCPS-Workshop-v1.0.71-docs-r1.zip)
-- [簡報 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.71/MyPad-PCPS-Workshop-v1.0.71-docs-r1.zip.sha256)
+- [藍色簡報](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.72/blue.html)
+- [綠色簡報](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.72/forest.html)
+- [雙配色 HTML 下載](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.72/MyPad-PCPS-Workshop-v1.0.72-docs-r1.zip)
+- [簡報 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.72/MyPad-PCPS-Workshop-v1.0.72-docs-r1.zip.sha256)
 - [操作說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/INSTALL.md)
-- [下載校驗清單](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.71/SHA256SUMS.txt)
-- [教師部署包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.71/MyPad-PCPS-IT-Deployment-1.0.71.docs.1.zip)
-- [教師包 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.71/MyPad-PCPS-IT-Deployment-1.0.71.docs.1.sha256.txt)
-- [離線教學包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.71/MyPad-PCPS-Guide-1.0.71.docs.1.zip)
-- [教學包 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.71/MyPad-PCPS-Guide-1.0.71.docs.1.sha256.txt)
+- [下載校驗清單](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.72/SHA256SUMS.txt)
+- [教師部署包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.72/MyPad-PCPS-IT-Deployment-1.0.72.docs.1.zip)
+- [教師包 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.72/MyPad-PCPS-IT-Deployment-1.0.72.docs.1.sha256.txt)
+- [離線教學包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.72/MyPad-PCPS-Guide-1.0.72.docs.1.zip)
+- [教學包 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.72/MyPad-PCPS-Guide-1.0.72.docs.1.sha256.txt)
 - [協同教師與授權](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/CO-TEACHING-DRIVE.md)
 
 ## 發布前驗收
 
-板橋國小版 394 項自動測試通過，0 失敗、0 略過。五種 iPhone WebKit 設定共 55 次模擬通過。從安裝程式解出應用程式，核對版本、封裝內容和原始碼。隔離教室保留原測試教師和三面看板，驗證公網與私有 IPv4 選項、七項診斷、DNS 失敗、瀏覽器延遲與重試計時。未操作正式教室或改寫 DNS。真人登入、校內受管 iPad、實體換卡、正式簽發續期、Drive 授權與備份還原、實機更新另列補測。
+板橋國小版 399 項自動測試通過，0 失敗、0 略過。五種 iPhone WebKit 設定共 55 次模擬通過。解包核對安裝程式、版本及程式碼，隔離測試保留原教師和三面看板。換卡測試涵蓋原網址、實體網卡識別、舊邀請失效、唯一替代卡、取消及不重複啟動。未操作正式教室或改寫 DNS。真人登入、校內受管 iPad、實體換卡、正式簽發續期、Drive 授權與備份還原、實機更新另列補測。
 
-[正式版](https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.71) · [發布前驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.71-validation.json) · [發布後公開下載與線上更新驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.71-docs-r1-publication.json)
+[正式版](https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.72) · [發布前驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.72-validation.json) · [發布後公開下載與線上更新驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.72-docs-r1-publication.json)

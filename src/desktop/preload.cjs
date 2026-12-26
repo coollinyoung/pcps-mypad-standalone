@@ -23,6 +23,7 @@ contextBridge.exposeInMainWorld(
     setupNtpc: vault => ipcRenderer.invoke("setup-ntpc", vault),
     openBoard: () => ipcRenderer.invoke("open-board"),
     school: (action, url) => ipcRenderer.invoke("school", action, url),
+    onAdapterChanged: (fn) => ipcRenderer.on("adapter-changed", () => fn()),
     chooseNetwork: (url) => ipcRenderer.invoke("choose-network", url),
     openHelp: () => ipcRenderer.invoke("open-help"),
     openData: () => ipcRenderer.invoke("open-data"),

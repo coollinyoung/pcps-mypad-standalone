@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PCPS MyPad｜隱私權政策</title><link rel="stylesheet" href="site.css"><style>.policy{max-width:900px;margin:auto;padding:48px 24px 80px;line-height:1.9}.policy h1{font-size:clamp(32px,5vw,56px)}.policy h2{font-size:25px;margin-top:42px}.policy li{margin:10px 0}.policy a{overflow-wrap:anywhere}</style></head>
 <body><header class="nav"><a class="brand" href="index.html">M<span>PCPS MyPad<small>板橋國小共學空間</small></span></a><nav><a href="installation/index.html">安裝教學</a><a href="terms.html">使用條款</a><a href="https://github.com/coollinyoung/pcps-mypad-standalone">GitHub</a></nav></header>
-<main class="policy"><p class="eyebrow">MyPad 板橋國小版 v1.0.71 · <time datetime="2026-12-26" style="white-space:nowrap">2026-12-26</time></p><h1>資料由教師管理，<br>Drive 由本人授權。</h1><p>本政策適用 PCPS MyPad Windows 本機程式及其選用的 Google Drive 教材與備份服務。學校 Google 專案維護帳號為 mypad@pcps.ntpc.edu.tw。學校版 Drive 整合尚在驗收；公開下載版本與可用功能以 <a href="https://github.com/coollinyoung/pcps-mypad-standalone/releases">GitHub Releases</a> 為準。</p>
+<main class="policy"><p class="eyebrow">MyPad 板橋國小版 v1.0.72 · <time datetime="2026-12-26" style="white-space:nowrap">2026-12-26</time></p><h1>資料由教師管理，<br>Drive 由本人授權。</h1><p>本政策適用 PCPS MyPad Windows 本機程式及其選用的 Google Drive 教材與備份服務。學校 Google 專案維護帳號為 mypad@pcps.ntpc.edu.tw。學校版 Drive 整合尚在驗收；公開下載版本與可用功能以 <a href="https://github.com/coollinyoung/pcps-mypad-standalone/releases">GitHub Releases</a> 為準。</p>
 <h2>啟動診斷</h2><p>診斷不自動上傳。手動複製的報告只含版本、等待秒數、七項狀態及固定提示，不含 IP 位址、網址、帳號或邀請碼。</p><h2>看板連線與公開資料</h2>
 <p>看板一律使用專屬網址與 Let’s Encrypt 公開憑證。教師可選擇實體網卡的真實 IP（公網 IPv4）或虛擬 IP（私有 IPv4）。兩者都要透過專屬網址連線，不能直接用 IP 開啟看板。選用公網位址時，主機還會核對連線來源。</p>
 <p>部署方統一授權主機自動登記網址、申請及續期。共用服務核對隨機主機識別及權杖後，將隨機子網域與所選 IPv4 登記在 dynv6 公開 DNS。憑證上的網域名稱也會出現在公開的憑證透明度紀錄中。停止看板或換卡後，既有公開紀錄仍可能保留。</p>
@@ -12,7 +12,7 @@
 <ul>
   <li><strong>停止看板</strong>　按「停止看板」會停止課堂連線與自動續期，並關閉自動啟動。原專屬網址、有效憑證、帳號及教材都會保留。下次上課請手動啟動。</li>
   <li><strong>關閉程式</strong>　若只結束啟動程式，程式關閉期間不提供連線或續期，但會保留啟動設定。下次開啟時，主機會依原設定重新核對網卡與憑證。</li>
-  <li><strong>切換網卡</strong>　在「教學空間」選擇新的網卡後重新啟動看板。同一台主機沿用原專屬網址，更新 DNS 指向。驗證通過後，請學生重掃本次班級 QR 碼並登入。教師依登入帳號及各看板權限存取課程。</li>
+  <li><strong>切換網卡</strong>　運作中改選網卡後自動重新驗證。原卡離線時，只會自動改用本次已驗證的唯一替代網卡。同一台主機沿用原專屬網址，切換時會更新公開 DNS 中的 IP。驗證通過後，請學生重掃本次班級 QR 碼並登入。教師依登入帳號及各看板權限存取課程。</li>
   <li><strong>自動續期</strong>　主機在啟動及運作期間自動檢查憑證。續期暫時失敗時，主機會重試，原憑證仍有效且通過驗證時可繼續上課。憑證到期仍未換發就停止連線。</li>
   <li><strong>取消等待</strong>　開板前按「取消等待」並成功儲存停止設定後，主機不再自動重試，已送出的 DNS 更新不會撤回。看板運作中取消本次檢查，會保留連線、邀請及自動續期。</li>
 </ul>

@@ -151,13 +151,14 @@ if (!app.requestSingleInstanceLock()) {
     let adapters = new Set(), scanFailed = false;
     async function detectAdapters() {
       try { adapters = await physicalAdapters(); scanFailed = false; }
-      catch { scanFailed = true; }
+      catch { adapters = new Set(); scanFailed = true; }
     }
     await detectAdapters();
     const available = () => classroomNetworks(service.lanNetworks(), adapters);
     // Preserve the previous selection across a temporary outage. Only offer
     // addresses that can actually be used for a dedicated classroom.
     function selectedNetwork(rows) {
+      if (service.school.adapterLost) return undefined;
       const selected = service.store.setting("shareOrigin");
       return rows.some(n => n.url === selected) ? selected : rows[0]?.url;
     }
@@ -376,6 +377,29 @@ if (!app.requestSingleInstanceLock()) {
     });
     handler("cancel-migration", (id) => service.auth.migrations.cancel(id));
     let enabling = false;
+    // 平時僅檢查本機網路。原卡消失後才查詢實體網卡，避免反覆執行 PowerShell。
+    const changed = () => {
+      if (window && !window.isDestroyed()) window.webContents.send("adapter-changed");
+    };
+    const maySwitch = () => service?.school === school && !enabling && !backupBusy &&
+      !updateConfirming && !app.isQuitting && !school.closed;
+    const monitor = setInterval(() => {
+      if (!maySwitch() || school.busy || !school.active || school.current() ||
+          school.active.expiry <= Date.now()) return;
+      void school.recoverAdapter(async () => {
+        changed();
+        await detectAdapters();
+        return maySwitch() ? available() : [];
+      }, url => {
+        if (!maySwitch() || !available().some(n => n.url === url))
+          throw Error("網卡已變動，請重新偵測。");
+        service.store.setSetting("shareOrigin", url);
+      }).then(async restored => {
+        if (restored && maySwitch() && school.browserRequested && school.current() === restored)
+          await openTeachingSite();
+      }).catch(() => school.browserFailed()).finally(changed);
+    }, 5000);
+    window.once("closed", () => clearInterval(monitor));
     handler("school", async (action, expectedUrl) => {
       if (action === "cancelDNS") return school.cancelDNS();
       if (action === "enable") {
@@ -398,7 +422,10 @@ if (!app.requestSingleInstanceLock()) {
     handler("choose-network", (url) => {
       if (enabling || school.busy || !available().some(n => n.url === url))
         throw Error("請選擇此電腦的網路位址");
-      if (school.saved && school.saved.ip !== new URL(url).hostname) school.stop();
+      const changedIP = school.saved && school.saved.ip !== new URL(url).hostname;
+      const resume = !!(school.adapterLost || (changedIP && school.active && school.active.expiry > Date.now()));
+      const reopen = !!school.browserRequested;
+      if (changedIP || school.adapterLost) school.stop();
       // Choosing a new adapter must not restore a cancelled or failed attempt
       // on the next state poll. Do not modify persisted settings just to reset it.
       if (!school.saved && !school.active) {
@@ -406,7 +433,7 @@ if (!app.requestSingleInstanceLock()) {
         school.notice = "";
       }
       service.store.setSetting("shareOrigin", url);
-      return state();
+      return { ...state(), resume, reopen };
     });
     handler("open-board", openTeachingSite);
     // 聯絡連結只允許固定的製作者信箱，不向 renderer 開放任意協定或外部網址。

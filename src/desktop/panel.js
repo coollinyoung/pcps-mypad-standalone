@@ -55,13 +55,13 @@ function endWait(phase) {
   $("startup").dataset.phase = phase;
   $("cancelDNS").hidden = true;
 }
-let schoolPoll, opening = false, enabling = false;
+let schoolPoll, switching = false, opening = false, enabling = false;
 function loginControls() {
   const s = state?.school;
   if (!s) return;
-  const busy = opening || enabling || !!s.busy;
+  const busy = switching || opening || enabling || !!s.busy;
   const noNetwork = !state.networkUrl || !state.lanUrls.includes(state.networkUrl);
-  $("network").disabled = busy || noNetwork;
+  $("network").disabled = busy || !state.lanUrls.length;
   $("refreshNetwork").disabled = busy;
   $("schoolEnable").disabled = busy || noNetwork;
   $("schoolOff").disabled = busy;
@@ -192,9 +192,12 @@ async function reload(rescan = false) {
   showSchool(state.school);
   $("shareUrl").textContent = state.school && !state.school.origin ? "等待啟動" : state.shareUrl;
   $("network").replaceChildren();
-  if (!state.lanUrls.length) {
+  if (!state.lanUrls.length || state.school?.adapterLost) {
     const option = document.createElement("option");
-    option.textContent = "未偵測到實體網卡";
+    option.disabled = true;
+    option.selected = true;
+    option.value = "";
+    option.textContent = state.lanUrls.length ? "請選擇網卡以恢復連線" : "未偵測到實體網卡";
     $("network").append(option);
   }
   for (const url of state.lanUrls) {
@@ -208,7 +211,8 @@ async function reload(rescan = false) {
     $("network").append(option);
   }
   $("networkHint").textContent = state.lanUrls.length
-    ? "校園 Wi-Fi 須允許裝置互連；由資訊組確認 Windows 防火牆允許授課網段的 TCP 43120。"
+    ? (state.school?.origin ? "切換網卡後會自動重新驗證，學生須重掃新 QR 碼。" : "") +
+      "校園 Wi-Fi 須允許裝置互連，請確認 Windows 防火牆允許授課網段的 TCP 43120。"
     : "";
   const selected = $("migrationAccount").value;
   $("migrationAccount").replaceChildren();
@@ -334,11 +338,33 @@ $("help").onclick = () => window.desktop.openHelp();
 $("openData").onclick = () => window.desktop.openData();
 $("network").onchange = () =>
   run($("network"), async () => {
+    if (switching || opening || enabling || state.school?.busy) return;
+    const selected = $("network").value;
+    switching = true;
+    loginControls();
     $("waitTime").hidden = true;
     diagnosis.reset();
-    await window.desktop.chooseNetwork($("network").value);
-    await reload();
-    tell("已選擇網卡，可以啟動看板。");
+    try {
+      const result = await window.desktop.chooseNetwork(selected);
+      await reload();
+      if (selected !== state.networkUrl) {
+        tell("網卡已變更，請重新偵測。", true);
+        return;
+      }
+      if (!result?.resume) {
+        tell("已選擇網卡，可以啟動看板。");
+        return;
+      }
+      tell("網卡已切換，正在恢復連線…");
+      if (!await enableSchool()) {
+        tell("");
+        return;
+      }
+      if (state.ready && result.reopen) await beginTeacherLogin();
+      tell("已恢復連線。教師請使用原帳號，學生請重掃新 QR 碼。");
+    } finally {
+      switching = false;
+    }
   });
 $("refreshNetwork").onclick = () => run($("refreshNetwork"), async () => {
   diagnosis.reset();
@@ -403,6 +429,7 @@ function showUpdate(value) {
   $('installUpdate').hidden = value.phase !== 'ready';
   for (const name of ['checkUpdate', 'downloadUpdate', 'installUpdate']) $(name).disabled = updateActionPending || ['checking', 'downloading', 'verifying'].includes(value.phase);
 }
+window.desktop.onAdapterChanged?.(() => reload().catch(() => tell("請重新偵測網卡。", true)));
 window.desktop.onUpdateProgress(showUpdate);
 for (const id of ['checkUpdate', 'downloadUpdate', 'installUpdate']) $(id).onclick = () => run($(id), async () => {
   updateActionPending = true;

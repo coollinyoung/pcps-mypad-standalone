@@ -176,6 +176,7 @@ async function provision(
     pause = wait,
     now = Date.now,
     previousIP,
+    expectedName,
     progress = () => {},
     signal,
   },
@@ -186,7 +187,8 @@ async function provision(
     if (onlyCertificate ? ip !== undefined : !(privateIP(ip) || classroomPublic(ip))) throw Error();
     progress("plan");
     const { name } = await broker.lan("plan");
-    if (!trialName(name)) throw Error();
+    // 換卡只更新位址。若回傳了不同教室，須在寫入 DNS 或申請憑證之前停止。
+    if (!trialName(name) || (expectedName && name !== expectedName)) throw Error();
     const file = "lan-" + name + ".bin",
       pending = "txt-" + name + ".bin";
     const update = (action, value) => broker.lan(action, name, value);

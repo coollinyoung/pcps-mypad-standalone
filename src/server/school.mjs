@@ -40,6 +40,7 @@ const random = () => randomBytes(32).toString("base64url");
 const addr = s => (s || "").replace(/^::ffff:/, "");
 const cookie = "__Host-MyPadSchool=";
 const hour = 3600000;
+const readyNotice = "看板運作中，iPad 可用 Safari 掃碼登入。";
 const message = "請確認選用校內實體網卡，校園 DNS 和路由允許連線，再重新檢查。請勿略過憑證警告。";
 
 // 只存放本機的加密檔，不進入教材資料庫或可攜式 ZIP。
@@ -188,6 +189,8 @@ export async function verifyReady(a, {matches=addressMatches, probe:check=probe,
 export class School {
   constructor(secret, deps = {}) {
     this.secret = secret;
+    // 同一次執行中，只有通過實體網卡與 HTTPS 驗證的 IP / MAC 才能自動接替。
+    this.verifiedAdapters = new Map();
     this.deps = { physical, prepareLan, probe, lanBroker, ...deps };
     this.notice = "";
   }
@@ -317,6 +320,7 @@ export class School {
       if (this.attempt === attempt && this.diagnostic) this.report(this.diagnostic.stage, "failed");
       throw error;
     }
+    this.browserRequested = true;
     this.openedAt = Date.now();
     this.report("browser", "pending");
   }
@@ -324,6 +328,52 @@ export class School {
     if (this.diagnostic?.result !== "pending") return;
     this.openedAt = 0;
     this.report("browser", "failed");
+  }
+  async recoverAdapter(scan, select) {
+    const prior = this.active, saved = this.saved;
+    if (!prior || this.closed || this.busy || !saved || !prior.publicTLS ||
+        prior.expiry <= Date.now() || prior.ip !== this.selected() || this.current()) return;
+    // 斷開後不得讓原邀請因網卡回來而復活。找不到唯一替代卡就等教師選定。
+    clearTimeout(this.timer);
+    this.active = null;
+    this.openedAt = 0;
+    this.adapterLost = true;
+    this.busy = true;
+    this.beginCheck("adapter");
+    this.notice = "網卡已離線，正在檢查本次已驗證的網卡…";
+    const valid = () => !this.closed && this.saved === saved && prior.expiry > Date.now() &&
+      this.selected() === prior.ip;
+    try {
+      const rows = await scan();
+      if (!valid()) throw Error(message);
+      const matches = rows.filter(({url}) => this.verifiedAdapters.has(new URL(url).hostname));
+      if (matches.length !== 1) throw Error(message);
+      const url = matches[0].url;
+      const ip = new URL(url).hostname;
+      if (ip === prior.ip || !usable(ip)) throw Error(message);
+      const mac = await this.deps.physical(ip);
+      if (!valid() || !mac || mac !== this.verifiedAdapters.get(ip)) throw Error(message);
+      const replacement = {ip, mac, terms:saved.terms};
+      select(url);
+      this.secret.write("enabled.bin", replacement);
+      this.saved = replacement;
+      this.adapterLost = false;
+      this.busy = false;
+      // 走完整啟動流程，包含公網來源、DNS、憑證、HTTPS 及最後一次硬體核對。
+      await this.refresh(mac);
+      const restored = this.current();
+      if (!restored || this.diagnostic?.result !== "ready") return;
+      if (this.notice === readyNotice)
+        this.notice = "換卡後已恢復連線，學生請重掃本次 QR 碼。";
+      return restored;
+    } catch {
+      if (!this.closed && this.saved === saved) {
+        this.report("adapter", "failed");
+        this.notice = "原網卡已離線。請重新偵測，選定網卡後會自動恢復連線。";
+      }
+    } finally {
+      this.busy = false;
+    }
   }
   status() {
     const a = this.current();
@@ -335,7 +385,7 @@ export class School {
         diagnostic.result = "failed";
       }
     }
-    return { diagnostic, waiting:!!this.waiting, browserPending:!!a && !!this.openedAt,
+    return { diagnostic, adapterLost:!!this.adapterLost, waiting:!!this.waiting, browserPending:!!a && !!this.openedAt,
       retryBrowser:!!a && !!this.openedAt && Date.now()-this.openedAt>=8000, enabled: !!this.saved, reselect: !!this.saved && (this.saved.ip !== this.selected() || (!a && !this.busy)), busy: !!this.busy, notice:this.active && !a ? "憑證已到期或網路已變動，請重新核對網卡並啟用。" : this.notice, origin:a?.origin,
       expiry:a?.expiry, qr:a?.qr, renewAt:a?.renewAt, fingerprint:a?.fingerprint };
   }
@@ -376,10 +426,13 @@ export class School {
       throw error;
     }
     if (this.active && (this.active.ip !== ip || this.active.mac !== mac)) this.active = null;
+    this.adapterLost = false;
     this.saved = saved;
     await this.refresh(mac);
   }
   stop(close = false) {
+    this.adapterLost = false;
+    this.browserRequested = false;
     this.pending?.abort();
     this.diagnostic = undefined;
     this.waiting = false;
@@ -405,6 +458,7 @@ export class School {
       this.report("plan");
       const {info,material,warning} = await this.deps.prepareLan({
         broker:this.deps.lanBroker(this.secret), secret:this.secret, ip,
+        expectedName:this.classroomName,
         previousIP:this.secret.read("verified-ip.bin")?.ip, signal:controller.signal,
         progress:(stage,seconds)=>{
           if (!valid()) return;
@@ -417,7 +471,7 @@ export class School {
       });
       if (!valid()) throw Error(message);
       this.report("certificate");
-      if (!trialName(info.name) || !info.publicTLS || !Number.isFinite(info.expiry) || info.expiry <= Date.now() || (this.active && this.active.name !== info.name)) throw Error(message);
+      if (!trialName(info.name) || !info.publicTLS || !Number.isFinite(info.expiry) || info.expiry <= Date.now() || (this.classroomName && this.classroomName !== info.name)) throw Error(message);
       const origin = "https://" + info.name + ":" + this.port;
       const ticket = this.current()?.ticket || random();
       const next = {...info, origin, ip, mac, context:createSecureContext({key:material.key,cert:material.cert,minVersion:"TLSv1.2",secureOptions:constants.SSL_OP_NO_TICKET}), ticket};
@@ -437,8 +491,10 @@ export class School {
       this.secret.write("verified-ip.bin",{ip});
       if (this.secret.read("lan-switch.bin")?.pending) this.secret.write("lan-switch.bin", null);
       this.active = next;
+      this.classroomName = info.name;
+      this.verifiedAdapters.set(ip, mac);
       this.report("https", "ready");
-      this.notice = warning || "看板運作中，iPad 可用 Safari 掃碼登入。";
+      this.notice = warning || readyNotice;
     } catch (e) {
       if (this.saved && !controller.signal.aborted) {
         this.report(valid() ? this.diagnostic.stage : "adapter", "failed");
