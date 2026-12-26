@@ -8,6 +8,7 @@ import assert from "node:assert/strict";
 const version = JSON.parse(fs.readFileSync("package.json", "utf8")).version;
 const output = path.resolve(process.argv[2] || "release");
 const home = fs.mkdtempSync(path.resolve("artifacts/offline-guide-"));
+const { pages, menu } = JSON.parse(fs.readFileSync(new URL("./workshop/config.json", import.meta.url), "utf8"));
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 const report = [];
 try {
@@ -52,10 +53,16 @@ try {
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto(pathToFileURL(path.join(base, start)).href);
     await page.locator("#slide-1").waitFor({ state: "visible" });
-    assert.equal(await page.locator(".slide").count(), 47);
+    assert.equal(await page.locator(".slide").count(), pages);
+    // 投影圖在開啟 QR 對話框時才載入，須在檢查所有圖檔前開啟。
+    await page.locator("#slide-1 [data-ws-qr]").click();
+    await page.locator("#wsProject").waitFor({ state: "visible" });
+    assert.equal(await page.locator("#wsProject .ws-target").getAttribute("href"), menu);
     await page
       .locator("img")
       .evaluateAll((imgs) => Promise.all(imgs.map((i) => i.decode())));
+    await page.keyboard.press("Escape");
+    await page.locator("#wsProject").waitFor({ state: "hidden" });
     const resources = await page
       .locator("[src],link[href],a[href]")
       .evaluateAll((els) =>
@@ -66,7 +73,9 @@ try {
     await page.locator("#next").click();
     await page.keyboard.press("ArrowRight");
     await page.locator("#slide-3").waitFor({ state: "visible" });
-    await page.locator(".brand").click();
+    // 品牌連結指向公開網站，離線則直接開啟 ZIP 中的研習首頁。
+    assert.equal(await page.locator(".brand").getAttribute("href"), menu);
+    await page.goto(pathToFileURL(path.join(base, path.dirname(start), "index.html")).href);
     await page.locator(".themes").waitFor();
     await page.locator("#open-qr").click();
     await page.keyboard.press("Escape");

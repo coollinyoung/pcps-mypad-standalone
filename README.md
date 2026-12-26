@@ -1,6 +1,16 @@
-# MyPad 板橋國小版 v1.0.70 · 文件修訂 1
+# MyPad 板橋國小版 v1.0.70 · 文件修訂 2
 
-[完整離線部署包（含 Windows 安裝程式）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-Offline-v1.0.70.zip) · [獨立 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-Offline-v1.0.70.zip.sha256) · [協同教師與 Google 授權說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/CO-TEACHING-DRIVE.md)
+[完整離線部署包（含 Windows 安裝程式）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-Offline-v1.0.70-docs-r2.zip) · [獨立 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-Offline-v1.0.70-docs-r2.zip.sha256) · [協同教師與 Google 授權說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/CO-TEACHING-DRIVE.md)
+
+## 專屬網址與換卡操作
+
+真實 IP 和虛擬 IP 均使用同一個專屬網址與 Let’s Encrypt 公開憑證。選好網卡後再啟動，驗證成功後請學生重掃新碼。教師以原帳號開啟有權限的看板。遇憑證警告請停止登入，勿安裝根憑證。
+
+按「停止看板」會停止連線與自動續期，下次須手動啟動。只結束程式會保留啟動設定，下次開啟時重新核對。詳見[連線與隱私說明](docs/PRIVACY.md)。
+
+## 老師抽籤
+
+重新載入已加入的學生只會更新草稿。確認名單後再儲存並開始新一輪，先前抽籤紀錄會保留。請見[抽籤操作](docs/LOTTERY-ROSTER.md)與[板橋版抽籤驗收](docs/releases/v1.0.70-docs-r2-lottery-validation.json)。
 
 ## 取消等待後，只有手動啟動才會再試
 
@@ -320,9 +330,9 @@ iPad 可用 Apple Pencil。開啟「只用觸控筆書寫」後用手指捲動�
 
 MyPad 板橋國小版｜供板橋國小使用的 Windows 共學牆，支援新北市教育帳號登入、分組共作與課堂互動。
 
-[本次發布驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.70-docs-r1-publication.json) · [註解發布後核對](docs/maintenance/handoff-20261217.json)
+[本次發布驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.70-docs-r2-publication.json) · [註解發布後核對](docs/maintenance/handoff-20261217.json)
 
-[專案](https://github.com/coollinyoung/pcps-mypad-standalone) · [正式版](https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.70) · [Windows 安裝程式](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-Setup-1.0.70-x64.exe) · [安裝檔校驗](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/SHA256SUMS.txt) · [教師部署包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-IT-Deployment-1.0.70.docs.1.zip) · [部署包校驗](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-IT-Deployment-1.0.70.docs.1.sha256.txt) · [離線教學包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-Guide-1.0.70.docs.1.zip) · [獨立 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-Guide-1.0.70.docs.1.sha256.txt) · [研習網站](https://coollinyoung.github.io/pcps-mypad-standalone/installation/) · [藍色簡報](https://coollinyoung.github.io/pcps-mypad-standalone/installation/blue.html) · [綠色簡報](https://coollinyoung.github.io/pcps-mypad-standalone/installation/forest.html) · [雙配色 HTML 下載](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-Workshop-v1.0.70-docs-r1.zip) · [簡報校驗](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-Workshop-v1.0.70-docs-r1.zip.sha256) · [操作說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/INSTALL.md) · [共貼教學](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/STICKY-SHARING.md) · [公開驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.70-docs-r1-publication.json)
+[專案](https://github.com/coollinyoung/pcps-mypad-standalone) · [正式版](https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.70) · [Windows 安裝程式](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-Setup-1.0.70-x64.exe) · [安裝檔校驗](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/SHA256SUMS.txt) · [教師部署包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-IT-Deployment-1.0.70.docs.2.zip) · [部署包校驗](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-IT-Deployment-1.0.70.docs.2.sha256.txt) · [離線教學包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-Guide-1.0.70.docs.2.zip) · [獨立 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-Guide-1.0.70.docs.2.sha256.txt) · [研習網站](https://coollinyoung.github.io/pcps-mypad-standalone/installation/) · [藍色簡報](https://coollinyoung.github.io/pcps-mypad-standalone/installation/blue.html) · [綠色簡報](https://coollinyoung.github.io/pcps-mypad-standalone/installation/forest.html) · [雙配色 HTML 下載](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-Workshop-v1.0.70-docs-r2.zip) · [簡報校驗](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-Workshop-v1.0.70-docs-r2.zip.sha256) · [操作說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/INSTALL.md) · [共貼教學](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/STICKY-SHARING.md) · [公開驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.70-docs-r2-publication.json)
 
 [搜尋板橋國小版程式註解](https://coollinyoung.github.io/pcps-mypad-standalone/MyPad-source-index.html?edition=P) · [四版維護導讀](docs/MyPad-maintenance.md) · [1,577 項測試紀錄](docs/maintenance/annotations-20261217.json)
 
@@ -346,7 +356,7 @@ MyPad 板橋國小版｜供板橋國小使用的 Windows 共學牆，支援新�
 
 [本版驗收範圍](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.70.md) · [前一版原文](https://github.com/coollinyoung/pcps-mypad-standalone/blob/93b3c2d/README.md)
 
-## MyPad 板橋國小版 v1.0.70 教師研習 · 文件修訂 1
+## MyPad 板橋國小版 v1.0.70 教師研習 · 文件修訂 2
 
 [研習首頁](https://coollinyoung.github.io/pcps-mypad-standalone/installation/) · [播放霧藍版](https://coollinyoung.github.io/pcps-mypad-standalone/installation/blue.html) · [播放墨綠版](https://coollinyoung.github.io/pcps-mypad-standalone/installation/forest.html) · [程式下載區](https://coollinyoung.github.io/pcps-mypad-standalone/installation/#download) · [Windows 安裝程式](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-Setup-1.0.70-x64.exe)
 
@@ -354,24 +364,24 @@ MyPad 板橋國小版｜供板橋國小使用的 Windows 共學牆，支援新�
 
 | 教材 | 下載 | 校驗 |
 |---|---|---|
-| 單檔 HTML | [霧藍版](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/blue.html) · [墨綠版](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/forest.html) | [發布驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.70-docs-r1-publication.json) |
-| 雙配色簡報 | [簡報 ZIP](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-Workshop-v1.0.70-docs-r1.zip) | [SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-Workshop-v1.0.70-docs-r1.zip.sha256) |
-| 完整離線部署包 | [離線 ZIP](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-Guide-1.0.70.docs.1.zip) | [SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-Guide-1.0.70.docs.1.sha256.txt) |
-| 教師部署包 | [教師 ZIP](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-IT-Deployment-1.0.70.docs.1.zip) | [SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-IT-Deployment-1.0.70.docs.1.sha256.txt) |
+| 單檔 HTML | [霧藍版](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/blue-docs-r2.html) · [墨綠版](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/forest-docs-r2.html) | [發布驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.70-docs-r2-publication.json) |
+| 雙配色簡報 | [簡報 ZIP](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-Workshop-v1.0.70-docs-r2.zip) | [SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-Workshop-v1.0.70-docs-r2.zip.sha256) |
+| 完整離線部署包 | [離線 ZIP](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-Guide-1.0.70.docs.2.zip) | [SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-Guide-1.0.70.docs.2.sha256.txt) |
+| 教師部署包 | [教師 ZIP](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-IT-Deployment-1.0.70.docs.2.zip) | [SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-IT-Deployment-1.0.70.docs.2.sha256.txt) |
 
 **投影與分享**　點封面 QR 碼放大，掃描後開啟研習首頁。按「程式下載碼」或簡報工具列的「下載」，可複製安裝檔連結，或放大下載區的 QR 碼並另存 PNG。按 Esc 返回。學生用瀏覽器加入課程，只有教師電腦需要安裝程式。上課用的班級 QR 碼由教師主機另行產生。
 
 **離線使用**　下載任一 HTML 即可播放，圖片與 QR 碼都隨檔保存。完整離線包解壓後開啟 index.html 或 installation/index.html。需要安裝程式時另下載 EXE 或使用含安裝程式的教師部署包。對外下載與帳號登入需要網路。
 
-本次為便利貼共貼與分組權限更新。保留舊附件、原有網址與資料。[公開下載與 QR 碼驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.70-docs-r1-publication.json) 獨立保存於離線包之外。
+本次為便利貼共貼與分組權限更新。保留舊附件、原有網址與資料。[公開下載與 QR 碼驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.70-docs-r2-publication.json) 獨立保存於離線包之外。
 
-**板橋國小版 v1.0.70 · 文件修訂 1**
+**板橋國小版 v1.0.70 · 文件修訂 2**
 
 **[四版本最終交付清單](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-ALL.md)**　[PDF 列印版](https://coollinyoung.github.io/pcps-mypad-standalone/delivery/MyPad-20261216.pdf) · [HTML 網頁版](https://coollinyoung.github.io/pcps-mypad-standalone/delivery/MyPad-20261216.html) · [TXT 純文字版](https://coollinyoung.github.io/pcps-mypad-standalone/delivery/MyPad-20261216.txt) · [ZIP 三檔合集](https://coollinyoung.github.io/pcps-mypad-standalone/delivery/MyPad-20261216.zip)
 
-[離線教學包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-Guide-1.0.70.docs.1.zip) · [獨立 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-Guide-1.0.70.docs.1.sha256.txt) · [教師部署包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-IT-Deployment-1.0.70.docs.1.zip) · [部署包 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-IT-Deployment-1.0.70.docs.1.sha256.txt)
+[離線教學包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-Guide-1.0.70.docs.2.zip) · [獨立 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-Guide-1.0.70.docs.2.sha256.txt) · [教師部署包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-IT-Deployment-1.0.70.docs.2.zip) · [部署包 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-IT-Deployment-1.0.70.docs.2.sha256.txt)
 
-板橋國小 MyPad v1.0.70 · 文件修訂 1
+板橋國小 MyPad v1.0.70 · 文件修訂 2
 
 ## 測試學生獨立分組與移除、還原學生
 
@@ -381,21 +391,21 @@ MyPad 板橋國小版｜供板橋國小使用的 Windows 共學牆，支援新�
 
 用「軟體更新」檢查並下載，下課後按「結束授課並更新」。舊版可用同一 Windows 帳號覆蓋安裝。保留課程、附件、登入設定與 HTTPS 憑證，不要先解除安裝或重設。
 
-[測試學生操作](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/TEST-STUDENTS.md) · [離線教學包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-Guide-1.0.70.docs.1.zip) · [校驗檔](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-Guide-1.0.70.docs.1.sha256.txt) · [四版本最終交付清單](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-ALL.md) · [雙配色簡報](https://coollinyoung.github.io/pcps-mypad-standalone/)
+[測試學生操作](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/TEST-STUDENTS.md) · [離線教學包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-Guide-1.0.70.docs.2.zip) · [校驗檔](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-Guide-1.0.70.docs.2.sha256.txt) · [四版本最終交付清單](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-ALL.md) · [雙配色簡報](https://coollinyoung.github.io/pcps-mypad-standalone/)
 
 ## 板橋國小 MyPad v1.0.70
 
 板橋國小專用，沿用校方 Google Drive 設定。請選用 PCPS 安裝程式或派送包。 解壓縮後開啟 index.html。雙配色簡報各 51 頁。
 
 - [Windows 安裝程式](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-Setup-1.0.70-x64.exe)
-- [部署包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-IT-Deployment-1.0.70.docs.1.zip)
-- [離線教學包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-Guide-1.0.70.docs.1.zip)
-- [獨立 SHA-256 校驗檔](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-Guide-1.0.70.docs.1.sha256.txt)
+- [部署包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-IT-Deployment-1.0.70.docs.2.zip)
+- [離線教學包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-Guide-1.0.70.docs.2.zip)
+- [獨立 SHA-256 校驗檔](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-Guide-1.0.70.docs.2.sha256.txt)
 - [安裝教學](https://coollinyoung.github.io/pcps-mypad-standalone/)
 - [藍色簡報](https://coollinyoung.github.io/pcps-mypad-standalone/installation/blue.html)
 - [綠色簡報](https://coollinyoung.github.io/pcps-mypad-standalone/installation/forest.html)
-- [藍色簡報下載](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/blue.html)
-- [綠色簡報下載](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/forest.html)
+- [藍色簡報下載](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/blue-docs-r2.html)
+- [綠色簡報下載](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/forest-docs-r2.html)
 - [分組及移除學生教學](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/TEST-STUDENTS.md)
 - [AI 助教](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/AI-ASSISTANT.md)
 - [API 串接](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/AI-ASSISTANT.md#%E6%88%91%E8%A6%81%E8%AE%93%E5%A4%96%E9%83%A8%E5%B7%A5%E5%85%B7%E7%9B%B4%E6%8E%A5%E9%80%81%E7%A8%BF)
@@ -404,7 +414,7 @@ MyPad 板橋國小版｜供板橋國小使用的 Windows 共學牆，支援新�
 
 
 - [GitHub](https://github.com/coollinyoung/pcps-mypad-standalone)
-- [發布後公開下載核對紀錄](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.70-docs-r1-publication.json)
+- [發布後公開下載核對紀錄](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.70-docs-r2-publication.json)
 
 ## 自動分組、學生總表與欄位投稿權限
 
@@ -418,7 +428,7 @@ MyPad 板橋國小版｜供板橋國小使用的 Windows 共學牆，支援新�
 
 「指定同儕互評」切換為「我的互評與回饋」，或「欄位顯示設定」更新隱藏數量時，圖示仍保留。長文字換行從文字起點接續。按鈕依原權限顯示。
 
-[Safari 上課說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/SAFARI.md) · [安裝程式](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-Setup-1.0.70-x64.exe) · [完整離線說明包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-Guide-1.0.70.docs.1.zip) · [本版交付清單](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.70.md) · [四版本最終交付清單](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-ALL.md) · [公開下載與更新驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.70-docs-r1-publication.json)
+[Safari 上課說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/SAFARI.md) · [安裝程式](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-Setup-1.0.70-x64.exe) · [完整離線說明包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-Guide-1.0.70.docs.2.zip) · [本版交付清單](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.70.md) · [四版本最終交付清單](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-ALL.md) · [公開下載與更新驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.70-docs-r2-publication.json)
 
 ## iPad 與 MacBook 的 Safari 上課支援
 
@@ -428,7 +438,7 @@ MyPad 板橋國小版｜供板橋國小使用的 Windows 共學牆，支援新�
 
 用「軟體更新」檢查並下載，下課後按「結束授課並更新」。舊版可用同一 Windows 帳號覆蓋安裝。保留課程、附件、登入設定與 HTTPS 憑證，不要先解除安裝或重設。
 
-[Safari 上課說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/SAFARI.md) · [安裝程式](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-Setup-1.0.70-x64.exe) · [完整離線說明包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-Guide-1.0.70.docs.1.zip) · [本版交付清單](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.70.md) · [四版本最終交付清單](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-ALL.md) · [公開下載與更新驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.70-docs-r1-publication.json)
+[Safari 上課說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/SAFARI.md) · [安裝程式](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-Setup-1.0.70-x64.exe) · [完整離線說明包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-Guide-1.0.70.docs.2.zip) · [本版交付清單](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.70.md) · [四版本最終交付清單](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-ALL.md) · [公開下載與更新驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.70-docs-r2-publication.json)
 
 WebKit 測試使用模擬身分。未用實體 iPad 或 MacBook 驗收真人登入、相機和原生 HEIC 解碼。學生真人跨裝置測試維持略過，ilovecoollin 測試維持停止。
 
@@ -442,7 +452,7 @@ WebKit 測試使用模擬身分。未用實體 iPad 或 MacBook 驗收真人登�
 
 [刪除與還原說明](docs/TEACHER-DELETION.md) · [本版交付清單](docs/FINAL-DELIVERY-v1.0.70.md)
 
-[Windows 安裝程式](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-Setup-1.0.70-x64.exe) · [完整離線說明包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-Guide-1.0.70.docs.1.zip) · [程式發布驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.70-docs-r1-publication.json)
+[Windows 安裝程式](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-Setup-1.0.70-x64.exe) · [完整離線說明包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-Guide-1.0.70.docs.2.zip) · [程式發布驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.70-docs-r2-publication.json)
 
 請在「軟體更新」檢查並下載，下課後再按「結束授課並更新」。不支援線上更新的舊版，請用同一個 Windows 帳號覆蓋安裝，保留課程、附件、登入設定與 HTTPS 憑證。請勿重設或先解除安裝。
 
@@ -464,7 +474,7 @@ WebKit 測試使用模擬身分。未用實體 iPad 或 MacBook 驗收真人登�
 
 欄位和表格各欄置頂，電子牆將各欄的置頂貼文集中排在前面。時間軸各欄先列出置頂貼文，其餘依建立時間排列。地圖調整清單順序，保留地點座標。置頂不會改變隱藏、排程或審核規則。
 
-[操作說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/POST-PINNING.md) · [本版驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.70-docs-r1-publication.json)
+[操作說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/POST-PINNING.md) · [本版驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.70-docs-r2-publication.json)
 
 ## v1.0.70 功能｜貼文置頂與 AI 助教
 
@@ -545,7 +555,7 @@ WebKit 測試使用模擬身分。未用實體 iPad 或 MacBook 驗收真人登�
 ## 安裝、教學與維護
 
 - [安裝說明](docs/INSTALL.md)／[線上更新與復原](docs/ONLINE-UPDATE.md)
-- [安裝教學與雙配色簡報](https://coollinyoung.github.io/pcps-mypad-standalone/installation/)／[完整離線說明包（文件修訂 1）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-Guide-1.0.70.docs.1.zip) · [SHA-256 清單](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-Guide-1.0.70.docs.1.sha256.txt) · [原始發布校驗碼](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-Guide-1.0.70.docs.1.sha256.txt) · [公開下載與更新驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.70-docs-r1-publication.json)
+- [安裝教學與雙配色簡報](https://coollinyoung.github.io/pcps-mypad-standalone/installation/)／[完整離線說明包（文件修訂 2）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-Guide-1.0.70.docs.2.zip) · [SHA-256 清單](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-Guide-1.0.70.docs.2.sha256.txt) · [原始發布校驗碼](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/MyPad-PCPS-Guide-1.0.70.docs.2.sha256.txt) · [公開下載與更新驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.70-docs-r2-publication.json)
 - [學生首頁與加入課程](docs/STUDENT-HOME.md)／[HTTPS 信任](docs/HTTPS.md)
 - [資訊組派送](docs/SCHOOL-DEPLOYMENT.md)／[課程 ZIP 轉移](docs/TEACHER-COURSE-TRANSFER.md)
 - [教師 Drive](docs/TEACHER-GOOGLE-DRIVE.md)／[課程簡報與課後下載](docs/COURSE-PRESENTATIONS.md)

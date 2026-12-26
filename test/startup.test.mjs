@@ -249,3 +249,36 @@ test("NET-05 停止設定無法寫入時，當次仍取消並說明下次啟動�
   assert.equal(school.status().enabled,false);
   assert.match(school.status().notice,/無法儲存停止設定.*重開程式/);
 });
+
+test("NET-02 關閉程式保留原設定，停止看板後不再續期或自動開板", async t => {
+  let calls = 0;
+  const {create, settings, advanceHour} = dnsFixture(t, async () => {
+    calls++;
+    return {info:{...info, expiry:Date.now()+86400000}, material:{}};
+  });
+  const start = school => school.start(Number(new URL(origin).port), () => ip);
+  const first = create();
+  await start(first);
+  await first.enable();
+  assert.equal(first.origin, origin);
+  first.stop(true);
+  await advanceHour();
+  assert.equal(calls, 1);
+
+  const reopened = create();
+  await start(reopened);
+  assert.equal(reopened.origin, origin);
+  assert.equal(calls, 2);
+  reopened.stop();
+  assert.ok(!reopened.origin && !reopened.status().enabled);
+  await advanceHour();
+  const afterStop = create();
+  await start(afterStop);
+  assert.equal(calls, 2);
+  assert.ok(!afterStop.origin && !afterStop.status().enabled);
+  assert.equal(settings.get("device.bin"), "classroom");
+  assert.equal(settings.get("lan-" + name + ".bin").cert, "saved");
+  await afterStop.enable();
+  assert.equal(afterStop.origin, origin);
+  assert.equal(calls, 3);
+});

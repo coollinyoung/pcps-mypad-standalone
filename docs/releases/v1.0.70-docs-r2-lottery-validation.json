@@ -1,0 +1,24 @@
+{
+  "edition": "MyPad 板橋國小版",
+  "version": "1.0.70",
+  "documentationRevision": 2,
+  "date": "2026-12-26",
+  "applicationCommit": "0314363b969ce6ceb69f75118c6fae658d912569",
+  "requirement": "ACT-05",
+  "testCommand": "node --test test/lottery-joined.test.mjs test/lottery-client.test.mjs",
+  "scope": "隔離 SQLite 與模擬瀏覽器，使用合成資料。這 5 項包含在完整測試內。",
+  "passed": 5,
+  "failed": 0,
+  "skipped": 0,
+  "checks": [
+    "lottery UI automatically loads joined students as a draft and draws only after saving",
+    "joined roster refresh preserves saved custom names and results until teacher saves the new draft",
+    "unjoined course has clear empty state; unsaved manual edits survive reopening and students cannot open management",
+    "joined lottery roster survives SQLite reopen without replacing saved draw history or course content",
+    "lottery enrolled names stay within the selected course and exclude co-teachers and removed students"
+  ],
+  "realLoginTested": false,
+  "realStudentsTested": false,
+  "load250Tested": false,
+  "productionDataChanged": false
+}

@@ -1,3 +1,11 @@
+# MyPad 板橋國小版 v1.0.70 · 文件修訂 2
+
+核對 NET-01、NET-02 與 NET-05。隱私權說明與 HTML 頁面須一致。驗證手動停板後不再續期，自動啟動設定已清除。只結束程式後再次開啟，應以原網址及設定重新核對。
+
+ACT-05 的[抽籤說明](LOTTERY-ROSTER.md)及[5 項隔離測試](releases/v1.0.70-docs-r2-lottery-validation.json)隨指南提供，與其他版本的歷史真人登入紀錄分列。
+
+[本次文件修訂的公開回讀與下載驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.70-docs-r2-publication.json)。下列紀錄依原版本保留。
+
 # MyPad 板橋國小版 v1.0.70 · 文件修訂 1
 
 388 項自動測試通過。NET-05 開板前取消等待後，模擬一小時與程式重開，均未自動重試。手動可再啟動，遲到的結果不會開板。保留已開板連線及續期，暫時連線失敗仍會重試，停止設定寫入失敗會提示。解開安裝程式，以隔離教室核對兩種 IP、計時、原教師及三面看板。五種 iPhone WebKit 設定共 55 次模擬通過。未改寫正式 DNS。真人登入與校內受管 iPad Safari 的成人教師新北登入待補測。 本次未安排真人學生跨裝置測試。

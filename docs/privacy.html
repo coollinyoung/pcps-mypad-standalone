@@ -1,11 +1,23 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PCPS MyPad｜隱私權政策</title><link rel="stylesheet" href="site.css"><style>.policy{max-width:900px;margin:auto;padding:48px 24px 80px;line-height:1.9}.policy h1{font-size:clamp(32px,5vw,56px)}.policy h2{font-size:25px;margin-top:42px}.policy li{margin:10px 0}.policy a{overflow-wrap:anywhere}</style></head>
-<body><header class="nav"><a class="brand" href="index.html">M<span>PCPS MyPad<small>板橋國小共學空間</small></span></a><nav><a href="installation/">安裝教學</a><a href="terms.html">使用條款</a><a href="https://github.com/coollinyoung/pcps-mypad-standalone">GitHub</a></nav></header>
-<main class="policy"><p class="eyebrow">PRIVACY / 更新：2026-12-10</p><h1>資料由教師管理，<br>授權由本人決定。</h1><p>本政策適用 PCPS MyPad Windows 本機程式及其選用的 Google Drive 教材與備份服務。學校 Google 專案維護帳號為 mypad@pcps.ntpc.edu.tw。學校版 Drive 整合尚在驗收；公開下載版本與可用功能以 <a href="https://github.com/coollinyoung/pcps-mypad-standalone/releases">GitHub Releases</a> 為準。</p>
-<h2>選用校內專屬網址</h2><p>啟用校內專屬網址後，共用服務會核對隨機主機識別及權杖，將隨機子網域與所選校內 IPv4 登記在 dynv6 公開 DNS。Let’s Encrypt 簽發的憑證名稱會公開。此流程不傳送師生帳號、作品或教材。主機金鑰和私鑰加密留在 Windows，不隨課程 ZIP 搬移。切回原 IP 會停止專屬連線及續期，已公開的記錄可能保留。</p>
+<body><header class="nav"><a class="brand" href="index.html">M<span>PCPS MyPad<small>板橋國小共學空間</small></span></a><nav><a href="installation/index.html">安裝教學</a><a href="terms.html">使用條款</a><a href="https://github.com/coollinyoung/pcps-mypad-standalone">GitHub</a></nav></header>
+<main class="policy"><p class="eyebrow">MyPad 板橋國小版 v1.0.70 · <time datetime="2026-12-26" style="white-space:nowrap">2026-12-26</time></p><h1>資料由教師管理，<br>Drive 由本人授權。</h1><p>本政策適用 PCPS MyPad Windows 本機程式及其選用的 Google Drive 教材與備份服務。學校 Google 專案維護帳號為 mypad@pcps.ntpc.edu.tw。學校版 Drive 整合尚在驗收；公開下載版本與可用功能以 <a href="https://github.com/coollinyoung/pcps-mypad-standalone/releases">GitHub Releases</a> 為準。</p>
+<h2>看板連線與公開資料</h2>
+<p>看板一律使用專屬網址與 Let’s Encrypt 公開憑證。教師可選擇實體網卡的真實 IP（公網 IPv4）或虛擬 IP（私有 IPv4）。兩者都要透過專屬網址連線，不能直接用 IP 開啟看板。選用公網位址時，主機還會核對連線來源。</p>
+<p>部署方統一授權主機自動登記網址、申請及續期。共用服務核對隨機主機識別及權杖後，將隨機子網域與所選 IPv4 登記在 dynv6 公開 DNS。憑證上的網域名稱也會出現在公開的憑證透明度紀錄中。停止看板或換卡後，既有公開紀錄仍可能保留。</p>
+<p>登記網址與申請憑證的過程不會傳送師生帳號、作品或教材。主機金鑰與憑證私鑰加密保存在教師電腦，不隨課程 ZIP 搬移。師生無須安裝根憑證。遇到憑證警告，請停止登入並通知資訊組。</p>
+<p><a href="https://letsencrypt.org/zh-tw/docs/ct-logs/">Let’s Encrypt 憑證透明度說明</a></p>
+<h2>停止看板、切換網卡與憑證續期</h2>
+<ul>
+  <li><strong>停止看板</strong>　按「停止看板」會停止課堂連線與自動續期，並關閉自動啟動。原專屬網址、有效憑證、帳號及教材都會保留。下次上課請手動啟動。</li>
+  <li><strong>關閉程式</strong>　若只結束啟動程式，程式關閉期間不提供連線或續期，但會保留啟動設定。下次開啟時，主機會依原設定重新核對網卡與憑證。</li>
+  <li><strong>切換網卡</strong>　在「教學空間」選擇新的網卡後重新啟動看板。同一台主機沿用原專屬網址，更新 DNS 指向。驗證通過後，請學生重掃本次班級 QR 碼並登入。教師依登入帳號及各看板權限存取課程。</li>
+  <li><strong>自動續期</strong>　主機在啟動及運作期間自動檢查憑證。續期暫時失敗時，主機會重試，原憑證仍有效且通過驗證時可繼續上課。憑證到期仍未換發就停止連線。</li>
+  <li><strong>取消等待</strong>　開板前按「取消等待」並成功儲存停止設定後，主機不再自動重試，已送出的 DNS 更新不會撤回。看板運作中取消本次檢查，會保留連線、邀請及自動續期。</li>
+</ul>
 <h2>收集哪些資料、用於何處</h2><p>MyPad 接收新北官方登入回傳的主體識別、姓名、Email 與教師身分，用於登入、課程權限及作者辨識。Google Drive 經本人主動授權後，讀取 Google 回傳的帳號姓名與 Email，讓教師確認教材及備份目的地；不依 Email 自動合併帳號。密碼只在官方登入頁輸入，MyPad 不取得密碼或瀏覽器 Google cookie。</p>
-<h2>課程保存在教師電腦</h2><p>看板、貼文、留言、反應、名單、分組與身分對應保存在本機 SQLite；附件、背景保存在本機資料目錄。預設位置為 %APPDATA%\PCPS MyPad\data。課程不自動上傳作者的 GitHub、Google Drive 或其他伺服器。老師決定校園網路中哪些學生可以加入課程；課堂網站預設 HTTPS，各裝置需信任教師主機的公開憑證；請勿直接暴露於公網。</p>
+<h2>課程保存在教師電腦</h2><p>看板、貼文、留言、反應、名單、分組與身分對應保存在本機 SQLite；附件、背景保存在本機資料目錄。預設位置為 %APPDATA%\PCPS MyPad\data。課程不自動上傳作者的 GitHub、Google Drive 或其他伺服器。老師決定哪些學生可以加入課程。請依校方政策限制連線來源，即使使用公網 IPv4，也只向授課對象分享本次邀請。</p>
 <h2>Google Drive 存取與備份</h2><ul><li>只要求 <code>drive.file</code> 權限，存取教師在官方選檔頁選取的檔案，以及 MyPad 建立的資料夾或檔案；不要求讀取整個 Drive。</li><li>選取並按匯入後，下載教材為本機副本。Google 文件可經 Google API 匯出為 PDF。已匯入副本不隨 Drive 原檔修改自動變更。</li><li>只有本機教學空間擁有者按完整備份時，才將全部課程、資料庫及附件 ZIP 上傳至實際授權帳號自己的 MyPad 資料夾。ZIP 可能包含學生資料，請妥善保管，不公開分享。</li><li>桌面管理視窗可使用本機擁有者的授權。選擇匯入備份時會顯示已授權的備份清單。按「匯入並檢查」會下載所選 ZIP，確認還原後會另存原資料並取代目前看板。共用電腦請保護 Windows 帳戶。</li><li>Google API 取得的資料僅用於上述使用者功能；不出售、不用於廣告或 AI 模型訓練。MyPad 對 Google API 資料的使用與轉交遵守 <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>，包括 Limited Use 要求。</li></ul>
 <h2>權杖與資料保留</h2><p>Google 存取與更新權杖透過 Windows safeStorage 加密後保存在教師電腦，不傳給學生瀏覽器，也不放入完整 ZIP 或資訊組派送包。重整及重啟沿用有效授權；Google 政策、撤銷或到期可能要求再次授權。系統不提供絕對安全保證，請保護 Windows 帳號、磁碟及備份。</p>
 <h2>撤銷、刪除與移轉</h2><p>MyPad 的「移除本機連接」清除本機 Drive 授權資料，不刪除雲端教材或已匯入的本機附件。可在 <a href="https://myaccount.google.com/connections">Google 帳號第三方連線</a> 撤銷存取。雲端備份可由教師在自己的 Drive 刪除；本機課程可由有權限的教師管理，或由電腦管理員在備份後清除資料目錄。本學校版一般安裝、同版重裝及更新保留課程、附件、登入設定與 HTTPS 憑證；更新前自動備份。只有明確重設或解除安裝才清除本機資料及內部備份，外部 ZIP／Drive 備份不刪除。匯入可攜式 ZIP 至其他電腦仍須重新登入及授權 Drive。線上更新不傳送課程或帳號；GitHub 會收到一般連線資訊。更新復原點含私人授權資料，不能公開分享。</p>

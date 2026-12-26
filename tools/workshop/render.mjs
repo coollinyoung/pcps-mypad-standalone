@@ -29,7 +29,7 @@ const fine=`<p class="ws-meta">Windows x64　·　${version}　·　約 ${mb} MB
 const level=`<p class="ws-label">教師實作研習　／　${pages} 頁</p>`;
 const title=`<h1>MyPad <span>${label}</span></h1>`;
 const desc=`<p class="ws-desc">${lead}</p>`;
-const book=`<div class="ws-block ws-sub"><p class="ws-label">MyPad　${label}</p><h2>在教師電腦安裝 MyPad</h2>${fine}${download}<button class="ws-text" data-ws-copy="${release+exe}">複製安裝檔連結</button><p class="ws-meta">學生用瀏覽器加入，不用安裝程式。${notes}</p><div class="ws-actions"><a href="${release+zip}">完整離線部署包</a><a href="${release+sum}">SHA-256 校驗檔</a></div>`;
+const book=`<div class="ws-block ws-sub"><p class="ws-label">MyPad　${label}</p><h2>在教師電腦安裝 MyPad</h2>${fine}${download}<button class="ws-text" data-ws-copy="${release+exe}">複製安裝檔連結</button><p class="ws-meta">學生用瀏覽器加入，不用安裝程式。${notes}</p><div class="ws-actions"><a href="${release+cfg.offline}">完整離線部署包</a><a href="${release+cfg.offline}.sha256">SHA-256 校驗檔</a></div>`;
 const status='<input class="ws-url" aria-label="可手動複製的連結" readonly hidden><p class="ws-status" role="status"></p>';
 const close='<button type="button" data-ws-close>關閉 ×</button>';
 const install=`<dialog class="ws ws-dialog" id="wsInstall" aria-labelledby="wsCaption"><div class="ws-head"><strong id="wsCaption">程式下載</strong>${close}</div><div class="ws ws-split">${book}${status}</div>${qr('install')}</div></dialog>`;
@@ -45,8 +45,8 @@ function embed(html,theme){
 }
 const hero=`<div class="ws ws-split ws-home"><div class="ws-block">${level}${title}${desc}<div class="ws-actions"><a class="ws-btn" href="${blue}">播放霧藍版</a><a class="ws-btn ws-alt" href="${green}">播放墨綠版</a></div><div class="ws-links"><a href="#download">下載 Windows 程式 ↓</a><a href="#resources">取得離線教材 ↓</a></div></div>${qr('course')}</div>
 <section id="download" class="ws ws-split ws-download">${book}${status}</div>${qr('install')}</section>
-<section id="resources" class="ws ws-directory"><h2>研習教材與校驗檔</h2><p>下載單檔 HTML，即可離線查看第 6 頁的登入資料流向圖。下方 ZIP 保留正式發布時的內容。</p><div class="ws-actions"><a href="${blue}" download>霧藍 HTML</a><a href="${green}" download>墨綠 HTML</a><a href="${release+deckName}.zip">發布時的雙配色簡報 ZIP</a><a href="${release+deckName}.zip.sha256">簡報校驗檔</a></div>
-<div class="ws-actions"><a href="${release+zip}">完整離線部署包</a><a href="${release+sum}">離線包校驗檔</a>${it?`<a href="${release+it}">教師部署包</a><a href="${release+itSum}">教師部署包校驗檔</a>`:''}<a href="${base}/releases/tag/${version}">正式發布頁</a></div><p class="ws-meta">兩色內容相同，下載單一 HTML 即可離線播放。首次登入與下載安裝檔需要網路連線。</p></section>`;
+<section id="resources" class="ws ws-directory"><h2>研習教材與校驗檔</h2><p>下載單檔 HTML，即可離線查看第 6 頁的登入資料流向圖。完整部署包含安裝程式，說明包僅含教學文件。</p><div class="ws-actions"><a href="${blue}" download>霧藍 HTML</a><a href="${green}" download>墨綠 HTML</a><a href="${release+deckName}.zip">雙配色簡報 ZIP</a><a href="${release+deckName}.zip.sha256">簡報校驗檔</a></div>
+<div class="ws-actions"><a href="${release+cfg.offline}">完整離線部署包</a><a href="${release+cfg.offline}.sha256">離線包校驗檔</a><a href="${release+zip}">離線說明包</a><a href="${release+sum}">說明包校驗檔</a>${it?`<a href="${release+it}">教師部署包</a><a href="${release+itSum}">教師部署包校驗檔</a>`:''}<a href="${base}/releases/tag/${version}">正式發布頁</a></div><p class="ws-meta">兩色內容相同，下載單一 HTML 即可離線播放。首次登入與下載安裝檔需要網路連線。</p></section>`;
 const home=read('tools/workshop/home.html').replace('<!--WORKSHOP-->',()=>hero);
 write(folder+cfg.home,embed(home));
 

@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 const directory = path.resolve(process.argv[2] || "docs/installation");
 const out = path.resolve("artifacts/slides-review");
 fs.mkdirSync(out, { recursive: true });
+const { pages } = JSON.parse(fs.readFileSync(new URL("./workshop/config.json", import.meta.url), "utf8"));
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 const report = [];
 try {
@@ -20,7 +21,7 @@ try {
     await page.route(/^https?:/, (route) => route.abort()); // 驗證教學本身離線仍可讀。
     await page.goto(pathToFileURL(path.join(directory, theme + ".html")).href);
     const count = await page.locator(".slide").count();
-    assert.equal(count, 47);
+    assert.equal(count, pages);
     for (const width of [1440, 390]) {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
       for (let n = 1; n <= count; n++) {
@@ -84,13 +85,16 @@ try {
     assert.equal(await page.locator("#lightbox").isVisible(), false);
     await page.evaluate(() => (location.hash = "1"));
     await page.locator("#slide-1").waitFor({ state: "visible" });
-    await page.locator("#slide-1 [data-qr]").click();
-    await page.locator("#qr-dialog").waitFor({ state: "visible" });
-    assert.ok(
-      await page.locator("#qr-dialog a[download]").getAttribute("href"),
-    );
+    await page.locator("#slide-1 [data-ws-qr]").click();
+    await page.locator("#wsProject").waitFor({ state: "visible" });
+    const qr = page.locator("#wsProject img");
+    await qr.evaluate((img) => img.decode());
+    assert.equal(await page.locator("#wsProject a[download]").getAttribute("href"),
+      await qr.getAttribute("src"));
+    assert.equal(await page.locator("#wsProject .ws-target").getAttribute("href"),
+      await page.locator("#slide-1 [data-ws-qr]").getAttribute("data-url"));
     await page.keyboard.press("Escape");
-    assert.equal(await page.locator("#qr-dialog").isVisible(), false);
+    assert.equal(await page.locator("#wsProject").isVisible(), false);
     await page.locator("#fullscreen").click();
     assert.equal(await page.evaluate(() => !!document.fullscreenElement), true);
     await page.locator("#fullscreen").click();

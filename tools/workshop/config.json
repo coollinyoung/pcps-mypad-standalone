@@ -8,14 +8,15 @@
   "blue": "blue.html",
   "green": "forest.html",
   "exe": "MyPad-PCPS-Setup-1.0.70-x64.exe",
-  "zip": "MyPad-PCPS-Guide-1.0.70.docs.1.zip",
-  "sum": "MyPad-PCPS-Guide-1.0.70.docs.1.sha256.txt",
-  "it": "MyPad-PCPS-IT-Deployment-1.0.70.docs.1.zip",
-  "itSum": "MyPad-PCPS-IT-Deployment-1.0.70.docs.1.sha256.txt",
-  "revision": 1,
+  "zip": "MyPad-PCPS-Guide-1.0.70.docs.2.zip",
+  "sum": "MyPad-PCPS-Guide-1.0.70.docs.2.sha256.txt",
+  "it": "MyPad-PCPS-IT-Deployment-1.0.70.docs.2.zip",
+  "itSum": "MyPad-PCPS-IT-Deployment-1.0.70.docs.2.sha256.txt",
+  "revision": 2,
   "pages": 51,
-  "deckName": "MyPad-PCPS-Workshop-v1.0.70-docs-r1",
+  "deckName": "MyPad-PCPS-Workshop-v1.0.70-docs-r2",
   "lead": "在板橋國小的教師電腦開啟看板，用新北市教育帳號登入，帶全班分組討論和分享作品。",
   "notes": "請確認下載的是板橋國小專用安裝程式。",
-  "mb": 150
+  "mb": 150,
+  "offline": "MyPad-PCPS-Offline-v1.0.70-docs-r2.zip"
 }
