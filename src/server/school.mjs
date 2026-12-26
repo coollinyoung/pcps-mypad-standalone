@@ -254,7 +254,21 @@ export class School {
     return true;
   }
   cancelDNS() {
-    if (this.waiting) this.pending?.abort();
+    if (!this.waiting || !this.pending) return;
+    this.waiting = false;
+    if (this.current()) {
+      // 已在授課，只取消這次檢查，保留使用中的連線與續期排程。
+      this.pending.abort();
+      this.notice = "已取消這次檢查。看板仍在運作，憑證會自動續期。";
+      return;
+    }
+    // 開板前取消，須立即清除自動啟動設定，不能等 DNS 回覆或程式結束。
+    try {
+      this.stop();
+      this.notice = "已取消等待，原教室與教材已保留。可直接重試。";
+    } catch {
+      this.notice = "本次等待已取消，但無法儲存停止設定。重開程式可能再試，請檢查磁碟空間及寫入權限。";
+    }
   }
   async beforeOpen() {
     const a=this.current();
@@ -293,23 +307,24 @@ export class School {
     await this.refresh(mac);
   }
   stop(close = false) {
-    if (!close) this.secret.write("enabled.bin",null);
     this.pending?.abort();
+    this.waiting = false;
     this.openedAt = 0;
     this.closed = close;
     this.saved = this.active = this.candidate = null;
     this.notice = "";
     clearTimeout(this.timer);
+    if (!close) this.secret.write("enabled.bin",null);
   }
   async refresh(checkedMac) {
     if (!this.saved || this.busy || this.closed) return;
     const saved = this.saved;
     const {ip,mac} = saved;
-    const valid = () => saved === this.saved && ip === this.selected() && saved.terms === "1.8";
+    const controller = this.pending = new AbortController();
+    const valid = () => !controller.signal.aborted && saved === this.saved && ip === this.selected() && saved.terms === "1.8";
     clearTimeout(this.timer);
     this.busy = true;
     this.notice = "正在核對實體網卡…";
-    const controller = this.pending = new AbortController();
     try {
       if (!valid() || (checkedMac ?? await this.deps.physical(ip)) !== mac || !valid()) throw Error(message);
       const {info,material,warning} = await this.deps.prepareLan({
@@ -337,7 +352,8 @@ export class School {
       this.active = next;
       this.notice = warning || "看板運作中，iPad 可用 Safari 掃碼登入。";
     } catch (e) {
-      if (this.saved) this.notice = /^(已取消等待|專屬網址|無法核對公網|無法核對實體網卡|校內網址|無法完成網域|驗證紀錄|暫時無法取得)/.test(e.message) ? e.message : message;
+      if (this.saved && !controller.signal.aborted)
+        this.notice = /^(已取消等待|專屬網址|無法核對公網|無法核對實體網卡|校內網址|無法完成網域|驗證紀錄|暫時無法取得)/.test(e.message) ? e.message : message;
     } finally {
       this.waiting = false;
       this.pending = undefined;

@@ -1,8 +1,8 @@
 /* 純本機的教學內容；不讀取帳號、金鑰或看板資料。兩套樣式共用此檔。 */
 const RELEASE =
-  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.69";
+  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.70";
 const DOWNLOAD =
-  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.69/";
+  "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.70/";
 const GUIDE = "https://coollinyoung.github.io/pcps-mypad-standalone/installation/";
 
 const external = (href, text, cls = "") =>
@@ -28,7 +28,7 @@ const SLIDES = [
     "讓每個想法，<br><em>在課堂相遇。</em>",
     "",
     split(
-      `<p class="eyebrow">PCPS MyPad / Windows 11</p><h1>讓每個想法，<br><em>在課堂相遇。</em></h1><p class="intro">從安裝到第一堂共學課。<br>板橋國小專用，新北教育帳號登入。</p>${qr}<span class="edition">v1.0.69 正式版　／　2026.12.25</span>`,
+      `<p class="eyebrow">PCPS MyPad / Windows 11</p><h1>讓每個想法，<br><em>在課堂相遇。</em></h1><p class="intro">從安裝到第一堂共學課。<br>板橋國小專用，新北教育帳號登入。</p>${qr}<span class="edition">v1.0.70 正式版　／　2026.12.25</span>`,
       `<div class="cover-art" aria-label="共學牆版型示意"><p class="label">MY TEACHING SPACE</p><div class="mini-title">今天，我們一起探索。</div><div class="mini-board"><div class="mini-column">觀察與提問<div class="mini-post">一個問題，<br>打開新的世界。<small>留下你的第一個想法</small></div></div><div class="mini-column">我們的發現<div class="mini-post">讓不同觀點<br>彼此連結。<small>傾聽・回應・一起學習</small></div></div></div><div class="stamp">Windows 電腦安裝<br>學生用瀏覽器加入</div></div>`,
     ),
     { cover: true },
@@ -57,18 +57,18 @@ const SLIDES = [
   section(
     "安裝",
     "01　下載同一版本的安裝程式",
-    "v1.0.69 正式版；更新保留課程與設定",
+    "v1.0.70 正式版；更新保留課程與設定",
     split(
       steps([
         ["開啟 Release", "下載 Windows x64 EXE 與 SHA256SUMS.txt。"],
         [
           "核對版本與校驗碼",
-          "檔名含 1.0.69；資訊組可協助核對 SHA-256。",
+          "檔名含 1.0.70；資訊組可協助核對 SHA-256。",
         ],
         ["執行安裝", "一般安裝保留資料；更新前自動備份，不要先解除安裝。"],
       ]),
       '<div class="diagram"><p class="label">官方下載</p><h3>先安裝，再開啟教學空間</h3><div class="actions">' +
-        external(DOWNLOAD + "MyPad-PCPS-Setup-1.0.69-x64.exe", "下載 Windows 安裝程式", "button") + '<button type="button" data-ws-open class="button secondary">程式下載碼</button>' + external(RELEASE, "校驗清單 ↗", "button secondary") +
+        external(DOWNLOAD + "MyPad-PCPS-Setup-1.0.70-x64.exe", "下載 Windows 安裝程式", "button") + '<button type="button" data-ws-open class="button secondary">程式下載碼</button>' + external(RELEASE, "校驗清單 ↗", "button secondary") +
         "</div></div>",
     ),
   ),
@@ -94,7 +94,7 @@ const SLIDES = [
     split(
       steps([
         ["真實 IP 或虛擬 IP", "在「教學空間 → 教室網卡」選取公網或私有 IPv4。"],
-        ["選擇網卡，直接啟動", "首頁選「教室網卡」，按「啟動並開啟我的看板」。首次使用按「啟動並登入」。網卡下方會顯示進度和已等待秒數。等待 DNS 時可以取消，重試從 0 秒開始。"],
+        ["選擇網卡，直接啟動", "首頁選「教室網卡」，按「啟動並開啟我的看板」。首次使用按「啟動並登入」。網卡下方會顯示進度和已等待秒數。等待 DNS 時按「取消等待」，重開程式也不會再試。手動啟動從 0 秒開始。"],
         ["驗證成功後再掃碼", "換卡後等 DNS 更新。教師按「開啟我的看板」，以原新北帳號查看已授權看板，不用掃碼。學生用 Safari 掃當次新碼登入。"],
       ]) + note("跨網段須允許 DNS、路由與 TCP 43120。重開請重掃，遇警告請停止。"),
       shot("login-flow.png", "MyPad 登入資料流向圖"),
@@ -735,12 +735,12 @@ const SLIDES = [
     split(
       '<div class="actions">' +
         external(
-          DOWNLOAD + "MyPad-PCPS-Setup-1.0.69-x64.exe",
+          DOWNLOAD + "MyPad-PCPS-Setup-1.0.70-x64.exe",
           "Windows 安裝程式 ↓",
           "button",
         ) +
         external(
-          DOWNLOAD + "MyPad-PCPS-Guide-1.0.69.docs.1.zip",
+          DOWNLOAD + "MyPad-PCPS-Guide-1.0.70.docs.1.zip",
           "完整離線指南 ↓",
           "button secondary",
         ) +

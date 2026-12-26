@@ -113,3 +113,139 @@ test("NET-05 等待期間可以取消，不出示 QR 或啟動教室",async()=>{
   assert(!school.origin && !school.status().qr);
   school.stop(true);
 });
+
+// 只用記憶體設定與模擬的 DNS、HTTPS，不讀取教師資料或連線到外部。
+function dnsFixture(t, prepareLan) {
+  t.mock.timers.enable({apis:["setTimeout"]});
+  const settings = new Map([
+    ["verified-ip.bin", {ip:other}], ["lan-switch.bin", {pending:true}],
+    ["device.bin", "classroom"], ["lan-" + name + ".bin", {cert:"saved"}],
+  ]);
+  const secret = {read:key=>settings.get(key), write:(key,value)=>settings.set(key,value)};
+  const deps = {
+    physical:async()=>"mac", lanBroker:()=>({}), prepareLan,
+    matches:async()=>true, probe:async()=>{},
+  };
+  let lastRefresh;
+  const create = () => {
+    const school = new School(secret,deps);
+    school.current = () => school.active;
+    const refresh = school.refresh.bind(school);
+    school.refresh = (...args) => (lastRefresh = refresh(...args));
+    t.after(()=>school.stop(true));
+    return school;
+  };
+  const advanceHour = async () => {
+    t.mock.timers.tick(3600000);
+    await lastRefresh;
+  };
+  return {create,settings,advanceHour};
+}
+
+test("NET-05 取消啟動後一小時及重開程式均不重試，手動啟動仍可用",async t=>{
+  let calls=0, ready;
+  const waiting = new Promise(resolve=>ready=resolve);
+  const {create,settings,advanceHour} = dnsFixture(t,async({progress,signal})=>{
+    if (++calls===1) {
+      progress("waiting",70);
+      ready();
+      await new Promise(resolve=>signal.addEventListener("abort",resolve,{once:true}));
+      signal.throwIfAborted();
+    }
+    return {info:{...info,expiry:Date.now()+86400000},material:{}};
+  });
+  const port=Number(new URL(origin).port);
+  const school=create();
+  await school.start(port,()=>ip);
+  const task=school.enable();
+  await waiting;
+  school.cancelDNS();
+  school.cancelDNS();
+  await task;
+  await advanceHour();
+  assert.equal(calls,1);
+  assert.equal(school.status().enabled,false);
+  assert.match(school.status().notice,/已取消等待/);
+  assert.ok(!school.origin && !school.status().qr);
+  assert.equal(settings.get("enabled.bin"),null);
+  assert.equal(settings.get("device.bin"),"classroom");
+  assert.equal(settings.get("lan-"+name+".bin").cert,"saved");
+  assert.equal(settings.get("verified-ip.bin").ip,other);
+  assert.equal(settings.get("lan-switch.bin").pending,true);
+  school.stop(true);
+  const reopened=create();
+  await reopened.start(port,()=>ip);
+  assert.equal(calls,1);
+  await reopened.enable();
+  assert.equal(calls,2);
+  assert.equal(reopened.origin,origin);
+  assert.ok(reopened.status().qr);
+});
+
+test("NET-05 已儲存的自動啟動可取消，遲到的回覆與立即關閉都不會重新啟用",async t=>{
+  let calls=0;
+  const {create,settings,advanceHour}=dnsFixture(t,async({progress})=>{
+    calls++;
+    progress("waiting",65);
+    school.cancelDNS();
+    school.stop(true);
+    return {info,material:{}};
+  });
+  settings.set("enabled.bin",{ip,mac:"mac",terms:"1.8"});
+  const school=create();
+  const port=Number(new URL(origin).port);
+  await school.start(port,()=>ip);
+  const reopened=create();
+  await reopened.start(port,()=>ip);
+  await advanceHour();
+  assert.equal(calls,1);
+  assert.ok(!reopened.status().enabled && !reopened.origin);
+});
+
+test("NET-05 暫時失敗仍會重試，已開板時取消檢查保留連線、邀請與自動續期",async t=>{
+  let calls=0;
+  const {create,advanceHour}=dnsFixture(t,async({progress,signal})=>{
+    calls++;
+    if (calls===1) throw Error("暫時無法取得連線設定");
+    if (calls===3) {
+      progress("waiting",40);
+      school.cancelDNS();
+      assert.ok(signal.aborted);
+      // 故意忽略取消訊號，模擬已在途的舊結果。
+    }
+    return {info:{...info,expiry:Date.now()+86400000,fingerprint:String(calls)},material:{}};
+  });
+  const school=create();
+  await school.start(Number(new URL(origin).port),()=>ip);
+  await school.enable();
+  await advanceHour();
+  assert.equal(calls,2);
+  assert.equal(school.origin,origin);
+  const qr=school.status().qr;
+  await school.refresh();
+  assert.equal(school.status().fingerprint,"2");
+  assert.equal(school.status().qr,qr);
+  assert.equal(school.status().enabled,true);
+  await advanceHour();
+  assert.equal(calls,4);
+  assert.equal(school.status().fingerprint,"4");
+  assert.equal(school.status().qr,qr);
+});
+
+test("NET-05 停止設定無法寫入時，當次仍取消並說明下次啟動風險",async t=>{
+  let calls=0;
+  const {create,advanceHour}=dnsFixture(t,async({progress,signal})=>{
+    calls++;
+    progress("waiting",40);
+    school.secret.write=()=>{throw Error("disk full")};
+    school.cancelDNS();
+    signal.throwIfAborted();
+  });
+  const school=create();
+  await school.start(Number(new URL(origin).port),()=>ip);
+  await school.enable();
+  await advanceHour();
+  assert.equal(calls,1);
+  assert.equal(school.status().enabled,false);
+  assert.match(school.status().notice,/無法儲存停止設定.*重開程式/);
+});

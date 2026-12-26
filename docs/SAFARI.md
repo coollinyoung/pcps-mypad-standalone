@@ -1,5 +1,11 @@
 # MyPad 板橋國小版｜用 iPad 或 MacBook 的 Safari 上課
 
+## v1.0.70　取消等待
+
+開板前若在等待 DNS 更新，按「取消等待」可停止本次啟動。一小時後或重開程式都不會自行重試。要繼續時，請核對網卡並按「啟動並開啟我的看板」，首次使用請按「啟動並登入」。
+
+已送出的 DNS 更新不會撤回。網路暫時失敗仍會自動重試。若看板已在運作，取消檢查會保留課堂連線、邀請與憑證續期。若畫面提示無法儲存停止設定，請先檢查磁碟空間及寫入權限，重開程式可能會再試。
+
 v1.0.69 起，在「教學空間 → 教室網卡」選擇學生能連到的實體網卡，按「啟動並開啟我的看板」。首次使用按「啟動並登入」。網卡下方會顯示進度和已等待秒數。驗證成功後，iPad 用 Safari 掃本次班級 QR 碼，以新北市教育帳號登入，免安裝憑證。重開後請重掃。詳見[校內 HTTPS 操作指南](HTTPS.md)。
 
 [查看 MyPad 登入資料流向圖](installation/assets/login-flow.png) · [霧藍版第 6 頁](https://coollinyoung.github.io/pcps-mypad-standalone/installation/blue.html#6) · [墨綠版第 6 頁](https://coollinyoung.github.io/pcps-mypad-standalone/installation/forest.html#6)
