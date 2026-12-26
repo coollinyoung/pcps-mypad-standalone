@@ -69,7 +69,7 @@ async function panel(t, fetcher) {
     updateState: async () => ({ ...updater.status }), onBackupProgress() {}, onShowUpdates() {}, onUpdateProgress(callback) { notify = callback; },
     checkUpdate: () => updater.check(), downloadUpdate: () => updater.download(), installUpdate: async () => ({ canceled: true }),
   };
-  runInNewContext(fs.readFileSync(new URL('../src/desktop/panel.js', import.meta.url), 'utf8'), { window: win, document: win.document });
+  runInNewContext(fs.readFileSync(new URL('../src/desktop/startup-diagnostics.js', import.meta.url), 'utf8') + "\n" + fs.readFileSync(new URL('../src/desktop/panel.js', import.meta.url), 'utf8'), { window: win, document: win.document });
   await new Promise(r => setImmediate(r));
   return { win, updater, notify: value => notify(value), get: id => win.document.getElementById(id) };
 }

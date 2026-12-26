@@ -162,16 +162,26 @@ export function probe(origin, ip, fingerprint, ca) {
   });
 }
 
-export async function verifyReady(a, {matches=addressMatches, probe:check=probe, pause=wait}={}) {
+export async function verifyReady(a, {matches=addressMatches, probe:check=probe, pause=wait}={}, progress=()=>{}) {
+  let lastFailure;
   for (const delay of [0,300,900]) {
     if (delay) await pause(delay);
-    if (Date.now() >= a.expiry) throw Error(message);
+    if (Date.now() >= a.expiry) {
+      progress("certificate");
+      throw Error(message);
+    }
+    lastFailure = undefined;
+    progress("verifyDNS");
     if (!await matches(a.name,a.ip)) continue;
+    progress("https");
     try { return await check(a.origin,a.ip,a.fingerprint); }
     catch (error) {
+      lastFailure = error.code;
       if (!["ECONNREFUSED","ECONNRESET","ETIMEDOUT","ABORT_ERR"].includes(error.code)) throw Error(message);
     }
   }
+  if (lastFailure === "ECONNREFUSED") progress("refused");
+  if (lastFailure === "ETIMEDOUT" || lastFailure === "ABORT_ERR") progress("timeout");
   throw Error("專屬網址尚未連上所選網卡。請核對校園 DNS 和網路，稍候重試。");
 }
 
@@ -180,6 +190,17 @@ export class School {
     this.secret = secret;
     this.deps = { physical, prepareLan, probe, lanBroker, ...deps };
     this.notice = "";
+  }
+  // The panel polls for startup progress, including automatic startup before
+  // the first window is ready. Store only stage codes and monotonic timings.
+  beginCheck(stage) {
+    this.attempt = (this.attempt || 0) + 1;
+    this.startedAt = performance.now();
+    this.report(stage);
+  }
+  report(stage, result = "running") {
+    this.diagnostic = {attempt: this.attempt, stage, result};
+    if (result !== "running") this.diagnostic.elapsed = performance.now() - this.startedAt;
   }
   tls() {
     // 不提供預設金鑰。停用 TLS 1.2 票證，確保每次重連都核對 SNI。
@@ -237,8 +258,10 @@ export class School {
       const started = this.openedAt;
       // 必須由頁面完成初始化，不能只憑登入回跳或首頁 HTML 就判定已開啟。
       res.once("finish", () => {
-        if (this.openedAt === started && res.statusCode === 200 && req.body?.name === "getPublicInfo")
+        if (this.openedAt === started && res.statusCode === 200 && req.body?.name === "getPublicInfo") {
           this.openedAt = 0;
+          if (this.diagnostic?.result === "pending") this.diagnostic.result = "connected";
+        }
       });
     }
     if (probe || (!classroomPublic(a.ip) && req.path.startsWith("/handouts/")) || req.path === "/auth/ntpc/callback") return true;
@@ -259,6 +282,7 @@ export class School {
     if (this.current()) {
       // 已在授課，只取消這次檢查，保留使用中的連線與續期排程。
       this.pending.abort();
+      this.report("waiting", "cancelled");
       this.notice = "已取消這次檢查。看板仍在運作，憑證會自動續期。";
       return;
     }
@@ -269,17 +293,49 @@ export class School {
     } catch {
       this.notice = "本次等待已取消，但無法儲存停止設定。重開程式可能再試，請檢查磁碟空間及寫入權限。";
     }
+    this.report("waiting", "cancelled");
   }
   async beforeOpen() {
-    const a=this.current();
+    const a = this.current();
     if (!a) throw Error(message);
-    await verifyReady(a,this.deps);
-    if (a !== this.current()) throw Error(message);
-    this.openedAt=Date.now();
+    // Do not count time spent teaching before a later browser retry.
+    const startupElapsed = this.diagnostic?.result === "ready" ? this.diagnostic.elapsed : 0;
+    this.beginCheck("verifyDNS");
+    this.startedAt -= startupElapsed;
+    const attempt = this.attempt;
+    const progress = step => {
+      if (this.attempt === attempt && this.active === a) this.report(step);
+    };
+    this.openedAt = 0;
+    try {
+      await verifyReady(a, this.deps, progress);
+      if (a !== this.current()) {
+        progress("adapter");
+        throw Error(message);
+      }
+    } catch (error) {
+      if (this.attempt === attempt && this.diagnostic) this.report(this.diagnostic.stage, "failed");
+      throw error;
+    }
+    this.openedAt = Date.now();
+    this.report("browser", "pending");
+  }
+  browserFailed() {
+    if (this.diagnostic?.result !== "pending") return;
+    this.openedAt = 0;
+    this.report("browser", "failed");
   }
   status() {
     const a = this.current();
-    return { waiting:!!this.waiting, browserPending:!!a && !!this.openedAt,
+    let diagnostic;
+    if (this.diagnostic) {
+      diagnostic = {...this.diagnostic, elapsed: this.diagnostic.elapsed ?? performance.now() - this.startedAt};
+      if (this.active && !a && !this.busy) {
+        diagnostic.stage = this.active.expiry <= Date.now() ? "certificate" : "adapter";
+        diagnostic.result = "failed";
+      }
+    }
+    return { diagnostic, waiting:!!this.waiting, browserPending:!!a && !!this.openedAt,
       retryBrowser:!!a && !!this.openedAt && Date.now()-this.openedAt>=8000, enabled: !!this.saved, reselect: !!this.saved && (this.saved.ip !== this.selected() || (!a && !this.busy)), busy: !!this.busy, notice:this.active && !a ? "憑證已到期或網路已變動，請重新核對網卡並啟用。" : this.notice, origin:a?.origin,
       expiry:a?.expiry, qr:a?.qr, renewAt:a?.renewAt, fingerprint:a?.fingerprint };
   }
@@ -288,8 +344,14 @@ export class School {
     this.port = port;
     this.selected = selected;
     try { this.saved = this.secret.read("enabled.bin"); }
-    catch { this.notice = "無法讀取加密設定，請確認 Windows 登入身分。"; }
+    catch {
+      this.beginCheck("host");
+      this.report("host", "failed");
+      this.notice = "無法讀取加密設定，請確認 Windows 登入身分。";
+    }
     if (this.saved && (this.saved.ip !== selected() || this.saved.terms !== "1.8")) {
+      this.beginCheck("adapter");
+      this.report(this.saved.ip !== selected() ? "adapter" : "plan", "failed");
       this.saved = null;
       this.notice = "網路或協議已變更，請核對網卡後重新啟用。";
     }
@@ -298,16 +360,28 @@ export class School {
   async enable() {
     const ip = this.selected();
     if (this.busy || !usable(ip)) throw Error(message);
-    const mac = await this.deps.physical(ip);
-    if (!mac || ip !== this.selected() || this.busy || this.closed) throw Error(message);
+    this.beginCheck("adapter");
+    let mac;
+    try {
+      mac = await this.deps.physical(ip);
+      if (!mac || ip !== this.selected() || this.busy || this.closed) throw Error(message);
+    } catch (error) {
+      this.report("adapter", "failed");
+      throw error;
+    }
     const saved = { ip, mac, terms:"1.8" };
-    this.secret.write("enabled.bin",saved);
+    try { this.secret.write("enabled.bin",saved); }
+    catch (error) {
+      this.report("host", "failed");
+      throw error;
+    }
     if (this.active && (this.active.ip !== ip || this.active.mac !== mac)) this.active = null;
     this.saved = saved;
     await this.refresh(mac);
   }
   stop(close = false) {
     this.pending?.abort();
+    this.diagnostic = undefined;
     this.waiting = false;
     this.openedAt = 0;
     this.closed = close;
@@ -324,36 +398,52 @@ export class School {
     const valid = () => !controller.signal.aborted && saved === this.saved && ip === this.selected() && saved.terms === "1.8";
     clearTimeout(this.timer);
     this.busy = true;
+    if (!checkedMac || !this.diagnostic) this.beginCheck("adapter");
     this.notice = "正在核對實體網卡…";
     try {
       if (!valid() || (checkedMac ?? await this.deps.physical(ip)) !== mac || !valid()) throw Error(message);
+      this.report("plan");
       const {info,material,warning} = await this.deps.prepareLan({
         broker:this.deps.lanBroker(this.secret), secret:this.secret, ip,
         previousIP:this.secret.read("verified-ip.bin")?.ip, signal:controller.signal,
         progress:(stage,seconds)=>{
           if (!valid()) return;
+          this.report(stage);
           this.waiting = stage === "waiting";
           this.notice = this.waiting ? "等待 DNS 指向所選網卡，最多再等 " + seconds + " 秒。會自動重試。" :
-            ({plan:"取得教室連線設定…",dns:"核對 DNS…",address:"更新網路位址…",
+            ({plan:"取得教室連線設定…",cleanup:"核對網域驗證紀錄…",dns:"核對 DNS…",address:"更新網路位址…",
               certificate:"檢查安全連線…",issue:"準備安全連線…"})[stage];
         }
       });
-      if (!valid() || !trialName(info.name) || !info.publicTLS || !Number.isFinite(info.expiry) || info.expiry <= Date.now() || (this.active && this.active.name !== info.name)) throw Error(message);
+      if (!valid()) throw Error(message);
+      this.report("certificate");
+      if (!trialName(info.name) || !info.publicTLS || !Number.isFinite(info.expiry) || info.expiry <= Date.now() || (this.active && this.active.name !== info.name)) throw Error(message);
       const origin = "https://" + info.name + ":" + this.port;
       const ticket = this.current()?.ticket || random();
       const next = {...info, origin, ip, mac, context:createSecureContext({key:material.key,cert:material.cert,minVersion:"TLSv1.2",secureOptions:constants.SSL_OP_NO_TICKET}), ticket};
       this.candidate = next;
       this.notice = "啟動看板並測試 HTTPS 連線…";
-      await verifyReady(next,this.deps);
+      await verifyReady(next, this.deps, step => {
+        if (valid()) this.report(step);
+      });
       next.qr = await QRCode.toDataURL(origin + "/?join=" + ticket, {width:320,margin:4});
-      if (!valid() || next.expiry <= Date.now() || await this.deps.physical(ip) !== mac || !valid()) throw Error(message);
+      if (!valid() || next.expiry <= Date.now()) {
+        if (valid()) this.report("certificate");
+        throw Error(message);
+      }
+      this.report("adapter");
+      if (await this.deps.physical(ip) !== mac || !valid()) throw Error(message);
+      this.report("host");
       this.secret.write("verified-ip.bin",{ip});
       if (this.secret.read("lan-switch.bin")?.pending) this.secret.write("lan-switch.bin", null);
       this.active = next;
+      this.report("https", "ready");
       this.notice = warning || "看板運作中，iPad 可用 Safari 掃碼登入。";
     } catch (e) {
-      if (this.saved && !controller.signal.aborted)
+      if (this.saved && !controller.signal.aborted) {
+        this.report(valid() ? this.diagnostic.stage : "adapter", "failed");
         this.notice = /^(已取消等待|專屬網址|無法核對公網|無法核對實體網卡|校內網址|無法完成網域|驗證紀錄|暫時無法取得)/.test(e.message) ? e.message : message;
+      }
     } finally {
       this.waiting = false;
       this.pending = undefined;

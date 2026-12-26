@@ -1,3 +1,11 @@
+# MyPad 板橋國小版 v1.0.71 · 文件修訂 1
+
+板橋國小版 394 項自動測試通過，0 失敗、0 略過。五種 iPhone WebKit 設定共 55 次模擬通過。從安裝程式解出應用程式，核對版本、封裝內容和原始碼。隔離教室保留原測試教師和三面看板，驗證公網與私有 IPv4 選項、七項診斷、DNS 失敗、瀏覽器延遲與重試計時。未操作正式教室或改寫 DNS。真人登入、校內受管 iPad、實體換卡、正式簽發續期、Drive 授權與備份還原、實機更新另列補測。
+
+[啟動失敗自動診斷](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/INSTALL.md) · [公開下載和線上更新驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.71-docs-r1-publication.json)
+
+## 歷次驗收紀錄
+
 # MyPad 板橋國小版 v1.0.70 · 文件修訂 2
 
 核對 NET-01、NET-02 與 NET-05。隱私權說明與 HTML 頁面須一致。驗證手動停板後不再續期，自動啟動設定已清除。只結束程式後再次開啟，應以原網址及設定重新核對。

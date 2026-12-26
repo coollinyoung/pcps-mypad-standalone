@@ -305,17 +305,24 @@ if (!app.requestSingleInstanceLock()) {
       clipboard.writeText(service.auth.diagnostics.report(app.getVersion(), service.auth.ready()));
       return true;
     });
+    async function openTeacherBrowser(url) {
+      try { await shell.openExternal(url); }
+      catch {
+        school.browserFailed();
+        throw Error("無法開啟預設瀏覽器。請確認瀏覽器可用後重試。");
+      }
+    }
     handler("setup-ntpc", async (vault) => {
       if (!await requirePublicOrigin()) return { canceled: true };
       if (service.auth.ready()) {
         const target = new URL(boardUrl());
         if (["save", "load"].includes(vault)) target.searchParams.set("vault", vault);
-        await shell.openExternal(target.href);
+        await openTeacherBrowser(target.href);
         return { existing: true };
       }
       // 能力網址只從本機受限 IPC 產生；任何 LAN API 都不能指定第一位擁有者。
       const url = service.auth.prepareNtpcOwner(new URL(boardUrl()).origin);
-      await shell.openExternal(url);
+      await openTeacherBrowser(url);
       return { existing: false };
     });
     handler("prepare-migration", (sub) => {
@@ -392,6 +399,12 @@ if (!app.requestSingleInstanceLock()) {
       if (enabling || school.busy || !available().some(n => n.url === url))
         throw Error("請選擇此電腦的網路位址");
       if (school.saved && school.saved.ip !== new URL(url).hostname) school.stop();
+      // Choosing a new adapter must not restore a cancelled or failed attempt
+      // on the next state poll. Do not modify persisted settings just to reset it.
+      if (!school.saved && !school.active) {
+        school.diagnostic = undefined;
+        school.notice = "";
+      }
       service.store.setSetting("shareOrigin", url);
       return state();
     });

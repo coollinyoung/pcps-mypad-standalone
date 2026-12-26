@@ -193,6 +193,7 @@ async function provision(
     async function cleanup() {
       const previous = secret.read(pending);
       if (!previous) return;
+      if (phase === "cleanup") progress("cleanup");
       await update("cleanup", previous.value);
       secret.write(pending, null);
     }
@@ -227,6 +228,7 @@ async function provision(
       if (current && now() < current.renewAt)
         return { info: current, material: old };
     }
+    progress("issue");
     let account = secret.read("lan-account.bin");
     if (!account) {
       account = { key: (await acme.crypto.createPrivateKey()).toString() };

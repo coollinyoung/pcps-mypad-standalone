@@ -342,7 +342,7 @@ test("native panel diagnostic button invokes only the diagnostic IPC and reports
     updateState: async () => ({ phase: 'idle', sequence: 0, message: '' }),
     copyLoginDiagnostics: async () => { if (deny) throw Error("複製未完成"); copied++; },
   };
-  runInNewContext(readFileSync(new URL("../src/desktop/panel.js", import.meta.url), "utf8"), {
+  runInNewContext(readFileSync(new URL("../src/desktop/startup-diagnostics.js", import.meta.url), "utf8") + "\n" + readFileSync(new URL("../src/desktop/panel.js", import.meta.url), "utf8"), {
     window: win, document: win.document,
   });
   await Promise.resolve();

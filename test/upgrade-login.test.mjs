@@ -58,7 +58,7 @@ test("NET-03 已有帳號的升級首頁能直接設定專屬網址，取消、�
     },
     setupNtpc:async()=>{assert.equal(state.school.origin,origin);launches++;}
   };
-  runInNewContext(source("panel.js"),{window:win,document:win.document,clearTimeout,setTimeout:()=>0});
+  runInNewContext(source("startup-diagnostics.js") + "\n" + source("panel.js"),{window:win,document:win.document,clearTimeout,setTimeout:()=>0});
   await new Promise(resolve=>setImmediate(resolve));
   const button=el("openBoard");
   assert.equal(button.disabled,false);
@@ -102,7 +102,7 @@ test("NET-05 啟動進度在網卡下方，每秒更新，既有教室重試會�
   let now=100;
   Object.defineProperty(win.performance,"now",{value:()=>now});
   const timers=new Set();
-  runInNewContext(src("panel.js"),{window:win,document:win.document,
+  runInNewContext(src("startup-diagnostics.js") + "\n" + src("panel.js"),{window:win,document:win.document,
     setTimeout:fn=>{timers.add(fn);return fn},clearTimeout:id=>timers.delete(id)});
   const tick=async()=>{now+=1000;const callbacks=[...timers];timers.clear();for(const cb of callbacks)await cb()};
   await new Promise(resolve=>setImmediate(resolve));

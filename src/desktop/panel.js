@@ -28,14 +28,16 @@ async function run(button, fn) {
   }
 }
 // 以單調時鐘累計整次啟動。背景視窗的計時回呼可能延遲，不能靠次數計秒。
+const diagnosis = createStartupDiagnostics("板橋國小版", () => state?.version, text => window.desktop.copy(text));
+let lastAttempt, previousAttempt;
 let waitStart, waitTimer;
 function updateWaitTime() {
   const seconds = Math.floor((window.performance.now() - waitStart) / 1000);
   $("waitTime").textContent = "已等待 " + seconds + " 秒";
 }
-function beginWait() {
+function beginWait(elapsed = 0) {
   if (waitStart !== undefined) return;
-  waitStart = window.performance.now();
+  waitStart = window.performance.now() - elapsed;
   $("startup").dataset.phase = "working";
   $("waitTime").hidden = false;
   function tick() {
@@ -77,6 +79,8 @@ async function enableSchool() {
   const url = state.networkUrl;
   if (!url || !state.lanUrls.includes(url)) return false;
   enabling = true;
+  previousAttempt = state.school.diagnostic?.attempt;
+  diagnosis.start("adapter");
   loginControls();
   const status = $("schoolStatus");
   beginWait();
@@ -87,16 +91,21 @@ async function enableSchool() {
     const result = await window.desktop.school("enable", url);
     await reload();
     if (result?.canceled || state.school?.notice?.startsWith("已取消等待")) {
+      diagnosis.show("waiting", "cancelled");
       status.textContent = "已取消等待，原教室與教材已保留。可直接重試。";
       return false;
     }
-    return result?.verified === true && state.networkUrl === url && !!state.school.origin;
+    const verified = result?.verified === true && state.networkUrl === url && !!state.school.origin;
+    if (!verified && diagnosis.result === "running") diagnosis.fail();
+    return verified;
   } catch (e) {
+    try { await reload(); } catch { /* Keep the most recent stage. */ }
+    if (diagnosis.result === "running") diagnosis.fail();
     status.textContent = (e.message || "啟用未完成，請重新偵測網路。").replace(/^Error invoking remote method '[^']+': Error: /, "");
     return false;
   } finally {
     enabling = false;
-    endWait(state.school?.origin ? "ready" : "error");
+    endWait(state.school?.origin ? "ready" : diagnosis.result === "cancelled" ? "idle" : "error");
     loginControls();
   }
 }
@@ -104,8 +113,27 @@ function showSchool(s) {
   if (!s) return;
   clearTimeout(schoolPoll);
   const valid = !!s.origin;
-  if (s.busy) beginWait();
-  else if (!enabling) endWait(valid ? "ready" : "idle");
+  const d = s.diagnostic;
+  if (d && (!enabling || d.attempt !== previousAttempt)) {
+    if (lastAttempt !== d.attempt) {
+      lastAttempt = d.attempt;
+      diagnosis.reset();
+      if (!enabling) endWait("idle");
+    }
+    const result = d.result === "pending" && s.retryBrowser ? "delayed" : d.result;
+    diagnosis.show(d.stage, result, d.elapsed);
+    if (!s.busy && !enabling && Number.isFinite(d.elapsed)) {
+      $("waitTime").hidden = false;
+      $("waitTime").textContent = "已等待 " + Math.floor(d.elapsed / 1000) + " 秒";
+    }
+  } else if (!valid && !s.busy && !enabling && !state.lanUrls.length) {
+    diagnosis.show("adapter", "failed");
+  }
+  if (s.busy) {
+    if (waitStart === undefined && Number.isFinite(d?.elapsed)) beginWait(d.elapsed);
+    else beginWait();
+    $("startup").dataset.phase = s.waiting ? "waiting" : "working";
+  } else if (!enabling) endWait(valid ? "ready" : diagnosis.result === "failed" ? "error" : "idle");
   $("cancelDNS").hidden = !s.waiting;
   $("browserHint").hidden = !s.retryBrowser;
   $("schoolStatus").textContent = !valid && !state.lanUrls.length
@@ -120,10 +148,12 @@ function showSchool(s) {
   else $("schoolQR").removeAttribute("src");
   $("httpsStatus").textContent = valid ? "Let’s Encrypt 公開憑證已驗證" : "等待專屬網址驗證";
   $("httpsFingerprint").textContent = valid ? s.fingerprint : "尚無有效憑證";
+  const pollSequence = reloadSequence;
   if (enabling || s.enabled || s.busy) schoolPoll = setTimeout(async () => {
     try {
       const fresh = (await window.desktop.state()).school;
-      if (fresh?.origin !== s.origin || fresh?.notice !== s.notice || fresh?.busy !== s.busy || fresh?.expiry !== s.expiry) await reload();
+      if (pollSequence !== reloadSequence) return;
+      if (fresh?.diagnostic?.attempt !== s.diagnostic?.attempt || fresh?.origin !== s.origin || fresh?.notice !== s.notice || fresh?.busy !== s.busy || fresh?.expiry !== s.expiry) await reload();
       else showSchool(fresh);
     } catch { tell("請重新偵測校園網路。",true); }
   }, s.busy || enabling || (s.browserPending && !s.retryBrowser) ? 1000 : 60000);
@@ -131,14 +161,21 @@ function showSchool(s) {
 for (const [id, action] of [["schoolEnable","enable"],["schoolOff","off"]]) {
   $(id).onclick = async () => {
     if (action === "enable" && (!state.school?.enabled || state.school.reselect)) return enableSchool();
+    diagnosis.reset();
     if (action === "off") $("waitTime").hidden = true;
     await run($(id), () => window.desktop.school(action === "enable" ? "retry" : action));
     await reload();
   };
 }
+let reloadSequence = 0, renderedSequence = 0;
 async function reload(rescan = false) {
-  state = await window.desktop.state(rescan === true);
-  showUpdate(await window.desktop.updateState());
+  const sequence = ++reloadSequence;
+  const next = await window.desktop.state(rescan === true);
+  const update = await window.desktop.updateState();
+  if (sequence < renderedSequence) return;
+  renderedSequence = sequence;
+  state = next;
+  showUpdate(update);
   $("version").textContent = (state.releaseLabel || "v" + state.version) + " · Windows 11";
   $("teacherLabel").textContent = state.owner
     ? [state.owner.name, state.owner.email, state.owner.googleDriveAccount ? "Google Drive：" + state.owner.googleDriveAccount.email : "新北帳號登入"].filter(Boolean).join(" · ")
@@ -244,6 +281,8 @@ async function openTeachingSpace(vault) {
     if (state.school && !state.school.origin) {
       selectPanel("classroom");
       if (selected !== state.networkUrl) {
+        diagnosis.start("adapter");
+        diagnosis.fail();
         $("schoolStatus").textContent = "網卡已變更，請核對目前選擇後再試。";
         return;
       }
@@ -260,8 +299,16 @@ async function beginTeacherLogin(vault) {
     selectPanel("migration");
     return;
   }
-  const result = await window.desktop.setupNtpc(vault);
-  if (result?.canceled) { selectPanel('https'); tell('請先啟動看板，再開始登入。'); return; }
+  if (state.school?.origin) diagnosis.show("browser");
+  let result;
+  try {
+    result = await window.desktop.setupNtpc(vault);
+  } catch (error) {
+    try { await reload(); } catch { /* Browser handoff may have failed before the next poll. */ }
+    if (diagnosis.result !== "failed") diagnosis.show("browser", "failed");
+    throw error;
+  }
+  if (result?.canceled) { diagnosis.show("browser", "cancelled"); selectPanel('https'); tell('請先啟動看板，再開始登入。'); return; }
   await reload();
   tell("已開啟瀏覽器，請完成新北本人驗證。");
 }
@@ -288,11 +335,17 @@ $("openData").onclick = () => window.desktop.openData();
 $("network").onchange = () =>
   run($("network"), async () => {
     $("waitTime").hidden = true;
+    diagnosis.reset();
     await window.desktop.chooseNetwork($("network").value);
     await reload();
     tell("已選擇網卡，可以啟動看板。");
   });
-$("refreshNetwork").onclick = () => run($("refreshNetwork"), () => reload(true));
+$("refreshNetwork").onclick = () => run($("refreshNetwork"), async () => {
+  diagnosis.reset();
+  $("waitTime").hidden = true;
+  try { await reload(true); }
+  catch (error) { diagnosis.show("adapter", "failed"); throw error; }
+});
 $("refreshMigration").onclick = () => run($("refreshMigration"), reload);
 $("copyShare").onclick = async () => {
   await reload();
@@ -331,7 +384,10 @@ for (const id of ["restore", "restoreFolder"])
       await window.desktop[id]();
       tell("已取消還原，目前資料未變更。");
     });
-reload().catch((e) => tell(e.message, true));
+reload().catch((e) => {
+  diagnosis.show("host", "failed");
+  tell(e.message, true);
+});
 function showUpdate(value) {
   if (Number.isInteger(value.sequence)) {
     if (value.sequence < updateSequence) return;

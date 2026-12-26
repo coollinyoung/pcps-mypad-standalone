@@ -1,0 +1,34 @@
+{
+  "release": "v1.0.71",
+  "edition": "板橋國小版",
+  "date": "2026-12-26",
+  "documentationRevision": 1,
+  "tests": {
+    "windows": 394
+  },
+  "passed": 394,
+  "failed": 0,
+  "skipped": 0,
+  "summary": "板橋國小版 394 項自動測試通過，0 失敗、0 略過。五種 iPhone WebKit 設定共 55 次模擬通過。從安裝程式解出應用程式，核對版本、封裝內容和原始碼。隔離教室保留原測試教師和三面看板，驗證公網與私有 IPv4 選項、七項診斷、DNS 失敗、瀏覽器延遲與重試計時。未操作正式教室或改寫 DNS。真人登入、校內受管 iPad、實體換卡、正式簽發續期、Drive 授權與備份還原、實機更新另列補測。",
+  "iphoneSafari": {
+    "simulations": 55,
+    "profiles": 5,
+    "physical": false
+  },
+  "installer": {
+    "sha256": "cbe59ed3e2f813e75407c692107a39135a4977fbb1bfd9aba81be440d6f35a91",
+    "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.71/MyPad-PCPS-Setup-1.0.71-x64.exe"
+  },
+  "preserveOriginal": true,
+  "productionClassroomTest": false,
+  "studentCrossDevice": false,
+  "NET-06": {
+    "stages": 7,
+    "newTests": 3,
+    "sensitiveDataExcluded": true,
+    "packagedLauncher": true,
+    "automaticUpload": false,
+    "browserWaitSeparate": true,
+    "diagnosticReset": true
+  }
+}

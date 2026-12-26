@@ -479,3 +479,68 @@ button:disabled {
   color: #295586;
 }
 .connection-status #cancelDNS { margin: 0; font-size: 14px; padding: 7px 12px; }
+.connection-status[data-phase="waiting"] .phase::before { background: #cd6800; }
+#startupDiagnostics {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: center;
+  gap: 0 10px;
+  margin: 12px 0 16px;
+  padding: 10px 14px;
+  background: #f7faff;
+  color: #193b65;
+  border: 1px solid #d6e3f1;
+  border-radius: 12px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+#startupDiagnostics[hidden], #diagnosticFeedback:empty { display: none; }
+#diagnosticDetails { display: contents; }
+#diagnosticDetails summary {
+  grid-column: 1;
+  grid-row: 1;
+  cursor: pointer;
+  padding: 7px 0;
+  font-size: 15px;
+  font-weight: 650;
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+#diagnosticDetails summary:focus-visible { outline: 2px solid #2366b9; }
+#copyDiagnostics { grid-area: 1 / 2; font-size: 14px; margin: 0; padding: 8px 12px; }
+#diagnosticSteps, #diagnosticHint, #diagnosticReport, #diagnosticFeedback {
+  grid-column: 1 / -1;
+  margin: 8px 0 0;
+}
+#diagnosticSteps {
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(230px,100%),1fr));
+  gap: 0 20px;
+}
+#diagnosticSteps li {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 5px 0;
+  border-top: 1px solid #dde7f1;
+  font-size: 14px;
+}
+#diagnosticSteps li::before { content: "○"; width: 1em; flex: none; }
+#diagnosticSteps li span:last-child { margin-left: auto; text-align: right; font-weight: 600; }
+#diagnosticSteps [data-state="ok"] { color: #086555; }
+#diagnosticSteps [data-state="ok"]::before { content: "✓"; }
+#diagnosticSteps [data-state="active"] { color: #175ab1; }
+#diagnosticSteps [data-state="active"]::before { content: "●"; }
+#diagnosticSteps [data-state="later"], #diagnosticSteps [data-state="stopped"] { color: #556879; }
+#diagnosticSteps [data-state="error"], #startupDiagnostics[data-result="failed"] #diagnosticTitle { color: #aa2928; }
+#diagnosticSteps [data-state="error"]::before { content: "✕"; }
+#startupDiagnostics[data-result="failed"] { background: #fff9f6; border-color: #eac3b6; }
+#diagnosticHint { font-weight: 600; }
+#diagnosticFeedback { color: #385372; }
+#diagnosticReport { width: 100%; box-sizing: border-box; padding: 8px; font: inherit; }
+@media (max-width: 760px) {
+  #copyDiagnostics { grid-area: auto / 1 / auto / -1; justify-self: start; }
+  #diagnosticDetails summary { grid-column: 1 / -1; }
+}

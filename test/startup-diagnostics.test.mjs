@@ -1,0 +1,131 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { pathToFileURL } from "node:url";
+import { webkit } from "playwright";
+import { School } from "../src/server/school.mjs";
+
+const ip = "10.55.1.7", port = 43120;
+const name = "mp-" + "b".repeat(24) + ".mypad.dns.army";
+const info = {ip, name, publicTLS:true, expiry:Date.now()+600000};
+
+function host(t, overrides = {}) {
+  const secret = {read:()=>null, write(){}};
+  const school = new School(secret, {
+    physical:async()=>"fixture", lanBroker:()=>({}),
+    prepareLan:async()=>({info,material:{}}),
+    matches:async()=>true, probe:async()=>{}, ...overrides
+  });
+  school.current = () => school.active;
+  school.start(port, () => ip);
+  t.after(() => school.stop(true));
+  return school;
+}
+
+test("NET-06 網址、DNS、憑證及 HTTPS 失敗保留當次階段，取消不誤報，重試不留舊結果", async t => {
+  let step;
+  const school = host(t, {
+    prepareLan:async ({progress,signal}) => {
+      if (step === "cancel") {
+        progress("waiting",30);
+        school.cancelDNS();
+        progress("certificate");
+        signal.throwIfAborted();
+      }
+      if (["plan","waiting","issue"].includes(step)) {
+        progress(step, 5);
+        throw Error("private URL " + ip);
+      }
+      return {info, material:{}};
+    },
+    matches:async()=>step !== "verifyDNS",
+    probe:async()=>{
+      if (step === "https") throw Error("untrusted");
+      if (step === "refused" || step === "timeout")
+        throw Object.assign(Error(), {code:step === "refused" ? "ECONNREFUSED" : "ETIMEDOUT"});
+    },
+    pause:async()=>{}
+  });
+  let last = 0;
+  for (step of ["plan","waiting","issue","verifyDNS","https","refused","timeout","cancel","ok"]) {
+    await school.enable();
+    const {diagnostic:d} = school.status();
+    assert.ok(d.attempt > last && d.elapsed >= 0);
+    last = d.attempt;
+    assert.equal(d.stage, step === "cancel" ? "waiting" : step === "ok" ? "https" : step);
+    assert.equal(d.result, step === "cancel" ? "cancelled" : step === "ok" ? "ready" : "failed");
+    assert.deepEqual(Object.keys(d).sort(), ["attempt","elapsed","result","stage"]);
+    assert.equal(!!school.origin,step === "ok");
+  }
+  await school.beforeOpen();
+  assert.equal(school.status().diagnostic.result,"pending");
+  school.browserFailed();
+  assert.equal(school.status().diagnostic.result,"failed");
+  assert.equal(school.status().browserPending,false);
+  assert.ok(school.origin);
+  school.stop();
+  assert.equal(school.status().diagnostic,undefined);
+});
+
+test("NET-06 既有教室自動啟動失敗可定位網卡，保留原設定", async t => {
+  const school = host(t,{physical:async()=>{throw Error("adapter gone");}});
+  const saved = {ip,mac:"fixture",terms:"1.8"};
+  school.secret.read = () => saved;
+  await school.start(port, () => ip);
+  const status = school.status();
+  assert.equal(status.diagnostic.stage,"adapter");
+  assert.equal(status.diagnostic.result,"failed");
+  assert.ok(status.enabled);
+  assert.equal(status.qr,undefined);
+});
+
+test("NET-06 直接讀取啟動階段，提供處理提示與去識別複製，登入診斷保持獨立", async t => {
+  const browser = await webkit.launch();
+  t.after(()=>browser.close());
+  const page = await browser.newPage({viewport:{width:860,height:720}});
+  page.setDefaultTimeout(5500);
+  const errors = [];
+  page.on("pageerror", e=>errors.push(e.message));
+  await page.addInitScript(({ip,port})=>{
+    const url = "https://" + ip + ":" + port + "/";
+    window.signins = 0;
+    const data = window.fixture = {version:"1.2.3",owner:{email:"secret@example.org"},
+      ready:true,boards:2,migrationCandidates:[],migrationPending:[],
+      networks:[{name:"secret",url}],networkUrl:url,lanUrls:[url],school:{}};
+    window.desktop = {
+      state:async()=>structuredClone(data), updateState:async()=>({message:"",phase:"idle"}),
+      onBackupProgress(){},onUpdateProgress(){},
+      setupNtpc:async()=>{window.signins++;},
+      school:async()=>{
+        data.school = {enabled:true,reselect:true,notice:"secret@example.org https://fixture.invalid/#TOKEN",
+          diagnostic:{stage:"waiting",result:"failed",attempt:1,elapsed:75000}};
+        return {verified:false};
+      },
+      copy:async text=>{ if (window.block) throw Error(); window.copied=text; }
+    };
+  },{ip,port});
+  await page.goto(pathToFileURL("src/desktop/panel.html").href);
+  await page.click("#openBoard");
+  await page.waitForSelector('#startupDiagnostics[data-result="failed"]');
+  assert.equal(await page.evaluate(()=>window.signins),0);
+  assert.match(await page.innerText("#diagnosticTitle"),/DNS/);
+  assert.match(await page.innerText("#diagnosticHint"),/網卡/);
+  assert.equal(await page.locator("#diagnosticSteps li:visible").count(),7);
+  await page.click("#copyDiagnostics");
+  const text = await page.evaluate(()=>window.copied);
+  assert.match(text,/DNS/);
+  assert.doesNotMatch(text,/TOKEN|secret|10\.55|https:|@|fixture/);
+  await page.evaluate(()=>window.block=true);
+  await page.click("#copyDiagnostics");
+  await page.waitForSelector("#diagnosticReport");
+  assert.match(await page.inputValue("#diagnosticReport"),/DNS/);
+  await page.evaluate(()=>{
+    window.fixture.school = {enabled:true,busy:true,waiting:true,diagnostic:{attempt:2,stage:"waiting",result:"running",elapsed:8200}};
+    window.dispatchEvent(new Event("focus"));
+  });
+  await page.waitForSelector('#startupDiagnostics[data-result="running"]');
+  assert.ok(await page.isHidden("#diagnosticReport"));
+  assert.ok(await page.isVisible("#cancelDNS"));
+  assert.ok(await page.isEnabled("#copyDiagnostics"));
+  assert.equal(await page.locator("#copyLoginDiagnostics").count(),1);
+  assert.deepEqual(errors,[]);
+});

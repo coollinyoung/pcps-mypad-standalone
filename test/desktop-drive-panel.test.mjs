@@ -33,7 +33,7 @@ async function panel(t) {
       result = { ...result, pending: null };
     },
   };
-  runInNewContext(read("panel-drive.js") + "\n" + read("panel.js"), {
+  runInNewContext(read("panel-drive.js") + "\n" + read("startup-diagnostics.js") + "\n" + read("panel.js"), {
     // 以視窗重新取得焦點觸發讀取，測試不等待真實輪詢計時器。
     window: { desktop: win.desktop, addEventListener: win.addEventListener.bind(win), setTimeout: () => 0 },
     document: win.document, clearTimeout() {},
