@@ -270,7 +270,13 @@ const colName = (i) => {
  * xlsx：產生 Excel 活頁簿並保留表格欄位。
  */
 export function xlsx(b) {
-  const tables = Object.entries(exportTables(b)),
+  return workbook(exportTables(b));
+}
+/**
+ * workbook：共用活頁簿編碼，保留數字與文字的型別，不把使用者文字當成公式。
+ */
+export function workbook(sheets) {
+  const tables = Object.entries(sheets),
     files = {},
     main = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
   const put = (k, v) =>

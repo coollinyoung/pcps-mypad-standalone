@@ -1,4 +1,12 @@
-# MyPad 板橋國小版 v1.0.73 · 文件修訂 1
+# MyPad 板橋國小版 v1.0.74 · 文件修訂 1
+
+## 學生參與統計
+
+教師開啟「功能與設定」→「看板工具」→「學生參與統計」，即可查看全班的貼文、便利貼、按讚、留言及收到的讚與留言。零參與的學生也會列出。
+
+停在數字上預覽明細，點選可定位原貼文、回覆或便利貼。觸控裝置先點數字，再選「查看原文」。可依姓名、組別或次數排序，依欄位、活動、指定貼文和表情篩選。
+
+按「匯出 Excel」下載統計、明細與範圍。投影前先開啟「匿名投影」，只顯示代號與數字，匯出也會隱藏姓名、組別和原文。報表限授課與協同教師查閱，按「重新整理」可更新資料。
 
 ## 尚未儲存內容的離開提醒
 
@@ -6,9 +14,9 @@
 
 縮小貼文框可保留草稿。儲存失敗時仍會提醒，儲存成功或復原原文後不再提醒。重新整理、關閉分頁時由瀏覽器決定是否顯示警告，手機強制關閉可能無法提醒。未上傳的附件離開後可能要重新選取，請先確認送出成功。
 
-板橋國小版 404 項自動測試通過，0 失敗、0 略過。五種 iPhone WebKit 設定共 55 次模擬通過。另以 Chrome 41 個、WebKit 模擬 iPhone 13 共 40 個檢查點驗證未儲存提醒，包括附件、取消離開、縮小、送出失敗、復原及返回首頁不重複詢問。解包核對 Windows 安裝程式及程式碼，隔離測試保留原教師和三面看板。未操作正式教室或改寫 DNS。真人登入、受管 iPad、實機重整與關閉分頁、換卡、簽發續期、Drive 授權與還原、實機更新另列補測。
+ACT-07 驗收涵蓋教師及協同教師查閱、學生拒絕、同名與零參與、篩選、排序、編輯刪除還原、匿名投影、觸控定位和 Excel 明細。各版最終測試數及公開下載校驗見本版發布紀錄。真人與實機另列補測。
 
-[啟動失敗自動診斷](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/INSTALL.md) · [公開下載和線上更新驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.73-docs-r1-publication.json)
+[啟動失敗自動診斷](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/INSTALL.md) · [公開下載和線上更新驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.74-docs-r1-publication.json)
 
 ## 歷次驗收紀錄
 

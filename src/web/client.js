@@ -58,6 +58,7 @@ import { loadPrivatePdf } from "./pdf-runtime.js";
 import { createStudentViewAccess } from "./student-view.js";
 import { cleanLink, MAX_FILE_BYTES } from "./core.js";
 import { setupWordCloud } from "./word-cloud-client.js";
+import { setupParticipation } from './participation-client.js';
 import { setupLottery } from "./lottery-client.js";
 import { setupBoardZoom } from "./board-zoom.js";
 import { setupPreviews } from "./link-preview-client.js";
@@ -665,6 +666,7 @@ function resetLogin() {
   $("sectionDialog").close();
   $("sectionName").value = "";
   state.sectionOperation = null;
+  participationUI.reset();
   lotteryUI.reset();
   saveDraft();
   boardPolling.stop();
@@ -802,6 +804,7 @@ async function toggleStudentView(entry = null) {
   shareUI.reset();
   presentationUI.reset();
   responseUI.reset();
+  participationUI.reset();
   lotteryUI.reset();
   sectionUI.reset();
   postUI.reset();
@@ -839,6 +842,7 @@ async function toggleStudentView(entry = null) {
     if (loaded) tell("");
   } finally {
     state.switchingView = false;
+    participationUI.sync();
     syncStudentView();
     $(testing ? 'testStudentButton' : 'studentViewButton').focus();
   }
@@ -1076,6 +1080,7 @@ function renderDeletedBoard() {
     postUI.reset();
     highlightUI.reset();
     sectionUI.reset();
+    participationUI.reset();
     lotteryUI.reset();
     document.querySelectorAll("dialog[open]").forEach((d) => {
       if (!["boardsDialog", "boardDeleteDialog"].includes(d.id)) d.close();
@@ -1125,6 +1130,7 @@ function renderDeletedBoard() {
  * render — 將目前可見看板快照重建成畫面，協調角色、卡片、欄位及功能模組。此函式不應自行改變服務端權限或把渲染當作已保存。
  */
 function render(force = false) {
+  participationUI.sync();
   inkUI.update();
   storagePanel(state.board,api,state,refresh);
   // 重建卡片也會替換原來的 DOM。要跨刷新保留的輸入及焦點，請參考留言模組的 capture 與 restore。
@@ -2521,6 +2527,7 @@ async function init() {
       shareUI.reset();
       presentationUI.reset();
       responseUI.reset();
+      participationUI.reset();
       lotteryUI.reset();
       sectionUI.reset();
       postUI.reset();
@@ -2760,6 +2767,15 @@ const wordCloudUI = setupWordCloud({
   store,
   refresh,
   handle,
+});
+const participationUI = setupParticipation({
+  api, handle, tell,
+  context: () => ({
+    token: state.token, subject: state.identity?.sub, boardId, board: state.board,
+    inactive: !!embedMode || homeUI.active || viewAccess.active || studentLab.active || state.switchingView,
+  }),
+  showPost: (post) => postViewerUI.open(post),
+  showNote: (post) => stickyUI.open(post, renderStickyTool),
 });
 const lotteryUI = setupLottery({
   api,

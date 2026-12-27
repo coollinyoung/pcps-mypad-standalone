@@ -1,0 +1,39 @@
+{
+  "release": "v1.0.74",
+  "edition": "板橋國小版",
+  "date": "2026-12-27",
+  "documentationRevision": 1,
+  "feature": "學生參與統計",
+  "tests": {
+    "windows": 411
+  },
+  "passed": 411,
+  "failed": 0,
+  "skipped": 0,
+  "summary": "本版通過 411 項自動測試，0 失敗、0 略過。另通過五組 iPhone WebKit 共 55 次模擬。Windows 安裝程式解包核對通過，隔離測試重開後保留原教師身分與三面看板。ACT-07 涵蓋同名分辨與零參與、給出及收到的互動、篩選與排序、明細與原文定位、匿名投影及 Excel 匯出。每版另驗證 Chrome 7 個及 WebKit 觸控 6 個操作，核對 4 份 Excel 的數值、明細、文字安全和匿名欄位。\n\n另列成人教師真人登入、校內受管 iPad、實機安裝與升級、Excel 開檔、跨裝置同步、Drive 真人授權及雲端備份還原。只用隔離教室，不測正式學生或既有部署。另測校內換卡、DNS 與公開憑證。",
+  "iphoneSafari": {
+    "simulated": 55,
+    "settings": 5,
+    "physical": false
+  },
+  "installer": {
+    "nsisMatches": true,
+    "setup": "MyPad-PCPS-Setup-1.0.74-x64.exe",
+    "sha256": "0310a80c786f0ede6b6ecf731a091a71b516ec54b15aed3506761b87175b45f2",
+    "retainedBoards": 3,
+    "timer": true
+  },
+  "preserveOriginal": true,
+  "productionClassroomTest": false,
+  "studentCrossDevice": false,
+  "productionDeploymentChanged": false,
+  "ACT-07": {
+    "automatedIncluded": 7,
+    "chrome": 7,
+    "webkitTouch": 6,
+    "xlsx": 4,
+    "anonymous": true,
+    "teacherOnly": true,
+    "synthetic": true
+  }
+}
