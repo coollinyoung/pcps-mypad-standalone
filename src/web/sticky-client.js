@@ -1,3 +1,4 @@
+import { guide } from './learning-rules.js';
 /**
  * 【繁體中文註解版】滿版便利貼牆的操作控制器
  * 開啟白板後處理六色輸入、拖曳、邊緣縮放與 Esc／返回；以畫布座標保存資料。
@@ -426,6 +427,7 @@ export function setupStickyBoard({
       $('stickyText').focus();
       return false;
     }
+    if (!guide(context(),body,!!editing.id)) return false;
     operation = operation || id();
     const input = {
       operationId: operation,

@@ -135,3 +135,7 @@ console.log(await call('create_posts', { posts:[post] }, requestId));
 ### 開發驗證
 
 先執行 `npm run build`，再執行 `node --test test/ai-*.test.mjs` 或 `npm test`。測試使用模擬模型回覆、隔離的 Apps Script 測試環境或暫存 SQLite。Google 正式部署的驗收範圍另見當版交接手冊。本次未使用付費模型或外部聊天帳號，學生真人跨裝置測試略過。
+
+## 學生作品評量
+
+生成教材與評量作品分開操作。學生參與統計另有[AI 學習評量與即時學習引導](AI-LEARNING.md)，教師須預覽與確認才能把選定的作品文字交給模型。備課 API 不提供學生評量資料。

@@ -1,0 +1,39 @@
+{
+  "release": "v1.0.75",
+  "edition": "板橋國小版",
+  "date": "2026-12-27",
+  "documentationRevision": 1,
+  "feature": "AI 學習評量與 AI 即時學習引導",
+  "tests": {
+    "windows": 424
+  },
+  "passed": 424,
+  "failed": 0,
+  "skipped": 0,
+  "summary": "本版通過 424 項自動測試，0 失敗、0 略過。另通過五組 iPhone WebKit 共 55 次模擬。Windows 安裝程式解包核對通過，隔離測試重開後保留原教師身分與三面看板。ACT-08 以合成資料及模擬模型驗證權限、資料預覽、分項計分、標記、教師覆核、撤回、重評、提醒及匯出。每版另檢查 Chrome 和 WebKit 觸控各 11 個操作，驗證 2 份 Excel 的內容及公式安全。\n\n另列真實模型評量與費用、成人教師真人登入、校內受管 iPad、實機安裝與升級、Excel 開檔、跨裝置同步、Drive 真人授權及雲端備份還原。只用隔離教室，不測正式學生或既有部署。另測校內換卡、DNS 與公開憑證。",
+  "iphoneSafari": {
+    "simulated": 55,
+    "settings": 5,
+    "physical": false
+  },
+  "installer": {
+    "nsisMatches": true,
+    "setup": "MyPad-PCPS-Setup-1.0.75-x64.exe",
+    "sha256": "d4ced6c59e40b45cb10439a6f30c561075521127a7366eae5fe9c1e820c1c873",
+    "retainedBoards": 3,
+    "timer": true
+  },
+  "preserveOriginal": true,
+  "productionClassroomTest": false,
+  "studentCrossDevice": false,
+  "productionDeploymentChanged": false,
+  "ACT-08": {
+    "automatedIncluded": 13,
+    "chrome": 11,
+    "webkitTouch": 11,
+    "xlsx": 2,
+    "model": "mock",
+    "teacherReview": true,
+    "synthetic": true
+  }
+}

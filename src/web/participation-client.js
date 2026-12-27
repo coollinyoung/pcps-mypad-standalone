@@ -1,3 +1,4 @@
+import { setupLearning } from './learning-client.js';
 /**
  * ACT-07 教師唯讀報表。一次讀取後在本頁篩選、查看和匯出，關閉即釋放快照。
  */
@@ -39,6 +40,7 @@ export function setupParticipation({api, context, showPost, showNote, handle, te
       <div class="sp-actions">
         <label><input type="checkbox">匿名投影</label>
         <button data-act="refresh">重新整理</button>
+        <button data-act="learn" hidden>AI 學習評量</button>
         <button data-act="export" class="sp-primary">匯出 Excel</button>
         <button data-act="close" aria-label="關閉統計" autofocus>關閉</button>
       </div>
@@ -60,6 +62,12 @@ export function setupParticipation({api, context, showPost, showNote, handle, te
     detail = find('.sp-detail'), hint = find('.sp-end'), tools = find('.sp-tools');
   const selects = Object.fromEntries([...tools.querySelectorAll('select')].map(s=>[s.name,s]));
   let data, rows, opts, key, generation=0, hover, expiry, anchor, pinned=false, timer, lastPointer, returning=false;
+  const learningUI=setupLearning({api,context,locate,handle,launcher,
+    allow:()=>dialog.open && !anon.checked && current()===key,
+    restore:()=>{ if(dialog.open && key===current()) void load(); }});
+  action('learn').onclick=()=>{
+    if(data && !anon.checked && current()===key) learningUI.open({section:opts.section,kind:opts.kind,post:opts.post});
+  };
   function current() {
     const {token, subject, boardId, board, inactive} = context();
     return !inactive && token && subject && board?.role === 'teacher' && !board.deleted && !board.studentView
@@ -88,9 +96,11 @@ export function setupParticipation({api, context, showPost, showNote, handle, te
     for (const s of Object.values(selects)) s.replaceChildren();
     tools.hidden=true;
     data=rows=null;
+    action('learn').hidden=true;
     action('export').disabled=true;
   }
   function reset() {
+    learningUI.reset();
     generation++;
     if (dialog.open) dialog.close();
     key=opts=null;
@@ -100,6 +110,7 @@ export function setupParticipation({api, context, showPost, showNote, handle, te
     launcher.hidden=true;
   }
   function sync() {
+    learningUI.sync();
     const user=current();
     if (key && key!==user) reset();
     launcher.hidden=!user;
@@ -215,6 +226,7 @@ export function setupParticipation({api, context, showPost, showNote, handle, te
     info.textContent='全班 '+rows.length+' 人　·　有參與 '+rows.filter(r=>r.counts.slice(0,4).some(Boolean)).length+' 人　·　'+localTime(data.asOf)+' 更新';
     hint.textContent=opts.aliases?'匿名投影中，已隱藏組別、原文及明細，Excel 僅匯出代號、數字與範圍。':
       '停在數字上看明細，點選可查看原文。留言含回覆，收到的互動只計其他學生在本人貼文的互動。';
+    action('learn').hidden=!!opts.aliases;
     action('export').disabled=false;
   }
   function deferDismiss() {
@@ -266,7 +278,7 @@ export function setupParticipation({api, context, showPost, showNote, handle, te
   }
   async function locate(item,col) {
     sync();
-    if (!data || opts.aliases) return;
+    if (!key || anon.checked || key!==current()) return;
     const {board}=context();
     const p=board.posts.find(p=>p.id===item.post);
     if (!p || (col!==1 && ![...document.querySelectorAll('#board .card[data-post-id]')].some(n=>n.dataset.postId===p.id)) ||
@@ -321,6 +333,7 @@ export function setupParticipation({api, context, showPost, showNote, handle, te
   };
   anon.onchange=()=>{
     dismiss();
+    if(anon.checked) learningUI.reset();
     dialog.classList.toggle('anonymous',anon.checked);
     opts.sort='name';
     opts.direction=1;
@@ -347,5 +360,5 @@ export function setupParticipation({api, context, showPost, showNote, handle, te
   };
   dialog.oncancel=e=>{if (anchor) {e.preventDefault();dismiss(true);}};
   dialog.onclose=()=>{if (!dialog.open && key) close();};
-  return {sync,reset};
+  return {sync,reset,hasUnsaved:learningUI.dirty};
 }

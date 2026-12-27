@@ -1556,6 +1556,11 @@ function boardView(board, identity, owner) {
   const now = Date.now();
   const b = displayedBoard(board, owner, now);
   const projection = {
+    ...(!owner && identity.sub && board.learning?.policy ? {learningGuide:{
+      mode:board.learning.policy.mode, words:board.learning.policy.words
+    }}:{}),
+    ...(!owner && identity.sub && board.learning?.records?.some(r=>r.sub===identity.sub&&r.shared&&r.confirmed)
+      ? {learningFeedback:true}:{}),
     ...(identity.displayNames ? { displayRevision: identity.displayNames.revision,
       ...(identity.sub ? { myDisplayName: identity.displayNames.get(identity.sub) } : {}) } : {}),
     ...(owner ? {

@@ -507,6 +507,12 @@ export class BoardService {
     if (name === "getStudentPeerReviews")
       return C.studentPeerReviewState(b, identity);
     if (name === "getStudentGroups") return C.groupRoster(b, identity);
+    if (name === "learningAssessment") {
+      const before=b.version;
+      const result=C.learning(b,identity,input);
+      if (before!==b.version) save();
+      return result;
+    }
     if (name === "getParticipation") return C.getParticipation(b, identity);
     if (name === "getLotteryState") return C.getLotteryState(b, identity);
     // 同一白板有兩個讀取入口。教師切換唯讀預覽時，不可用教師本人的管理權限組裝結果。

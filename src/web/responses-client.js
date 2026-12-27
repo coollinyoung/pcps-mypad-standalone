@@ -1,3 +1,4 @@
+import { guide } from './learning-rules.js';
 /**
  * 【繁體中文註解版】貼文留言、回覆及按讚介面
  * 以貼文回應資料建立留言串，處理自己的留言編輯／刪除／還原，以及貼文與留言的切換按讚。
@@ -285,6 +286,7 @@ export function setupResponses({ api, askDelete, commentPreview, id, context, ap
       form.onsubmit = (e) => {
         e.preventDefault();
         if (submit.disabled) return;
+        if (!guide(context(), reply.body)) return;
         reply.request = {
           operationId: id(),
           postId: p.id,
@@ -507,6 +509,7 @@ export function setupResponses({ api, askDelete, commentPreview, id, context, ap
       editor.onsubmit = (e) => {
         e.preventDefault();
         if (commit.disabled) return;
+        if (!guide(context(), edit.body, true)) return;
         edit.request = {
           operationId: id(),
           postId: p.id,
@@ -544,6 +547,7 @@ export function setupResponses({ api, askDelete, commentPreview, id, context, ap
     form.onsubmit = (e) => {
       e.preventDefault();
       if (submit.disabled) return;
+      if (!guide(context(), input.value)) return;
       d.request = { operationId: id(), postId: p.id, body: input.value };
       save(p.id);
       opened.add(p.id);

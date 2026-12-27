@@ -1,3 +1,4 @@
+import { finishLearning } from "../web/learning.js";
 /** LAN 入口（Windows 預設 HTTPS）。僅接受本機網卡 Host、同源 JSON POST 與明確 RPC；不暴露資料目錄。 */
 import express from "express";
 import { aiEndpoint, generateAi } from "./ai.mjs";
@@ -339,7 +340,8 @@ export async function startServer({
       } else {
         const token = args[0],
           identity = auth.session(token).identity;
-        if (name === "aiAssistant" && ["issue","generate"].includes(args[1]?.action) &&
+        if (((name === "aiAssistant" && ["issue","generate"].includes(args[1]?.action)) ||
+            (name === "learningAssessment" && args[1]?.action==="model")) &&
             !tls && !["127.0.0.1","localhost"].includes(new URL(req.mypadOrigin).hostname))
           fail("AI_DENIED","請改用老師電腦的本機網址或 HTTPS。");
         value = boards.call(
@@ -350,6 +352,19 @@ export async function startServer({
           req.mypadOrigin,
         );
         // 網路讀取在 SQLite 交易外等待；回覆前再次驗證登入與權限。
+        if (name === "learningAssessment" && args[1]?.action === "model") {
+          const {request}=value;
+          let status,text;
+          try {
+            const result=await fetch(request.url,{method:"POST",redirect:"error",
+              headers:{...request.headers,"Content-Type":"application/json"},
+              body:JSON.stringify(request.payload),signal:AbortSignal.timeout(75000)});
+            status=result.status;
+            text=await result.text();
+          } catch { fail("AI_PROVIDER","無法連線到模型或等待逾時，作品已保留。"); }
+          const checked=boards.call(boardId,name,[args[1]],auth.session(token).identity,req.mypadOrigin);
+          value=finishLearning(checked,status,text);
+        }
         if (name === "aiAssistant" && args[1]?.action === "generate") {
           value = await generateAi(args[1]);
           boards.call(boardId, name, [args[1]], auth.session(token).identity, req.mypadOrigin);

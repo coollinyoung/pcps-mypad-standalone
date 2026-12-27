@@ -12,6 +12,7 @@ export * from './activity-schedule.js';
 export * from './sticky-board.js';
 export { configuredEntry } from '../hosted-entry/routing.js';
 export { MAX_ALBUM_ITEMS } from './photo-album.js';
+export * from './learning.js';
 export * from './participation.js';
 export * from './lottery.js';
 export * from './word-cloud.js';

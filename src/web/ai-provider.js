@@ -1,7 +1,7 @@
 // 只傳老師填寫的主題與數量。金鑰只用於這次請求，不進入看板、網址或紀錄。
 import { aiError, buildAiPrompt, parseAiText, models } from './ai-format.js';
-export function aiProviderRequest({ provider, key, model, topic, count, sectionCount }) {
-  const input = buildAiPrompt(topic, count, sectionCount);
+export function aiProviderRequest({ provider, key, model, topic, count, sectionCount }, assessmentPrompt) {
+  const input = assessmentPrompt ?? buildAiPrompt(topic, count, sectionCount);
   if (
     !['gemini', 'openai'].includes(provider) ||
     typeof key !== 'string' ||
@@ -32,7 +32,7 @@ export function aiProviderRequest({ provider, key, model, topic, count, sectionC
     },
   };
 }
-export function aiProviderResult(provider, status, response) {
+export function aiProviderResult(provider, status, response, assessment = false) {
   // 供應者的回覆結構不同，先在這裡取出模型文字。後續格式驗證由 ai-format.js 處理。
   if (status !== 200)
     aiError(
@@ -69,5 +69,5 @@ export function aiProviderResult(provider, status, response) {
       data.candidates[0].finishReason !== 'STOP')
   )
     aiError('沒有完整的生成結果，請減少篇數或調整主題。');
-  return parseAiText(text);
+  return assessment ? text : parseAiText(text);
 }
