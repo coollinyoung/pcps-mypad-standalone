@@ -1,3 +1,4 @@
+import { mountModelKey, forgetModelKey } from './model-key.js';
 import {
   labels,
   types,
@@ -147,7 +148,7 @@ export function setupLearning({ api, context, locate, launcher, allow, restore, 
   document.body.append(dlg);
   const $ = (q) => dlg.querySelector(q),
     field = (k) => $('[name="' + k + '"]');
-  let owner = '',
+  let credentials, owner = '',
     epoch = 0,
     view,
     selected,
@@ -165,6 +166,7 @@ export function setupLearning({ api, context, locate, launcher, allow, restore, 
   }
   const live = (id) => id === epoch && dlg.open && owner === identity() && (student || allow());
   function reset() {
+    credentials?.detach();
     ++epoch;
     clearTimeout(alarm);
     clearTimeout(expiry);
@@ -189,7 +191,7 @@ export function setupLearning({ api, context, locate, launcher, allow, restore, 
   function sync() {
     const id = identity(),
       b = context().board;
-    if (owner && owner !== id) reset();
+    if (owner && owner !== id) { forgetModelKey(); reset(); }
     mine.hidden = !(id && b?.role === 'student' && b.learningFeedback);
     if (dlg.open && student && (mine.hidden || mineVersion !== b?.version)) {
       reset();
@@ -241,6 +243,7 @@ export function setupLearning({ api, context, locate, launcher, allow, restore, 
       clearPreview();
       message(e.message || '操作未完成，請重新讀取後再試。');
       if (['LOGIN_REQUIRED', 'FORBIDDEN', 'JOIN_REQUIRED'].includes(e.code)) {
+        forgetModelKey();
         reset();
         handle(e);
       }
@@ -312,7 +315,7 @@ export function setupLearning({ api, context, locate, launcher, allow, restore, 
         <div class="la-tools">
           <label>服務<select name="provider"><option value="">關閉外部評量</option><option value="gemini">Gemini</option><option value="openai">OpenAI</option><option value="ollama">Ollama（教師本機）</option></select></label>
           <label>模型<input name="model" placeholder="預設模型或指定名稱" maxlength="90"></label>
-          <label class="la-flex">模型 API 金鑰<input name="key" type="password" autocomplete="off" placeholder="限本次使用，本機模型免填"></label>
+          <div class="la-flex" id="laModelKey"></div>
         </div>
         <label>預約開始時間（留空立即執行，須保持視窗開啟）<input type="datetime-local" name="at"></label>
         <p>只送出預覽的目標、文字和必要上下文。遮蔽可能不完整，請先核對校規與個資。外部服務可能計費。</p>
@@ -351,8 +354,9 @@ export function setupLearning({ api, context, locate, launcher, allow, restore, 
     $('#laExport').onclick = download;
     $('#laBatch').onclick = () => preview(view.rows);
     $('.la-config').oninput = () => clearPreview();
+    credentials = mountModelKey($('#laModelKey'), field('provider'), context, clearPreview);
     field('provider').onchange = () => {
-      field('key').value = '';
+      credentials.change();
       field('model').value = '';
       field('model').placeholder =
         field('provider').value === 'ollama' ? '輸入已安裝的模型名稱' : '預設模型或指定名稱';
@@ -699,8 +703,8 @@ export function setupLearning({ api, context, locate, launcher, allow, restore, 
             message('請先核對預覽並確認傳送。');
             return;
           }
-          if (provider !== 'ollama' && !field('key').value.trim()) {
-            message('請輸入模型 API 金鑰。');
+          if (provider !== 'ollama' && !credentials.read(provider)) {
+            message('請按「設定共用金鑰」完成設定，然後重新預覽。');
             $('.la-config').open = true;
             return;
           }
@@ -731,7 +735,7 @@ export function setupLearning({ api, context, locate, launcher, allow, restore, 
         busy = false;
         clearPreview();
         disable();
-        field('key').value = '';
+        credentials.refresh();
         message('已取消，未儲存的模型結果仍須覆核。');
       });
       stop.id = 'laStop';
@@ -741,9 +745,7 @@ export function setupLearning({ api, context, locate, launcher, allow, restore, 
     });
   }
   function execute(plans, provider, set) {
-    const key = field('key').value.trim(),
-      model = field('model').value.trim();
-    field('key').value = '';
+    const model = field('model').value.trim();
     task(async (id) => {
       let done = 0;
       for (const { row, packets } of plans) {
@@ -761,13 +763,15 @@ export function setupLearning({ api, context, locate, launcher, allow, restore, 
               packets.length +
               ' 批',
           );
+          const key = provider === 'ollama' ? '' : credentials.read(provider);
+          check(provider === 'ollama' || key, '模型金鑰已清除，請重新設定並核對預覽。');
           const request = {
             ...target(row),
             action: 'model',
             settings: set,
             provider,
             model,
-            key: provider === 'ollama' ? '' : key,
+            key,
             consent: true,
             ...pkt,
           };

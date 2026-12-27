@@ -1,3 +1,4 @@
+import { withTeacherGuide, guideLinks } from './teacher-guide.mjs';
 
 /** 把研習入口、程式下載與兩種 QR 圖嵌入 HTML。建置時讀取已發布的安裝檔資訊。 */
 import fs from 'node:fs';
@@ -48,7 +49,7 @@ const hero=`<div class="ws ws-split ws-home"><div class="ws-block">${level}${tit
 <section id="resources" class="ws ws-directory"><h2>研習教材與校驗檔</h2><p>下載單檔 HTML，即可離線查看第 6 頁的登入資料流向圖。完整部署包含安裝程式，說明包僅含教學文件。</p><div class="ws-actions"><a href="${blue}" download>霧藍 HTML</a><a href="${green}" download>墨綠 HTML</a><a href="${release+deckName}.zip">雙配色簡報 ZIP</a><a href="${release+deckName}.zip.sha256">簡報校驗檔</a></div>
 <div class="ws-actions"><a href="${release+cfg.offline}">完整離線部署包</a><a href="${release+cfg.offline}.sha256">離線包校驗檔</a><a href="${release+zip}">離線說明包</a><a href="${release+sum}">說明包校驗檔</a>${it?`<a href="${release+it}">教師部署包</a><a href="${release+itSum}">教師部署包校驗檔</a>`:''}<a href="${base}/releases/tag/${version}">正式發布頁</a></div><p class="ws-meta">兩色內容相同，下載單一 HTML 即可離線播放。首次登入與下載安裝檔需要網路連線。</p></section>`;
 const home=read('tools/workshop/home.html').replace('<!--WORKSHOP-->',()=>hero);
-write(folder+cfg.home,embed(home));
+write(folder+cfg.home,guideLinks(embed(home),'../'));
 
 
 // build-guides.mjs 先更新原本的版型入口。把本版圖檔和樣式一併內嵌，單獨下載仍可使用。
@@ -77,5 +78,5 @@ for(const [file,theme] of [[blue,'blue'],[green,'forest']]){
   .replace('href="assets/guide-qr.png"','href="'+data['guide-qr.png']+'"')
   .replace('<script src="content.js"></script><script src="deck.js"></script>',()=>'<script>const media='+JSON.stringify(data)+';\n'+src+'\n</script><script>'+deck+'</script>');
  if(!document.includes('const media=')||!document.includes('data-ws-open'))throw Error('請檢查教學入口版型');
- write(folder+file,embed(document,theme));
+ write(folder+file,withTeacherGuide(embed(document,theme), read('docs/MyPad-AI-API.html'),'local'));
 }

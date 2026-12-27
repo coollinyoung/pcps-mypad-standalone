@@ -1,3 +1,4 @@
+import { mountModelKey, forgetModelKey } from './model-key.js';
 // 只在教師打開工具時建立工作區。所有外部文字用 value/textContent 顯示。
 import { vividPaper } from './vivid-colors.js';
 import { aiBatch, aiColors, buildAiPrompt, models, parseAiText } from './ai-format.js';
@@ -32,7 +33,7 @@ const shell = `
    <button class="secondary small" data-topic="出不同情境的網路識讀練習，每篇都有情境和開放式提問，不要直接給答案。">分組練習</button>
   </div>
   <label>生成服務<select id="aiProvider"><option value="gemini">Google Gemini</option><option value="openai">OpenAI</option></select></label>
-  <label>服務 API 金鑰<input id="aiSecret" type="password" autocomplete="off" placeholder="僅用於本次生成"></label>
+  <div id="aiModelKey"></div>
   <details><summary>指定模型</summary><label>模型名稱<input id="aiModel" maxlength="90"></label></details>
   <p>只傳送教學需求、欄位數和篇數。請勿輸入學生個資。模型 API 可能產生費用，預覽後由您確認發布。</p>
   <button id="aiGenerate">✦　生成並預覽</button>
@@ -187,8 +188,9 @@ function renderCard(p, sections, remove) {
 }
 
 export function createAiAssistant({ context, api, refresh, id }) {
-  let current = null;
+  let current = null, keys;
   function reset() {
+    keys?.detach();
     if (current) {
       current.close();
       current.remove();
@@ -259,6 +261,7 @@ export function createAiAssistant({ context, api, refresh, id }) {
           }),
         ]);
       } catch (e) {
+        if (alive() && ['LOGIN_REQUIRED', 'FORBIDDEN', 'JOIN_REQUIRED'].includes(e.code)) forgetModelKey();
         if (alive()) note(e.message || '操作未完成，請稍後再試。', true);
       } finally {
         clearTimeout(timer);
@@ -314,7 +317,6 @@ export function createAiAssistant({ context, api, refresh, id }) {
       tab = name;
       note();
       if (name !== 'compose') {
-        $('Secret').value = '';
         $('PromptText').hidden = true;
       }
       if (name === 'access') $('Mode').value = 'draft';
@@ -531,11 +533,13 @@ export function createAiAssistant({ context, api, refresh, id }) {
       b.onclick = () => {
         $('Topic').value = b.dataset.topic;
       };
+    const credentials = mountModelKey($('ModelKey'), $('Provider'), context);
+    keys = credentials;
+    $('Model').value = models[$('Provider').value];
     $('Provider').onchange = () => {
+      credentials.change();
       $('Model').value = models[$('Provider').value];
-      $('Secret').value = '';
     };
-    $('Provider').onchange();
     $('Prompt').onclick = async () => {
       try {
         $('PromptText').value = generation().prompt;
@@ -601,9 +605,8 @@ export function createAiAssistant({ context, api, refresh, id }) {
       run('正在生成草稿，關閉視窗不會發布…', async () => {
         if (!window.isSecureContext) throw Error('請使用老師電腦的本機網址或 HTTPS。');
         const { topic, count, sectionCount } = generation();
-        const key = $('Secret').value.trim();
-        if (!key) throw Error('請輸入服務 API 金鑰，或使用下方的「複製提示詞」。');
-        $('Secret').value = '';
+        const key = credentials.read($('Provider').value);
+        if (!key) throw Error('請按「設定共用金鑰」完成設定，或使用「複製提示詞」。');
         const batch = await rpc('generate', {
           key,
           topic,
@@ -678,7 +681,7 @@ export function createAiAssistant({ context, api, refresh, id }) {
         if (b.dataset.tab === 'compose') b.textContent = '製作提示詞';
       }
       $('Provider').closest('label').hidden = true;
-      $('Secret').closest('label').hidden = true;
+      $('ModelKey').hidden = true;
       $('Model').closest('details').hidden = true;
       $('Generate').previousElementSibling.hidden = true;
       $('Generate').hidden = true;

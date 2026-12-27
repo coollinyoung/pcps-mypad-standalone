@@ -20,6 +20,8 @@ const files = [
   ["docs/site.css", "docs/site.css"],
   ["docs/index.html", "docs/index.html"],
   ...[
+    "docs/MyPad-AI-API.html",
+    "docs/MyPad-AI-API.pdf",
     "docs/installation/blue.html",
     "docs/installation/forest.html",
     "docs/installation/index.html",

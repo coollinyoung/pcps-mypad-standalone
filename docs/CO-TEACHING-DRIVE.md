@@ -1,4 +1,4 @@
-# MyPad 板橋國小版 v1.0.75 · 文件修訂 1
+# MyPad 板橋國小版 v1.0.76 · 文件修訂 1
 
 ## 教師換網卡後自動恢復連線
 
@@ -151,4 +151,4 @@
 
 下載後請先比對 SHA-256。離線包可在無網路時解壓與安裝，登入及使用 Google 服務需要網路。Windows 更新清單有數位簽章，安裝程式未加上 Authenticode 簽章。
 
-[研習首頁](https://coollinyoung.github.io/pcps-mypad-standalone/installation/) · [下載與版本說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.75.md)
+[研習首頁](https://coollinyoung.github.io/pcps-mypad-standalone/installation/) · [下載與版本說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.76.md)
