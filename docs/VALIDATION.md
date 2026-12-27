@@ -1,12 +1,12 @@
-# MyPad 板橋國小版 v1.0.76 · 文件修訂 1
+# MyPad 板橋國小版 v1.0.77 · 文件修訂 1
 
-## v1.0.76 本次驗收
+## v1.0.77 本次驗收
 
-[本版測試與待驗項目](releases/v1.0.76-validation.json) · [正式下載與更新驗收](releases/v1.0.76-docs-r1-publication.json)
+[本版測試與待驗項目](releases/v1.0.77-validation.json) · [正式下載與更新驗收](releases/v1.0.77-docs-r1-publication.json)
 
-## AI 共用金鑰單一欄位
+## AI 共用金鑰新增「查看 API 金鑰申請圖解」
 
-教師開啟「功能與設定 → 看板工具 → AI 共用金鑰」，選 Gemini 或 OpenAI，貼上該服務的 API 金鑰並套用。在同一分頁、同一看板與同一教師帳號下，AI 助教和 AI 學習評量共用這個設定。
+教師開啟「功能與設定 → 看板工具 → AI 共用金鑰」，選 Gemini 或 OpenAI，按「查看 API 金鑰申請圖解」另開教學分頁。Gemini 見第 2 頁，OpenAI 見第 4 頁。切回原分頁即可繼續設定。在同一分頁、同一看板與同一教師帳號下，AI 助教和 AI 學習評量共用這個設定。
 
 兩個工具的「設定共用金鑰」都開啟同一個遮蔽欄位。金鑰只暫存在記憶體，切換服務或重新整理後須重新設定。請勿把金鑰貼到貼文、投影或傳給他人。設定時不呼叫模型，使用前請確認校方規範、預覽內容和費用。
 
@@ -42,7 +42,7 @@ ACT-08 以合成貼文、留言和模擬模型檢查權限、文字預覽、加�
 
 ACT-07 驗收涵蓋教師及協同教師查閱、學生拒絕、同名與零參與、篩選、排序、編輯刪除還原、匿名投影、觸控定位和 Excel 明細。各版最終測試數及公開下載校驗見本版發布紀錄。真人與實機另列補測。
 
-[啟動失敗自動診斷](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/INSTALL.md) · [公開下載和線上更新驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.76-docs-r1-publication.json)
+[啟動失敗自動診斷](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/INSTALL.md) · [公開下載和線上更新驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.77-docs-r1-publication.json)
 
 ## 歷次驗收紀錄
 

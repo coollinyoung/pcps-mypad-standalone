@@ -1,0 +1,45 @@
+{
+  "release": "v1.0.77",
+  "edition": "板橋國小版",
+  "date": "2026-12-27",
+  "documentationRevision": 1,
+  "feature": "AI 共用金鑰新增「查看 API 金鑰申請圖解」",
+  "tests": {
+    "windows": 429
+  },
+  "passed": 429,
+  "failed": 0,
+  "skipped": 0,
+  "summary": "本版通過 429 項自動測試，0 失敗、0 略過。另通過五組 iPhone WebKit 共 55 次模擬。Windows 安裝程式解包核對通過，隔離測試重開後保留原教師身分與三面看板。ACT-08 驗證圖解另開分頁、依服務定位及保留輸入。以合成資料和模擬回覆驗證共用金鑰設定、工具切換與清除，未使用真實 API 金鑰。\n\n另列真實 Gemini 與 OpenAI API 授權、評量與費用、成人教師真人登入、校內受管 iPad、實機安裝與升級、Excel 開檔、跨裝置同步、Drive 真人授權及雲端備份還原。只用隔離教室，不測正式學生或既有部署。另測校內換卡、DNS 與公開憑證。",
+  "iphoneSafari": {
+    "simulated": 55,
+    "settings": 5,
+    "physical": false
+  },
+  "preserveOriginal": true,
+  "productionClassroomTest": false,
+  "studentCrossDevice": false,
+  "productionDeploymentChanged": false,
+  "ACT-08": {
+    "guideButton": true,
+    "chapters": {
+      "gemini": 2,
+      "openai": 4
+    },
+    "sharedField": true,
+    "providers": [
+      "Gemini",
+      "OpenAI"
+    ],
+    "storage": "in-memory",
+    "realApi": false,
+    "simulated": true
+  },
+  "installer": {
+    "nsisMatches": true,
+    "setup": "MyPad-PCPS-Setup-1.0.77-x64.exe",
+    "sha256": "b2c1454fc59b85bce0474423fadb1dac56cf706f80d16b46332b525e4597fe56",
+    "retainedBoards": 3,
+    "timer": true
+  }
+}

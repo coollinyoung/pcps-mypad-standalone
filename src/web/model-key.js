@@ -35,6 +35,13 @@ export function createModelSession() {
 export const modelSession = createModelSession();
 
 const serviceName = (service) => service === 'openai' ? 'OpenAI' : 'Gemini';
+export function modelKeyLinks(service) {
+  const guide = 'https://coollinyoung.github.io/mypad/MyPad-AI-API.html';
+  return service === 'openai'
+    ? { account: 'https://platform.openai.com/api-keys', guide: guide + '#p4' }
+    : { account: 'https://aistudio.google.com/apikey', guide: guide + '#p2' };
+}
+
 function available(ctx) {
   return window.isSecureContext && !window.MYPAD_DEMO && !document.body.dataset.embed && !!owner(ctx);
 }
@@ -63,6 +70,10 @@ function createEditor() {
       #modelKeyDialog label{font-weight:600;display:block;margin-top:12px}
       #modelKeyDialog :is(input,select){font:inherit;font-weight:400;display:block;width:100%;box-sizing:border-box;margin:5px 0;padding:10px;background:#f7faf9;border:1px solid #aac3c1;border-radius:9px;color:#153a43}
       #modelKeyDialog a{color:#006960;font-weight:600;display:inline-block;margin:3px 0}
+      #modelKeyDialog .mk-guide{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;box-sizing:border-box;padding:8px 10px;border:1px solid #9acbc5;border-radius:9px;background:#eff9f7;text-decoration:none}
+      #modelKeyDialog .mk-guide svg{flex:none;width:19px;height:19px}
+      #modelKeyDialog .mk-guide:hover{background:#def2ef}
+      #modelKeyDialog .mk-guide:focus-visible{outline:3px solid #086c61;outline-offset:2px}
       #modelKeyDialog .mk-actions{display:flex;justify-content:flex-end;gap:10px}
       #modelKeyDialog button{border:none;border-radius:9px;font:inherit;font-weight:600;padding:10px 18px;min-height:44px;color:#153e43;background:#e8f0ee;cursor:pointer}
       #modelKeyDialog .mk-apply{color:white;background:#086c61}
@@ -71,10 +82,14 @@ function createEditor() {
     <div class="mk-panel">
       <h2 id="modelKeyHeading">AI 共用金鑰</h2>
       <p>設定一次，AI 助教與 AI 學習評量就能共用。</p>
+      <a class="mk-guide" target="_blank" rel="noopener noreferrer">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>
+        查看 API 金鑰申請圖解 <span aria-hidden="true">↗</span>
+      </a>
       <div class="mk-entry">
         <label>模型服務<select id="modelKeyService"><option value="gemini">Google Gemini</option><option value="openai">OpenAI</option></select></label>
         <label>模型 API 金鑰<input id="modelKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="請貼上所選服務的 API 金鑰"></label>
-        <a target="_blank" rel="noopener noreferrer"></a>
+        <a class="mk-provider" target="_blank" rel="noopener noreferrer"></a>
       </div>
       <strong role="status" hidden></strong>
       <p class="mk-hint">僅限本看板分頁使用。切換服務、重新整理或登出會清除。請勿輸入看板金鑰或登入密碼。</p>
@@ -86,7 +101,8 @@ function createEditor() {
     </div>`;
   document.body.append(dialog);
   const find = selector => dialog.querySelector(selector);
-  const input = find('input'), service = find('select'), link = find('a');
+  const input = find('input'), service = find('select');
+  const link = find('.mk-provider'), guide = find('.mk-guide');
   const apply = find('.mk-apply'), clear = find('.mk-clear'), cancel = find('.mk-cancel');
   let source;
   function resetInput() {
@@ -105,7 +121,10 @@ function createEditor() {
   function updateLink() {
     resetInput();
     link.textContent = '取得 ' + serviceName(service.value) + ' 金鑰 ↗';
-    link.href = service.value === 'gemini' ? 'https://aistudio.google.com/apikey' : 'https://platform.openai.com/api-keys';
+    const links = modelKeyLinks(service.value);
+    link.href = links.account;
+    guide.href = links.guide;
+    guide.setAttribute('aria-label', '查看 API 金鑰申請圖解（' + serviceName(service.value) + '，另開分頁）');
   }
   function open(context, tool) {
     const ctx = context();

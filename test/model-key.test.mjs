@@ -1,6 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createModelSession } from '../src/web/model-key.js';
+import { readFileSync } from 'node:fs';
+import { createModelSession, modelKeyLinks } from '../src/web/model-key.js';
+
+test('ACT-08 共用金鑰圖解與官方申請連結對應同一服務，直接開啟正確章節', () => {
+  const html = readFileSync(new URL('../docs/MyPad-AI-API.html', import.meta.url), 'utf8');
+  for (const [provider, page, account, title] of [
+    ['gemini', 'p2', 'https://aistudio.google.com/apikey', '取得 Gemini API 金鑰'],
+    ['openai', 'p4', 'https://platform.openai.com/api-keys', '取得 OpenAI API 金鑰'],
+  ]) {
+    const links = modelKeyLinks(provider);
+    assert.equal(links.account, account);
+    assert.equal(links.guide, 'https://coollinyoung.github.io/mypad/MyPad-AI-API.html#' + page);
+    const section = html.split('id="' + page + '"')[1]?.split('</section>')[0];
+    assert.ok(section?.includes(title), '缺少對應的教師圖解章節 ' + page);
+  }
+});
 
 const teacher = {token:'test-session', identity:{sub:'teacher-a'}, boardId:'test-board', board:{role:'teacher'}};
 const assessment = {token:teacher.token, subject:'teacher-a', boardId:teacher.boardId, board:{role:'teacher'}};
