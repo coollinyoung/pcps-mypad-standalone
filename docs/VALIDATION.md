@@ -1,8 +1,14 @@
-# MyPad 板橋國小版 v1.0.77 · 文件修訂 1
+# MyPad 板橋國小版 v1.0.78 · 文件修訂 1
 
-## v1.0.77 本次驗收
+## v1.0.78 本次驗收
 
-[本版測試與待驗項目](releases/v1.0.77-validation.json) · [正式下載與更新驗收](releases/v1.0.77-docs-r1-publication.json)
+[本版測試與待驗項目](releases/v1.0.78-validation.json) · [正式下載與更新驗收](releases/v1.0.78-docs-r1-publication.json)
+
+## 畫筆、步驟與蓋章後，背景維持滿版
+
+在內容較少的看板開啟「畫筆」，畫第一筆、放置步驟編號或蓋章時，背景會持續覆蓋整個視窗。按「復原」「重做」或「完成」後，底部也不會露出底色。
+
+若筆跡超出視窗，仍可用「移動」捲動查看。既有背景、貼文及畫記都會保留，無須重新設定。更新完成後，請先儲存工作再重新整理原看板。
 
 ## AI 共用金鑰新增「查看 API 金鑰申請圖解」
 
@@ -42,7 +48,7 @@ ACT-08 以合成貼文、留言和模擬模型檢查權限、文字預覽、加�
 
 ACT-07 驗收涵蓋教師及協同教師查閱、學生拒絕、同名與零參與、篩選、排序、編輯刪除還原、匿名投影、觸控定位和 Excel 明細。各版最終測試數及公開下載校驗見本版發布紀錄。真人與實機另列補測。
 
-[啟動失敗自動診斷](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/INSTALL.md) · [公開下載和線上更新驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.77-docs-r1-publication.json)
+[啟動失敗自動診斷](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/INSTALL.md) · [公開下載和線上更新驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.78-docs-r1-publication.json)
 
 ## 歷次驗收紀錄
 

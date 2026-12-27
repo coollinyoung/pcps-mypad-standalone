@@ -1,6 +1,12 @@
 # MyPad 四版本最終交付清單
 
-[本版 v1.0.77 下載與驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.77.md)
+[本版 v1.0.78 下載與驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.78.md)
+
+## 畫筆、步驟與蓋章後，背景維持滿版
+
+在內容較少的看板開啟「畫筆」，畫第一筆、放置步驟編號或蓋章時，背景會持續覆蓋整個視窗。按「復原」「重做」或「完成」後，底部也不會露出底色。
+
+若筆跡超出視窗，仍可用「移動」捲動查看。既有背景、貼文及畫記都會保留，無須重新設定。更新完成後，請先儲存工作再重新整理原看板。
 
 ## AI 共用金鑰新增「查看 API 金鑰申請圖解」
 

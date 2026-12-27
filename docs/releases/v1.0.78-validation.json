@@ -1,0 +1,49 @@
+{
+  "release": "v1.0.78",
+  "edition": "板橋國小版",
+  "date": "2026-12-28",
+  "documentationRevision": 1,
+  "feature": "畫筆、步驟與蓋章後，背景維持滿版",
+  "tests": {
+    "windows": 430
+  },
+  "passed": 430,
+  "failed": 0,
+  "skipped": 0,
+  "summary": "本版通過 430 項自動測試，0 失敗、0 略過。另通過五組 iPhone WebKit 共 55 次模擬。Windows 安裝程式解包核對通過，隔離測試重開後保留原教師身分與三面看板。INK-01 使用空白「向陽草丘」看板，核對首筆、步驟與蓋章。Chrome 和 WebKit 在 1080 像素高的視窗中維持滿版，並檢查底部像素、復原、重做、縮放視窗與捲動。另以觸控模擬檢查背景，儲存後從隔離資料重新載入確認畫記仍在。\n\n另列真實 Gemini 與 OpenAI API 授權、評量與費用、成人教師真人登入、校內受管 iPad、實機安裝與升級、Excel 開檔、跨裝置同步、Drive 真人授權及雲端備份還原。只用隔離教室，不測正式學生或既有部署。另測校內換卡、DNS 與公開憑證。",
+  "iphoneSafari": {
+    "simulated": 55,
+    "settings": 5,
+    "physical": false
+  },
+  "preserveOriginal": true,
+  "productionClassroomTest": false,
+  "studentCrossDevice": false,
+  "productionDeploymentChanged": false,
+  "installer": {
+    "nsisMatches": true,
+    "setup": "MyPad-PCPS-Setup-1.0.78-x64.exe",
+    "sha256": "3462e4b385172507c4e662d12cf99d7cad9e44856ab87377b5792372b55085b8",
+    "retainedBoards": 3,
+    "timer": true
+  },
+  "INK-01": {
+    "background": "lemon-hill",
+    "firstMark": [
+      "pen",
+      "step",
+      "stamp"
+    ],
+    "desktop": [
+      "Chrome",
+      "WebKit"
+    ],
+    "heightCSS": 1080,
+    "backgroundPixelComparison": true,
+    "touchWebKit": true,
+    "undoRedo": true,
+    "reloadMocked": true,
+    "resize": true,
+    "scrollBeyondViewport": true
+  }
+}

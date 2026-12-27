@@ -7499,7 +7499,7 @@ body:has(> #board:not([hidden])):has(#wallInkButton[aria-pressed=true]) > .topba
   & button { position: relative; z-index: 9; pointer-events: auto; }
 }
 body:has(#wallInkButton[aria-pressed=true]) #newPostButton { visibility: hidden; }
-body:has(> #board.has-ink:not([hidden])) { min-height: var(--ink-page-height, 0px); }
+body:has(> #board.has-ink:not([hidden])) { min-height: max(100vh, var(--ink-page-height, 0px)); }
 #board.has-ink:not([data-layout=map]) { position: relative; min-height: var(--ink-height, 0px); }
 #board.has-ink:not([data-layout=map])::after {
   content: ""; position: absolute; left: 0; top: 0;
