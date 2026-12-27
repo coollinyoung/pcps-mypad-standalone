@@ -1,0 +1,45 @@
+{
+  "release": "v1.0.73",
+  "edition": "板橋國小版",
+  "date": "2026-12-27",
+  "documentationRevision": 1,
+  "tests": {
+    "windows": 404
+  },
+  "passed": 404,
+  "failed": 0,
+  "skipped": 0,
+  "summary": "板橋國小版 404 項自動測試通過，0 失敗、0 略過。五種 iPhone WebKit 設定共 55 次模擬通過。另以 Chrome 41 個、WebKit 模擬 iPhone 13 共 40 個檢查點驗證未儲存提醒，包括附件、取消離開、縮小、送出失敗、復原及返回首頁不重複詢問。解包核對 Windows 安裝程式及程式碼，隔離測試保留原教師和三面看板。未操作正式教室或改寫 DNS。真人登入、受管 iPad、實機重整與關閉分頁、換卡、簽發續期、Drive 授權與還原、實機更新另列補測。",
+  "iphoneSafari": {
+    "simulations": 55,
+    "profiles": 5,
+    "physical": false
+  },
+  "installer": {
+    "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.73/MyPad-PCPS-Setup-1.0.73-x64.exe",
+    "sha256": "66d20e3681d6391387c89a39c1b3a8e355bbbd756af350f7b2a68b2960275028"
+  },
+  "preserveOriginal": true,
+  "productionClassroomTest": false,
+  "studentCrossDevice": false,
+  "NET-06": {
+    "stages": 7,
+    "sensitiveDataExcluded": true,
+    "packagedLauncher": true,
+    "automaticUpload": false,
+    "browserWaitSeparate": true,
+    "diagnosticReset": true
+  },
+  "PST-01": {
+    "requirement": "PST-01",
+    "chrome": 41,
+    "webkitIphone13": 40,
+    "nativeChromeReloadCancel": true,
+    "confirmedHomeSinglePrompt": true,
+    "saveFailureAndRetry": true,
+    "restoreAfterCancel": true,
+    "liveAccount": false,
+    "physicalMobile": false
+  },
+  "unsavedChecksInAdditionToTests": 81
+}

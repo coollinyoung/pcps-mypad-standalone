@@ -57,6 +57,7 @@ export function setupPeerReview({ api, context, id, store, apply, handle, openPo
     if (pending) store.set(prefix() + 'pending', JSON.stringify(pending));
     else store.remove(prefix() + 'pending');
   }
+  const restored = new WeakSet();
   function getDraft() {
     const key = draftKey();
     if (!drafts.has(key)) {
@@ -526,6 +527,8 @@ export function setupPeerReview({ api, context, id, store, apply, handle, openPo
         questions: $('peerReviewQuestions').value,
         suggestions: $('peerReviewSuggestions').value,
       };
+      if (['strengths', 'questions', 'suggestions'].every(k => draft[k] === (t.feedback?.[k] || '')))
+        restored.add(draft);
       drafts.set(draftKey(), draft);
       store.set(prefix() + 'draft:' + draftKey(), JSON.stringify(draft));
       $('peerReviewDraftHint').textContent = '本機草稿尚未送出。';
@@ -582,5 +585,7 @@ export function setupPeerReview({ api, context, id, store, apply, handle, openPo
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
-  return { sync, reset, open };
+  return {
+    hasUnsaved: () => !!pending || [...drafts.values()].some(d => !restored.has(d)),
+    sync, reset, open };
 }

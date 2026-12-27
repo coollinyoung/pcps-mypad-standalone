@@ -96,7 +96,15 @@ export function setupWordCloud({ api, context, id, store, refresh, handle, polli
   });
   const key = () => 'mypad:cloud-pending:' + context().identity?.sub;
   const draftKey = () => 'mypad:cloud-draft:' + context().identity?.sub + ':' + selected;
+  const editedAnswers = new Set();
+  function answerChanged() {
+    return current && fields.some((field, i) => field.value !== (current.myWords?.[i] || ''));
+  }
   function rememberDraft() {
+    if (selected && current) {
+      if (answerChanged()) editedAnswers.add(selected);
+      else editedAnswers.delete(selected);
+    }
     if (!context().board?.studentView && selected && current)
       store.set(
         draftKey(),
@@ -122,6 +130,7 @@ export function setupWordCloud({ api, context, id, store, refresh, handle, polli
     current = next;
     syncActivityClock(next.serverNow);
     if (cleared) {
+      editedAnswers.delete(next.id);
       store.remove(draftKey());
       fields.forEach((f) => (f.value = ''));
       message = '老師已清空這個活動的結果，請重新填答。';
@@ -314,6 +323,7 @@ export function setupWordCloud({ api, context, id, store, refresh, handle, polli
     const { identity, board } = context();
     if (!identity || !board || document.body.dataset.embed) return;
     if (sub !== identity.sub) {
+      editedAnswers.clear();
       sub = identity.sub;
       try {
         pending = board.studentView ? null : JSON.parse(store.get(key()) || 'null');
@@ -399,6 +409,7 @@ export function setupWordCloud({ api, context, id, store, refresh, handle, polli
       acceptActivity(r.activity);
       selected = current.id;
       if (job.method === 'submitWordCloud') {
+        editedAnswers.delete(selected);
         store.remove(draftKey());
         fillAnswer();
         message = r.practice ? '練習答案已更新，僅保留在這個分頁。' : '答案已存入本機資料庫，文字雲已更新。';
@@ -589,11 +600,19 @@ export function setupWordCloud({ api, context, id, store, refresh, handle, polli
     $('cloudTitleDialog').close();
     start('updateWordCloudTitle', input);
   };
+  function editedTitle() {
+    return !!titlePlan && $('cloudNewTitle').value !== current?.title;
+  }
+  function discardTitle() {
+    return !editedTitle() || confirm('文字雲題目尚未儲存，確定捨棄修改？');
+  }
   $('cancelCloudTitle').onclick = () => {
+    if (!discardTitle()) return;
     titlePlan = null;
     $('cloudTitleDialog').close();
   };
-  $('cloudTitleDialog').addEventListener('cancel', () => {
+  $('cloudTitleDialog').addEventListener('cancel', (e) => {
+    if (!discardTitle()) return e.preventDefault();
     titlePlan = null;
   });
   $('cloudClearResults').onclick = () => {
@@ -673,6 +692,8 @@ export function setupWordCloud({ api, context, id, store, refresh, handle, polli
   };
   $('cloudProject').onclick = () => dialog.classList.toggle('cloud-projecting');
   return {
+    hasUnsaved: () => !!(pending || editedAnswers.size || answerChanged() ||
+      $('cloudTitleInput').value.trim() || editedTitle()),
     sync,
     setTarget,
     pendingTarget: () => target || selected,
@@ -681,6 +702,7 @@ export function setupWordCloud({ api, context, id, store, refresh, handle, polli
       stopRetry();
       retryPaused = false;
       rememberDraft();
+      editedAnswers.clear();
       epoch++;
       loading = false;
       syncFailures = 0;

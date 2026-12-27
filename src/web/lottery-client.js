@@ -556,6 +556,16 @@ export function setupLottery({ api, context, id, store, handle }) {
       : '放大展示';
   };
   return {
+    hasUnsaved() {
+      if (ui.pending) return true;
+      if (!ui.dirty || !ui.data) return false;
+      // 未建立名單時會預填已加入的學生。檢視預填名單並非修改。
+      const names = $('lotteryNames').value;
+      const saved = ui.data.entries.map(e => e.label).join('\n');
+      const suggested = !ui.data.entries.length && (ui.data.joinedNames || []).join('\n');
+      return $('lotteryExclude').checked !== ui.data.withoutReplacement ||
+        (names !== saved && names !== suggested);
+    },
     sync() {
       if (dialog.open) controls();
     },

@@ -327,5 +327,15 @@ export function setupActivitySchedules({
     } else if (!data || (loadedVersion !== context().board.version && !dirty)) load();
     else paintTimes();
   });
-  return { sync, reset };
+  return {
+    hasUnsaved() {
+      if (pending) return true;
+      if (!dirty) return false;
+      const slot = data?.schedules[$('scheduleTarget').value];
+      return $('scheduleStart').value !== taipeiInput(slot?.startAt) ||
+        $('scheduleEnd').value !== taipeiInput(slot?.endAt) ||
+        $('scheduleKeepComments').checked !== (slot?.afterDeadline?.comments !== false) ||
+        $('scheduleKeepLikes').checked !== (slot?.afterDeadline?.likes !== false);
+    },
+    sync, reset };
 }

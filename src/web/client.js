@@ -1,3 +1,4 @@
+import { installLeaveGuard, postSnapshot } from "./unsaved-changes.js";
 import { vividPaper, addVividOptions, paintPaper } from './vivid-colors.js';
 import {setupWallInk} from './wall-ink-client.js';
 import {mediaType,MEDIA_BYTES} from './media-policy.js';
@@ -280,33 +281,63 @@ function draftKey() {
     (state.editingPostId ? ":post:" + state.editingPostId : "")
   );
 }
+// 這份快照只在本頁記憶體比較，不取代作者與看板各自的草稿。
+let initialPost = null;
+function pendingPost() {
+  if (!state.editorIdentity || initialPost === null) return '';
+  if (state.attachments.some(a => a.file && !a.remote))
+    return '貼文有尚未上傳的附件，離開後可能需要重新選取';
+  if ($('linkInput').value.trim() || postSnapshot(postDraft()) !== initialPost)
+    return '貼文尚未儲存或發布';
+  return '';
+}
+function pendingWork() {
+  if (!state.identity) return '';
+  return pendingPost()
+    || (responseUI.hasUnsaved() && '留言或回覆尚未送出')
+    || (inkUI.hasUnsaved() && '畫筆或共作白板尚未儲存')
+    || (stickyUI.hasUnsaved() && '便利貼尚未儲存')
+    || (wordCloudUI.hasUnsaved() && '文字雲尚未儲存')
+    || (peerReviewUI.hasUnsaved() && '互評尚未送出')
+    || (appearanceUI.hasUnsaved() && '看板外觀尚未儲存')
+    || (activityScheduleUI.hasUnsaved() && '活動時間尚未儲存')
+    || (lotteryUI.hasUnsaved() && '抽籤名單尚未儲存')
+    || ($('sectionName').value.trim() && '新欄位尚未儲存')
+    || '';
+}
+const leaveGuard = installLeaveGuard(window, pendingWork);
+function requestCloseEditor() {
+  if (state.busy) return;
+  if (leaveGuard.confirmLeave('關閉貼文框', pendingPost())) closeEditor();
+}
+
 /**
  * saveDraft — 只保存目前作者的編輯草稿與已取得的附件描述，排除無法序列化的 File 及暫時預覽 URL；草稿不代表發布成功。
  */
 function saveDraft() {
   // 草稿須跟著登入者及看板切換。保存可重建的欄位，不把 File 或暫時預覽網址當成已上傳附件。
   if (!state.identity || !state.editorIdentity) return;
-  store.set(
-    draftKey(),
-    JSON.stringify({
-      mapPin: pinEditor.read(),
-      postTime: postTime.draft(),
-      title: $("postTitle").value,
-      body: $("postBody").value,
-      sectionId: $("postSection").value,
-      color: $("postColor").value,
-      operationId: state.operationId,
-      editingPostId: state.editingPostId || null,
-      baseRevision: state.editBaseRevision,
-      whiteboardEnabled: !!state.whiteboardEnabled,
-      whiteboardDraft: state.stickyDraft,
-      stickyCollaboration: state.stickyCollaboration,
-      poll: state.pollDraft || null,
-      photoLayout: state.photoLayout,
-      attachments: state.attachments.map(({ file, preview, ...a }) => a),
-      at: Date.now(),
-    }),
-  );
+  store.set(draftKey(), JSON.stringify(postDraft()));
+}
+function postDraft() {
+  return {
+    mapPin: pinEditor.read(),
+    postTime: postTime.draft(),
+    title: $("postTitle").value,
+    body: $("postBody").value,
+    sectionId: $("postSection").value,
+    color: $("postColor").value,
+    operationId: state.operationId,
+    editingPostId: state.editingPostId || null,
+    baseRevision: state.editBaseRevision,
+    whiteboardEnabled: !!state.whiteboardEnabled,
+    whiteboardDraft: state.stickyDraft,
+    stickyCollaboration: state.stickyCollaboration,
+    poll: state.pollDraft || null,
+    photoLayout: state.photoLayout,
+    attachments: state.attachments.map(({ file, preview, ...a }) => a),
+    at: Date.now(),
+  };
 }
 /**
  * syncComposerFeatures：依老師功能開關更新編輯器可用的投稿工具。
@@ -651,6 +682,7 @@ function resetLogin() {
   state.pollDraft = null;
   state.token = null;
   state.identity = null;
+  initialPost = null;
   state.editorIdentity = null;
   state.editingPostId = null;
   inkUI.reset();
@@ -744,9 +776,11 @@ async function toggleStudentView(entry = null) {
     tell("請先完成目前操作，再切換檢視。", true);
     return;
   }
+  if (!leaveGuard.confirmLeave('切換檢視')) return;
   saveDraft();
   stopCamera();
   disposeAttachments();
+  initialPost = null;
   state.editorIdentity = null;
   state.editingPostId = null;
   postViewerUI.reset();
@@ -909,7 +943,7 @@ function enterCourse(url) {
   const destination = new URL(url, location.href);
   if (destination.origin !== location.origin || destination.pathname !== "/")
     throw new Error("課程連結不正確，請重新整理後再試。");
-  location.assign(destination.href);
+  leaveGuard.navigate('切換看板', () => location.assign(destination.href));
 }
 /**
  * blobFrom：把附件回應轉成瀏覽器 Blob，供預覽或下載使用。
@@ -1540,10 +1574,11 @@ function openEditor(section, post, point) {
     tell("此欄位僅限指定組別投稿。", true);
     return;
   }
-  postViewerUI.close();
-  state.lastFocus = document.activeElement;
   const target = state.identity.sub + ":" + (post?.id || "new"),
     already = state.editorIdentity === target;
+  if (!already && !leaveGuard.confirmLeave('切換貼文', pendingPost())) return;
+  postViewerUI.close();
+  state.lastFocus = document.activeElement;
   if (!already) {
     saveDraft();
     state.editingPostId = post?.id || null;
@@ -1581,6 +1616,13 @@ function openEditor(section, post, point) {
         })),
       ];
     }
+    // 先記錄已發布的內容或空白表單，再還原尚未送出的本機草稿。
+    if (!post) {
+      if (section) $('postSection').value = section;
+      if (!mayPostToSection(state.board, $('postSection').value))
+        $('postSection').value = state.board.sections.find(s => mayPostToSection(state.board, s.id))?.id || '';
+    }
+    initialPost = postSnapshot(postDraft());
     try {
       const d = JSON.parse(store.get(draftKey()) || "null");
       if (
@@ -1972,6 +2014,7 @@ async function submit(e) {
     if (!r.saved) throw { message: "尚未確認保存，請保留草稿重試。" };
     store.remove(draftKey());
     disposeAttachments();
+    initialPost = null;
     state.editorIdentity = null;
     state.editingPostId = null;
     $("editorOverlay").hidden = true;
@@ -2071,6 +2114,7 @@ async function removePost(input) {
   $("deleteDialog").close();
   store.remove("mypad:draft:" + state.identity.sub + ":post:" + input.postId);
   if (state.editingPostId === input.postId) {
+    initialPost = null;
     state.editorIdentity = null;
     state.editingPostId = null;
     disposeAttachments();
@@ -2092,6 +2136,7 @@ async function reloadEditContent() {
     if (!post)
       throw { message: "貼文已刪除或無法讀取，請關閉後查看我的回收區。" };
     store.remove(draftKey());
+    initialPost = null;
     state.editorIdentity = null;
     $("reloadDialog").close();
     openEditor(null, post);
@@ -2190,7 +2235,7 @@ document.querySelectorAll("[data-icon]").forEach((b) => {
 $("deletedLogout").onclick = () => $("logoutButton").click();
 $("logoutButton").onclick = async () => {
   if (studentLab.active) return toggleStudentView();
-  if (state.busy) return;
+  if (state.busy || !leaveGuard.confirmLeave('登出')) return;
   try {
     await api("logout", state.token);
   } catch {}
@@ -2224,7 +2269,7 @@ $("joinForm").onsubmit = async (e) => {
   }
 };
 $("newPostButton").onclick = () => { if (!boardMap.newPost()) openEditor(); };
-$("closeEditor").onclick = closeEditor;
+$("closeEditor").onclick = requestCloseEditor;
 $("minimizeEditor").onclick = closeEditor;
 $("expandEditor").onclick = () => {
   $("composer").classList.toggle("expanded");
@@ -2401,7 +2446,7 @@ document.addEventListener("keydown", (e) => {
     return;
   if (e.key === "Escape") {
     e.preventDefault();
-    closeEditor();
+    requestCloseEditor();
   }
   if (e.key === "Tab") {
     const items = [
@@ -2447,6 +2492,7 @@ async function init() {
     state.token = "demo";
     state.identity = window.MYPAD_DEMO.identity;
     $("demoSwitch").onclick = () => {
+      if (!leaveGuard.confirmLeave('切換身分')) return;
       saveDraft();
       homeUI.reset();
       if (voting.size || viewAccess.busy || viewAccess.active || studentLab.active) return;
@@ -2480,6 +2526,7 @@ async function init() {
       postUI.reset();
       highlightUI.reset();
       state.identity = window.MYPAD_DEMO.toggle();
+      initialPost = null;
       state.editorIdentity = null;
       mediaCache.forEach((url) => URL.revokeObjectURL(url));
       mediaCache.clear();
@@ -2961,6 +3008,9 @@ const homeUI = setupTeacherHome({
  * goTeacherHome：切換至師生共用首頁並保留正確的入口路由。
  */
 function goTeacherHome() {
+  return leaveGuard.navigate('返回我的看板', showTeacherHome);
+}
+function showTeacherHome() {
   const url = document.body.dataset.homeUrl || new URL("/?view=home", location.href).href;
   const link = document.createElement("a");
   link.href = url;

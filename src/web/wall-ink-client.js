@@ -309,7 +309,6 @@ async function flush(){
  }finally{if(key===scope)writing=false}
 }
 $('retry').onclick=flush;
-window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
 window.addEventListener('online',flush);
 function reset(){
  wallPicker.close();
@@ -716,5 +715,5 @@ document.addEventListener('keydown',e=>{
 const sketch = setupSketch({ api, getContext, refresh, path, tools, palette, figurePicker, figureBox, inkCursor, eraseBox, intersectsInk, stampChoices: $('stamps'), icon,
  choices: $('choices'), closeTools: () => edit(false) });
 sync();
-return {update,reset,sketchCard:sketch.card};
+return {update,reset,sketchCard:sketch.card,hasUnsaved:()=>dirty||sketch.hasUnsaved()};
 }

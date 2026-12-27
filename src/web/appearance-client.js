@@ -510,6 +510,7 @@ export function setupAppearance({
     return save();
   };
   return {
+    hasUnsaved: () => !!(draft?.dirty || draft?.pending || saving),
     sync,
     flush() {
       if (timer !== null) return save();

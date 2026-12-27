@@ -761,7 +761,16 @@ export function setupStickyBoard({
   $('stickyClose').onclick = () => close();
   $('stickyZoom').onchange = () => setScale($('stickyZoom').value);
   $('stickyRetry').onclick = load;
-  $('stickyCancelEdit').onclick = cancelEdit;
+  function editedNote() {
+    if (!editing) return false;
+    const body = $('stickyText').value;
+    return editing.id
+      ? body !== editing.body || $('stickyColor').value !== editing.color
+      : !!body.trim();
+  }
+  $('stickyCancelEdit').onclick = () => {
+    if (!busy && (!editedNote() || confirm('便利貼尚未儲存，確定捨棄修改？'))) cancelEdit();
+  };
   $('stickyText').oninput = () => (operation = null);
   $('stickyColor').onchange = () => {
     operation = null;
@@ -800,6 +809,7 @@ export function setupStickyBoard({
     if (selected) void close(true);
   });
   return {
+    hasUnsaved: () => busy || editedNote(),
     open,
     openDraft,
     sync,

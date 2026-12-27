@@ -15,6 +15,8 @@ import { addDeleteIcon } from './delete-client.js';
  */
 export function setupResponses({ api, askDelete, commentPreview, id, context, apply, refresh, render, tell, handle, store }) {
   const reactions = setupReactionPicker();
+  const originalEdits = new WeakMap();
+  const changedEdit = edit => !!edit && edit.body !== originalEdits.get(edit);
   const drafts = new Map(),
     opened = new Set(),
     archived = new Set(),
@@ -262,6 +264,7 @@ export function setupResponses({ api, askDelete, commentPreview, id, context, ap
       cancel.type = 'button';
       cancel.disabled = busy || uncertain;
       cancel.onclick = () => {
+        if (reply.body.trim() && !confirm('回覆尚未送出，確定取消回覆？')) return;
         delete d.reply;
         save(p.id);
         messages.delete(p.id);
@@ -440,6 +443,7 @@ export function setupResponses({ api, askDelete, commentPreview, id, context, ap
       const edit = d.edit,
         current = r.comments.find((c) => c.id === edit.commentId && !c.deleted),
         stale = current && current.revision !== edit.baseRevision;
+      if (current && !originalEdits.has(edit)) originalEdits.set(edit, current.body);
       const editor = el('form', 'comment-form comment-editor'),
         editLabel = el('label', '', '編輯我的留言'),
         field = el('textarea'),
@@ -466,6 +470,7 @@ export function setupResponses({ api, askDelete, commentPreview, id, context, ap
       cancel.disabled = busy || uncertain;
       cancel.dataset.responseFocus = 'edit-cancel:' + edit.commentId;
       cancel.onclick = () => {
+        if (changedEdit(edit) && !confirm('留言修改尚未儲存，確定取消編輯？')) return;
         delete d.edit;
         save(p.id);
         messages.delete(p.id);
@@ -490,6 +495,7 @@ export function setupResponses({ api, askDelete, commentPreview, id, context, ap
         rebase.type = 'button';
         rebase.disabled = busy || uncertain;
         rebase.onclick = () => {
+          originalEdits.set(edit, current.body);
           edit.baseRevision = current.revision;
           save(p.id);
           messages.delete(p.id);
@@ -583,6 +589,12 @@ export function setupResponses({ api, askDelete, commentPreview, id, context, ap
     card.append(box);
   }
   return {
+    hasUnsaved() {
+      for (const d of drafts.values()) {
+        if (d.text.trim() || d.reply?.body?.trim() || changedEdit(d.edit)) return true;
+      }
+      return false;
+    },
     decorate,
     capture() {
       // 定期刷新會換掉留言用的 DOM。重畫前擷取狀態，之後由 restore 找回對應的輸入位置。

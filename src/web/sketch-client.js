@@ -614,7 +614,7 @@ export function setupSketch({
     const s = session;
     if (!s || s.publishing) return;
     if (s.pending.length && !confirm('仍有筆跡未確認儲存。確定要離開嗎？')) return;
-    if (!s.postId && (s.marks.length || s.localImage) && !confirm('捨棄這份尚未發文的白板嗎？')) return;
+    if (!s.postId && (s.marks.length || s.localImage || el('Title').value.trim()) && !confirm('捨棄這份尚未發文的白板嗎？')) return;
     leave();
   }
   dialog.oncancel = (e) => {
@@ -932,5 +932,8 @@ export function setupSketch({
     };
     return b;
   }
-  return { card, update, reset };
+  return {
+    hasUnsaved: () => !!(session && (session.pending.length || session.publishing ||
+      (!session.postId && (session.marks.length || session.localImage || el('Title').value.trim())))),
+    card, update, reset };
 }
