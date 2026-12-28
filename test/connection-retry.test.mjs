@@ -11,23 +11,43 @@ const info = {name:"classroom.invalid", expiry:Date.now()+600000};
 const refused = () => { throw Object.assign(Error(), {code:"ECONNREFUSED"}); };
 const good = {matches:async()=>true, probe:async()=>"ok", pause:async()=>{}};
 
-test("換卡先查到新 IP 再回舊值，拒絕多次後須連續兩次正確才通過", async () => {
-  let lookups=0, probes=0, now=0;
-  const result = await verifyConnection(info, ip, {
-    switched:true, clock:()=>now, pause:async ms=>{now+=ms;},
-    matches:async(name, address)=>{
-      assert.deepEqual([name,address],[info.name,ip]);
-      return ++lookups !== 2;
-    },
-    probe:async()=>{
-      probes++;
-      if (probes > 1 && probes < 8) refused();
-      return "ready";
-    },
-  });
-  assert.equal(result,"ready");
-  assert.deepEqual([lookups,probes],[10,9]);
-  assert.ok(now > 30000 && now < 65000);
+test("換卡第 1、2、3 次成功，失敗才隔十秒，確認成功立即停止", async () => {
+  for (const success of [1,2,3]) {
+    const attempts=[], times=[];
+    let now=0;
+    const result=await verifyConnection(info,ip,{...good,switched:true,clock:()=>now,
+      pause:async ms=>{now+=ms;},
+      onRetry:(n,total)=>{assert.equal(total,3);attempts.push(n);},
+      probe:()=>{times.push(now);if(attempts.length<success) refused();return "ready";},
+    });
+    assert.equal(result,"ready");
+    assert.deepEqual(attempts,[1,2,3].slice(0,success));
+    assert.deepEqual(times,[...[0,10000,20000].slice(0,success),(success-1)*10000+1000]);
+  }
+});
+
+test("換卡 DNS 正確後回舊值要重新確認，三次用盡停止", async () => {
+  let count=0;
+  const delays=[];
+  await assert.rejects(verifyConnection(info,ip,{...good,switched:true,
+    matches:()=>++count%2===1,pause:async ms=>delays.push(ms)}),/尚未穩定/);
+  assert.equal(count,6);
+  assert.deepEqual(delays,[1000,10000,1000,10000,1000]);
+  count=0;
+  await assert.rejects(verifyConnection(info,ip,{...good,switched:true,probe:()=>{count++;refused();}}),/暫時無法/);
+  assert.equal(count,3);
+});
+
+test("換卡十秒等待可取消，安全錯誤不等、不重試", async () => {
+  const c=new AbortController();
+  let count=0;
+  await assert.rejects(verifyConnection(info,ip,{...good,switched:true,signal:c.signal,
+    probe:()=>{count++;refused();},pause:async(ms,_,{signal})=>{
+      assert.equal(ms,10000);c.abort();signal.throwIfAborted();
+    }}),/取消/);
+  assert.equal(count,1);
+  await assert.rejects(verifyConnection(info,ip,{...good,switched:true,pause:assert.fail,
+    probe:()=>{throw Error("TLS");}}),/安全核對/);
 });
 
 test("正常同卡立即開啟，最多十二次，DNS 不符不連線，安全錯誤立即停止", async () => {
@@ -61,8 +81,8 @@ test("瀏覽器只重試指定入口的 GET 導覽，HTTP 拒絕、邀請兌換�
   const res={setHeader(){},end(script){
     runInNewContext(script, {
       self:{location:{origin},addEventListener:(name,fn)=>{if(name==="fetch")listener=fn;}},
-      URL, performance, AbortController, setTimeout:(fn,ms)=>{if(ms!==6500)fn();}, clearTimeout, Response,
-      fetch:async()=>{if (++calls<6) throw new TypeError("network");return new Response(null,{status:403});},
+      URL, performance, AbortController, setTimeout:(fn,ms)=>{if(ms!==6500){assert.equal(ms,10000);fn();}}, clearTimeout, Response,
+      fetch:async()=>{if (++calls<3) throw new TypeError("network");return new Response(null,{status:403});},
     });
   }};
   assert.ok(serveEntryRetry({method:"GET",originalUrl:"/teacher-entry-retry.js"},res));
@@ -73,7 +93,7 @@ test("瀏覽器只重試指定入口的 GET 導覽，HTTP 拒絕、邀請兌換�
   }
   listener({request,respondWith:r=>{response=r;}});
   assert.equal((await response).status,403);
-  assert.equal(calls,6);
+  assert.equal(calls,3);
 });
 
 // 只在隔離的臨時瀏覽器與 loopback 測試。先完整關閉監聽，再用原埠恢復。

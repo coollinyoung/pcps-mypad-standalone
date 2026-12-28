@@ -2,6 +2,7 @@ import { setTimeout as wait } from "node:timers/promises";
 
 // 兩階段都立即試第一次。只重查 DNS 和 HTTPS，不重進位址更新或憑證申請流程。
 const delays = [0, 300, 900, 1800, 3000, 5000, 7000, 8000, 8000, 8000, 8000, 8000];
+const reconnectDelays = [0, 10000, 10000];
 const budget = 65000;
 const transient = new Set(["ECONNREFUSED", "ECONNRESET", "ETIMEDOUT", "ABORT_ERR", "EHOSTUNREACH", "ENETUNREACH"]);
 
@@ -27,46 +28,46 @@ export async function verifyConnection(info, ip, {
       throw Error("專屬網址連線檢查逾時，請確認網路後重試。");
     }
   }
-  let failure, confirmed = false;
-  for (const [index, delay] of delays.entries()) {
-    check();
-    if (delay) {
-      onRetry(index + 1, delays.length, confirmed);
-      // 換卡至少隔一秒再查，避免單次正確、下一次又解析回舊位址。
-      const ms = confirmed ? Math.max(1000, delay) : delay;
-      try { await pause(ms, undefined, {signal: stop}); }
-      catch (error) { check(); throw error; }
-      check();
-    }
-    progress("verifyDNS");
-    const timeout = index >= 2 && failure === "dns" ? 6500 : 2500;
-    let matched;
-    try { matched = await matches(info.name, ip, undefined, timeout, stop); }
+  async function sleep(ms) {
+    try { await pause(ms, undefined, {signal: stop}); }
     catch (error) { check(); throw error; }
     check();
-    if (!matched) {
-      failure = "dns";
-      confirmed = false;
-      continue;
-    }
-    progress("https");
-    let result;
-    try { result = await probe(stop); }
-    catch (error) {
-      check();
-      if (!transient.has(error.code))
-        throw Error("專屬網址或看板安全核對失敗。請確認憑證與系統時間，請勿略過安全警告。");
-      failure = error.code;
-      confirmed = false;
-      continue;
-    }
-    check();
-    if (!switched || confirmed) return result;
-    confirmed = true;
-    failure = "unstable";
   }
-  if (failure === "dns" || failure === "unstable") {
-    if (confirmed) progress("verifyDNS");
+  const schedule = switched ? reconnectDelays : delays;
+  let failure;
+  for (const [index, delay] of schedule.entries()) {
+    check();
+    if (switched || delay) onRetry(index + 1, schedule.length, false);
+    check();
+    if (delay) await sleep(delay);
+    // 換卡每次連線都需要兩次一致的安全核對。確認失敗也要等滿 10 秒再試。
+    for (let pass = 0; pass < (switched ? 2 : 1); pass++) {
+      if (pass) await sleep(1000);
+      progress("verifyDNS");
+      const timeout = index >= 2 && failure === "dns" ? 6500 : 2500;
+      let matched;
+      try { matched = await matches(info.name, ip, undefined, timeout, stop); }
+      catch (error) { check(); throw error; }
+      check();
+      if (!matched) {
+        failure = "dns";
+        break;
+      }
+      progress("https");
+      let result;
+      try { result = await probe(stop); }
+      catch (error) {
+        check();
+        if (!transient.has(error.code))
+          throw Error("專屬網址或看板安全核對失敗。請確認憑證與系統時間，請勿略過安全警告。");
+        failure = error.code;
+        break;
+      }
+      check();
+      if (!switched || pass === 1) return result;
+    }
+  }
+  if (failure === "dns") {
     throw Error("專屬網址尚未穩定指向這張網卡，請稍後重試並確認校園 DNS。");
   }
   if (failure === "ECONNREFUSED") progress("refused");
@@ -92,7 +93,7 @@ self.addEventListener("fetch", event => {
 
 async function loadEntry(request) {
   const until = performance.now() + ${budget};
-  for (const delay of ${JSON.stringify(delays)}) {
+  for (const delay of ${JSON.stringify(reconnectDelays)}) {
     if (request.signal.aborted || performance.now() + delay >= until) break;
     if (delay) await new Promise(resolve => setTimeout(resolve, delay));
     if (request.signal.aborted || performance.now() >= until) break;

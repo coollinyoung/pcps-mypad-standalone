@@ -1,3 +1,4 @@
+const switchMessage = "換網卡重新連線，自動嘗試3次，可以按取消。第一次連接成功後，往後可加快速度，請耐心等待...";
 import { serveEntryRetry, verifyConnection } from "./connection-retry.mjs";
 import { AddressError, freshAddressRequest, addressRejection, connectionFailure } from "./address-update.mjs";
 import { setTimeout as wait } from "node:timers/promises";
@@ -256,6 +257,7 @@ export class School {
       res.once("finish", () => {
         if (this.openedAt === started && res.statusCode === 200 && req.body?.name === "getPublicInfo") {
           this.openedAt = 0;
+          if (this.active) this.active.switched = false;
           if (this.diagnostic?.result === "pending") this.diagnostic.result = "connected";
         }
       });
@@ -273,6 +275,10 @@ export class School {
     return true;
   }
   retryNotice(attempt, total, confirming) {
+    if (total === 3) {
+      this.retryText = switchMessage + "（第 " + attempt + "／3 次）";
+      return;
+    }
     const label = confirming ? "換卡後再次確認連線" : "正在重試 DNS 與 HTTPS";
     this.retryText = label + "（第 " + attempt + "／" + total + " 次）";
   }
@@ -314,6 +320,7 @@ export class School {
     this.openedAt = 0;
     try {
       await verifyReady(a, {
+        switched:a.switched,
         ...this.deps, signal:controller.signal,
         valid:() => this.attempt === attempt && this.current() === a,
         onRetry:(...args) => this.retryNotice(...args),
@@ -401,7 +408,7 @@ export class School {
       }
     }
     return { diagnostic, adapterLost:!!this.adapterLost, waiting:!!this.waiting || !!this.retryText, browserPending:!!a && !!this.openedAt,
-      retryBrowser:!!a && !!this.openedAt && Date.now()-this.openedAt>=8000, enabled: !!this.saved, reselect: !!this.saved && (this.saved.ip !== this.selected() || (!a && !this.busy)), busy: !!this.busy || !!this.opening, notice:this.active && !a ? "憑證已到期或網路已變動，請重新核對網卡並啟用。" : this.retryText || this.notice, origin:a?.origin,
+      retryBrowser:!!a && !!this.openedAt && Date.now()-this.openedAt>=(a.switched ? 40000 : 8000), enabled: !!this.saved, reselect: !!this.saved && (this.saved.ip !== this.selected() || (!a && !this.busy)), busy: !!this.busy || !!this.opening, notice:this.active && !a ? "憑證已到期或網路已變動，請重新核對網卡並啟用。" : this.retryText || this.notice, origin:a?.origin,
       expiry:a?.expiry, qr:a?.qr, renewAt:a?.renewAt, fingerprint:a?.fingerprint };
   }
   start(port, selected, isDesktopAddress) {
@@ -496,6 +503,8 @@ export class School {
       } : undefined;
       this.report("plan");
       const previousIP = this.secret.read("verified-ip.bin")?.ip;
+      const switched = !!((previousIP && previousIP !== ip) || this.secret.read("lan-switch.bin")?.pending ||
+        (this.verifiedAdapters.has(ip) && this.verifiedAdapters.get(ip) !== mac));
       const {info,material,warning} = await this.deps.prepareLan({
         broker:this.deps.lanBroker(this.secret), secret:this.secret, ip,
         expectedName:this.classroomName || retry?.resume, sameAdapter, retry,
@@ -504,7 +513,7 @@ export class School {
           if (!valid()) return;
           this.report(stage);
           this.waiting = stage === "waiting" || stage === "addressReconnect";
-          this.notice = stage === "addressReconnect" ? "正在重新連線，您可以取消。" : this.waiting ? "等待 DNS 指向所選網卡，最多再等 " + seconds + " 秒。只會重新查詢 DNS。" :
+          this.notice = switched && this.waiting ? switchMessage : stage === "addressReconnect" ? "正在重新連線，您可以取消。" : this.waiting ? "等待 DNS 指向所選網卡，最多再等 " + seconds + " 秒。只會重新查詢 DNS。" :
             ({plan:"取得教室連線設定…",cleanup:"核對網域驗證紀錄…",dns:"核對 DNS…",address:"更新網路位址…",
               certificate:"檢查安全連線…",issue:"準備安全連線…"})[stage];
         }
@@ -514,12 +523,12 @@ export class School {
       if (!trialName(info.name) || !info.publicTLS || !Number.isFinite(info.expiry) || info.expiry <= Date.now() || (this.classroomName && this.classroomName !== info.name)) throw Error(message);
       const origin = "https://" + info.name + ":" + this.port;
       const ticket = this.current()?.ticket || random();
-      const next = {...info, origin, ip, mac, context:createSecureContext({key:material.key,cert:material.cert,minVersion:"TLSv1.2",secureOptions:constants.SSL_OP_NO_TICKET}), ticket};
+      const next = {...info, origin, ip, mac, switched, context:createSecureContext({key:material.key,cert:material.cert,minVersion:"TLSv1.2",secureOptions:constants.SSL_OP_NO_TICKET}), ticket};
       this.candidate = next;
       this.notice = "啟動看板並測試 HTTPS 連線…";
       await verifyReady(next, {
         ...this.deps, signal:controller.signal, valid:sameAdapter || valid,
-        switched:!!((previousIP && previousIP !== ip) || this.secret.read("lan-switch.bin")?.pending),
+        switched,
         onRetry:(...args) => {
           this.waiting = true;
           this.retryNotice(...args);
