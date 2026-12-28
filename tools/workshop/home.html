@@ -234,7 +234,7 @@
         </div>
         <div class="links">
           <a
-            href="https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.80/MyPad-PCPS-Guide-1.0.80.docs.1.zip"
+            href="https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.80/MyPad-PCPS-Guide-1.0.80.docs.2.zip"
             >完整離線說明包（修訂 1，含雙配色簡報） ↓</a
           ><a
             href="https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/INSTALL.md"
@@ -252,6 +252,7 @@
       </p>
     <p><a href="https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/HTTPS.md">HTTPS 憑證與師生裝置信任說明 ↗</a></p>
 <footer class="guide-credit"><p class="maker-credit" aria-label="版權宣告"><span>MyPad由板橋國小 楊凱文製作</span><a href="mailto:coollinyoung@gmail.com">Email:coollinyoung@gmail.com</a></p></footer>
+<section id="dns-update-20261228" lang="zh-Hant" style="box-sizing:border-box;grid-column:1/-1;max-width:62rem;margin:1.25rem auto;padding:1rem 1.4rem;border-left:4px solid #087971;border-radius:8px;background:#eef8f7;color:#183e41;font-size:1rem;line-height:1.75;text-align:left;overflow-wrap:anywhere"><h2 style="font-size:1.25rem;line-height:1.45;margin:0 0 .45rem;color:#104743">換網卡後約 8 秒就顯示「DNS 位址更新未通過」</h2><p style="color:#183e41">2026-12-28 共用登入站已修正。沿用原程式、網址、帳號和教室資料，不需重裝。</p><details><summary style="cursor:pointer;color:#075c58;font-weight:700">查看處理步驟與驗證結果</summary><p>先前登入站向 DNS 業者查詢或寫入時，每次請求最多等 8 秒。業者即使已寫入，回覆較慢也可能顯示失敗。現在整段位址更新共用 25 秒上限，成功就往下進行。寫入結果不明時只讀回核對，不重送寫入。服務拒絕或限流仍可能提早結束。</p><ol style="padding-left:1.5em"><li>完成校園 Wi-Fi 認證並確認能上網。按「重新偵測」，選學生能連到的網卡，再按「啟動並開啟我的看板」。</li><li>若「DNS 位址更新」未通過，展開「啟動診斷」，依提示稍後重試。持續失敗請複製診斷結果給維護人員，避免連續按啟動或刪除教室。</li><li>若已進入「等待 DNS 更新」，這是另一個解析階段，通常最多 75 秒。換卡後仍查到舊位址時，最多等到 120 秒，可取消。持續失敗請資訊組檢查校內 DNS。</li><li>保留真實 IP、虛擬 IP 與 Let’s Encrypt 公開憑證。請勿略過安全警告。確認 HTTPS 通過後，再讓學生掃描當次新碼。</li></ol><p>四版相關自動測試 189 項全部通過（共用服務及 Windows 免啟用碼版 129、本機版 21、板橋國小版 21、macOS 版 18）。原登入站 8 項線上檢查在部署後兩輪均符合預期。校內實機、正式 DNS 寫入與同步、真人登入及受管 iPad 另列補測。</p></details></section>
 </main>
     <dialog id="qr-dialog" aria-labelledby="qr-title">
       <div class="dialog-head">

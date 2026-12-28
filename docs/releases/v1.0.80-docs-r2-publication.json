@@ -1,0 +1,165 @@
+{
+  "project": "pcps-mypad-standalone",
+  "version": "1.0.80",
+  "revision": "docs-r2",
+  "date": "2026-12-28",
+  "release": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.80",
+  "releaseCommit": "a770be34e444749388a0f427a6d2dfcdedc5ea7c",
+  "installer": "MyPad-PCPS-Setup-1.0.80-x64.exe",
+  "installerUnchanged": true,
+  "installerRebuilt": false,
+  "offline": "MyPad-PCPS-Offline-v1.0.80.zip",
+  "checksum": "MyPad-PCPS-Offline-v1.0.80.zip.sha256",
+  "downloadBase": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.80/",
+  "spec": "NET-07",
+  "scope": "共用登入站 DNS 位址更新與文件。沿用原網址、主機識別、帳號及資料。",
+  "service": "https://mypad-login-lab.pages.dev/",
+  "deployed": "2026-12-28",
+  "dnsUpdate": {
+    "previousPerRequestSeconds": 8,
+    "addressBudgetSeconds": 25,
+    "teacherRequestSeconds": 30,
+    "maximumWrites": 1,
+    "uncertainWriteReadbacks": 2,
+    "resolutionSeconds": 75,
+    "staleAfterSwitchMaximumSeconds": 120
+  },
+  "regression": {
+    "scope": "四版共計，每份紀錄引用相同測試，不得重複加總",
+    "sharedAndWindows": 129,
+    "standalone": 21,
+    "pcps": 21,
+    "macOS": 18,
+    "passed": 189,
+    "failed": 0,
+    "skipped": 0
+  },
+  "online": {
+    "checks": 8,
+    "roundsAfterDeployment": 2,
+    "preAndPostResponseHashesEqual": true,
+    "routingConfirmed": true,
+    "https": true,
+    "database": true,
+    "googleConfigured": true,
+    "lanConfigured": true,
+    "results": [
+      {
+        "method": "GET",
+        "path": "/health",
+        "http": 200
+      },
+      {
+        "method": "GET",
+        "path": "/",
+        "http": 200
+      },
+      {
+        "method": "GET",
+        "path": "/privacy",
+        "http": 200
+      },
+      {
+        "method": "GET",
+        "path": "/terms",
+        "http": 200
+      },
+      {
+        "method": "GET",
+        "path": "/v2/lan",
+        "http": 405
+      },
+      {
+        "method": "POST",
+        "path": "/v2/lan",
+        "http": 403
+      },
+      {
+        "method": "POST",
+        "path": "/v2/network",
+        "http": 403
+      },
+      {
+        "method": "POST",
+        "path": "/v2/create",
+        "http": 403
+      }
+    ],
+    "productionDNSWriteTest": false
+  },
+  "changedPaths": [
+    "README.md",
+    "docs/FINAL-DELIVERY-ALL.md",
+    "docs/FINAL-DELIVERY-v1.0.80.md",
+    "docs/HTTPS.md",
+    "docs/INSTALL.md",
+    "docs/LOGIN-DIAGNOSTICS.md",
+    "docs/SCHOOL-DEPLOYMENT.md",
+    "docs/SDD-NET-07.md",
+    "docs/VALIDATION.md",
+    "docs/index.html",
+    "docs/installation/README.md",
+    "docs/installation/index.html",
+    "docs/releases/v1.0.80-docs-r2-publication.json",
+    "docs/releases/v1.0.80.md",
+    "src/desktop/help.html",
+    "tools/workshop/config.json",
+    "tools/workshop/home.html"
+  ],
+  "sha256": {
+    "blue.html": "415540e146aa7dd25c6a4fa4ef59e59224f4e5d088d55a8c419918c8c27b7aab",
+    "forest.html": "21a41a602a9dbbcacb0c40a9e09704ce5da536ae0d5e7e4e48ee21f3bdea7b48",
+    "MyPad-AI-Lesson.html": "06223ead016a5144d968bdc3ceda0cb73aa6680c65b40f2e537c775b53ad8c41",
+    "MyPad-PCPS-Guide-1.0.80.docs.1.sha256.txt": "b644faf6938b076ba59f94c4c8d2ac120bd785bb27deb784b9d07073f6b4b085",
+    "MyPad-PCPS-Guide-1.0.80.docs.1.zip": "d6e161d04e5ee43313a161bfce517eb8f4df23f500f27b7ec28b66d5b81277dc",
+    "MyPad-PCPS-Guide-1.0.80.docs.2.sha256.txt": "571b9b52464e1914eab7332a75fbb6e97251ce68919291e13c9ecbc88bfe1dbb",
+    "MyPad-PCPS-Guide-1.0.80.docs.2.zip": "3ed946aca007e136167fa3960e0db20bc5e8b7b6f2cbf85c97f11b6aa99267cf",
+    "MyPad-PCPS-Install-Slides-Blue-1.0.80.zip": "77f13aba3cc59674623c8f427a913a50926030d8dcb4eeef4e7508da854083b5",
+    "MyPad-PCPS-Install-Slides-Forest-1.0.80.zip": "5b86af9b89cc4fd2734f7b3263b4c83fd2c289420f6343d051bd97d73eb69875",
+    "MyPad-PCPS-IT-Deployment-1.0.80.docs.1.sha256.txt": "c96cb7a8494c6a93a7a9bd207cea0b5b8ac9c05019e56ae0294114890ff8896a",
+    "MyPad-PCPS-IT-Deployment-1.0.80.docs.1.zip": "f09ac778ff0bfa657ccb01dd067f4845776a9f4bed3f3a1a2347998fa5cb8023",
+    "MyPad-PCPS-IT-Deployment-1.0.80.docs.2.sha256.txt": "83d0900ec50074f6174a4eb39fa5ada5499d05c60f647ff483c2748e1a023066",
+    "MyPad-PCPS-IT-Deployment-1.0.80.docs.2.zip": "747b2d43335885f1b62317850d4647d5f2397b0a7a72e3bff44742b4fc244aea",
+    "MyPad-PCPS-Offline-v1.0.80.zip": "0a149afa3f635febc3c3e9e57345ea49ae1a0b72759f68ee9b9e2b658a6c351f",
+    "MyPad-PCPS-Offline-v1.0.80.zip.sha256": "b99a09074c9160b780f9362740d9f68319d61b5cffa12df64d16ba40a27b20ee",
+    "MyPad-PCPS-Setup-1.0.80-x64.exe": "be560780a796e93ec3c9f8a0ce918fe150d71bb742dc60df970dd1bd9dfbaecf",
+    "MyPad-PCPS-Workshop-v1.0.80-docs-r1.zip": "e8cce11ce475aa592a07e8d0c4336580eebd155ff547f8ad188aea207bf1fc45",
+    "MyPad-PCPS-Workshop-v1.0.80-docs-r1.zip.sha256": "e438ca589b8a7b8cbd62cf76e2e5b3e9995dfebcff8c70de5e99e20bcf6c7831",
+    "MyPad-Teacher-Workshop.pptx": "99f251207fbef83763654c96220456857c64e628cc1a786ab30ff6b8046b0304",
+    "MyPad-Teacher-Workshop.pptx.sha256": "6108f459ffef15a813f5fae7e7d559f2d4e591c8960e16b6f230202b635fe912",
+    "MyPad-Update.json": "d0a705fd34f2a807e3fe985b40af7549ce87a1c48205ad7d16fee6c41126adf2",
+    "SHA256SUMS.txt": "c3f01b06e15edebb1294d53317a3962623b3caebcac0a1af896533abf0d5d95b"
+  },
+  "offlineFiles": {
+    "MyPad-Teacher-Workshop.pptx": "99f251207fbef83763654c96220456857c64e628cc1a786ab30ff6b8046b0304",
+    "MyPad-AI-Lesson.html": "06223ead016a5144d968bdc3ceda0cb73aa6680c65b40f2e537c775b53ad8c41",
+    "AI-LESSON.md": "c4389fd6702b21eb81e2141e083d16e3f3167a85aa1d148ad2dc86b963508cc0",
+    "課例範例.json": "cc434bc9dbd9824b4214f717e2b4a6d3589a6575a4ac39376cba06817a1b39c5",
+    "MyPad-AI-API.html": "a89f3aa4ac741b53f3a906fa8ecc832d66968209003506963d7859f46c98cdc2",
+    "MyPad-AI-API.pdf": "41c05b44872a639060ea8ac5c0d7a88b8eecce575bb6199db99c333fd88eb8e7",
+    "INSTALL.md": "a89ead9749598fe62a59abc9faff5fdc6111aac1cc002094f1c7e99fbdfe1756",
+    "AI-ASSISTANT.md": "8f35bd8d33af3f6cc44be2447ad69d53c4746d37dac96bc1ac295c65ba15e0b3",
+    "CO-TEACHING-DRIVE.md": "7f6b1be328990ef05cef148e9219393d3bb086477e150ee547c81472052b7c18",
+    "SDD-NET-07.md": "c19243deb3a897a421405d7afd5574a87329c4e07c7662babb17fc438d15e679",
+    "SDD-ACT-07.md": "37c89698c70bc69918c93784944064522016eeea9eb080f969f67d55e35ffaf1",
+    "SDD-ACT-08.md": "7ac3006f63a0c6ba28d0f6fbd0a617ad2c1e4300065a6f07f4129f27890d8e5b",
+    "SDD-PST-01.md": "fc7f81ff5264ccc5529f9f48fdaf383a359339f6bce53911635dfe697336cf66",
+    "SDD-INK-01.md": "3d66f0bf7447f43705dab429bddab6dc237bbde6c2659e89a57a8f8e798b1911",
+    "AI-LEARNING.md": "77403acdda7595887e645aa079958db9675ce97a2024ee748f0ac6913c242cb4",
+    "STUDENT-PARTICIPATION.md": "632961bba1f996498400d341d946b605a7d00a6925a476f599dcd796e3517e51",
+    "FINAL-DELIVERY-v1.0.80.md": "cd1699d5606f48aa6b11f93111957d5778733a3f36819b8aef29cb7cd860c9cc",
+    "blue.html": "415540e146aa7dd25c6a4fa4ef59e59224f4e5d088d55a8c419918c8c27b7aab",
+    "forest.html": "21a41a602a9dbbcacb0c40a9e09704ce5da536ae0d5e7e4e48ee21f3bdea7b48",
+    "操作說明.html": "731b13d0055c1b81c407627b20347f8c4b471d8d35eedee7cf0e2edf92b3dd3b",
+    "MyPad-PCPS-Setup-1.0.80-x64.exe": "be560780a796e93ec3c9f8a0ce918fe150d71bb742dc60df970dd1bd9dfbaecf",
+    "MyPad-PCPS-Guide-1.0.80.docs.2.zip": "3ed946aca007e136167fa3960e0db20bc5e8b7b6f2cbf85c97f11b6aa99267cf",
+    "MyPad-PCPS-Guide-1.0.80.docs.2.sha256.txt": "571b9b52464e1914eab7332a75fbb6e97251ce68919291e13c9ecbc88bfe1dbb",
+    "開始閱讀.txt": "27dc43e31f36e31a9516d3369360fee7bbcd8a7cfd2ed190f341321b34c3c06f",
+    "VALIDATION.md": "1d415a998f6abcc8482f18ff49f9e249f9f72d95f0a2a943a7afdf63fcae6202"
+  },
+  "pending": [
+    "隔離教室校內公私網卡往返、校園 Wi-Fi 及跨網段連線",
+    "DNS 實際同步、公開憑證簽發與續期、HTTPS 及原教室核對",
+    "教師真人登入及受管 iPad 入班，原發行其他補測項目維持不變"
+  ]
+}
