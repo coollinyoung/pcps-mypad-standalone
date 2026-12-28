@@ -1,0 +1,430 @@
+{
+  "release": "v1.0.79",
+  "edition": "板橋國小版",
+  "date": "2026-12-28",
+  "documentationRevision": 1,
+  "feature": "OpenAI 與 Gemini 生成及預覽修正",
+  "tests": {
+    "windows": 438
+  },
+  "passed": 438,
+  "failed": 0,
+  "skipped": 0,
+  "summary": "本版通過 438 項自動測試，0 失敗、0 略過。另通過五組 iPhone WebKit 共 55 次模擬。Windows 安裝程式解包核對通過，隔離測試重開後保留原教師身分與三面看板。ACT-08 在 Chrome 及行動版 WebKit 驗證生成操作。另以模擬方式核對兩項服務共 20 次請求及 4 次評量格式檢查，未使用真實金鑰。",
+  "iphoneSafari": {
+    "simulated": 55,
+    "settings": 5,
+    "physical": false
+  },
+  "preserveOriginal": true,
+  "productionClassroomTest": false,
+  "studentCrossDevice": false,
+  "productionDeploymentChanged": false,
+  "installer": {
+    "nsisMatches": true,
+    "setup": "MyPad-PCPS-Setup-1.0.79-x64.exe",
+    "sha256": "4bd476f33269caf19fa2fa8f15f84348151181ddaaf3d258db54bf5d11fa4305",
+    "retainedBoards": 3,
+    "timer": true,
+    "networkScope": "connected hardware only"
+  },
+  "ACT-08": {
+    "openai": "gpt-6.1-terra",
+    "gemini": "gemini-4-hydrogen",
+    "isolatedBrowsers": [
+      "Chrome",
+      "WebKit mobile"
+    ],
+    "mockRequests": 20,
+    "assessmentSchemaChecks": 4,
+    "realAPI": false,
+    "pending": "真實 API 金鑰、模型權限、費用與生成品質、成人教師真人登入、校內受管 iPad、實機安裝升級、跨裝置同步、雲端備份及還原另列補測。"
+  },
+  "source": "66911c7ec6fc461d65fedce7305838198033dc73",
+  "releases": [
+    "https://github.com/coollinyoung/pcps-mypad-standalone/releases/tag/v1.0.79"
+  ],
+  "publicHTTPS": true,
+  "onlineUpdate": {
+    "prior": "1.0.78",
+    "current": "1.0.79",
+    "signature": true,
+    "downloadAndDigest": true,
+    "cache": true,
+    "noReoffer": true
+  },
+  "installationScope": "隔離更新檢查、下載、校驗與快取。未在正式電腦覆蓋安裝或替教師重新部署。",
+  "liveStudentTesting": false,
+  "productionDataChanged": false,
+  "publicDownloads": 15,
+  "bytes": 618896076,
+  "offline": {
+    "name": "MyPad-PCPS-Offline-v1.0.79.zip",
+    "sha256": "83934c6cdc306ca5aa65354aeff7f7673234f632b85ab06fa071f37399f1e81a",
+    "externalSha256Verified": true,
+    "internalChecksums": 15,
+    "instructionsMatch": true
+  },
+  "assets": [
+    {
+      "name": "MyPad-PCPS-Guide-1.0.79.docs.1.sha256.txt",
+      "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.79/MyPad-PCPS-Guide-1.0.79.docs.1.sha256.txt",
+      "bytes": 101,
+      "sha256": "82ab2466b914808b91d32301cfd4de368e84b6ba2b77d4b83482b2ec27381960"
+    },
+    {
+      "name": "MyPad-PCPS-Guide-1.0.79.docs.1.zip",
+      "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.79/MyPad-PCPS-Guide-1.0.79.docs.1.zip",
+      "bytes": 26383080,
+      "sha256": "1c95f6f451949a6943157fc0945f7607af41a1e3099e8656fd2aed2739640a86"
+    },
+    {
+      "name": "MyPad-PCPS-IT-Deployment-1.0.79.docs.1.sha256.txt",
+      "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.79/MyPad-PCPS-IT-Deployment-1.0.79.docs.1.sha256.txt",
+      "bytes": 109,
+      "sha256": "37a5d8d5aa93663857d823c3622d7ad752310f3324e3e1fc48dfb0b9b1592690"
+    },
+    {
+      "name": "MyPad-PCPS-IT-Deployment-1.0.79.docs.1.zip",
+      "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.79/MyPad-PCPS-IT-Deployment-1.0.79.docs.1.zip",
+      "bytes": 167866543,
+      "sha256": "cb181529c3194d70b0a099135cf141d7f289c94918872e6b85cfade807231556"
+    },
+    {
+      "name": "MyPad-PCPS-Install-Slides-Blue-1.0.79.zip",
+      "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.79/MyPad-PCPS-Install-Slides-Blue-1.0.79.zip",
+      "bytes": 25399588,
+      "sha256": "fd65dcd83b5bf78837cef2bdc3691a2c564517d1e253027f7bbfc58cc916fcc5"
+    },
+    {
+      "name": "MyPad-PCPS-Install-Slides-Forest-1.0.79.zip",
+      "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.79/MyPad-PCPS-Install-Slides-Forest-1.0.79.zip",
+      "bytes": 25399730,
+      "sha256": "5f44726ba1be260d5da208d28d3942203f9e45f420d469ab7aacb61b2a2c4623"
+    },
+    {
+      "name": "MyPad-PCPS-Offline-v1.0.79.zip",
+      "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.79/MyPad-PCPS-Offline-v1.0.79.zip",
+      "bytes": 192608482,
+      "sha256": "83934c6cdc306ca5aa65354aeff7f7673234f632b85ab06fa071f37399f1e81a"
+    },
+    {
+      "name": "MyPad-PCPS-Offline-v1.0.79.zip.sha256",
+      "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.79/MyPad-PCPS-Offline-v1.0.79.zip.sha256",
+      "bytes": 97,
+      "sha256": "81224f8d777945108376a9aa2d06edb3f462640dc5ff6ef22bb1b7050b7c54ae"
+    },
+    {
+      "name": "MyPad-PCPS-Setup-1.0.79-x64.exe",
+      "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.79/MyPad-PCPS-Setup-1.0.79-x64.exe",
+      "bytes": 149843224,
+      "sha256": "4bd476f33269caf19fa2fa8f15f84348151181ddaaf3d258db54bf5d11fa4305"
+    },
+    {
+      "name": "MyPad-PCPS-Workshop-v1.0.79-docs-r1.zip",
+      "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.79/MyPad-PCPS-Workshop-v1.0.79-docs-r1.zip",
+      "bytes": 13168198,
+      "sha256": "95c5c417793e3174a527ec34be46d01d7fba55666dff2938be3b051a90f82884"
+    },
+    {
+      "name": "MyPad-PCPS-Workshop-v1.0.79-docs-r1.zip.sha256",
+      "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.79/MyPad-PCPS-Workshop-v1.0.79-docs-r1.zip.sha256",
+      "bytes": 106,
+      "sha256": "62395c3fcf6e59af0e1dd56b7dd8a92b10d3f17af96449e561bf32f8e9f004bb"
+    },
+    {
+      "name": "MyPad-Update.json",
+      "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.79/MyPad-Update.json",
+      "bytes": 470,
+      "sha256": "193532b5324c599b05579fcfafe22fdf0dfe4e50647658098951ab5dbee21e8c"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.79/SHA256SUMS.txt",
+      "bytes": 1408,
+      "sha256": "aec46979aeab266f33b96e86cf66231169ba986f62518dc02a8c67f66028b372"
+    },
+    {
+      "name": "blue.html",
+      "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.79/blue.html",
+      "bytes": 9112470,
+      "sha256": "9b54182a52cba3fb47437813a5c9af0a76d6e5a2e589794ac43e1c050fe8848c"
+    },
+    {
+      "name": "forest.html",
+      "url": "https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.79/forest.html",
+      "bytes": 9112470,
+      "sha256": "58c4ad80aa265175ab8d28c12d8a93c3a98d71d83c3c7081c3628e15272b5382"
+    }
+  ],
+  "checks": {
+    "openai": "gpt-6.1-terra",
+    "gemini": "gemini-4-hydrogen",
+    "isolatedBrowsers": [
+      "Chrome",
+      "WebKit mobile"
+    ],
+    "mockRequests": 20,
+    "assessmentSchemaChecks": 4,
+    "realAPI": false,
+    "pending": "真實 API 金鑰、模型權限、費用與生成品質、成人教師真人登入、校內受管 iPad、實機安裝升級、跨裝置同步、雲端備份及還原另列補測。"
+  },
+  "verifiedAt": "2026-12-28T04:13:28.968289+00:00",
+  "publicReads": [
+    {
+      "name": "docs/MyPad-AI-API.html",
+      "url": "https://coollinyoung.github.io/pcps-mypad-standalone/MyPad-AI-API.html",
+      "bytes": 754178,
+      "sha256": "a89f3aa4ac741b53f3a906fa8ecc832d66968209003506963d7859f46c98cdc2"
+    },
+    {
+      "name": "docs/MyPad-AI-API.pdf",
+      "url": "https://coollinyoung.github.io/pcps-mypad-standalone/MyPad-AI-API.pdf",
+      "bytes": 1019643,
+      "sha256": "41c05b44872a639060ea8ac5c0d7a88b8eecce575bb6199db99c333fd88eb8e7"
+    },
+    {
+      "name": "docs/index.html",
+      "url": "https://coollinyoung.github.io/pcps-mypad-standalone/index.html",
+      "bytes": 27810,
+      "sha256": "55aef589c12e08ae16eff0b786973fec2ec1ce07709ebf6db65c953fe729a417"
+    },
+    {
+      "name": "docs/installation/blue.html",
+      "url": "https://coollinyoung.github.io/pcps-mypad-standalone/installation/blue.html",
+      "bytes": 9112470,
+      "sha256": "9b54182a52cba3fb47437813a5c9af0a76d6e5a2e589794ac43e1c050fe8848c"
+    },
+    {
+      "name": "docs/installation/forest.html",
+      "url": "https://coollinyoung.github.io/pcps-mypad-standalone/installation/forest.html",
+      "bytes": 9112470,
+      "sha256": "58c4ad80aa265175ab8d28c12d8a93c3a98d71d83c3c7081c3628e15272b5382"
+    },
+    {
+      "name": "docs/installation/index.html",
+      "url": "https://coollinyoung.github.io/pcps-mypad-standalone/installation/index.html",
+      "bytes": 68555,
+      "sha256": "8980e4379db46c78a547558891985e4c37b09ebae03979273eb778c7d8145756"
+    },
+    {
+      "name": "docs/privacy.html",
+      "url": "https://coollinyoung.github.io/pcps-mypad-standalone/privacy.html",
+      "bytes": 9988,
+      "sha256": "9f261f9eb9bfb780d27a3318e688c531b8197b6671c8a3322a88b9925d972e9c"
+    },
+    {
+      "name": "README.md",
+      "url": "https://raw.githubusercontent.com/coollinyoung/pcps-mypad-standalone/66911c7ec6fc461d65fedce7305838198033dc73/README.md",
+      "bytes": 60976,
+      "sha256": "8fd5cc1baa1c975074c67b025502d4609440b6f42287c771feada59202ee08ab"
+    },
+    {
+      "name": "docs/AI-LEARNING.md",
+      "url": "https://raw.githubusercontent.com/coollinyoung/pcps-mypad-standalone/66911c7ec6fc461d65fedce7305838198033dc73/docs/AI-LEARNING.md",
+      "bytes": 7426,
+      "sha256": "ae21a359d012514d2a42ea68fec5d0e19fda0c20f0d1d4453bdda85f872dbf99"
+    },
+    {
+      "name": "docs/CO-TEACHING-DRIVE.md",
+      "url": "https://raw.githubusercontent.com/coollinyoung/pcps-mypad-standalone/66911c7ec6fc461d65fedce7305838198033dc73/docs/CO-TEACHING-DRIVE.md",
+      "bytes": 11368,
+      "sha256": "a3d81d59cd1a49247d7adcde5e4476effe1c6d54a2d2bb9e60cf2021a4ddae5a"
+    },
+    {
+      "name": "docs/FINAL-DELIVERY-ALL.md",
+      "url": "https://raw.githubusercontent.com/coollinyoung/pcps-mypad-standalone/66911c7ec6fc461d65fedce7305838198033dc73/docs/FINAL-DELIVERY-ALL.md",
+      "bytes": 23452,
+      "sha256": "2fa7e5322dade4ba8b9e7e33d049275d359a2a295ddcd2d7e32aeeca593e9f76"
+    },
+    {
+      "name": "docs/FINAL-DELIVERY-v1.0.79.md",
+      "url": "https://raw.githubusercontent.com/coollinyoung/pcps-mypad-standalone/66911c7ec6fc461d65fedce7305838198033dc73/docs/FINAL-DELIVERY-v1.0.79.md",
+      "bytes": 4275,
+      "sha256": "1874bfa60daad8e982d3e1fa921afde9b53c5633890a2b96c74d06da763b7be9"
+    },
+    {
+      "name": "docs/INSTALL.md",
+      "url": "https://raw.githubusercontent.com/coollinyoung/pcps-mypad-standalone/66911c7ec6fc461d65fedce7305838198033dc73/docs/INSTALL.md",
+      "bytes": 76268,
+      "sha256": "9ae8943817e9ed51fd8d019b6344d3b18d906fb25b943ecd06a27a0260337cb5"
+    },
+    {
+      "name": "docs/MyPad-AI-API.html",
+      "url": "https://raw.githubusercontent.com/coollinyoung/pcps-mypad-standalone/66911c7ec6fc461d65fedce7305838198033dc73/docs/MyPad-AI-API.html",
+      "bytes": 754178,
+      "sha256": "a89f3aa4ac741b53f3a906fa8ecc832d66968209003506963d7859f46c98cdc2"
+    },
+    {
+      "name": "docs/MyPad-AI-API.pdf",
+      "url": "https://raw.githubusercontent.com/coollinyoung/pcps-mypad-standalone/66911c7ec6fc461d65fedce7305838198033dc73/docs/MyPad-AI-API.pdf",
+      "bytes": 1019643,
+      "sha256": "41c05b44872a639060ea8ac5c0d7a88b8eecce575bb6199db99c333fd88eb8e7"
+    },
+    {
+      "name": "docs/PRIVACY.md",
+      "url": "https://raw.githubusercontent.com/coollinyoung/pcps-mypad-standalone/66911c7ec6fc461d65fedce7305838198033dc73/docs/PRIVACY.md",
+      "bytes": 8222,
+      "sha256": "5904cf38d4925132b9c2eda7698ef878e179a316ec0080c272c03fb7d039deb6"
+    },
+    {
+      "name": "docs/SDD-ACT-08.md",
+      "url": "https://raw.githubusercontent.com/coollinyoung/pcps-mypad-standalone/66911c7ec6fc461d65fedce7305838198033dc73/docs/SDD-ACT-08.md",
+      "bytes": 7320,
+      "sha256": "314ada39bfd329cc6d8fc7e547dae54a2c0c51094ce4d2cf8c96317132a2067b"
+    },
+    {
+      "name": "docs/TEACHER-GOOGLE-DRIVE.md",
+      "url": "https://raw.githubusercontent.com/coollinyoung/pcps-mypad-standalone/66911c7ec6fc461d65fedce7305838198033dc73/docs/TEACHER-GOOGLE-DRIVE.md",
+      "bytes": 34502,
+      "sha256": "11f8880f7b395c7319a5f7ab2583defe8150983c68f5a5698d3d8220a5d43bc4"
+    },
+    {
+      "name": "docs/VALIDATION.md",
+      "url": "https://raw.githubusercontent.com/coollinyoung/pcps-mypad-standalone/66911c7ec6fc461d65fedce7305838198033dc73/docs/VALIDATION.md",
+      "bytes": 144456,
+      "sha256": "8e452ba343d0b0230e92fd923f92fa8f93431251f8574ba572d0e248f318f944"
+    },
+    {
+      "name": "docs/index.html",
+      "url": "https://raw.githubusercontent.com/coollinyoung/pcps-mypad-standalone/66911c7ec6fc461d65fedce7305838198033dc73/docs/index.html",
+      "bytes": 27810,
+      "sha256": "55aef589c12e08ae16eff0b786973fec2ec1ce07709ebf6db65c953fe729a417"
+    },
+    {
+      "name": "docs/installation/README.md",
+      "url": "https://raw.githubusercontent.com/coollinyoung/pcps-mypad-standalone/66911c7ec6fc461d65fedce7305838198033dc73/docs/installation/README.md",
+      "bytes": 41349,
+      "sha256": "1630328232d8b8dc6697e76338104254c27eb3e1eddb92152156c8491257dc30"
+    },
+    {
+      "name": "docs/installation/blue.html",
+      "url": "https://raw.githubusercontent.com/coollinyoung/pcps-mypad-standalone/66911c7ec6fc461d65fedce7305838198033dc73/docs/installation/blue.html",
+      "bytes": 9112470,
+      "sha256": "9b54182a52cba3fb47437813a5c9af0a76d6e5a2e589794ac43e1c050fe8848c"
+    },
+    {
+      "name": "docs/installation/content.js",
+      "url": "https://raw.githubusercontent.com/coollinyoung/pcps-mypad-standalone/66911c7ec6fc461d65fedce7305838198033dc73/docs/installation/content.js",
+      "bytes": 368830,
+      "sha256": "0787f04832fabb0860e26c66eb1f34bbdf9a819fde09df859031c7a033d5ee53"
+    },
+    {
+      "name": "docs/installation/forest.html",
+      "url": "https://raw.githubusercontent.com/coollinyoung/pcps-mypad-standalone/66911c7ec6fc461d65fedce7305838198033dc73/docs/installation/forest.html",
+      "bytes": 9112470,
+      "sha256": "58c4ad80aa265175ab8d28c12d8a93c3a98d71d83c3c7081c3628e15272b5382"
+    },
+    {
+      "name": "docs/installation/index.html",
+      "url": "https://raw.githubusercontent.com/coollinyoung/pcps-mypad-standalone/66911c7ec6fc461d65fedce7305838198033dc73/docs/installation/index.html",
+      "bytes": 68555,
+      "sha256": "8980e4379db46c78a547558891985e4c37b09ebae03979273eb778c7d8145756"
+    },
+    {
+      "name": "docs/privacy.html",
+      "url": "https://raw.githubusercontent.com/coollinyoung/pcps-mypad-standalone/66911c7ec6fc461d65fedce7305838198033dc73/docs/privacy.html",
+      "bytes": 9988,
+      "sha256": "9f261f9eb9bfb780d27a3318e688c531b8197b6671c8a3322a88b9925d972e9c"
+    },
+    {
+      "name": "docs/releases/v1.0.79-validation.json",
+      "url": "https://raw.githubusercontent.com/coollinyoung/pcps-mypad-standalone/66911c7ec6fc461d65fedce7305838198033dc73/docs/releases/v1.0.79-validation.json",
+      "bytes": 1566,
+      "sha256": "40106e60c03678327bae88505f6b0b115a33d8f299bf10aaeb2df420a7b18717"
+    },
+    {
+      "name": "docs/releases/v1.0.79.md",
+      "url": "https://raw.githubusercontent.com/coollinyoung/pcps-mypad-standalone/66911c7ec6fc461d65fedce7305838198033dc73/docs/releases/v1.0.79.md",
+      "bytes": 4275,
+      "sha256": "1874bfa60daad8e982d3e1fa921afde9b53c5633890a2b96c74d06da763b7be9"
+    },
+    {
+      "name": "package-lock.json",
+      "url": "https://raw.githubusercontent.com/coollinyoung/pcps-mypad-standalone/66911c7ec6fc461d65fedce7305838198033dc73/package-lock.json",
+      "bytes": 199692,
+      "sha256": "0163175988de45b3d89f8ac175e8aba0d85ddc2adeca13f5f3adf01c159c7540"
+    },
+    {
+      "name": "package.json",
+      "url": "https://raw.githubusercontent.com/coollinyoung/pcps-mypad-standalone/66911c7ec6fc461d65fedce7305838198033dc73/package.json",
+      "bytes": 3018,
+      "sha256": "158e46262dc05cccb965b98655a5afee64bd6d4a88b581691cd53865bf38a6f1"
+    },
+    {
+      "name": "src/desktop/help.html",
+      "url": "https://raw.githubusercontent.com/coollinyoung/pcps-mypad-standalone/66911c7ec6fc461d65fedce7305838198033dc73/src/desktop/help.html",
+      "bytes": 2538709,
+      "sha256": "b4fc9e87ce6fad3502c1de673137fba2e8ef23e1736964a073e017505ae0e9db"
+    },
+    {
+      "name": "src/desktop/panel.html",
+      "url": "https://raw.githubusercontent.com/coollinyoung/pcps-mypad-standalone/66911c7ec6fc461d65fedce7305838198033dc73/src/desktop/panel.html",
+      "bytes": 23707,
+      "sha256": "5bcfc828fe121b992a0a4a92c399265aedc2a735ed0cb8f5d70ae78c21d1c24d"
+    },
+    {
+      "name": "src/web/ai-client.js",
+      "url": "https://raw.githubusercontent.com/coollinyoung/pcps-mypad-standalone/66911c7ec6fc461d65fedce7305838198033dc73/src/web/ai-client.js",
+      "bytes": 29839,
+      "sha256": "053ccc5a91db5557b3a07984903edbd036043f3aa2221062ac87b85ce48ba51c"
+    },
+    {
+      "name": "src/web/ai-format.js",
+      "url": "https://raw.githubusercontent.com/coollinyoung/pcps-mypad-standalone/66911c7ec6fc461d65fedce7305838198033dc73/src/web/ai-format.js",
+      "bytes": 9230,
+      "sha256": "37ff529402d7839f834df069c0e88545a3c50e47c90781db3ad16eb4abf21165"
+    },
+    {
+      "name": "src/web/ai-provider.js",
+      "url": "https://raw.githubusercontent.com/coollinyoung/pcps-mypad-standalone/66911c7ec6fc461d65fedce7305838198033dc73/src/web/ai-provider.js",
+      "bytes": 7193,
+      "sha256": "7e2052f6d284092e27141f3b185f2cae7ebcf6ff1d5f825da7aacd3223b345a8"
+    },
+    {
+      "name": "src/web/ai-schema.js",
+      "url": "https://raw.githubusercontent.com/coollinyoung/pcps-mypad-standalone/66911c7ec6fc461d65fedce7305838198033dc73/src/web/ai-schema.js",
+      "bytes": 1882,
+      "sha256": "bc919fa26191f9297e827dd8352c812b1981933147df21aba6a8ec3d33b2a39d"
+    },
+    {
+      "name": "src/web/learning-client.js",
+      "url": "https://raw.githubusercontent.com/coollinyoung/pcps-mypad-standalone/66911c7ec6fc461d65fedce7305838198033dc73/src/web/learning-client.js",
+      "bytes": 32111,
+      "sha256": "87722d0396c86de0d60faa7dff14551f20f68179aac2167654b2a38e73962643"
+    },
+    {
+      "name": "src/web/learning.js",
+      "url": "https://raw.githubusercontent.com/coollinyoung/pcps-mypad-standalone/66911c7ec6fc461d65fedce7305838198033dc73/src/web/learning.js",
+      "bytes": 12739,
+      "sha256": "434453fd66df5b64ec686c6a57fb70c266c8357a4ecba774be9f319a24cc7f16"
+    },
+    {
+      "name": "src/web/model-key.js",
+      "url": "https://raw.githubusercontent.com/coollinyoung/pcps-mypad-standalone/66911c7ec6fc461d65fedce7305838198033dc73/src/web/model-key.js",
+      "bytes": 12974,
+      "sha256": "89d3f4f1b7951fc68e4adb69816716aba0d85b9cc5a1bbf26de4d46b140ae615"
+    },
+    {
+      "name": "test/ai-provider.test.mjs",
+      "url": "https://raw.githubusercontent.com/coollinyoung/pcps-mypad-standalone/66911c7ec6fc461d65fedce7305838198033dc73/test/ai-provider.test.mjs",
+      "bytes": 8387,
+      "sha256": "ae3b963e59d093ab0ae82ba81872f42308e5715fa13bd44a7f14c3b7f6f474c2"
+    },
+    {
+      "name": "tools/workshop/config.json",
+      "url": "https://raw.githubusercontent.com/coollinyoung/pcps-mypad-standalone/66911c7ec6fc461d65fedce7305838198033dc73/tools/workshop/config.json",
+      "bytes": 994,
+      "sha256": "5e77ee1564115a25bdc600afd6601a3c1c78ab29c6a15aedcc48387caac3ffe6"
+    },
+    {
+      "name": "tools/workshop/home.html",
+      "url": "https://raw.githubusercontent.com/coollinyoung/pcps-mypad-standalone/66911c7ec6fc461d65fedce7305838198033dc73/tools/workshop/home.html",
+      "bytes": 22888,
+      "sha256": "37e9bfe733158104dcfc202dbb42576bda5f2a93d432ba39aac6c8d4fc83f2e8"
+    }
+  ],
+  "verifiedPublicFiles": 42,
+  "managedIPad": false,
+  "isolatedBoardsRetained": 3
+}
