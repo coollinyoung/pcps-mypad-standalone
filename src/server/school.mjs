@@ -1,3 +1,4 @@
+import { AddressError, freshAddressRequest, addressRejection, connectionFailure } from "./address-update.mjs";
 import { setTimeout as wait } from "node:timers/promises";
 import { request as httpsRequest } from "node:https";
 
@@ -65,7 +66,7 @@ export function lanBroker(secret, request = fetch) {
   const id = "local-" + createHash("sha256").update(key).digest("hex").slice(0,32);
   return { async lan(action, name, value) {
     const send = action === "address" && classroomPublic(value) && request === fetch
-      ? (url,args) => boundAddressRequest(url,args,value) : request;
+      ? (url,args) => boundAddressRequest(url,args,value) : action === "address" && request === fetch ? freshAddressRequest : request;
     // 只重試同一裝置的網址規劃，禁止重送 DNS 異動。
     const call = () => send("https://mypad-login-lab.pages.dev/v2/lan", {
       method: "POST", redirect: "error", signal: AbortSignal.timeout(action === "plan" ? 7000 : 30000),
@@ -75,6 +76,7 @@ export function lanBroker(secret, request = fetch) {
     let res;
     try { res = await call(); }
     catch (e) {
+      if (action === "address") throw e instanceof AddressError ? e : connectionFailure(e);
       if (action !== "plan" || !(e.name === "TimeoutError" ||
         ["EAI_AGAIN","ECONNRESET","ETIMEDOUT","UND_ERR_SOCKET","UND_ERR_CONNECT_TIMEOUT"].includes(e.cause?.code))) throw e;
     }
@@ -83,6 +85,7 @@ export function lanBroker(secret, request = fetch) {
       await wait(300);
       res = await call();
     }
+    if (action === "address" && !res.ok) throw await addressRejection(res,value);
     if (!res.ok) throw Error();
     const data = await res.json();
     if (action !== "plan" && data.ok !== true) throw Error();
@@ -173,7 +176,7 @@ export async function verifyReady(a, {matches=addressMatches, probe:check=probe,
     }
     lastFailure = undefined;
     progress("verifyDNS");
-    if (!await matches(a.name,a.ip)) continue;
+    if (!await matches(a.name,a.ip,undefined,delay === 900 ? 6500 : 2500)) continue;
     progress("https");
     try { return await check(a.origin,a.ip,a.fingerprint); }
     catch (error) {
@@ -428,9 +431,10 @@ export class School {
     if (this.active && (this.active.ip !== ip || this.active.mac !== mac)) this.active = null;
     this.adapterLost = false;
     this.saved = saved;
-    await this.refresh(mac);
+    await this.refresh(mac,true);
   }
   stop(close = false) {
+    this.dnsRetry = undefined;
     this.adapterLost = false;
     this.browserRequested = false;
     this.pending?.abort();
@@ -443,11 +447,13 @@ export class School {
     clearTimeout(this.timer);
     if (!close) this.secret.write("enabled.bin",null);
   }
-  async refresh(checkedMac) {
+  async refresh(checkedMac, manual = false) {
     if (!this.saved || this.busy || this.closed) return;
     const saved = this.saved;
     const {ip,mac} = saved;
     const controller = this.pending = new AbortController();
+    const previous = this.dnsRetry;
+    this.dnsRetry = undefined;
     const valid = () => !controller.signal.aborted && saved === this.saved && ip === this.selected() && saved.terms === "1.8";
     clearTimeout(this.timer);
     this.busy = true;
@@ -455,16 +461,29 @@ export class School {
     this.notice = "正在核對實體網卡…";
     try {
       if (!valid() || (checkedMac ?? await this.deps.physical(ip)) !== mac || !valid()) throw Error(message);
+      // 除了核對實體網卡，也要核對網卡名稱與網段，不能沿用另一台裝置或舊教室。
+      const identity = () => {
+        for (const [key,rows] of Object.entries(networkInterfaces())) {
+          const row = rows?.find(n => !n.internal && n.address === ip && n.mac === mac);
+          if (row?.cidr) return JSON.stringify([key,row.cidr,mac]);
+        }
+      };
+      const device = identity();
+      const sameAdapter = device ? () => valid() && identity() === device : undefined;
+      const retry = manual && device && privateIP(ip) ? {
+        resume:previous?.device===device && previous.ip===ip && performance.now()<previous.until ? previous.domain : undefined,
+        remember:domain=>{ if (sameAdapter()) this.dnsRetry={ip,device,domain,until:performance.now()+120000}; },
+      } : undefined;
       this.report("plan");
       const {info,material,warning} = await this.deps.prepareLan({
         broker:this.deps.lanBroker(this.secret), secret:this.secret, ip,
-        expectedName:this.classroomName,
+        expectedName:this.classroomName || retry?.resume, sameAdapter, retry,
         previousIP:this.secret.read("verified-ip.bin")?.ip, signal:controller.signal,
         progress:(stage,seconds)=>{
           if (!valid()) return;
           this.report(stage);
-          this.waiting = stage === "waiting";
-          this.notice = this.waiting ? "等待 DNS 指向所選網卡，最多再等 " + seconds + " 秒。會自動重試。" :
+          this.waiting = stage === "waiting" || stage === "addressReconnect";
+          this.notice = stage === "addressReconnect" ? "正在重新連線，您可以取消。" : this.waiting ? "等待 DNS 指向所選網卡，最多再等 " + seconds + " 秒。只會重新查詢 DNS。" :
             ({plan:"取得教室連線設定…",cleanup:"核對網域驗證紀錄…",dns:"核對 DNS…",address:"更新網路位址…",
               certificate:"檢查安全連線…",issue:"準備安全連線…"})[stage];
         }
@@ -498,7 +517,7 @@ export class School {
     } catch (e) {
       if (this.saved && !controller.signal.aborted) {
         this.report(valid() ? this.diagnostic.stage : "adapter", "failed");
-        this.notice = /^(已取消等待|專屬網址|無法核對公網|無法核對實體網卡|校內網址|無法完成網域|驗證紀錄|暫時無法取得)/.test(e.message) ? e.message : message;
+        this.notice = /^(已取消等待|專屬網址|尚未確認專屬網址|網址已送出更新|網卡已變動|無法核對公網|無法核對實體網卡|校內網址|無法完成網域|驗證紀錄|暫時無法取得)/.test(e.message) ? e.message : message;
       }
     } finally {
       this.waiting = false;

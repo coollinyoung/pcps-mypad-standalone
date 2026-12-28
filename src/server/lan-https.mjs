@@ -1,3 +1,4 @@
+import { publishAddress } from "./address-update.mjs";
 import acme from "acme-client";
 import { X509Certificate, createPrivateKey } from "node:crypto";
 import { lookup } from "node:dns/promises";
@@ -35,7 +36,10 @@ export function publicRoots(leaf) {
 const day = 86400000;
 const dnsBudget = 75000;
 const message = {
-  waiting: "專屬網址仍未指向所選網卡。請確認 DNS 允許解析此位址，稍後再試。原教室與資料已保留。",
+  adapter: "網卡已變動，請重新偵測。",
+  address: "尚未確認專屬網址更新成功。請查看啟動診斷，原教室及資料已保留。",
+  waiting: "網址已送出更新，但 Windows 尚未確認 DNS 指向所選網卡。請查看啟動診斷，若持續失敗請資訊組核對校園 DNS。",
+  publicUpdate: "尚未確認專屬網址更新成功。請先核對公網 IP 的對外連線來源，再查看啟動診斷。",
   publicDNS: "無法核對公網 IP 或 DNS。請確認所選實體網卡能以該 IP 直連網際網路，或改選可達的私有 IP。",
   plan: "暫時無法取得專屬網址，可能是連線異常或新網址配額已滿。請檢查網路後再試。",
   dns: "校內網址尚未指向所選網卡。請稍候再試，並確認校園 DNS 允許解析至內網。",
@@ -45,21 +49,30 @@ const message = {
 };
 // getaddrinfo 可能比系統 DNS 的正常快取時間更慢。只接受本次查詢的結果，
 // 遲到的回應不能啟動教室，也不能阻止教師取消。不要清除整台電腦的 DNS 快取。
-export async function addressMatches(name, ip, resolve = lookup, timeout = 2500, signal) {
+export async function addressMatches(...args) {
+  return await addressResult(...args) === "match";
+}
+
+async function addressResult(name, ip, resolve = lookup, timeout = 2500, signal) {
   signal?.throwIfAborted();
   let timer, cancel;
   try {
     const answers = await Promise.race([
       resolve(name, { all: true }),
       new Promise(done => {
-        cancel = () => done([]);
+        cancel = () => done(null);
         timer = setTimeout(cancel, timeout);
         signal?.addEventListener("abort", cancel, {once:true});
       }),
     ]);
-    return answers.length > 0 && answers.every(row => row.address === ip);
-  } catch {
-    return false;
+    if (answers === null) return "dnsSlow";
+    if (!answers.length) return "dnsEmpty";
+    if (answers.every(row => row.address === ip)) return "match";
+    return new Set(answers.map(row => row.address)).size > 1 ? "dnsMixed" : "dnsDifferent";
+  } catch (error) {
+    if (error?.code === "ENOTFOUND" || error?.code === "ENODATA") return "dnsEmpty";
+    if (error?.code === "ETIMEOUT" || error?.code === "ETIMEDOUT") return "dnsSlow";
+    return "waiting";
   } finally {
     clearTimeout(timer);
     if (cancel) signal?.removeEventListener("abort", cancel);
@@ -70,24 +83,55 @@ export async function addressMatches(name, ip, resolve = lookup, timeout = 2500,
 // 換卡先更新 A 紀錄，避免剛好在換卡前再將舊 IP 放進 Windows DNS 快取。
 // 同卡私有位址且解析一致時直接通過。公網仍須每次核對來源。
 export async function syncAddress({name, ip, previousIP, fresh = false, update, resolve, pause = wait,
-  progress = () => {}, signal, clock = Date.now}) {
+  progress = () => {}, signal, sameAdapter, retry, clock = Date.now}) {
   const changed = previousIP && previousIP !== ip;
   if (!fresh && !classroomPublic(ip) && !changed && await addressMatches(name, ip, resolve, 2500, signal)) return;
-  progress("address");
-  await update("address", ip);
+  const resume = !!retry?.resume && retry.resume === name && privateIP(ip) && !!sameAdapter;
+  if (sameAdapter && !await sameAdapter()) {
+    progress("adapter");
+    throw Error(message.adapter);
+  }
+  if (!resume) await publishAddress({ip, update, progress, signal, pause, sameAdapter});
   const started = clock();
-  let slept = 0;
-  const left = () => dnsBudget - Math.max(clock() - started, slept);
+  let slept = 0, reason = "waiting", budget = dnsBudget;
+  const left = () => budget - Math.max(clock() - started, slept);
   for (let attempt = 0; ; attempt++) {
     const remaining = left();
-    if (remaining <= 0) break;
+    if (remaining <= 0) {
+      // 只有已完成更新的換卡流程遇到舊值或混合結果才續查，絕不補寫 A 紀錄。
+      if (budget !== dnsBudget || !changed || !sameAdapter ||
+          !["dnsDifferent", "dnsMixed"].includes(reason)) break;
+      signal?.throwIfAborted();
+      if (!await sameAdapter()) {
+        progress("adapter");
+        throw Error(message.adapter);
+      }
+      signal?.throwIfAborted();
+      budget += 45000;
+      continue;
+    }
     progress("waiting", Math.ceil(remaining / 1000));
-    if (await addressMatches(name, ip, resolve, Math.min(2500, remaining), signal)) return;
+    // 少數校園解析器回覆較慢。保留原本的總上限，最後一次短查詢不覆蓋已取得的有效診斷。
+    const limit = reason === "dnsSlow" ? 6500 : 2500;
+    const result = await addressResult(name, ip, resolve, Math.min(limit, remaining), signal);
+    signal?.throwIfAborted();
+    if (result === "match" && left() > 0) {
+      if (changed && sameAdapter && !await sameAdapter()) {
+        progress("adapter");
+        throw Error(message.adapter);
+      }
+      signal?.throwIfAborted();
+      if (left() > 0) return;
+    }
+    if (result !== "match" && (result !== "dnsSlow" || remaining >= limit)) reason = result;
     const delay = Math.min(250 * 2 ** attempt, 3000, left());
-    if (delay <= 0) break;
+    if (delay <= 0) continue;
     await pause(delay, undefined, {signal});
     slept += delay;
   }
+  signal?.throwIfAborted();
+  if (!resume && privateIP(ip) && retry && await sameAdapter?.() && !signal?.aborted) retry.remember(name);
+  if (reason !== "waiting") progress(reason);
   throw Error(message.waiting);
 }
 const production = (accountKey, accountUrl) => {
@@ -176,6 +220,8 @@ async function provision(
     pause = wait,
     now = Date.now,
     previousIP,
+    sameAdapter,
+    retry: addressRetry,
     expectedName,
     progress = () => {},
     signal,
@@ -211,9 +257,10 @@ async function provision(
       const switched = previousIP && previousIP !== ip;
       const pendingSwitch = previousIP && secret.read("lan-switch.bin")?.pending;
       if (switched && !pendingSwitch) secret.write("lan-switch.bin", {pending:true});
-      await syncAddress({name, ip, previousIP, fresh:pendingSwitch || (!old && !previousIP), update, resolve, pause, signal,
+      await syncAddress({name, ip, previousIP, sameAdapter, retry:addressRetry, fresh:pendingSwitch || (!old && !previousIP), update, resolve, pause, signal,
         progress(stage, seconds) {
-          if (stage === "waiting") phase = stage;
+          if (stage.startsWith("address")) phase = classroomPublic(ip) ? "publicUpdate" : "address";
+          if (stage === "waiting" || stage === "adapter") phase = stage;
           progress(stage, seconds);
         },
       });

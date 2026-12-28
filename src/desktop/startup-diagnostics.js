@@ -4,7 +4,10 @@ function createStartupDiagnostics(edition, version, writeText) {
   const steps = ["教師主機", "網卡與 IP", "專屬網址", "DNS 解析", "公開憑證", "HTTPS 連線", "教師瀏覽器"];
   const stages = {
     host: 0, adapter: 1, registration: 2, plan: 2,
-    dns: 3, address: 3, waiting: 3, verifyDNS: 3, cleanup: 3,
+    dns: 3, address: 3, addressConnect: 3, addressReconnect: 3, addressService: 3,
+    addressProvider: 3, addressLimit: 3, addressConfig: 3, addressDenied: 3, addressPublic: 3,
+    dnsDifferent: 3, dnsMixed: 3, dnsEmpty: 3, dnsSlow: 3,
+    waiting: 3, verifyDNS: 3, cleanup: 3,
     certificate: 4, issue: 4, service: 5, https: 5, refused: 5, timeout: 5, browser: 6,
   };
   const advice = {
@@ -13,8 +16,19 @@ function createStartupDiagnostics(edition, version, writeText) {
     registration: "請確認網路能連到登入服務，並使用原來的電腦帳戶重新啟動。",
     plan: "未能取得專屬網址。請確認網際網路連線與主機設定後再試。",
     dns: "請確認校園 DNS 可解析專屬網址，並核對選用的網卡。",
-    address: "無法更新網路位址。請檢查網路，使用公網 IP 時請核對對外連線來源。",
-    waiting: "DNS 尚未指向所選網卡。請稍候再試，若持續失敗請資訊組核對校園 DNS。",
+    address: "未收到網址更新成功的確認。請用 瀏覽器 確認能上網，稍後再按啟動。",
+    addressConnect: "連不上網址更新服務。請用 瀏覽器 確認已完成校園網路登入，再按「重新偵測」。",
+    addressService: "網址更新服務暫時無法使用。請稍後再試，若持續失敗請聯絡 MyPad 維護人員。",
+    addressProvider: "MyPad 服務未能完成 DNS 業者的更新。請稍後再試，若持續失敗請聯絡 MyPad 維護人員。",
+    addressLimit: "網址更新次數受限。請勿連續按啟動，稍後再試。",
+    addressConfig: "請聯絡 MyPad 維護人員核對 DNS 服務授權與紀錄設定。請勿刪除教室。",
+    addressDenied: "服務未允許這台主機更新網址。請保留原教室並聯絡 MyPad 維護人員。",
+    addressPublic: "服務未允許更新公網位址。請核對對外連線來源，或選擇師生皆可連線的私有 IP。",
+    waiting: "所選網卡尚未取得可用的 DNS 回覆。請稍候再試，若持續失敗請資訊組核對校園 DNS。",
+    dnsDifferent: "網址已送出更新，但 Windows 查到另一個位址。請等 1～2 分鐘再啟動。若持續失敗，請維護人員比對權威 DNS 與校內解析。",
+    dnsMixed: "DNS 回覆的位址不一致。請稍後再試，若持續失敗請維護人員核對網址指向。",
+    dnsEmpty: "Windows 查不到專屬網址。請資訊組核對校園 DNS 能否解析該網址至所選網卡。",
+    dnsSlow: "Windows 查詢 DNS 逾時。請確認已完成校園網路登入，若持續失敗請資訊組檢查 DNS 連線。",
     verifyDNS: "重新核對時，DNS 未指向所選網卡。請確認網卡，稍候再試。",
     cleanup: "無法清理網域驗證紀錄。請核對網路後再試。",
     certificate: "請確認系統日期、時間及憑證是否有效。遇到憑證警告請停止登入。",
@@ -40,7 +54,7 @@ function createStartupDiagnostics(edition, version, writeText) {
     name.textContent = label;
     row.append(name, state);
     byId("diagnosticSteps").append(row);
-    return {row, state};
+    return {row, name, state};
   });
   let stage, outcome, started, duration, revision = 0, summary;
   const clock = () => window.performance.now();
@@ -67,10 +81,12 @@ function createStartupDiagnostics(edition, version, writeText) {
     duration = result === "running" ? undefined :
       Number.isFinite(elapsed) ? elapsed : duration ?? now - started;
     const current = stages[next];
+    const labels = steps.slice();
+    if (next.startsWith("address")) labels[current] = "DNS 位址更新";
     const problem = result === "failed" || result === "delayed";
     const text = result === "running" && next === "waiting" ? "等待 DNS 更新" : outcomes[result];
-    const headline = result === "failed" ? steps[current] + "未通過" :
-      result === "running" && next !== "waiting" ? steps[current] + "檢查中" : text;
+    const headline = result === "failed" ? labels[current] + "未通過" :
+      result === "running" && next !== "waiting" ? labels[current] + "檢查中" : text;
     const hint = result === "failed" ? advice[next] :
       result === "delayed" ? "看板仍在運作。請重新載入瀏覽器或按「開啟我的看板」，不用停板。" :
       result === "cancelled" ? "已取消本次等待，原有教材保留。" : "";
@@ -82,10 +98,11 @@ function createStartupDiagnostics(edition, version, writeText) {
     box.dataset.result = result;
     if (box.hidden || outcome !== result) details.open = problem || result === "running";
     box.hidden = false;
-    const report = steps.map((name, i) => {
+    const report = labels.map((name, i) => {
       const done = i < current || (next === "verifyDNS" && i === stages.certificate) || (i === current && ["connected", "ready"].includes(result));
       const word = done ? "通過" : i > current ? (result === "ready" ? "未要求開啟" : "未執行") : text;
       const {row, state} = rows[i];
+      rows[i].name.textContent = name;
       row.dataset.state = done ? "ok" : i > current ? "later" : problem ? "error" :
         result === "cancelled" ? "stopped" : "active";
       state.textContent = word;
@@ -116,6 +133,7 @@ function createStartupDiagnostics(edition, version, writeText) {
   };
   return {
     reset, show,
+    knows(stage) { return Object.hasOwn(stages, stage); },
     start(next = "host") { reset(); show(next); },
     fail() { show(stage || "host", "failed"); },
     browser(connected) {

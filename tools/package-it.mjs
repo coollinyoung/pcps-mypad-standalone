@@ -16,6 +16,7 @@ const files = [
   [path.join(output, installer), installer],
   ["src/desktop/help.html", "先讀我.html"],
   ["README.md", "README.md"],
+  ...["SDD-NET-07.md","AI-LESSON.md","MyPad-AI-Lesson.html","課例範例.json","MyPad-Teacher-Workshop.pptx"].map(n => ["docs/"+n,"docs/"+n]),
   ["docs/privacy.html", "docs/privacy.html"],
   ["docs/site.css", "docs/site.css"],
   ["docs/index.html", "docs/index.html"],

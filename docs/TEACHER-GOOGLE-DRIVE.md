@@ -14,7 +14,7 @@
 - 若看板仍在運作，只有瀏覽器尚未連線，請重新載入或按「開啟我的看板」，不用停板。瀏覽器連上後仍需完成登入。
 - 需要協助時，按「複製診斷結果」。若無法自動複製，請手動複製已選取的文字。只提供版本、等待秒數、各步驟狀態與固定提示，不含 IP 位址、網址、帳號、邀請碼或原始錯誤，程式不會自動上傳。
 
-[完整離線部署包（含 Windows 安裝程式）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.79/MyPad-PCPS-Offline-v1.0.79.zip) · [獨立 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.79/MyPad-PCPS-Offline-v1.0.79.zip.sha256) · [協同教師與 Google 授權說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/CO-TEACHING-DRIVE.md)
+[完整離線部署包（含 Windows 安裝程式）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.80/MyPad-PCPS-Offline-v1.0.80.zip) · [獨立 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.80/MyPad-PCPS-Offline-v1.0.80.zip.sha256) · [協同教師與 Google 授權說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/CO-TEACHING-DRIVE.md)
 
 ## 取消等待後，只有手動啟動才會再試
 
@@ -44,7 +44,7 @@
 
 啟動時顯示網卡、專屬網址、憑證及服務檢查進度。真實 IP 與虛擬 IP 仍使用原專屬網址與 Let’s Encrypt 公開憑證。
 
-切換網卡後，DNS 更新最多等待 75 秒，可按「取消等待」。已送出的位址變更不會撤回。首次簽發另需時間。公網仍須核對來源。
+切換網卡後，DNS 更新一般最多等待 75 秒，換卡仍有舊值時可續查至 120 秒，可按「取消等待」。已送出的位址變更不會撤回。首次簽發另需時間。公網仍須核對來源。
 
 若瀏覽器拒絕連線，請稍候重載或按「開啟我的看板」。不用停板，遇到憑證警告請停止登入。
 
