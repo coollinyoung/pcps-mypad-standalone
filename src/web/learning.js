@@ -191,16 +191,14 @@ export function prepareLearning(board, who, input) {
 }
 export function finishLearning({ provider, packet }, status, response) {
   check(
-    status === 200 && typeof response === 'string' && response.length < 500000,
+    (provider !== 'ollama' || status === 200) && typeof response === 'string' && response.length < 500000,
     '模型未完成評量，請核對模型、金鑰或連線再試。',
   );
+  // Service failures have already been reduced to a safe, actionable message.
+  const text = provider === 'ollama' ? null : aiProviderResult(provider, status, response, true);
   let answer;
   try {
-    const raw =
-      provider === 'ollama'
-        ? JSON.parse(response).response
-        : aiProviderResult(provider, status, response, true);
-    answer = JSON.parse(raw);
+    answer = JSON.parse(provider === 'ollama' ? JSON.parse(response).response : text);
   } catch {
     fail('AI_PROVIDER', '模型回覆格式不完整，請重試。');
   }

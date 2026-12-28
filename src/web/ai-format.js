@@ -11,7 +11,7 @@ export const aiColors = {
   violet: '粉紫',
   ...vividNames,
 };
-export const models = { gemini: 'gemini-4-hydrogen', openai: 'gpt-5-mini' };
+export const models = { gemini: 'gemini-4-hydrogen', openai: 'gpt-6.1-terra' };
 export function aiError(message, code = 'AI_INPUT') {
   throw Object.assign(new Error(message), { code });
 }

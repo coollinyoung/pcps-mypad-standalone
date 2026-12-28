@@ -1,4 +1,4 @@
-import { mountModelKey, forgetModelKey } from './model-key.js';
+import { mountModelKey, forgetModelKey, resetModelInput } from './model-key.js';
 // 只在教師打開工具時建立工作區。所有外部文字用 value/textContent 顯示。
 import { vividPaper } from './vivid-colors.js';
 import { aiBatch, aiColors, buildAiPrompt, models, parseAiText } from './ai-format.js';
@@ -535,10 +535,10 @@ export function createAiAssistant({ context, api, refresh, id }) {
       };
     const credentials = mountModelKey($('ModelKey'), $('Provider'), context);
     keys = credentials;
-    $('Model').value = models[$('Provider').value];
+    resetModelInput($('Model'), $('Provider').value, models);
     $('Provider').onchange = () => {
       credentials.change();
-      $('Model').value = models[$('Provider').value];
+      resetModelInput($('Model'), $('Provider').value, models);
     };
     $('Prompt').onclick = async () => {
       try {

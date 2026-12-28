@@ -1,6 +1,12 @@
 # MyPad 四版本最終交付清單
 
-[本版 v1.0.78 下載與驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.78.md)
+[本版 v1.0.79 下載與驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.79.md)
+
+## OpenAI 與 Gemini 生成及預覽修正
+
+在「看板工具 → AI 共用金鑰」選擇服務並套用金鑰。「已設定」只代表本分頁已暫存金鑰。開啟「AI 助教 → 生成貼文」，先試一篇不含個資的題目，按「生成並預覽」，核對後再發布。
+
+展開「指定模型」，留白使用預設值。OpenAI 改用 gpt-6.1-terra，Gemini 使用 gemini-4-hydrogen。若專案無權使用，請改選可用型號。費率依模型而異。失敗會保留題目，請依提示核對權限、額度或服務狀態後再手動重試。
 
 ## 畫筆、步驟與蓋章後，背景維持滿版
 

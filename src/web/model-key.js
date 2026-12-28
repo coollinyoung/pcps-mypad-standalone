@@ -193,6 +193,33 @@ export function setupModelKeyMenu(context) {
   }
 }
 
+// Leave the default blank on the wire so a previously opened tab does not pin an old model.
+export function resetModelInput(input, provider, defaults) {
+  const model = defaults[provider];
+  input.value = '';
+  input.placeholder = model ? '預設 ' + model : provider === 'ollama' ? '輸入已安裝的模型名稱' : '預設模型或指定名稱';
+  const summary = input.closest('details')?.querySelector('summary');
+  if (summary && input.id === 'aiModel') {
+    const update = () => {
+      summary.textContent = input.value.trim() ? '指定模型 · 自訂' : '指定模型 · ' + model;
+    };
+    input.oninput = update;
+    update();
+  }
+  let list = input.list;
+  if (!list) {
+    list = document.createElement('datalist');
+    list.id = input.id === 'aiModel' ? 'aiModels' : 'laModels';
+    input.setAttribute('list', list.id);
+    input.after(list);
+  }
+  list.replaceChildren();
+  if (model) {
+    const alternative = provider === 'openai' ? 'gpt-5.4-mini' : 'gemini-3.5-flash-lite';
+    for (const value of [model, alternative]) list.append(new Option(value, value));
+  }
+}
+
 export function mountModelKey(host, select, context, invalidate = () => {}) {
   active?.detach();
   const initial = owner(context());
@@ -247,6 +274,7 @@ export function mountModelKey(host, select, context, invalidate = () => {}) {
       const status = document.createElement('strong');
       status.setAttribute('role', 'status');
       status.textContent = serviceName(service) + ' 金鑰已設定';
+      hint.textContent = '設定時不會驗證權限或額度。' + hint.textContent;
       button.textContent = '清除金鑰';
       button.onclick = () => {
         if (active !== control) return;

@@ -1,4 +1,5 @@
-import { mountModelKey, forgetModelKey } from './model-key.js';
+import { mountModelKey, forgetModelKey, resetModelInput } from './model-key.js';
+import { models } from './ai-format.js';
 import {
   labels,
   types,
@@ -355,11 +356,11 @@ export function setupLearning({ api, context, locate, launcher, allow, restore, 
     $('#laBatch').onclick = () => preview(view.rows);
     $('.la-config').oninput = () => clearPreview();
     credentials = mountModelKey($('#laModelKey'), field('provider'), context, clearPreview);
+    const resetModel = () => resetModelInput(field('model'), field('provider').value, models);
+    resetModel();
     field('provider').onchange = () => {
       credentials.change();
-      field('model').value = '';
-      field('model').placeholder =
-        field('provider').value === 'ollama' ? '輸入已安裝的模型名稱' : '預設模型或指定名稱';
+      resetModel();
     };
     load();
   }

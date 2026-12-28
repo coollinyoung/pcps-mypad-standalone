@@ -1,0 +1,43 @@
+{
+  "release": "v1.0.79",
+  "edition": "板橋國小版",
+  "date": "2026-12-28",
+  "documentationRevision": 1,
+  "feature": "OpenAI 與 Gemini 生成及預覽修正",
+  "tests": {
+    "windows": 438
+  },
+  "passed": 438,
+  "failed": 0,
+  "skipped": 0,
+  "summary": "本版通過 438 項自動測試，0 失敗、0 略過。另通過五組 iPhone WebKit 共 55 次模擬。Windows 安裝程式解包核對通過，隔離測試重開後保留原教師身分與三面看板。ACT-08 在 Chrome 及行動版 WebKit 驗證生成操作。另以模擬方式核對兩項服務共 20 次請求及 4 次評量格式檢查，未使用真實金鑰。",
+  "iphoneSafari": {
+    "simulated": 55,
+    "settings": 5,
+    "physical": false
+  },
+  "preserveOriginal": true,
+  "productionClassroomTest": false,
+  "studentCrossDevice": false,
+  "productionDeploymentChanged": false,
+  "installer": {
+    "nsisMatches": true,
+    "setup": "MyPad-PCPS-Setup-1.0.79-x64.exe",
+    "sha256": "4bd476f33269caf19fa2fa8f15f84348151181ddaaf3d258db54bf5d11fa4305",
+    "retainedBoards": 3,
+    "timer": true,
+    "networkScope": "connected hardware only"
+  },
+  "ACT-08": {
+    "openai": "gpt-6.1-terra",
+    "gemini": "gemini-4-hydrogen",
+    "isolatedBrowsers": [
+      "Chrome",
+      "WebKit mobile"
+    ],
+    "mockRequests": 20,
+    "assessmentSchemaChecks": 4,
+    "realAPI": false,
+    "pending": "真實 API 金鑰、模型權限、費用與生成品質、成人教師真人登入、校內受管 iPad、實機安裝升級、跨裝置同步、雲端備份及還原另列補測。"
+  }
+}
