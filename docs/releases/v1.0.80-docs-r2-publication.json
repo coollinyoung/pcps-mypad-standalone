@@ -161,5 +161,21 @@
     "隔離教室校內公私網卡往返、校園 Wi-Fi 及跨網段連線",
     "DNS 實際同步、公開憑證簽發與續期、HTTPS 及原教室核對",
     "教師真人登入及受管 iPad 入班，原發行其他補測項目維持不變"
-  ]
+  ],
+  "publicDownloads": {
+    "anonymous": true,
+    "attachments": 22,
+    "bytes": 838709816,
+    "allSHA256Matched": true,
+    "originalURLsKept": 18,
+    "newFilenames": [
+      "MyPad-PCPS-Guide-1.0.80.docs.2.sha256.txt",
+      "MyPad-PCPS-Guide-1.0.80.docs.2.zip",
+      "MyPad-PCPS-IT-Deployment-1.0.80.docs.2.sha256.txt",
+      "MyPad-PCPS-IT-Deployment-1.0.80.docs.2.zip"
+    ],
+    "installerAssetIdUnchanged": true,
+    "releaseIdUnchanged": true,
+    "updateManifest": "原清單未改，沿用原發行升級測試"
+  }
 }
