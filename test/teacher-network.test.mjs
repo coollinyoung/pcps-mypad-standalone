@@ -197,12 +197,17 @@ test("NET-03 換卡及既有 HTTPS 連線不改變看板歸屬，登出、逾期
       req.end(body ? JSON.stringify(body) : undefined);
     });
   const rpc = (name, token, cookie) => send("/api/rpc", { name, args: [token] }, cookie);
-  assert.equal((await send("/?view=home")).status, 200);
+  const firstHome = await send("/?view=home");
+  assert.equal(firstHome.status, 200);
+  assert.match(firstHome.data, /navigator\.serviceWorker\.register/);
+  assert.match((await send("/teacher-entry-retry.js")).data, /loadEntry/);
   a.ip = priv;
   a.ticket = "new-invitation";
   school.openedAt = Date.now();
   const home = await send("/?view=home");
   assert.equal(home.reused, true);
+  assert.doesNotMatch(home.data, /navigator\.serviceWorker\.register/);
+  assert.equal((await send("/teacher-entry-retry.js")).status, 403);
   assert.equal(home.status, 200);
   assert.ok(school.openedAt);
   const invalid = await send("/?view=home&join=old");

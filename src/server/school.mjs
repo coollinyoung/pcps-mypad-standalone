@@ -1,3 +1,4 @@
+import { serveEntryRetry, verifyConnection } from "./connection-retry.mjs";
 import { AddressError, freshAddressRequest, addressRejection, connectionFailure } from "./address-update.mjs";
 import { setTimeout as wait } from "node:timers/promises";
 import { request as httpsRequest } from "node:https";
@@ -139,10 +140,10 @@ export async function physical(ip) {
 
 const version = JSON.parse(readFileSync(new URL("../../package.json",import.meta.url),"utf8")).version;
 // 先核對所有 DNS 結果，連線時固定到該 IP，仍以專屬名稱驗證 TLS 和 SNI。
-export function probe(origin, ip, fingerprint, ca) {
+export function probe(origin, ip, fingerprint, ca, signal) {
   return new Promise((resolve,reject) => {
     const req = https.get(origin + "/health", {
-      agent:false, ca, rejectUnauthorized:true, family:4, signal:AbortSignal.timeout(4000),
+      agent:false, ca, rejectUnauthorized:true, family:4, signal:signal ? AbortSignal.any([signal, AbortSignal.timeout(4000)]) : AbortSignal.timeout(4000),
       lookup: (_host,_opts,done)=>done(null,ip,4)
     }, res => {
       const peer = res.socket;
@@ -166,27 +167,11 @@ export function probe(origin, ip, fingerprint, ca) {
   });
 }
 
-export async function verifyReady(a, {matches=addressMatches, probe:check=probe, pause=wait}={}, progress=()=>{}) {
-  let lastFailure;
-  for (const delay of [0,300,900]) {
-    if (delay) await pause(delay);
-    if (Date.now() >= a.expiry) {
-      progress("certificate");
-      throw Error(message);
-    }
-    lastFailure = undefined;
-    progress("verifyDNS");
-    if (!await matches(a.name,a.ip,undefined,delay === 900 ? 6500 : 2500)) continue;
-    progress("https");
-    try { return await check(a.origin,a.ip,a.fingerprint); }
-    catch (error) {
-      lastFailure = error.code;
-      if (!["ECONNREFUSED","ECONNRESET","ETIMEDOUT","ABORT_ERR"].includes(error.code)) throw Error(message);
-    }
-  }
-  if (lastFailure === "ECONNREFUSED") progress("refused");
-  if (lastFailure === "ETIMEDOUT" || lastFailure === "ABORT_ERR") progress("timeout");
-  throw Error("專屬網址尚未連上所選網卡。請核對校園 DNS 和網路，稍候重試。");
+export async function verifyReady(a, {matches=addressMatches, probe:check=probe, ...options}={}, progress=()=>{}) {
+  return verifyConnection(a, a.ip, {
+    ...options, matches, progress,
+    probe:signal => check(a.origin, a.ip, a.fingerprint, undefined, signal),
+  });
 }
 
 export class School {
@@ -260,6 +245,11 @@ export class School {
       throw Error(message);
     }
     req.mypadOrigin = a.origin;
+    if (selected && desktop && socket.encrypted && req.method === "GET") {
+      if (serveEntryRetry(req, res)) return true;
+      if (req.path === "/" && req.query.view === "home" && req.query.join === undefined)
+        req.teacherEntry = true;
+    }
     if (desktop && this.openedAt && req.method === "POST" && req.path === "/api/rpc") {
       const started = this.openedAt;
       // 必須由頁面完成初始化，不能只憑登入回跳或首頁 HTML 就判定已開啟。
@@ -282,7 +272,15 @@ export class School {
     if (!desktop && !(req.headers.cookie || "").split(/;\s*/).includes(cookie + a.ticket)) throw Error(message);
     return true;
   }
+  retryNotice(attempt, total, confirming) {
+    const label = confirming ? "換卡後再次確認連線" : "正在重試 DNS 與 HTTPS";
+    this.retryText = label + "（第 " + attempt + "／" + total + " 次）";
+  }
   cancelDNS() {
+    if (this.opening) {
+      this.opening.abort();
+      return;
+    }
     if (!this.waiting || !this.pending) return;
     this.waiting = false;
     if (this.current()) {
@@ -303,7 +301,8 @@ export class School {
   }
   async beforeOpen() {
     const a = this.current();
-    if (!a) throw Error(message);
+    if (!a || this.opening || this.busy) throw Error(message);
+    const controller = this.opening = new AbortController();
     // Do not count time spent teaching before a later browser retry.
     const startupElapsed = this.diagnostic?.result === "ready" ? this.diagnostic.elapsed : 0;
     this.beginCheck("verifyDNS");
@@ -314,14 +313,24 @@ export class School {
     };
     this.openedAt = 0;
     try {
-      await verifyReady(a, this.deps, progress);
+      await verifyReady(a, {
+        ...this.deps, signal:controller.signal,
+        valid:() => this.attempt === attempt && this.current() === a,
+        onRetry:(...args) => this.retryNotice(...args),
+      }, progress);
       if (a !== this.current()) {
         progress("adapter");
         throw Error(message);
       }
     } catch (error) {
-      if (this.attempt === attempt && this.diagnostic) this.report(this.diagnostic.stage, "failed");
+      if (this.attempt === attempt && this.diagnostic)
+        this.report(this.diagnostic.stage, controller.signal.aborted ? "cancelled" : "failed");
       throw error;
+    } finally {
+      if (this.opening === controller) {
+        this.opening = undefined;
+        this.retryText = "";
+      }
     }
     this.browserRequested = true;
     this.openedAt = Date.now();
@@ -338,6 +347,9 @@ export class School {
         prior.expiry <= Date.now() || prior.ip !== this.selected() || this.current()) return;
     // 斷開後不得讓原邀請因網卡回來而復活。找不到唯一替代卡就等教師選定。
     clearTimeout(this.timer);
+    this.opening?.abort();
+    this.opening = undefined;
+    this.retryText = "";
     this.active = null;
     this.openedAt = 0;
     this.adapterLost = true;
@@ -388,8 +400,8 @@ export class School {
         diagnostic.result = "failed";
       }
     }
-    return { diagnostic, adapterLost:!!this.adapterLost, waiting:!!this.waiting, browserPending:!!a && !!this.openedAt,
-      retryBrowser:!!a && !!this.openedAt && Date.now()-this.openedAt>=8000, enabled: !!this.saved, reselect: !!this.saved && (this.saved.ip !== this.selected() || (!a && !this.busy)), busy: !!this.busy, notice:this.active && !a ? "憑證已到期或網路已變動，請重新核對網卡並啟用。" : this.notice, origin:a?.origin,
+    return { diagnostic, adapterLost:!!this.adapterLost, waiting:!!this.waiting || !!this.retryText, browserPending:!!a && !!this.openedAt,
+      retryBrowser:!!a && !!this.openedAt && Date.now()-this.openedAt>=8000, enabled: !!this.saved, reselect: !!this.saved && (this.saved.ip !== this.selected() || (!a && !this.busy)), busy: !!this.busy || !!this.opening, notice:this.active && !a ? "憑證已到期或網路已變動，請重新核對網卡並啟用。" : this.retryText || this.notice, origin:a?.origin,
       expiry:a?.expiry, qr:a?.qr, renewAt:a?.renewAt, fingerprint:a?.fingerprint };
   }
   start(port, selected, isDesktopAddress) {
@@ -412,12 +424,12 @@ export class School {
   }
   async enable() {
     const ip = this.selected();
-    if (this.busy || !usable(ip)) throw Error(message);
+    if (this.busy || this.opening || !usable(ip)) throw Error(message);
     this.beginCheck("adapter");
     let mac;
     try {
       mac = await this.deps.physical(ip);
-      if (!mac || ip !== this.selected() || this.busy || this.closed) throw Error(message);
+      if (!mac || ip !== this.selected() || this.busy || this.opening || this.closed) throw Error(message);
     } catch (error) {
       this.report("adapter", "failed");
       throw error;
@@ -437,6 +449,9 @@ export class School {
     this.dnsRetry = undefined;
     this.adapterLost = false;
     this.browserRequested = false;
+    this.opening?.abort();
+    this.opening = undefined;
+    this.retryText = "";
     this.pending?.abort();
     this.diagnostic = undefined;
     this.waiting = false;
@@ -449,6 +464,11 @@ export class School {
   }
   async refresh(checkedMac, manual = false) {
     if (!this.saved || this.busy || this.closed) return;
+    if (this.opening) {
+      clearTimeout(this.timer);
+      this.timer = setTimeout(() => void this.refresh(), 70000).unref();
+      return;
+    }
     const saved = this.saved;
     const {ip,mac} = saved;
     const controller = this.pending = new AbortController();
@@ -475,10 +495,11 @@ export class School {
         remember:domain=>{ if (sameAdapter()) this.dnsRetry={ip,device,domain,until:performance.now()+120000}; },
       } : undefined;
       this.report("plan");
+      const previousIP = this.secret.read("verified-ip.bin")?.ip;
       const {info,material,warning} = await this.deps.prepareLan({
         broker:this.deps.lanBroker(this.secret), secret:this.secret, ip,
         expectedName:this.classroomName || retry?.resume, sameAdapter, retry,
-        previousIP:this.secret.read("verified-ip.bin")?.ip, signal:controller.signal,
+        previousIP, signal:controller.signal,
         progress:(stage,seconds)=>{
           if (!valid()) return;
           this.report(stage);
@@ -496,16 +517,29 @@ export class School {
       const next = {...info, origin, ip, mac, context:createSecureContext({key:material.key,cert:material.cert,minVersion:"TLSv1.2",secureOptions:constants.SSL_OP_NO_TICKET}), ticket};
       this.candidate = next;
       this.notice = "啟動看板並測試 HTTPS 連線…";
-      await verifyReady(next, this.deps, step => {
+      await verifyReady(next, {
+        ...this.deps, signal:controller.signal, valid:sameAdapter || valid,
+        switched:!!((previousIP && previousIP !== ip) || this.secret.read("lan-switch.bin")?.pending),
+        onRetry:(...args) => {
+          this.waiting = true;
+          this.retryNotice(...args);
+        },
+      }, step => {
         if (valid()) this.report(step);
       });
+      this.waiting = false;
+      this.retryText = "";
       next.qr = await QRCode.toDataURL(origin + "/?join=" + ticket, {width:320,margin:4});
       if (!valid() || next.expiry <= Date.now()) {
         if (valid()) this.report("certificate");
         throw Error(message);
       }
       this.report("adapter");
-      if (await this.deps.physical(ip) !== mac || !valid()) throw Error(message);
+      if (await this.deps.physical(ip) !== mac || !valid() || (sameAdapter && !sameAdapter())) throw Error(message);
+      if (next.expiry <= Date.now()) {
+        this.report("certificate");
+        throw Error(message);
+      }
       this.report("host");
       this.secret.write("verified-ip.bin",{ip});
       if (this.secret.read("lan-switch.bin")?.pending) this.secret.write("lan-switch.bin", null);
@@ -521,6 +555,7 @@ export class School {
       }
     } finally {
       this.waiting = false;
+      this.retryText = "";
       this.pending = undefined;
       this.candidate = null;
       this.busy = false;

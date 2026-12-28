@@ -1,0 +1,25 @@
+{
+  "version": "1.0.81",
+  "edition": "板橋國小版",
+  "feature": "NET-07",
+  "tests": 453,
+  "passed": 453,
+  "failed": 0,
+  "skipped": 0,
+  "groups": {
+    "reg2": 453
+  },
+  "webKitIPhone": 55,
+  "installer": {
+    "nsisMatches": true,
+    "setup": "MyPad-PCPS-Setup-1.0.81-x64.exe",
+    "sha256": "3eeef2f7a894c1f1ba0e8d08a85306d4fa381d1fd561d41808cb46cc4bf7f231",
+    "retainedBoards": 3,
+    "timer": true,
+    "networkScope": "connected hardware only"
+  },
+  "offline": "MyPad-PCPS-Offline-v1.0.81.zip",
+  "checks": "換卡後連續兩次核對所有 DNS 回應、所選網卡、憑證、指紋、版本和 HTTPS。開板與開啟教師瀏覽器前各最多 12 次、65 秒。只重查，不重寫 DNS。取消、換卡、憑證失效或逾時均不得放行。教師瀏覽器限指定入口 GET 導覽遇到網路失敗時重試，不快取教室內容，不重送登入、邀請、貼文或 HTTP 拒絕回應。校內真人、受管 iPad 和實機另測。",
+  "productionDNSChanged": false,
+  "pending": "校內實體網卡雙向切換、無線網路重新認證、校園與權威 DNS 同步、憑證簽發及續期、受管 iPad、真人登入、實機覆蓋安裝及還原、Drive 授權、真實 AI API 及多人負載均另列補測。"
+}

@@ -309,6 +309,10 @@ async function beginTeacherLogin(vault) {
     result = await window.desktop.setupNtpc(vault);
   } catch (error) {
     try { await reload(); } catch { /* Browser handoff may have failed before the next poll. */ }
+    if (state.school?.diagnostic?.result === "cancelled") {
+      tell("已取消本次開啟，原看板仍在運作。");
+      return;
+    }
     if (diagnosis.result !== "failed") diagnosis.show("browser", "failed");
     throw error;
   }

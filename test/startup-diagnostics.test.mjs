@@ -129,3 +129,28 @@ test("NET-06 直接讀取啟動階段，提供處理提示與去識別複製，�
   assert.equal(await page.locator("#copyLoginDiagnostics").count(),1);
   assert.deepEqual(errors,[]);
 });
+
+test("拒絕連線重試中取消，開板不留邀請，僅取消瀏覽器時保留教室", async t => {
+  let fail=true, retries=0;
+  const school=host(t,{
+    probe:async()=>{if(fail) throw Object.assign(Error(),{code:"ECONNREFUSED"});},
+    pause:async()=>{
+      retries++;
+      assert.equal(school.status().waiting,true);
+      assert.match(school.status().notice,/第 2／12 次/);
+      school.cancelDNS();
+    },
+  });
+  await school.enable();
+  assert.equal(school.status().diagnostic.result,"cancelled");
+  assert.ok(!school.saved && !school.status().qr);
+  fail=false;
+  await school.enable();
+  const active=school.active;
+  fail=true;
+  await assert.rejects(school.beforeOpen(),/已取消/);
+  assert.equal(school.active,active);
+  assert.equal(school.status().diagnostic.result,"cancelled");
+  assert.ok(!school.status().busy && !school.status().waiting && !school.status().browserPending);
+  assert.equal(retries,2);
+});

@@ -1,3 +1,4 @@
+import { registerEntryRetry } from "./connection-retry.mjs";
 import { finishLearning } from "../web/learning.js";
 /** LAN 入口（Windows 預設 HTTPS）。僅接受本機網卡 Host、同源 JSON POST 與明確 RPC；不暴露資料目錄。 */
 import express from "express";
@@ -486,7 +487,8 @@ export async function startServer({
       "Content-Security-Policy",
       `default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob:; frame-src https://www.youtube-nocookie.com https://www.youtube.com; connect-src 'self' blob: https://tiles.openfreemap.org https://photon.komoot.io; worker-src 'self' blob:; font-src 'self' data: blob:; object-src 'none'; base-uri 'self'`,
     );
-    res.type("html").send(html.replace("<body>", "<body" + attrs + ">"));
+    const retry = req.teacherEntry === true ? "<script>" + registerEntryRetry + "</script>" : "";
+    res.type("html").send(html.replace("<body>", "<body" + attrs + ">" + retry));
   });
   app.use(
     "/static",

@@ -88,7 +88,7 @@ function createStartupDiagnostics(edition, version, writeText) {
     const headline = result === "failed" ? labels[current] + "未通過" :
       result === "running" && next !== "waiting" ? labels[current] + "檢查中" : text;
     const hint = result === "failed" ? advice[next] :
-      result === "delayed" ? "看板仍在運作。請重新載入瀏覽器或按「開啟我的看板」，不用停板。" :
+      result === "delayed" ? "若分頁仍在載入，請稍候。若已顯示錯誤，請重新載入或按「開啟我的看板」，不用停板。" :
       result === "cancelled" ? "已取消本次等待，原有教材保留。" : "";
     const live = byId("live");
     const time = live && !live.hidden && result !== "running" ? " · " + seconds() + " 秒" : "";

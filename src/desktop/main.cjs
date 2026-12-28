@@ -141,10 +141,15 @@ if (!app.requestSingleInstanceLock()) {
       app.quit();
       return;
     }
+    const changed = () => {
+      if (window && !window.isDestroyed()) window.webContents.send("adapter-changed");
+    };
     requirePublicOrigin = async () => {
       if (service.school.busy && !service.school.origin) await schoolReady;
       if (!service.school.origin) throw Error("請先在教學空間選擇實體網卡，啟用專屬網址並完成 Let’s Encrypt 憑證驗證。");
-      await service.school.beforeOpen();
+      const notify = setTimeout(changed, 600);
+      try { await service.school.beforeOpen(); }
+      finally { clearTimeout(notify); changed(); }
       return true;
     };
     const { physicalAdapters, classroomNetworks } = await import("../server/school.mjs");
@@ -378,9 +383,6 @@ if (!app.requestSingleInstanceLock()) {
     handler("cancel-migration", (id) => service.auth.migrations.cancel(id));
     let enabling = false;
     // 平時僅檢查本機網路。原卡消失後才查詢實體網卡，避免反覆執行 PowerShell。
-    const changed = () => {
-      if (window && !window.isDestroyed()) window.webContents.send("adapter-changed");
-    };
     const maySwitch = () => service?.school === school && !enabling && !backupBusy &&
       !updateConfirming && !app.isQuitting && !school.closed;
     const monitor = setInterval(() => {
