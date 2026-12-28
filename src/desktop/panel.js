@@ -84,7 +84,8 @@ async function enableSchool() {
   loginControls();
   const status = $("schoolStatus");
   beginWait();
-  status.textContent = "正在核對實體網卡…";
+  status.textContent = state.school.switchHint || "正在核對實體網卡…";
+  $("cancelDNS").hidden = !state.school.switchHint;
   try {
     clearTimeout(schoolPoll);
     schoolPoll = setTimeout(()=>reload().catch(()=>tell("請重新核對網卡。",true)), 600);
@@ -280,6 +281,7 @@ async function openTeachingSpace(vault) {
   if (opening || enabling) return;
   opening = true;
   const selected = state?.networkUrl;
+  if (!state?.school?.origin && state?.school?.switchHint) $("schoolStatus").textContent = state.school.switchHint;
   try {
     await reload();
     if (state.school && !state.school.origin) {

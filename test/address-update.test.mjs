@@ -10,10 +10,10 @@ const ip = "10.1.2.3", previousIP = "192.168.1.2";
 const good = [{address: ip}], old = [{address: previousIP}];
 function fixture(reply, selected = ip) {
   const actions = [], stages = [];
-  const broker = lanBroker({read:()=>"test",write:assert.fail}, async (_, {body}) => {
+  const broker = lanBroker({read:()=>"test",write:assert.fail}, async (_, {body,signal}) => {
     const action = body.get("action");
     actions.push(action);
-    return action === "plan" ? Response.json({name}) : reply();
+    return action === "plan" ? Response.json({name}) : reply(signal);
   });
   const options = {
     ip:selected, broker, progress:s => stages.push(s), sameAdapter:()=>true,
@@ -23,7 +23,7 @@ function fixture(reply, selected = ip) {
   return {options, actions, stages};
 }
 
-test("未獲位址更新確認，不呼叫解析、憑證或重送，也不顯示外部訊息", async () => {
+test("未換卡且未獲位址更新確認，不呼叫解析、憑證或重送，也不顯示外部訊息", async () => {
   for (const [status,stage,expected,selected] of [
     [503,"network","addressProvider"],[503,"DNS","addressLimit"],[503,"DNS_429","addressLimit"],
     [503,"Conflict","addressConfig"],[503,"DNS_401","addressConfig"],[503,"Zone","addressConfig"],
@@ -42,7 +42,7 @@ test("未獲位址更新確認，不呼叫解析、憑證或重送，也不顯�
 });
 
 const lost = code => {throw new TypeError("PRIVATE", {cause:{code}});};
-test("只在私有網卡原連線未建立時重連一次，後續仍核對全部位址", async () => {
+test("私有網卡換卡後原連線未建立時可重連，後續仍核對全部位址", async () => {
   for (const code of ["EAI_AGAIN","UND_ERR_CONNECT_TIMEOUT","ECONNREFUSED"]) {
     let attempts = 0, queries = 0;
     const {options,actions,stages} = fixture(() => ++attempts === 1 ? lost(code) : Response.json({ok:true}));
@@ -158,4 +158,80 @@ test("私有位址更新獨立連線，只送往固定服務，拒絕其他目�
   }),e=>e.stage==="addressConnect");
   args.body.set("value","163.20.25.11");
   assert.throws(()=>freshAddressRequest(url,args,assert.fail));
+});
+
+const temporary = stage => Response.json({error:"dns_unavailable",stage}, {status:503});
+
+test("換卡 DNS 更新第 25 秒暫時失敗，公私網各等 10 秒，含首次最多三次", async () => {
+  for (const selected of [ip, "163.20.25.11"]) {
+    for (const success of [1, 2, 3, 0]) {
+      const times = [], events = [];
+      let now = 0, lookups = 0;
+      const {options,actions} = fixture(() => {
+        times.push(now);
+        if (times.length === success) return Response.json({ok:true});
+        now += 25000;
+        return temporary(times.length === 1 ? "network" : "DNS_503");
+      }, selected);
+      const run = syncAddress({...options,name,previousIP,update:(action,value)=>options.broker.lan(action,name,value),
+        progress:(...e)=>events.push(e), pause:async ms=>{now+=ms;},
+        resolve:()=>{lookups++;return [{address:selected}];}});
+      if (success) await run;
+      else await assert.rejects(run, e=>e.stage==="addressProvider");
+      const count = success || 3;
+      assert.deepEqual(times,[0,35000,70000].slice(0,count));
+      assert.deepEqual(actions,Array(count).fill("address"));
+      assert.equal(lookups,success ? 1 : 0);
+      assert.deepEqual(events.filter(e=>e[0]==="address").map(e=>e[2]),[1,2,3].slice(0,count));
+      assert.deepEqual(events.filter(e=>e[0]==="addressReconnect"),
+        [["addressReconnect",10,2],["addressReconnect",10,3]].slice(0,count-1));
+    }
+  }
+});
+
+test("換卡首次就回報次數，暫時失敗不重做規劃，倒數取消或網卡異動則停止", async () => {
+  for (const mode of ["cancel","adapter","exhausted"]) {
+    const {options,actions}=fixture(()=>temporary("network"),"163.20.25.11");
+    const ctrl=new AbortController(), events=[], delays=[];
+    let current=true;
+    await assert.rejects(prepareLan({...options,previousIP,signal:ctrl.signal,
+      secret:{read:()=>null,write:key=>assert.equal(key,"lan-switch.bin")},
+      progress:(...e)=>events.push(e),sameAdapter:()=>current,
+      pause:async ms=>{
+        delays.push(ms);
+        if(mode==="cancel") ctrl.abort();
+        if(mode==="adapter") current=false;
+      }}), mode==="cancel" ? /取消/ : mode==="adapter" ? /網卡/ : /已嘗試 3 次/);
+    assert.deepEqual(actions,mode==="exhausted" ? ["plan","address","address","address"] : ["plan","address"]);
+    assert.deepEqual(delays,mode==="exhausted" ? [10000,10000] : [10000]);
+    assert.deepEqual(events.slice(2,4),[["address",undefined,1],["addressReconnect",10,2]]);
+    assert.equal(events.some(([stage])=>["waiting","certificate","issue"].includes(stage)),false);
+  }
+});
+
+test("換卡遇限流、權限、設定、未知回覆、傳輸中斷或無法確認原卡時不可重試",async()=>{
+  for (const [reply,verified=true] of [
+    ...["DNS","DNS_429","Zone","Conflict","DNS_401","DNS_403","DNS_302","unknown"].map(stage=>[()=>temporary(stage)]),
+    [()=>new Response(null,{status:403})],[()=>new Response(null,{status:429})],
+    [()=>new Response("{",{status:503})],[()=>lost("ECONNRESET")],[()=>temporary("network"),false],
+  ]) {
+    const {options,actions}=fixture(reply,"163.20.25.11");
+    await assert.rejects(syncAddress({...options,previousIP,name,pause:assert.fail,
+      sameAdapter:verified ? ()=>true : undefined,update:(a,v)=>options.broker.lan(a,name,v)}));
+    assert.deepEqual(actions,["address"]);
+  }
+});
+
+test("換卡第一個請求進行中取消，傳遞中止信號且不接受遲到的成功",async()=>{
+  const ctrl = new AbortController();
+  let interrupted=false;
+  const {options,actions}=fixture(signal=>{
+    ctrl.abort();
+    interrupted=signal.aborted;
+    return Response.json({ok:true});
+  });
+  await assert.rejects(prepareLan({...options,previousIP,signal:ctrl.signal,
+    secret:{read:()=>null,write:key=>assert.equal(key,"lan-switch.bin")}, pause:assert.fail}),/取消/);
+  assert.equal(interrupted,true);
+  assert.deepEqual(actions,["plan","address"]);
 });

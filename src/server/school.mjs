@@ -66,12 +66,13 @@ export function lanBroker(secret, request = fetch) {
   let key = secret.read("device.bin");
   if (!key) { key = random(); secret.write("device.bin", key); }
   const id = "local-" + createHash("sha256").update(key).digest("hex").slice(0,32);
-  return { async lan(action, name, value) {
+  return { async lan(action, name, value, signal) {
     const send = action === "address" && classroomPublic(value) && request === fetch
       ? (url,args) => boundAddressRequest(url,args,value) : action === "address" && request === fetch ? freshAddressRequest : request;
     // 只重試同一裝置的網址規劃，禁止重送 DNS 異動。
     const call = () => send("https://mypad-login-lab.pages.dev/v2/lan", {
-      method: "POST", redirect: "error", signal: AbortSignal.timeout(action === "plan" ? 7000 : 30000),
+      method: "POST", redirect: "error", signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(30000)])
+        : AbortSignal.timeout(action === "plan" ? 7000 : 30000),
       headers: { Authorization: "Bearer " + key, "X-MyPad-Host": id },
       body: new URLSearchParams(action === "plan" ? { action, terms:"1.8" } : { action, name, value })
     });
@@ -397,7 +398,12 @@ export class School {
       this.busy = false;
     }
   }
-  status() {
+  // 在教師按下啟動的同一刻就能顯示換卡提示，無須等下一次狀態輪詢。
+  switchHint(ip = this.selected?.()) {
+    return ip && (this.switchPending || (this.lastVerifiedIP && ip !== this.lastVerifiedIP))
+      ? switchMessage + "\n第 1／3 次 · 正在核對實體網卡…" : "";
+  }
+  status(selectedIP) {
     const a = this.current();
     let diagnostic;
     if (this.diagnostic) {
@@ -407,7 +413,7 @@ export class School {
         diagnostic.result = "failed";
       }
     }
-    return { diagnostic, adapterLost:!!this.adapterLost, waiting:!!this.waiting || !!this.retryText, browserPending:!!a && !!this.openedAt,
+    return { diagnostic, switchHint:this.switchHint(selectedIP), adapterLost:!!this.adapterLost, waiting:!!this.waiting || !!this.retryText, browserPending:!!a && !!this.openedAt,
       retryBrowser:!!a && !!this.openedAt && Date.now()-this.openedAt>=(a.switched ? 40000 : 8000), enabled: !!this.saved, reselect: !!this.saved && (this.saved.ip !== this.selected() || (!a && !this.busy)), busy: !!this.busy || !!this.opening, notice:this.active && !a ? "憑證已到期或網路已變動，請重新核對網卡並啟用。" : this.retryText || this.notice, origin:a?.origin,
       expiry:a?.expiry, qr:a?.qr, renewAt:a?.renewAt, fingerprint:a?.fingerprint };
   }
@@ -415,7 +421,11 @@ export class School {
     this.isDesktopAddress = isDesktopAddress;
     this.port = port;
     this.selected = selected;
-    try { this.saved = this.secret.read("enabled.bin"); }
+    try {
+      this.lastVerifiedIP = this.secret.read("verified-ip.bin")?.ip;
+      this.switchPending = !!this.secret.read("lan-switch.bin")?.pending;
+      this.saved = this.secret.read("enabled.bin");
+    }
     catch {
       this.beginCheck("host");
       this.report("host", "failed");
@@ -434,12 +444,26 @@ export class School {
     if (this.busy || this.opening || !usable(ip)) throw Error(message);
     this.beginCheck("adapter");
     let mac;
+    const hint = this.switchHint();
+    const checking = hint ? new AbortController() : undefined;
+    if (checking) {
+      this.pending = checking;
+      this.waiting = true;
+      this.notice = hint;
+    }
     try {
       mac = await this.deps.physical(ip);
+      if (checking?.signal.aborted) return;
       if (!mac || ip !== this.selected() || this.busy || this.opening || this.closed) throw Error(message);
     } catch (error) {
+      if (checking?.signal.aborted) return;
       this.report("adapter", "failed");
       throw error;
+    } finally {
+      if (checking && this.pending === checking) {
+        this.pending = undefined;
+        this.waiting = false;
+      }
     }
     const saved = { ip, mac, terms:"1.8" };
     try { this.secret.write("enabled.bin",saved); }
@@ -485,7 +509,9 @@ export class School {
     clearTimeout(this.timer);
     this.busy = true;
     if (!checkedMac || !this.diagnostic) this.beginCheck("adapter");
-    this.notice = "正在核對實體網卡…";
+    const hint = this.switchHint();
+    this.notice = hint || "正在核對實體網卡…";
+    this.waiting = !!hint;
     try {
       if (!valid() || (checkedMac ?? await this.deps.physical(ip)) !== mac || !valid()) throw Error(message);
       // 除了核對實體網卡，也要核對網卡名稱與網段，不能沿用另一台裝置或舊教室。
@@ -505,17 +531,29 @@ export class School {
       const previousIP = this.secret.read("verified-ip.bin")?.ip;
       const switched = !!((previousIP && previousIP !== ip) || this.secret.read("lan-switch.bin")?.pending ||
         (this.verifiedAdapters.has(ip) && this.verifiedAdapters.get(ip) !== mac));
+      let addressAttempt = 1;
       const {info,material,warning} = await this.deps.prepareLan({
         broker:this.deps.lanBroker(this.secret), secret:this.secret, ip,
         expectedName:this.classroomName || retry?.resume, sameAdapter, retry,
-        previousIP, signal:controller.signal,
-        progress:(stage,seconds)=>{
+        previousIP, switched, signal:controller.signal,
+        progress:(stage,seconds,attempt)=>{
           if (!valid()) return;
           this.report(stage);
-          this.waiting = stage === "waiting" || stage === "addressReconnect";
-          this.notice = switched && this.waiting ? switchMessage : stage === "addressReconnect" ? "正在重新連線，您可以取消。" : this.waiting ? "等待 DNS 指向所選網卡，最多再等 " + seconds + " 秒。只會重新查詢 DNS。" :
-            ({plan:"取得教室連線設定…",cleanup:"核對網域驗證紀錄…",dns:"核對 DNS…",address:"更新網路位址…",
-              certificate:"檢查安全連線…",issue:"準備安全連線…"})[stage];
+          this.waiting = stage === "waiting" || stage === "addressReconnect" ||
+            (switched && ["plan","dns","address"].includes(stage));
+          const label = {plan:"取得教室連線設定…",cleanup:"核對網域驗證紀錄…",dns:"核對 DNS…",
+            address:"更新網路位址…",waiting:"等待 DNS 更新…",certificate:"檢查安全連線…",issue:"準備安全連線…"}[stage];
+          if (switched && this.waiting) {
+            if (stage === "address") this.switchPending = true;
+            addressAttempt = attempt ?? addressAttempt;
+            const detail = stage === "addressReconnect"
+              ? seconds + " 秒後進行第 " + addressAttempt + "／3 次連線"
+              : "第 " + addressAttempt + "／3 次 · " + label;
+            this.notice = switchMessage + "\n" + detail;
+          } else {
+            this.notice = stage === "addressReconnect" ? "正在重新連線，您可以取消。" :
+              stage === "waiting" ? "等待 DNS 指向所選網卡，最多再等 " + seconds + " 秒。只會重新查詢 DNS。" : label;
+          }
         }
       });
       if (!valid()) throw Error(message);
@@ -552,6 +590,8 @@ export class School {
       this.report("host");
       this.secret.write("verified-ip.bin",{ip});
       if (this.secret.read("lan-switch.bin")?.pending) this.secret.write("lan-switch.bin", null);
+      this.lastVerifiedIP = ip;
+      this.switchPending = false;
       this.active = next;
       this.classroomName = info.name;
       this.verifiedAdapters.set(ip, mac);

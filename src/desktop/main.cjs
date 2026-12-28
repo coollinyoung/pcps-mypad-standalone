@@ -209,6 +209,7 @@ if (!app.requestSingleInstanceLock()) {
       });
     function state() {
       const networks = available();
+      const networkUrl = selectedNetwork(networks);
       return {
         version: app.getVersion(),
         releaseLabel,
@@ -227,8 +228,8 @@ if (!app.requestSingleInstanceLock()) {
         lanUrls: networks.map(n => n.url),
         scanFailed,
         networks,
-        school: school.status(),
-        networkUrl: selectedNetwork(networks),
+        school: school.status(networkUrl && new URL(networkUrl).hostname),
+        networkUrl,
         shareUrl: school.origin ? school.invite("/") : "",
         dataDirectory: directory,
         boards: service.store.boards().filter((b) => b.meta.status === "ready")

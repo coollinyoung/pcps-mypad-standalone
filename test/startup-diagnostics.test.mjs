@@ -154,3 +154,87 @@ test("拒絕連線重試中取消，開板不留邀請，僅取消瀏覽器時�
   assert.ok(!school.status().busy && !school.status().waiting && !school.status().browserPending);
   assert.equal(retries,2);
 });
+
+test("換卡點啟動已取得提示，從首次核對、更新與倒數至第二次均可取消", async t => {
+  const message = "換網卡重新連線，自動嘗試3次，可以按取消。第一次連接成功後，往後可加快速度，請耐心等待...";
+  const states=[];
+  const school=host(t,{
+    physical:async()=>{states.push(school.status());return "fixture";},
+    prepareLan:async({progress,switched,signal})=>{
+      if (switched) {
+        for(const step of [["plan"],["address",undefined,1],["addressReconnect",10,2],["addressReconnect",1,2],["address",undefined,2]]) {
+          progress(...step);
+          states.push(school.status());
+        }
+      }
+      school.cancelDNS();
+      signal.throwIfAborted();
+      throw Error();
+    }
+  });
+  school.secret.read=k=>k==="verified-ip.bin"?{ip:"163.20.25.11"}:null;
+  await school.start(port,()=>ip);
+  assert.ok(school.status().switchHint.startsWith(message));
+  await school.enable();
+  assert.equal(states.length,6);
+  for(const s of states) {
+    assert.ok(s.notice.startsWith(message));
+    assert.ok(s.waiting);
+    assert.equal(s.diagnostic.result,"running");
+  }
+  assert.match(states[0].notice,/第 1／3 次/);
+  assert.match(states[3].notice,/10 秒後.*第 2／3 次/);
+  assert.match(states[5].notice,/第 2／3 次/);
+  assert.equal(school.status().diagnostic.result,"cancelled");
+  assert.equal(school.status().enabled,false);
+});
+
+test("啟動器在第一次實體網卡核對就顯示換卡原文，收到 DNS 倒數後可直接取消", async t => {
+  const browser = await webkit.launch();
+  t.after(()=>browser.close());
+  const page = await browser.newPage({viewport:{width:860,height:720}});
+  page.setDefaultTimeout(7000);
+  const message = "換網卡重新連線，自動嘗試3次，可以按取消。第一次連接成功後，往後可加快速度，請耐心等待...";
+  let release, attempts=0;
+  const physical = new Promise(resolve=>{release=resolve;});
+  const school=host(t,{
+    physical:()=>physical,
+    prepareLan:async ({progress,signal})=>{
+      attempts++;
+      progress("address",undefined,1);
+      progress("addressReconnect",10,2);
+      await new Promise(done=>signal.addEventListener("abort",done,{once:true}));
+      signal.throwIfAborted();
+    },
+  });
+  school.secret.read=k=>k==="verified-ip.bin"?{ip:"163.20.25.11"}:null;
+  await school.start(port,()=>ip);
+  await page.exposeFunction("readSchool",()=>school.status(ip));
+  await page.exposeFunction("requestSchool",async action=>{
+    if(action==="cancelDNS") return school.cancelDNS();
+    if(action==="enable") await school.enable();
+    return {verified:false};
+  });
+  await page.addInitScript(({ip,port})=>{
+    const url="https://"+ip+":"+port+"/";
+    window.desktop={
+      state:async()=>({version:"1.2.3",ready:true,migrationCandidates:[],migrationPending:[],
+        networks:[{url}],networkUrl:url,lanUrls:[url],school:await window.readSchool()}),
+      school:window.requestSchool,updateState:async()=>({phase:"idle"}),
+      onBackupProgress(){},onUpdateProgress(){},
+    };
+  },{ip,port});
+  await page.goto(pathToFileURL("src/desktop/panel.html").href);
+  await page.click("#openBoard");
+  await page.waitForFunction(()=>document.getElementById("schoolStatus").innerText.includes("第 1／3 次"));
+  assert.ok((await page.innerText("#schoolStatus")).startsWith(message));
+  assert.ok(await page.isVisible("#cancelDNS"));
+  release("fixture");
+  await page.waitForFunction(()=>document.getElementById("schoolStatus").innerText.includes("10 秒後進行第 2／3 次"));
+  assert.ok((await page.innerText("#schoolStatus")).startsWith(message));
+  await page.click("#cancelDNS");
+  await page.waitForSelector("#openBoard:enabled");
+  assert.equal(school.status().diagnostic.result,"cancelled");
+  assert.ok(await page.isHidden("#cancelDNS"));
+  assert.equal(attempts,1);
+});

@@ -1,8 +1,8 @@
-# MyPad 板橋國小版 v1.0.82 · 文件修訂 1
+# MyPad 板橋國小版 v1.0.83 · 文件修訂 1
 
-## 換網卡後自動重連三次
+## 換網卡首次連線提示與 DNS 更新重試
 
-換網卡後立即連線，暫時失敗時隔 10 秒再試，含首次最多 3 次。成功即停止，可按「取消等待」。 DNS 更新仍依原規則，通常最多 75 秒，持續查到舊位址時最多 120 秒。開板及首次開啟教師瀏覽器前各自檢查，換卡須連續兩次核對 DNS 與 HTTPS。畫面提示「換網卡重新連線，自動嘗試3次，可以按取消。第一次連接成功後，往後可加快速度，請耐心等待...」
+換卡按下啟動就顯示完整提示。DNS 位址更新暫時失敗時倒數 10 秒再試，含首次最多 3 次，成功即停，可按「取消等待」。首次連線即顯示「換網卡重新連線，自動嘗試3次，可以按取消。第一次連接成功後，往後可加快速度，請耐心等待...」下方另列次數或倒數。例如第 25 秒遇到暫時失敗，約第 35 秒進行第 2 次。若網卡變動、限流、遭拒或結果不明，請依診斷處理。更新確認後等待 DNS 解析通常最多 75 秒，仍查到舊位址時可延至 120 秒。
 
 同一台教師電腦、同一瀏覽器成功載入新版入口後，支援 Service Worker 的瀏覽器可在原分頁重試入口連線，含首次最多 3 次，每次失敗後等 10 秒。已交給瀏覽器時可停止載入或關閉分頁。若仍遭拒，請先核對網卡再按「開啟我的看板」。不必刪除教室，遇到憑證警告請停止登入。
 
@@ -31,9 +31,9 @@
 
 保留原專屬網址、教師帳號、教材及備份。真實 IP 和虛擬 IP 均核對 DNS、公開憑證及 HTTPS。學生請掃當次新碼。不要略過安全警告。
 
-## v1.0.82 本次驗收
+## v1.0.83 本次驗收
 
-[本版測試與待驗項目](releases/v1.0.82-validation.json) · [正式下載與更新驗收](releases/v1.0.82-docs-r1-publication.json)
+[本版測試與待驗項目](releases/v1.0.83-validation.json) · [正式下載與更新驗收](releases/v1.0.83-docs-r1-publication.json)
 
 ## OpenAI 與 Gemini 生成及預覽修正
 
@@ -85,7 +85,7 @@ ACT-08 以合成貼文、留言和模擬模型檢查權限、文字預覽、加�
 
 ACT-07 驗收涵蓋教師及協同教師查閱、學生拒絕、同名與零參與、篩選、排序、編輯刪除還原、匿名投影、觸控定位和 Excel 明細。各版最終測試數及公開下載校驗見本版發布紀錄。真人與實機另列補測。
 
-[啟動失敗自動診斷](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/INSTALL.md) · [公開下載和線上更新驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.82-docs-r1-publication.json)
+[啟動失敗自動診斷](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/INSTALL.md) · [公開下載和線上更新驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.83-docs-r1-publication.json)
 
 ## 歷次驗收紀錄
 

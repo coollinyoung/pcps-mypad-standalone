@@ -82,7 +82,7 @@ async function addressResult(name, ip, resolve = lookup, timeout = 2500, signal)
 
 // 換卡先更新 A 紀錄，避免剛好在換卡前再將舊 IP 放進 Windows DNS 快取。
 // 同卡私有位址且解析一致時直接通過。公網仍須每次核對來源。
-export async function syncAddress({name, ip, previousIP, fresh = false, update, resolve, pause = wait,
+export async function syncAddress({name, ip, previousIP, switched = false, fresh = false, update, resolve, pause = wait,
   progress = () => {}, signal, sameAdapter, retry, clock = Date.now}) {
   const changed = previousIP && previousIP !== ip;
   if (!fresh && !classroomPublic(ip) && !changed && await addressMatches(name, ip, resolve, 2500, signal)) return;
@@ -91,7 +91,7 @@ export async function syncAddress({name, ip, previousIP, fresh = false, update, 
     progress("adapter");
     throw Error(message.adapter);
   }
-  if (!resume) await publishAddress({ip, update, progress, signal, pause, sameAdapter});
+  if (!resume) await publishAddress({ip, update, progress, signal, pause, sameAdapter, switched:switched || !!changed});
   const started = clock();
   let slept = 0, reason = "waiting", budget = dnsBudget;
   const left = () => budget - Math.max(clock() - started, slept);
@@ -220,6 +220,7 @@ async function provision(
     pause = wait,
     now = Date.now,
     previousIP,
+    switched: reconnecting = false,
     sameAdapter,
     retry: addressRetry,
     expectedName,
@@ -228,16 +229,19 @@ async function provision(
   },
   onlyCertificate,
 ) {
-  let phase = "plan";
+  let phase = "plan", lastAddressAttempt;
   try {
     if (onlyCertificate ? ip !== undefined : !(privateIP(ip) || classroomPublic(ip))) throw Error();
+    signal?.throwIfAborted();
     progress("plan");
     const { name } = await broker.lan("plan");
+    signal?.throwIfAborted();
     // 換卡只更新位址。若回傳了不同教室，須在寫入 DNS 或申請憑證之前停止。
     if (!trialName(name) || (expectedName && name !== expectedName)) throw Error();
     const file = "lan-" + name + ".bin",
       pending = "txt-" + name + ".bin";
-    const update = (action, value) => broker.lan(action, name, value);
+    const update = (action, value) => action === "address" && signal
+      ? broker.lan(action, name, value, signal) : broker.lan(action, name, value);
     async function cleanup() {
       const previous = secret.read(pending);
       if (!previous) return;
@@ -247,6 +251,7 @@ async function provision(
     }
     phase = "cleanup";
     await cleanup();
+    signal?.throwIfAborted();
     phase = "issue";
     const old = secret.read(file);
     if (!onlyCertificate) {
@@ -254,14 +259,16 @@ async function provision(
       progress("dns");
       // 在 A 紀錄送出後按取消，Windows 仍可能快取上一次成功的 IP。
       // 下次選回舊網卡時也要先核對伺服器端指向，不能只相信本機快取。
-      const switched = previousIP && previousIP !== ip;
+      const switched = reconnecting || (previousIP && previousIP !== ip);
       const pendingSwitch = previousIP && secret.read("lan-switch.bin")?.pending;
       if (switched && !pendingSwitch) secret.write("lan-switch.bin", {pending:true});
-      await syncAddress({name, ip, previousIP, sameAdapter, retry:addressRetry, fresh:pendingSwitch || (!old && !previousIP), update, resolve, pause, signal,
-        progress(stage, seconds) {
+      await syncAddress({name, ip, previousIP, sameAdapter, retry:addressRetry,
+        switched:!!(switched || pendingSwitch), fresh:pendingSwitch || (!old && !previousIP), update, resolve, pause, signal,
+        progress(stage, seconds, addressAttempt) {
+          if (stage === "address" && addressAttempt) lastAddressAttempt = addressAttempt;
           if (stage.startsWith("address")) phase = classroomPublic(ip) ? "publicUpdate" : "address";
           if (stage === "waiting" || stage === "adapter") phase = stage;
-          progress(stage, seconds);
+          progress(stage, seconds, addressAttempt);
         },
       });
       signal?.throwIfAborted();
@@ -348,6 +355,7 @@ async function provision(
     }
   } catch {
     if (signal?.aborted) throw Error("已取消等待。請重新核對網卡後啟用，資料仍保留。");
+    if ((phase === "address" || phase === "publicUpdate") && lastAddressAttempt === 3) throw Error(message[phase] + "換網卡連線已嘗試 3 次。");
     throw Error(message[phase]);
   }
 }
