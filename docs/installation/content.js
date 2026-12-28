@@ -676,18 +676,18 @@ const SLIDES = [
       steps([
   [
     "開啟 AI 助教",
-    "在「看板工具」套用 AI 共用金鑰後，指定模型可留白。研習請匯入虛構的「欄位與貼文範例」"
+    "<a href='../MyPad-AI-Lesson.html' data-lesson>實作課例「校園裡，哪裡最涼快？」</a>。套用 AI 共用金鑰後，選「欄位與貼文」"
   ],
   [
     "預覽與編輯",
-    "按「預覽貼文」，試改新欄名或移動貼文，核對各欄篇數"
+    "填 3 欄、共 6 篇，按「生成並預覽」。沒有金鑰可匯入課例 JSON，按「預覽貼文」"
   ],
   [
     "確認發布",
-    "同名可見欄位會沿用。只建空欄時按「確認建立」"
+    "每欄核對兩篇，改好第一題，再按「確認發布」。同名可見欄位會沿用。"
   ]
 ]),
-      shot("ai-preview.png", "AI 助教預覽新欄位與貼文歸屬"),
+      shot("ai-preview.png", "AI 助教預覽三個新欄位，每欄兩篇任務"),
     ),
   ),
   section(
@@ -740,7 +740,7 @@ const SLIDES = [
           "button",
         ) +
         external(
-          DOWNLOAD + "MyPad-PCPS-Guide-1.0.79.docs.1.zip",
+          DOWNLOAD + "MyPad-PCPS-Guide-1.0.79.docs.2.zip",
           "完整離線指南 ↓",
           "button secondary",
         ) +

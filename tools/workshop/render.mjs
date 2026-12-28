@@ -78,5 +78,5 @@ for(const [file,theme] of [[blue,'blue'],[green,'forest']]){
   .replace('href="assets/guide-qr.png"','href="'+data['guide-qr.png']+'"')
   .replace('<script src="content.js"></script><script src="deck.js"></script>',()=>'<script>const media='+JSON.stringify(data)+';\n'+src+'\n</script><script>'+deck+'</script>');
  if(!document.includes('const media=')||!document.includes('data-ws-open'))throw Error('請檢查教學入口版型');
- write(folder+file,withTeacherGuide(embed(document,theme), read('docs/MyPad-AI-API.html'),'local'));
+ write(folder+file,withTeacherGuide(embed(document,theme), read('docs/MyPad-AI-API.html'),'local',read('docs/MyPad-AI-Lesson.html')));
 }

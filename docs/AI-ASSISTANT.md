@@ -1,5 +1,13 @@
 # MyPad AI 助教與貼文 API
 
+## 教師研習｜校園裡，哪裡最涼快？
+
+五年級自然課比較樹下與操場的氣溫。教師選用 OpenAI 或 Gemini，從設定金鑰、預覽三欄六篇，到改寫第一題並核對發布紀錄。沒有金鑰也能匯入範例練習。
+
+[下載 PowerPoint](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.79/MyPad-Teacher-Workshop.pptx) · [三欄六篇操作說明](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/AI-LESSON.md) · [霧藍簡報](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.79/blue.html) · [森林綠簡報](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.79/forest.html) · [完整離線部署包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.79/MyPad-PCPS-Offline-v1.0.79.zip) · [部署包 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.79/MyPad-PCPS-Offline-v1.0.79.zip.sha256)
+
+PowerPoint 第 14～27 頁是五版共用課例。前 13 頁示範 Windows 免啟用碼版的登入操作。文件修訂 2 沿用原安裝檔、程式版本、網址與資料。研習請使用成人教師練習板，範例畫面採模擬回覆。真實 API 可能收費。
+
 [研習圖解｜取得 Gemini 或 ChatGPT（OpenAI API）金鑰](MyPad-AI-API.html)　·　[列印 9 頁講義](MyPad-AI-API.pdf)
 
 **共用金鑰介面**　在「功能與設定 → 看板工具 → AI 共用金鑰」選擇服務，按「查看 API 金鑰申請圖解」另開 Gemini 第 2 頁或 OpenAI 第 4 頁。切回原分頁後，按欄位下方的「取得 Gemini 金鑰」或「取得 OpenAI 金鑰」前往官方網站。回到看板後貼入模型 API 金鑰並按「套用」。同一教師、看板及分頁只要設定一次。「AI 助教」與「AI 學習評量」的「設定共用金鑰」都會開啟同一個視窗。只關閉工具仍會保留，按「清除金鑰」、更換服務、切換身分或看板、進入匿名投影、重新整理與登出時清除。狀態只代表暫存，評量仍須先預覽並同意傳送。看板金鑰不可代用。研習限成人隔離環境及虛構資料，請先閱讀講義第 2、5 頁的使用限制。

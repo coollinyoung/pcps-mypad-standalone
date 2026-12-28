@@ -1,8 +1,8 @@
-# MyPad 板橋國小版 v1.0.79 · 文件修訂 1
+# MyPad 板橋國小版 v1.0.79 · 文件修訂 2
 
 ## v1.0.79 本次驗收
 
-[本版測試與待驗項目](releases/v1.0.79-validation.json) · [正式下載與更新驗收](releases/v1.0.79-docs-r1-publication.json)
+[本版測試與待驗項目](releases/v1.0.79-validation.json) · [正式下載與更新驗收](releases/v1.0.79-docs-r2-publication.json)
 
 ## OpenAI 與 Gemini 生成及預覽修正
 
@@ -54,7 +54,7 @@ ACT-08 以合成貼文、留言和模擬模型檢查權限、文字預覽、加�
 
 ACT-07 驗收涵蓋教師及協同教師查閱、學生拒絕、同名與零參與、篩選、排序、編輯刪除還原、匿名投影、觸控定位和 Excel 明細。各版最終測試數及公開下載校驗見本版發布紀錄。真人與實機另列補測。
 
-[啟動失敗自動診斷](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/INSTALL.md) · [公開下載和線上更新驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.79-docs-r1-publication.json)
+[啟動失敗自動診斷](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/INSTALL.md) · [公開下載和線上更新驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.79-docs-r2-publication.json)
 
 ## 歷次驗收紀錄
 
@@ -66,7 +66,7 @@ ACT-05 的[抽籤說明](LOTTERY-ROSTER.md)及[5 項隔離測試](releases/v1.0.
 
 [本次文件修訂的公開回讀與下載驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.70-docs-r2-publication.json)。下列紀錄依原版本保留。
 
-# MyPad 板橋國小版 v1.0.70 · 文件修訂 1
+# MyPad 板橋國小版 v1.0.70 · 文件修訂 2
 
 388 項自動測試通過。NET-05 開板前取消等待後，模擬一小時與程式重開，均未自動重試。手動可再啟動，遲到的結果不會開板。保留已開板連線及續期，暫時連線失敗仍會重試，停止設定寫入失敗會提示。解開安裝程式，以隔離教室核對兩種 IP、計時、原教師及三面看板。五種 iPhone WebKit 設定共 55 次模擬通過。未改寫正式 DNS。真人登入與校內受管 iPad Safari 的成人教師新北登入待補測。 本次未安排真人學生跨裝置測試。
 
@@ -74,7 +74,7 @@ ACT-05 的[抽籤說明](LOTTERY-ROSTER.md)及[5 項隔離測試](releases/v1.0.
 
 ## 歷次驗收紀錄
 
-# MyPad 板橋國小版 v1.0.69 · 文件修訂 1
+# MyPad 板橋國小版 v1.0.69 · 文件修訂 2
 
 384 項自動測試通過。NET-05 選好網卡後可直接啟動，網卡下方逐秒顯示進度。等待 DNS 時可取消，重試歸零。解開安裝程式，以隔離教室核對公網與私有 IPv4、計時、原教師及三面看板。NET-03、NET-04 依有效登入帳號及逐板授權開啟，學生仍須當次邀請。五種 iPhone WebKit 設定共 55 次模擬通過。未改寫正式 DNS。真人登入與校內受管 iPad Safari 的新北教師登入依本次安排另列補測。 本次未安排真人學生跨裝置測試。
 
@@ -82,7 +82,7 @@ ACT-05 的[抽籤說明](LOTTERY-ROSTER.md)及[5 項隔離測試](releases/v1.0.
 
 ## 歷次驗收紀錄
 
-# MyPad 板橋國小版 v1.0.68 · 文件修訂 1
+# MyPad 板橋國小版 v1.0.68 · 文件修訂 2
 
 383 項自動測試通過。NET-03、NET-04 已驗證兩張網卡雙向切換，教師依登入帳號與看板授權開啟原看板。過期登入、撤權、舊邀請與遠端裝置不得取得教師權限。保留 NET-05 的 DNS 等待、取消與重試。五種 iPhone WebKit 設定共 55 次模擬通過。已解開安裝檔，在隔離教室驗證原教師及三面看板、公網與私有 IPv4 實體網卡切換、啟用前確認、取消與重試。公網來源核對通過，未寫入正式 DNS。真人登入與校內受管 iPad Safari 的新北教師登入依本次安排另列補測。 本次未安排真人學生跨裝置測試。
 
@@ -90,7 +90,7 @@ ACT-05 的[抽籤說明](LOTTERY-ROSTER.md)及[5 項隔離測試](releases/v1.0.
 
 ## 歷次驗收紀錄
 
-# MyPad 板橋國小版 v1.0.67 · 文件修訂 1
+# MyPad 板橋國小版 v1.0.67 · 文件修訂 2
 
 379 項自動測試通過。NET-05 已驗證逾時、取消等待、切回原卡、拒絕連線後恢復與憑證錯誤攔截。五種 iPhone WebKit 設定共 55 次模擬通過。已解開安裝檔，在隔離教室驗證原教師及三面看板、公網與私有 IPv4 實體網卡切換、啟用前確認、取消與重試。公網來源核對通過，未寫入正式 DNS。真人登入與校內受管 iPad Safari 的新北教師登入依本次安排另列補測。 本次未安排真人學生跨裝置測試。
 
@@ -98,7 +98,7 @@ ACT-05 的[抽籤說明](LOTTERY-ROSTER.md)及[5 項隔離測試](releases/v1.0.
 
 ## 歷次驗收紀錄
 
-# MyPad 板橋國小版 v1.0.66 · 文件修訂 1
+# MyPad 板橋國小版 v1.0.66 · 文件修訂 2
 
 371 項自動測試通過。五種 iPhone WebKit 設定共 55 次模擬通過。已解開安裝檔，在隔離教室驗證原教師及三面看板、公網與私有 IPv4 實體網卡切換、啟用前確認、取消與重試。公網來源核對通過，未寫入正式 DNS。真人登入與校內受管 iPad Safari 的新北教師登入排定 2026-12-26 補測。 本次未安排真人學生跨裝置測試。
 
@@ -106,7 +106,7 @@ ACT-05 的[抽籤說明](LOTTERY-ROSTER.md)及[5 項隔離測試](releases/v1.0.
 
 ## 歷次驗收紀錄
 
-# MyPad 板橋國小版 v1.0.65 · 文件修訂 1
+# MyPad 板橋國小版 v1.0.65 · 文件修訂 2
 
 367 項自動測試通過。五種 iPhone WebKit 設定共 55 次模擬通過。已解開安裝檔，在隔離教室驗證原教師及三面看板、實體內網篩選、首頁啟用、取消與重試。真人登入與校內受管 iPad Safari 的新北教師登入排定 2026-12-26 補測。 本次未安排真人學生跨裝置測試。
 
@@ -114,7 +114,7 @@ ACT-05 的[抽籤說明](LOTTERY-ROSTER.md)及[5 項隔離測試](releases/v1.0.
 
 ## 歷次驗收紀錄
 
-# MyPad 板橋國小版 v1.0.64 · 文件修訂 1
+# MyPad 板橋國小版 v1.0.64 · 文件修訂 2
 
 364 項自動測試通過。五種 iPhone WebKit 設定共 55 次模擬通過。隔離教室使用既有 Let’s Encrypt 公開憑證，HTTPS 健康檢查、QR 解碼、錯誤 Host、錯誤 SNI、直接 IP 與停用後拒絕連線均通過。另用 Pebble 隔離測試 DNS-01 簽發、錯誤金鑰、網卡變更、快取與續期。未在正式教室測試。受管 iPad 真人登入留待到校補驗。 本次未安排真人學生跨裝置測試。
 
@@ -122,7 +122,7 @@ ACT-05 的[抽籤說明](LOTTERY-ROSTER.md)及[5 項隔離測試](releases/v1.0.
 
 ## 歷次驗收紀錄
 
-# MyPad 板橋國小版 v1.0.63 · 文件修訂 1
+# MyPad 板橋國小版 v1.0.63 · 文件修訂 2
 
 360 項自動測試通過。兩面畫布九種工具的紫色箭頭在 Chrome 與 WebKit 通過切換、點選中心、拖曳起點、手型切換、唯讀與平移後 10%、100%、600% 座標驗證。登入帳號與 Google Drive 上下對齊，長信箱、切換身分與登出通過隔離驗證。直線拖曳、框選擦除及共作同步通過。畫筆及共作白板 12 種幾何、7 種文具圖形，點放、拖曳、同步與還原通過隔離驗證。Chrome 與 WebKit 隔離測試通過。長欄滾輪、右緣整頁捲動、二至三指換指橫移與底部滑桿同步。共作白板支援雙指與三指平移、滾輪以游標為中心縮放 10%～600%，各人視角獨立。未使用實體大屏。延伸筆跡可同步、收回發文及以課程 ZIP 還原。隔離驗證整機自訂檔名前綴、612 和 613 分別編號、留空沿用舊名及拒絕無效輸入。Drive 採模擬測試。隔離驗證教師選板、匯入備份、帳號權限與 Server、Pad 分流及序號。以 Playwright WebKit 模擬五種 iPhone 直橫向設定，驗證看板 QR 解碼、模擬身分回傳、錯碼後直接重試及貼文操作。未使用實體 iPhone、相機或真實帳號授權。 本次未安排真人學生跨裝置測試。
 
@@ -130,7 +130,7 @@ ACT-05 的[抽籤說明](LOTTERY-ROSTER.md)及[5 項隔離測試](releases/v1.0.
 
 ## 歷次驗收紀錄
 
-# MyPad 板橋國小版 v1.0.62 · 文件修訂 1
+# MyPad 板橋國小版 v1.0.62 · 文件修訂 2
 
 360 項自動測試通過。紫色圖形指標在 Chrome 與 WebKit 通過點選中心、拖曳起點、手型切換、唯讀與平移後 10%、100%、600% 座標驗證。登入帳號與 Google Drive 上下對齊，長信箱、切換身分與登出通過隔離驗證。直線拖曳、框選擦除及共作同步通過。畫筆及共作白板 12 種幾何、7 種文具圖形，點放、拖曳、同步與還原通過隔離驗證。Chrome 與 WebKit 隔離測試通過。長欄滾輪、右緣整頁捲動、二至三指換指橫移與底部滑桿同步。共作白板支援雙指與三指平移、滾輪以游標為中心縮放 10%～600%，各人視角獨立。未使用實體大屏。延伸筆跡可同步、收回發文及以課程 ZIP 還原。隔離驗證整機自訂檔名前綴、612 和 613 分別編號、留空沿用舊名及拒絕無效輸入。Drive 採模擬測試。隔離驗證教師選板、匯入備份、帳號權限與 Server、Pad 分流及序號。以 Playwright WebKit 模擬五種 iPhone 直橫向設定，驗證看板 QR 解碼、模擬身分回傳、錯碼後直接重試及貼文操作。未使用實體 iPhone、相機或真實帳號授權。 本次未安排真人學生跨裝置測試。
 
@@ -138,7 +138,7 @@ ACT-05 的[抽籤說明](LOTTERY-ROSTER.md)及[5 項隔離測試](releases/v1.0.
 
 ## 歷次驗收紀錄
 
-# MyPad 板橋國小版 v1.0.61 · 文件修訂 1
+# MyPad 板橋國小版 v1.0.61 · 文件修訂 2
 
 358 項自動測試通過。登入帳號與 Google Drive 上下對齊，長信箱、切換身分與登出通過隔離驗證。直線拖曳、框選擦除及共作同步通過。畫筆及共作白板 12 種幾何、7 種文具圖形，點放、拖曳、同步與還原通過隔離驗證。Chrome 與 WebKit 隔離測試通過。長欄滾輪、右緣整頁捲動、二至三指換指橫移與底部滑桿同步。共作白板支援雙指與三指平移、滾輪以游標為中心縮放 10%～600%，各人視角獨立。未使用實體大屏。延伸筆跡可同步、收回發文及以課程 ZIP 還原。隔離驗證整機自訂檔名前綴、612 和 613 分別編號、留空沿用舊名及拒絕無效輸入。Drive 採模擬測試。隔離驗證教師選板、匯入備份、帳號權限與 Server、Pad 分流及序號。以 Playwright WebKit 模擬五種 iPhone 直橫向設定，驗證看板 QR 解碼、模擬身分回傳、錯碼後直接重試及貼文操作。未使用實體 iPhone、相機或真實帳號授權。 本次未安排真人學生跨裝置測試。
 
@@ -146,7 +146,7 @@ ACT-05 的[抽籤說明](LOTTERY-ROSTER.md)及[5 項隔離測試](releases/v1.0.
 
 ## 歷次驗收紀錄
 
-# MyPad 板橋國小版 v1.0.60 · 文件修訂 1
+# MyPad 板橋國小版 v1.0.60 · 文件修訂 2
 
 356 項自動測試通過。直線拖曳、框選擦除、共作權限及同步通過隔離驗證。畫筆及共作白板 12 種幾何、7 種文具圖形，點放、拖曳、同步與還原通過隔離驗證。Chrome 與 WebKit 隔離測試通過。長欄滾輪、右緣整頁捲動、二至三指換指橫移與底部滑桿同步。共作白板支援雙指與三指平移、滾輪以游標為中心縮放 10%～600%，各人視角獨立。未使用實體大屏。延伸筆跡可同步、收回發文及以課程 ZIP 還原。隔離驗證整機自訂檔名前綴、612 和 613 分別編號、留空沿用舊名及拒絕無效輸入。Drive 採模擬測試。隔離驗證教師選板、匯入備份、帳號權限與 Server、Pad 分流及序號。以 Playwright WebKit 模擬五種 iPhone 直橫向設定，驗證看板 QR 解碼、模擬身分回傳、錯碼後直接重試及貼文操作。未使用實體 iPhone、相機或真實帳號授權。 本次未安排真人學生跨裝置測試。
 
@@ -154,7 +154,7 @@ ACT-05 的[抽籤說明](LOTTERY-ROSTER.md)及[5 項隔離測試](releases/v1.0.
 
 ## 歷次驗收紀錄
 
-# MyPad 板橋國小版 v1.0.59 · 文件修訂 1
+# MyPad 板橋國小版 v1.0.59 · 文件修訂 2
 
 353 項自動測試通過。畫筆及共作白板 12 種幾何、7 種文具圖形，點放、拖曳、同步與還原通過隔離驗證。Chrome 與 WebKit 隔離測試通過。長欄滾輪、右緣整頁捲動、二至三指換指橫移與底部滑桿同步。共作白板支援雙指與三指平移、滾輪以游標為中心縮放 10%～600%，各人視角獨立。未使用實體大屏。延伸筆跡可同步、收回發文及以課程 ZIP 還原。隔離驗證整機自訂檔名前綴、612 和 613 分別編號、留空沿用舊名及拒絕無效輸入。Drive 採模擬測試。隔離驗證教師選板、匯入備份、帳號權限與 Server、Pad 分流及序號。以 Playwright WebKit 模擬五種 iPhone 直橫向設定，驗證看板 QR 解碼、模擬身分回傳、錯碼後直接重試及貼文操作。未使用實體 iPhone、相機或真實帳號授權。 本次未安排真人學生跨裝置測試。
 
@@ -162,7 +162,7 @@ ACT-05 的[抽籤說明](LOTTERY-ROSTER.md)及[5 項隔離測試](releases/v1.0.
 
 ## 歷次驗收紀錄
 
-# MyPad 板橋國小版 v1.0.58 · 文件修訂 1
+# MyPad 板橋國小版 v1.0.58 · 文件修訂 2
 
 350 項自動測試通過。Chrome 與 WebKit 隔離測試通過。長欄滾輪、右緣整頁捲動、二至三指換指橫移與底部滑桿同步。共作白板支援雙指與三指平移、滾輪以游標為中心縮放 10%～600%，各人視角獨立。未使用實體大屏。延伸筆跡可同步、收回發文及以課程 ZIP 還原。隔離驗證整機自訂檔名前綴、612 和 613 分別編號、留空沿用舊名及拒絕無效輸入。Drive 採模擬測試。隔離驗證教師選板、匯入備份、帳號權限與 Server、Pad 分流及序號。以 Playwright WebKit 模擬五種 iPhone 直橫向設定，驗證看板 QR 解碼、模擬身分回傳、錯碼後直接重試及貼文操作。未使用實體 iPhone、相機或真實帳號授權。 本次未安排真人學生跨裝置測試。
 
@@ -170,7 +170,7 @@ ACT-05 的[抽籤說明](LOTTERY-ROSTER.md)及[5 項隔離測試](releases/v1.0.
 
 ## 歷次驗收紀錄
 
-# MyPad 板橋國小版 v1.0.57 · 文件修訂 1
+# MyPad 板橋國小版 v1.0.57 · 文件修訂 2
 
 349 項自動測試通過。所有共作者都能用手型平移與滑桿縮放 10%～600%，回復原點會還原初始 100%。延伸筆跡可同步、收回發文及以課程 ZIP 還原。隔離驗證整機自訂檔名前綴、612 和 613 分別編號、留空沿用舊名及拒絕無效輸入。Drive 採模擬測試。隔離驗證教師選板、匯入備份、帳號權限與 Server、Pad 分流及序號。以 Playwright WebKit 模擬五種 iPhone 直橫向設定，驗證看板 QR 解碼、模擬身分回傳、錯碼後直接重試及貼文操作。未使用實體 iPhone、相機或真實帳號授權。 本次未安排真人學生跨裝置測試。
 
@@ -178,7 +178,7 @@ ACT-05 的[抽籤說明](LOTTERY-ROSTER.md)及[5 項隔離測試](releases/v1.0.
 
 ## 歷次驗收紀錄
 
-# MyPad 板橋國小版 v1.0.56 · 文件修訂 1
+# MyPad 板橋國小版 v1.0.56 · 文件修訂 2
 
 348 項自動測試通過。「我的看板」與齒輪只保留單板操作，無整機表單、前綴、結果與連結。三主機另測 Drive 管理與教材，雲端版隔離工具指令。隔離驗證整機自訂檔名前綴、612 和 613 分別編號、留空沿用舊名及拒絕無效輸入。Drive 採模擬測試。隔離驗證教師選板、匯入備份、帳號權限與 Server、Pad 分流及序號。以 Playwright WebKit 模擬五種 iPhone 直橫向設定，驗證看板 QR 解碼、模擬身分回傳、錯碼後直接重試及貼文操作。未使用實體 iPhone、相機或真實帳號授權。 本次未安排真人學生跨裝置測試。
 
@@ -186,7 +186,7 @@ ACT-05 的[抽籤說明](LOTTERY-ROSTER.md)及[5 項隔離測試](releases/v1.0.
 
 ## 歷次驗收紀錄
 
-# MyPad 板橋國小版 v1.0.55 · 文件修訂 1
+# MyPad 板橋國小版 v1.0.55 · 文件修訂 2
 
 347 項自動測試通過。隔離驗證齒輪「看板資料」只提供「備份看板」與「匯入看板」，整機功能、前綴、狀態與連結不出現在此選單。隔離驗證整機自訂檔名前綴、612 和 613 分別編號、留空沿用舊名及拒絕無效輸入。Drive 採模擬測試。隔離驗證教師選板、匯入備份、帳號權限與 Server、Pad 分流及序號。以 Playwright WebKit 模擬五種 iPhone 直橫向設定，驗證看板 QR 解碼、模擬身分回傳、錯碼後直接重試及貼文操作。未使用實體 iPhone、相機或真實帳號授權。 本次未安排真人學生跨裝置測試。
 
@@ -194,7 +194,7 @@ ACT-05 的[抽籤說明](LOTTERY-ROSTER.md)及[5 項隔離測試](releases/v1.0.
 
 ## 歷次驗收紀錄
 
-# MyPad 板橋國小版 v1.0.54 · 文件修訂 1
+# MyPad 板橋國小版 v1.0.54 · 文件修訂 2
 
 346 項自動測試通過。隔離驗證整機自訂檔名前綴、612 和 613 分別編號、留空沿用舊名及拒絕無效輸入。Drive 採模擬測試。隔離驗證教師選板、匯入備份、帳號權限與 Server、Pad 分流及序號。以 Playwright WebKit 模擬五種 iPhone 直橫向設定，驗證看板 QR 解碼、模擬身分回傳、錯碼後直接重試及貼文操作。未使用實體 iPhone、相機或真實帳號授權。 本次未安排真人學生跨裝置測試。
 
@@ -202,7 +202,7 @@ ACT-05 的[抽籤說明](LOTTERY-ROSTER.md)及[5 項隔離測試](releases/v1.0.
 
 ## 歷次驗收紀錄
 
-# MyPad 板橋國小版 v1.0.53 · 文件修訂 1
+# MyPad 板橋國小版 v1.0.53 · 文件修訂 2
 
 345 項自動測試通過。隔離驗證教師選板、匯入備份、帳號權限與 Server、Pad 分流及序號。以 Playwright WebKit 模擬五種 iPhone 直橫向設定，驗證看板 QR 解碼、模擬身分回傳、錯碼後直接重試及貼文操作。未使用實體 iPhone、相機或真實帳號授權。 本次未安排真人學生跨裝置測試。
 
@@ -210,7 +210,7 @@ ACT-05 的[抽籤說明](LOTTERY-ROSTER.md)及[5 項隔離測試](releases/v1.0.
 
 ## 歷次驗收紀錄
 
-# MyPad 板橋國小版 v1.0.52 · 文件修訂 1
+# MyPad 板橋國小版 v1.0.52 · 文件修訂 2
 
 344 項自動測試通過。隔離驗證文字雲 QR 碼在桌機、投影、手機直橫向及縮放時完整顯示，畫面與下載圖均解碼至同一活動。以 Playwright WebKit 模擬五種 iPhone 直橫向設定，驗證看板 QR 解碼、模擬身分回傳、錯碼後直接重試及貼文操作。未使用實體 iPhone、相機或真實帳號授權。 本次未安排真人學生跨裝置測試。
 
@@ -218,7 +218,7 @@ ACT-05 的[抽籤說明](LOTTERY-ROSTER.md)及[5 項隔離測試](releases/v1.0.
 
 ## 歷次驗收紀錄
 
-# MyPad 板橋國小版 v1.0.51 · 文件修訂 1
+# MyPad 板橋國小版 v1.0.51 · 文件修訂 2
 
 343 項自動測試通過。隔離驗證活動捷徑、分組補欄與備份範圍。以 Playwright WebKit 模擬五種 iPhone 直橫向設定，驗證看板 QR 解碼、模擬身分回傳、錯碼後直接重試及貼文操作。未使用實體 iPhone、相機或真實帳號授權。 本次未安排真人學生跨裝置測試。
 
@@ -226,7 +226,7 @@ ACT-05 的[抽籤說明](LOTTERY-ROSTER.md)及[5 項隔離測試](releases/v1.0.
 
 ## 歷次驗收紀錄
 
-# MyPad 板橋國小版 v1.0.50 · 文件修訂 1
+# MyPad 板橋國小版 v1.0.50 · 文件修訂 2
 
 337 項自動測試通過。驗證共作白板圖章按鈕、選取狀態、連續蓋印及唯讀模式。以 Playwright WebKit 模擬五種 iPhone 直橫向設定，驗證看板 QR 解碼、模擬身分回傳、錯碼後直接重試及貼文操作。未使用實體 iPhone、相機或真實帳號授權。 本次未安排真人學生跨裝置測試。
 
@@ -234,7 +234,7 @@ ACT-05 的[抽籤說明](LOTTERY-ROSTER.md)及[5 項隔離測試](releases/v1.0.
 
 ## 歷次驗收紀錄
 
-# MyPad 板橋國小版 v1.0.49 · 文件修訂 1
+# MyPad 板橋國小版 v1.0.49 · 文件修訂 2
 
 336 項自動測試通過。隔離驗證更新確認、取消及各版修正說明。以 Playwright WebKit 模擬五種 iPhone 直橫向設定，驗證看板 QR 解碼、模擬身分回傳、錯碼後直接重試及貼文操作。未使用實體 iPhone、相機或真實帳號授權。 本次未安排真人學生跨裝置測試。
 
@@ -242,7 +242,7 @@ ACT-05 的[抽籤說明](LOTTERY-ROSTER.md)及[5 項隔離測試](releases/v1.0.
 
 ## 歷次驗收紀錄
 
-# MyPad 板橋國小版 v1.0.48 · 文件修訂 1
+# MyPad 板橋國小版 v1.0.48 · 文件修訂 2
 
 332 項自動測試通過。隔離驗證清空回收桶、權限、還原衝突及共用附件保護。以 Playwright WebKit 模擬五種 iPhone 直橫向設定，驗證看板 QR 解碼、模擬身分回傳、錯碼後直接重試及貼文操作。未使用實體 iPhone、相機或真實帳號授權。 本次未安排真人學生跨裝置測試。
 
@@ -250,7 +250,7 @@ ACT-05 的[抽籤說明](LOTTERY-ROSTER.md)及[5 項隔離測試](releases/v1.0.
 
 ## 歷次驗收紀錄
 
-# MyPad 板橋國小版 v1.0.47 · 文件修訂 1
+# MyPad 板橋國小版 v1.0.47 · 文件修訂 2
 
 329 項自動測試通過。以 Playwright WebKit 模擬五種 iPhone 直橫向設定，驗證看板 QR 解碼、模擬身分回傳、錯碼後直接重試及貼文操作。iPhone 為模擬裝置與合成帳號。
 
@@ -262,7 +262,7 @@ ACT-05 的[抽籤說明](LOTTERY-ROSTER.md)及[5 項隔離測試](releases/v1.0.
 
 ## 歷次驗收紀錄
 
-# MyPad 板橋國小版 v1.0.46 · 文件修訂 1
+# MyPad 板橋國小版 v1.0.46 · 文件修訂 2
 
 323 項自動測試通過。以 Playwright WebKit 模擬五種 iPhone 直橫向設定，驗證看板 QR 解碼、模擬身分回傳、錯碼後直接重試及貼文操作。未使用實體 iPhone、相機或真實帳號授權。 本次未安排真人學生跨裝置測試。
 
@@ -270,7 +270,7 @@ ACT-05 的[抽籤說明](LOTTERY-ROSTER.md)及[5 項隔離測試](releases/v1.0.
 
 ## 歷次驗收紀錄
 
-# MyPad 板橋國小版 v1.0.45 · 文件修訂 1
+# MyPad 板橋國小版 v1.0.45 · 文件修訂 2
 
 323 項自動測試通過。驗證授課教師直接從自己的貼文卡片取消及確認整區刪除、保留原文、單張操作、學生權限與版本衝突。 本次未安排真人學生跨裝置測試。
 
@@ -278,7 +278,7 @@ ACT-05 的[抽籤說明](LOTTERY-ROSTER.md)及[5 項隔離測試](releases/v1.0.
 
 ## 歷次驗收紀錄
 
-# MyPad 板橋國小版 v1.0.44 · 文件修訂 1
+# MyPad 板橋國小版 v1.0.44 · 文件修訂 2
 
 322 項自動測試通過。驗證教師整區移除、學生越權拒絕、唯讀與版號衝突、重送保護、保留原貼文及單張刪除。 本次未安排真人學生跨裝置測試。
 
@@ -286,7 +286,7 @@ ACT-05 的[抽籤說明](LOTTERY-ROSTER.md)及[5 項隔離測試](releases/v1.0.
 
 ## 歷次驗收紀錄
 
-# MyPad 板橋國小版 v1.0.43 · 文件修訂 1
+# MyPad 板橋國小版 v1.0.43 · 文件修訂 2
 
 318 項自動測試通過。已驗證教師設定底圖、PDF 選頁、10% 至 500% 縮放、移動、唯讀權限、整板複製及課程 ZIP 還原。單張便利貼刪除涵蓋取消、作者權限、衝突及保留貼文。 本次未安排真人學生跨裝置測試。
 
@@ -294,7 +294,7 @@ ACT-05 的[抽籤說明](LOTTERY-ROSTER.md)及[5 項隔離測試](releases/v1.0.
 
 ## 歷次驗收紀錄
 
-# MyPad 板橋國小版 v1.0.42 · 文件修訂 1
+# MyPad 板橋國小版 v1.0.42 · 文件修訂 2
 
 313 項自動測試通過。以教師與模擬學生分別登入，驗證單篇貼文隱藏、霧化、解除隱藏、學生閱讀器關閉與草稿保留。欄位、電子牆、表格、時間軸和地圖均通過。另核對附件權限、排程、課程 ZIP 還原及複製後的隱藏狀態。 本次未安排真人學生跨裝置測試。
 
@@ -302,7 +302,7 @@ ACT-05 的[抽籤說明](LOTTERY-ROSTER.md)及[5 項隔離測試](releases/v1.0.
 
 ## 歷次驗收紀錄
 
-# MyPad 板橋國小版 v1.0.41 · 文件修訂 1
+# MyPad 板橋國小版 v1.0.41 · 文件修訂 2
 
 307 項自動測試通過。以測試課程建立六色貼文與便利貼，匯出 ZIP 再匯入，核對鮮豔漸層及六色作品。檢查新布景文字對比及舊色相容性。 本次未安排真人學生跨裝置測試。
 
@@ -310,7 +310,7 @@ ACT-05 的[抽籤說明](LOTTERY-ROSTER.md)及[5 項隔離測試](releases/v1.0.
 
 ## 歷次驗收紀錄
 
-# MyPad 板橋國小版 v1.0.40 · 文件修訂 1
+# MyPad 板橋國小版 v1.0.40 · 文件修訂 2
 
 304 項自動測試通過。隔離教室中以兩位同組模擬成員同時書寫，步驟依序編號，其他組唯讀。關閉共作後可點貼文放大唯讀，已開啟的作品同步隱藏工具，禁止修改。重新開啟後作品保留，仍依原權限書寫。課程 ZIP 匯入後筆跡仍在，新班級由授課教師重新指定共作範圍。另以本機完整 ZIP 匯出並還原，核對欄位分組、共作權限、畫幅和筆跡。 本次未安排真人學生跨裝置測試。
 
@@ -318,7 +318,7 @@ ACT-05 的[抽籤說明](LOTTERY-ROSTER.md)及[5 項隔離測試](releases/v1.0.
 
 ## 歷次驗收紀錄
 
-# MyPad 板橋國小版 v1.0.39 · 文件修訂 1
+# MyPad 板橋國小版 v1.0.39 · 文件修訂 2
 
 303 項自動測試通過。隔離教室中以兩位同組模擬成員同時書寫，步驟依序編號，其他組唯讀。教師關閉開關後共作停止，重開後作品保留。課程 ZIP 匯入後筆跡仍在，新班級由授課教師重新指定共作範圍。另以本機完整 ZIP 匯出並還原，核對欄位分組、共作權限、畫幅和筆跡。 本次未安排真人學生跨裝置測試。
 
@@ -326,7 +326,7 @@ ACT-05 的[抽籤說明](LOTTERY-ROSTER.md)及[5 項隔離測試](releases/v1.0.
 
 ## 歷次驗收紀錄
 
-# MyPad 板橋國小版 v1.0.38 · 文件修訂 1
+# MyPad 板橋國小版 v1.0.38 · 文件修訂 2
 
 297 項自動測試通過。在隔離看板以 Chromium 檢查 32 種視窗寬度，核對單列功能按鈕和兩列帳號、四角畫記、從頁面指向貼文的箭頭、捲動、儲存重載及模擬師生端筆跡顯示與隱藏。本機 ZIP 匯出後在隔離目錄還原，比對全頁筆跡和設定。 本次未安排真人學生跨裝置測試。
 
@@ -334,7 +334,7 @@ ACT-05 的[抽籤說明](LOTTERY-ROSTER.md)及[5 項隔離測試](releases/v1.0.
 
 ## 歷次驗收紀錄
 
-# MyPad 板橋國小版 v1.0.37 · 文件修訂 1
+# MyPad 板橋國小版 v1.0.37 · 文件修訂 2
 
 296 項自動測試通過。在隔離看板用 Chrome 測試畫筆、連續步驟、跨欄箭頭、六款圖章、復原重做、保存重載及模擬觸控筆和手指分流。權限測試含拒絕學生寫入、撤銷協同教師、隱藏筆跡與舊版號衝突。課程 ZIP 測試包含新舊格式、編號與貼文重新定位。未使用實體 iPad、真人學生或正式教室。另用獨立師生工作階段測試顯示、隱藏及再次顯示，並實際匯出與還原含筆跡和權限的本機 ZIP。 本次未安排真人學生跨裝置測試。
 
@@ -342,7 +342,7 @@ ACT-05 的[抽籤說明](LOTTERY-ROSTER.md)及[5 項隔離測試](releases/v1.0.
 
 ## 歷次驗收紀錄
 
-# MyPad 板橋國小版 v1.0.36 · 文件修訂 1
+# MyPad 板橋國小版 v1.0.36 · 文件修訂 2
 
 291 項自動測試通過。新增影音容量、功能開關及課程 ZIP 往返測試。用 Chrome 及合成 MP4、MP3 在隔離看板驗證發文前預覽、發布後播放、快轉、調速、全螢幕與分段讀取，並確認未登入請求遭拒。 本次未安排真人學生跨裝置測試。
 
@@ -350,7 +350,7 @@ ACT-05 的[抽籤說明](LOTTERY-ROSTER.md)及[5 項隔離測試](releases/v1.0.
 
 ## 歷次驗收紀錄
 
-# MyPad 板橋國小版 v1.0.35 · 文件修訂 1
+# MyPad 板橋國小版 v1.0.35 · 文件修訂 2
 
 287 項自動測試通過。已確認首頁及課程看板均移除更新選項，Windows 啟動程式保留更新功能。以 WebKit 模擬 iPad Mini，從全新瀏覽器掃指定與預設看板，核對畫面、投影、PNG 和 PDF 內的 QR 碼。使用模擬登入，錯誤代碼遭拒，正確加入後重新整理仍在原看板。未使用實體 iPad。解開 Windows 安裝檔，在隔離教室從 v1.0.34 升級測試。原有課程、成員、附件、登入狀態與 HTTPS 憑證均保留。 本次未安排真人學生跨裝置測試。
 
@@ -358,7 +358,7 @@ ACT-05 的[抽籤說明](LOTTERY-ROSTER.md)及[5 項隔離測試](releases/v1.0.
 
 ## 歷次驗收紀錄
 
-# MyPad 板橋國小版 v1.0.34 · 文件修訂 1
+# MyPad 板橋國小版 v1.0.34 · 文件修訂 2
 
 287 項自動測試通過。已檢查啟動程式、內附說明及看板更新入口，保留版本查詢及更新功能。以 WebKit 模擬 iPad Mini，從全新瀏覽器掃指定與預設看板，核對畫面、投影、PNG 和 PDF 內的 QR 碼。使用模擬登入，錯誤代碼遭拒，正確加入後重新整理仍在原看板。未使用實體 iPad。解開 Windows 安裝檔，在隔離教室從 v1.0.33 升級測試。原有課程、成員、附件、登入狀態與 HTTPS 憑證均保留。 本次未安排真人學生跨裝置測試。
 
@@ -366,7 +366,7 @@ ACT-05 的[抽籤說明](LOTTERY-ROSTER.md)及[5 項隔離測試](releases/v1.0.
 
 ## 歷次驗收紀錄
 
-# MyPad 板橋國小版 v1.0.33 · 文件修訂 1
+# MyPad 板橋國小版 v1.0.33 · 文件修訂 2
 
 287 項自動測試通過。以 WebKit 模擬 iPad Mini，從全新瀏覽器掃指定與預設看板，核對畫面、投影、PNG 和 PDF 內的 QR 碼。使用模擬登入，錯誤代碼遭拒，正確加入後重新整理仍在原看板。未使用實體 iPad。解開 Windows 安裝檔，在隔離教室從 v1.0.32 升級測試。原有課程、成員、附件、登入狀態與 HTTPS 憑證均保留。 本次未安排真人學生跨裝置測試。
 
@@ -374,7 +374,7 @@ ACT-05 的[抽籤說明](LOTTERY-ROSTER.md)及[5 項隔離測試](releases/v1.0.
 
 ## 歷次驗收紀錄
 
-# MyPad 板橋國小版 v1.0.32 · 文件修訂 1
+# MyPad 板橋國小版 v1.0.32 · 文件修訂 2
 
 287 項自動測試通過。已驗證標準、寬版、短欄名、單行長標題、改短復原、窄螢幕放大至 150% 的翻頁定位和超長欄名分段捲動。解開 Windows 安裝檔，在隔離教室從 v1.0.31 升級測試。原有課程、成員、附件、登入狀態與 HTTPS 憑證均保留。 本次未安排真人學生跨裝置測試。
 
@@ -382,7 +382,7 @@ ACT-05 的[抽籤說明](LOTTERY-ROSTER.md)及[5 項隔離測試](releases/v1.0.
 
 ## 歷次驗收紀錄
 
-# MyPad 板橋國小版 v1.0.31 · 文件修訂 1
+# MyPad 板橋國小版 v1.0.31 · 文件修訂 2
 
 286 項自動測試通過。隔離教室以成人帳號完成 Google Drive 授權並讀取備份清單，確認匯入、匯出入口及原擁有者與看板名稱。未還原或覆寫正式課程。 本次未安排真人學生跨裝置測試。
 
@@ -598,7 +598,7 @@ ebbacb55be505c3d88a347eb0b187edf01e8a256c6e3571423cfcbc48e2258a7
 
 ## 歷史紀錄
 
-## 板橋國小 MyPad v1.0.26 · 文件修訂 1｜2026-12-15
+## 板橋國小 MyPad v1.0.26 · 文件修訂 2｜2026-12-15
 
 在「我的看板」或「功能表」→「我的帳號」按「更改顯示名稱」，輸入 1 至 20 個字後儲存，也可恢復原名。
 
@@ -792,7 +792,7 @@ Windows 安裝程式 SHA-256
 
 ### 正式發布後公開下載與更新驗收
 
-2026-12-14 程式發布後，文件修訂 1 的 GitHub main 核對基準為 d3b56ed，程式標籤為 v1.0.25。接手時請先檢查有無更新版本，不可降版。後續變更須另外測試並記錄結果。
+2026-12-14 程式發布後，文件修訂 2 的 GitHub main 核對基準為 d3b56ed，程式標籤為 v1.0.25。接手時請先檢查有無更新版本，不可降版。後續變更須另外測試並記錄結果。
 
 正式發布時已從 GitHub 公開下載 7 個附件，檔案大小與 SHA-256 全部相符。另核對 37 項公開網頁、文件與原始碼。Release 標籤及發布說明與程式發布提交一致。
 
@@ -800,7 +800,7 @@ Windows 安裝程式 SHA-256
 
 另用兩個同名學生帳號、兩個看板及兩次 SQLite 重開驗證，確認跨看板署名、權限隔離、恢復原名與原始作品紀錄一致。
 
-本次只修訂文件。程式驗收採用 v1.0.25 發布時的測試結果，未在教師正式電腦執行安裝。原始文件修訂 1 的離線包有 198 個項目，驗收紀錄和三版本最終交付清單與當時 GitHub 的內容相符。當時的校驗碼只適用於該舊檔。
+本次只修訂文件。程式驗收採用 v1.0.25 發布時的測試結果，未在教師正式電腦執行安裝。原始文件修訂 2 的離線包有 198 個項目，驗收紀錄和三版本最終交付清單與當時 GitHub 的內容相符。當時的校驗碼只適用於該舊檔。
 
 文件修訂 5 的公開驗收紀錄與校驗檔另存於包外。離線閱讀時可查閱隨包收錄的[原始發布驗收](releases/v1.0.25-publication.json)。
 
@@ -820,7 +820,7 @@ Windows 安裝檔 SHA-256
 
 ## 先前發布紀錄
 
-## 板橋國小 MyPad v1.0.24 · 文件修訂 1｜2026-12-14
+## 板橋國小 MyPad v1.0.24 · 文件修訂 2｜2026-12-14
 
 
 
@@ -850,7 +850,7 @@ Windows 安裝檔 SHA-256
 
 ## 先前發布紀錄
 
-## 板橋國小 MyPad v1.0.23 · 文件修訂 1｜2026-12-14
+## 板橋國小 MyPad v1.0.23 · 文件修訂 2｜2026-12-14
 
 
 
@@ -918,7 +918,7 @@ a1e2eaf185d712f1e4e992d1106492e40cc98da3f53d2fd25f60d80b8c1d731e
 
 已公開下載並比對 7 件附件，大小與 SHA-256 均相符。另回讀 22 個網站與原始檔。以隔離環境執行 v1.0.21 封裝程式，確認可更新至 v1.0.22。下載達 100% 且校驗通過，安裝按鈕可用。重開舊版能讀回已下載的檔案，新版顯示已是最新版。教師刪除操作見雙配色簡報第 20 頁。
 
-文件修訂 1 的完整離線包包含 181 個項目。已公開下載並核對 2 件文件附件，另完成 20 項公開回讀。[查看文件修訂 1 驗收紀錄](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.22-docs-1-publication.json)。
+文件修訂 2 的完整離線包包含 181 個項目。已公開下載並核對 2 件文件附件，另完成 20 項公開回讀。[查看文件修訂 2 驗收紀錄](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.22-docs-1-publication.json)。
 
 前版檔案 [MyPad-PCPS-Guide-1.0.22.docs.1.zip](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.22/MyPad-PCPS-Guide-1.0.22.docs.1.zip) 的 SHA-256 為 `430e7635396ed8d62eb91427a81b3714e783b2259e686b533c439152ec09720e`。請用下方獨立校驗檔核對本次修訂。
 
@@ -930,7 +930,7 @@ a1e2eaf185d712f1e4e992d1106492e40cc98da3f53d2fd25f60d80b8c1d731e
 
 以下內容僅適用於各自標示的舊版本。
 
-## 板橋國小 MyPad v1.0.21 · 文件修訂 1 · 2026-12-14
+## 板橋國小 MyPad v1.0.21 · 文件修訂 2 · 2026-12-14
 
 ### 留言網址與縮圖
 
@@ -976,13 +976,13 @@ Windows 安裝精靈未在使用者電腦執行。本次不包含學生真人跨
 
 [程式驗收原始紀錄](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.21-publication.json)
 
-### 文件修訂 1
+### 文件修訂 2
 
-文件修訂 1 同步驗收紀錄、留言網址與縮圖、版號說明及正式發布後的公開下載驗收紀錄。這次只更新文件，保留原網址與資料，無須重新安裝或部署。學生真人跨裝置測試維持略過，ilovecoollin 測試維持停止。
+文件修訂 2 同步驗收紀錄、留言網址與縮圖、版號說明及正式發布後的公開下載驗收紀錄。這次只更新文件，保留原網址與資料，無須重新安裝或部署。學生真人跨裝置測試維持略過，ilovecoollin 測試維持停止。
 
 完整離線包解壓後請開啟 index.html。原發布紀錄位於 MyPad-PCPS-Guide/releases/v1.0.21-publication.json。新版 ZIP 請使用同名版本的獨立校驗檔，文件發布後的驗收紀錄另存於 GitHub。
 
-[完整離線說明包（文件修訂 1）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.21/MyPad-PCPS-Guide-1.0.21.docs.1.zip) · [獨立 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.21/MyPad-PCPS-Guide-1.0.21.docs.1.sha256.txt) · [文件下載驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.21-docs-1-publication.json)
+[完整離線說明包（文件修訂 2）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.21/MyPad-PCPS-Guide-1.0.21.docs.1.zip) · [獨立 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.21/MyPad-PCPS-Guide-1.0.21.docs.1.sha256.txt) · [文件下載驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.21-docs-1-publication.json)
 
 
 
@@ -1030,7 +1030,7 @@ Windows 安裝精靈未在使用者電腦執行。本次不包含學生真人跨
 
 以安裝檔解出的正式程式和虛構教師測試圖釘切換、多篇置頂排序、跨欄移動、重新載入及 390 像素窄螢幕，均通過。未在正式課程新增測試貼文。未執行 Windows 安裝精靈，EXE 未加 Windows 程式碼簽章，線上更新清單另有簽章。學生真人跨裝置測試維持略過，ilovecoollin 測試維持停止。
 
-## 板橋國小 MyPad v1.0.18 · 文件修訂 1｜AI 助教建立欄位與貼文（2026-12-14）
+## 板橋國小 MyPad v1.0.18 · 文件修訂 2｜AI 助教建立欄位與貼文（2026-12-14）
 
 在「設定」→「看板工具」→「AI 助教」選「欄位與貼文」，輸入欄位數、貼文總篇數及教學需求。也可選「只建欄位」或「只寫貼文」。
 
@@ -1066,11 +1066,11 @@ Windows 安裝精靈未在使用者電腦執行。本次不包含學生真人跨
 
 [正式發布驗收原始紀錄](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.18-publication.json)
 
-### 文件修訂 1（2026-12-14）
+### 文件修訂 2（2026-12-14）
 
-文件修訂 1 收錄驗收紀錄及程式正式發布後的公開下載驗收紀錄。保留原網址與資料，無須重新安裝或部署。解壓後開啟 index.html。本次文件包的公開下載驗收另存於 GitHub，方便獨立核對 ZIP 的 SHA-256。
+文件修訂 2 收錄驗收紀錄及程式正式發布後的公開下載驗收紀錄。保留原網址與資料，無須重新安裝或部署。解壓後開啟 index.html。本次文件包的公開下載驗收另存於 GitHub，方便獨立核對 ZIP 的 SHA-256。
 
-[完整離線說明包（文件修訂 1）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.18/MyPad-PCPS-Guide-1.0.18.docs.1.zip) · [獨立 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.18/MyPad-PCPS-Guide-1.0.18.docs.1.sha256.txt) · [文件下載驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.18-docs-1-publication.json)
+[完整離線說明包（文件修訂 2）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.18/MyPad-PCPS-Guide-1.0.18.docs.1.zip) · [獨立 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.18/MyPad-PCPS-Guide-1.0.18.docs.1.sha256.txt) · [文件下載驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.18-docs-1-publication.json)
 https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.18-validation.json
 https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.18-publication.json
 
@@ -1136,11 +1136,11 @@ https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1
 
 雙配色 HTML 簡報各 46 頁，已確認桌面與手機寬度、離線瀏覽、導覽與切換配色。離線包收錄建置驗收。發布後的下載紀錄另存於 GitHub，避免把 ZIP 的校驗碼寫回同一個 ZIP。
 
-## 板橋國小 MyPad v1.0.15 · 文件修訂 1｜2026-12-13
+## 板橋國小 MyPad v1.0.15 · 文件修訂 2｜2026-12-13
 
-**文件修訂 1**　本次只更新交接文件、教學與離線包，無須重新安裝或部署。原網址、登入設定、權限、課程與附件維持不變。
+**文件修訂 2**　本次只更新交接文件、教學與離線包，無須重新安裝或部署。原網址、登入設定、權限、課程與附件維持不變。
 
-[完整離線說明包（文件修訂 1）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.15/MyPad-PCPS-Guide-1.0.15.docs.1.zip) · [獨立 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.15/MyPad-PCPS-Guide-1.0.15.docs.1.sha256.txt) · [文件下載驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.15-docs-1-publication.json)
+[完整離線說明包（文件修訂 2）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.15/MyPad-PCPS-Guide-1.0.15.docs.1.zip) · [獨立 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.15/MyPad-PCPS-Guide-1.0.15.docs.1.sha256.txt) · [文件下載驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.15-docs-1-publication.json)
 
 [原程式發布驗收](https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1.0.15-publication.json)記錄當時的測試和附件。此包收錄原驗收紀錄，本次離線包的公開回讀結果另存於 GitHub，以免將檔案本身的雜湊放回包內。
 
@@ -1229,9 +1229,9 @@ https://github.com/coollinyoung/pcps-mypad-standalone/blob/main/docs/releases/v1
 
 ## v1.0.5 文件修訂 2：保存指定（2026-12-11）
 
-[完整離線說明包（文件修訂 2）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.5/MyPad-PCPS-Guide-1.0.5.docs.2.zip)／[獨立 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.5/MyPad-PCPS-Guide-1.0.5.docs.2.sha256.txt)。程式版號及安裝程式不變；原始 7 項資產與文件修訂 1 的 2 項資產保留，不覆寫。最新線上／離線交接以本修訂為準。
+[完整離線說明包（文件修訂 2）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.5/MyPad-PCPS-Guide-1.0.5.docs.2.zip)／[獨立 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.5/MyPad-PCPS-Guide-1.0.5.docs.2.sha256.txt)。程式版號及安裝程式不變；原始 7 項資產與文件修訂 2 的 2 項資產保留，不覆寫。最新線上／離線交接以本修訂為準。
 
-已將使用者上一則指定的「文件修訂 1」逐字存入  的文字區塊，包含完整必讀網址、首次覆蓋安裝、資料保留、公開下載驗收、證據限制與 11 項簡報刪除要求。原文 SHA-256：`13929e43c1bbfc10cd6994fc313ff786529a7ba2c215407051c66e6841265a34`。原文中的修訂 1 與 9 項資產是歷史快照，檔案頂端另註明目前修訂 2 的下載入口，避免混淆。
+已將使用者上一則指定的「文件修訂 2」逐字存入  的文字區塊，包含完整必讀網址、首次覆蓋安裝、資料保留、公開下載驗收、證據限制與 11 項簡報刪除要求。原文 SHA-256：`13929e43c1bbfc10cd6994fc313ff786529a7ba2c215407051c66e6841265a34`。原文中的修訂 1 與 9 項資產是歷史快照，檔案頂端另註明目前修訂 2 的下載入口，避免混淆。
 
 GitHub main 與離線包以同一份來源打包，README、交付清單、安裝教學首頁及雙配色簡報的完整包連結一併更新。安裝器、程式來源、Google 設定及更新簽章不變；文件修訂不需重裝。受影響舊程式仍須先下載同產品新版 EXE 覆蓋安裝，不先解除安裝、不選重設。更新保留課程、附件、登入設定及 HTTPS 憑證，並先備份。
 
@@ -1239,9 +1239,9 @@ GitHub main 與離線包以同一份來源打包，README、交付清單、安�
 
 以下為歷史交接紀錄；舊文件修訂的「最新」與資產數量只代表當時。
 
-## v1.0.5 文件修訂 1：發布後驗收（2026-12-11）
+## v1.0.5 文件修訂 2：發布後驗收（2026-12-11）
 
-[完整離線說明包（文件修訂 1）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.5/MyPad-PCPS-Guide-1.0.5.docs.1.zip)／[獨立 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.5/MyPad-PCPS-Guide-1.0.5.docs.1.sha256.txt)。程式版號不變，本次不修改安裝程式、簽章更新清單或原始公開資產。原派送包、雙色獨立簡報 ZIP 與原完整指南保留發布時快照；最新 AI 文件以 GitHub main 及文件修訂 1 完整包為準。
+[完整離線說明包（文件修訂 2）](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.5/MyPad-PCPS-Guide-1.0.5.docs.1.zip)／[獨立 SHA-256](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.5/MyPad-PCPS-Guide-1.0.5.docs.1.sha256.txt)。程式版號不變，本次不修改安裝程式、簽章更新清單或原始公開資產。原派送包、雙色獨立簡報 ZIP 與原完整指南保留發布時快照；最新 AI 文件以 GitHub main 及文件修訂 2 完整包為準。
 
 已將上一則對話的原文存入 ，並保留原始 11 項簡報刪除清單。本文中的首次覆蓋安裝指舊程式升級，本次純文件修訂不需重裝。
 
@@ -1309,7 +1309,7 @@ GitHub main 與離線包以同一份來源打包，README、交付清單、安�
 
 下方是歷史版本與文件修訂紀錄；其中的「本次」只指當時，不代表 v1.0.3 新驗收。
 
-## v1.0.2 文件修訂 1：首次設定真人補驗（2026-12-11）
+## v1.0.2 文件修訂 2：首次設定真人補驗（2026-12-11）
 
 2026-12-11 已在本台 Windows 的正式安裝版 v1.0.2 完成首次教師建立、新北真人登入、目前 Windows 使用者的 HTTPS 憑證信任，以及瀏覽器重新整理保存。正式資料目錄有 1 個預設看板、0 份附件；先前隔離測試的 9 個看板、13 份附件仍在另一個資料目錄，未刪除、未自動匯入。學生真人跨裝置測試仍維持略過。
 
