@@ -7,7 +7,7 @@
 import { Zip, ZipPassThrough, strToU8, strFromU8 } from 'fflate';
 import md5 from 'node-forge/lib/md5.js';
 import { CHUNK_BYTES, fileChecksum } from './transfer-client.js';
-import { validateCourse, COURSE_MAX_BYTES } from './course-package.js';
+import { validateCourse, COURSE_MAX_BYTES, COURSE_MANIFEST_BYTES } from './course-package.js';
 
 export const bytesToBase64 = (bytes) => btoa(binary(bytes));
 const binary = (bytes) => {
@@ -30,6 +30,13 @@ export async function createCourseArchive(
 ) {
   const manifest = structuredClone(snapshot.manifest),
     chunks = [];
+  // Account for each digest before downloading private attachments.
+  check();
+  const estimate = strToU8(JSON.stringify({...manifest,
+    files: manifest.files.map(f => ({...f, md5:'0'.repeat(32)}))})).length;
+  if (estimate > COURSE_MANIFEST_BYTES)
+    throw new Error('課程清單超過 10 MiB。請先複製看板，在副本分班或分單元匯出，保留原板。');
+  progress('課程清單 ' + Math.ceil(estimate / 1024) + ' KiB，附件 ' + manifest.files.length + ' 件');
   let error = null;
   const zip = new Zip((err, data) => {
     if (err) error = err;
@@ -75,7 +82,7 @@ export async function openCourseArchive(file, { check = () => {}, progress = () 
   const invalid = () => {
     throw Error('這不是有效的 MyPad 課程 ZIP，請選擇原始匯出檔，不要解壓縮後重新壓縮。');
   };
-  if (!file || file.size < 22 || file.size > COURSE_MAX_BYTES + 5000000) invalid();
+  if (!file || file.size < 22 || file.size > COURSE_MAX_BYTES + COURSE_MANIFEST_BYTES + 2000000) invalid();
   const read = async (start, length) => {
     check();
     if (start < 0 || length < 0 || start + length > file.size) invalid();
@@ -134,7 +141,7 @@ export async function openCourseArchive(file, { check = () => {}, progress = () 
       !/^(manifest\.json|files\/f\d{1,4})$/.test(name) ||
       entries.has(name) ||
       size < 1 ||
-      size > (name === 'manifest.json' ? 3000000 : 1024 ** 3)
+      size > (name === 'manifest.json' ? COURSE_MANIFEST_BYTES : 1024 ** 3)
     )
       invalid();
     const header = await read(local, 30),

@@ -32,7 +32,7 @@ const detail = (r, i) => result(r)?.answer?.items.find((x) => x.id === i.id);
 const issues = (r, i) => [...new Set([...i.flags, ...(detail(r, i)?.flags || [])])];
 const flagged = (r) => r.items.filter((i) => issues(r, i).length);
 function status(r) {
-  if (!r.items.length) return '尚未繳交';
+  if (!r.items.length) return r.submission || '尚未繳交';
   if (r.draft) return '待覆核';
   if (r.record) return r.record.confirmed ? (r.record.shared ? '已回饋' : '已確認') : '待覆核';
   return r.stale ? '需重評' : !workOf(r).length ? '需人工評量' : flagged(r).length ? '待檢視' : '未評量';
@@ -95,7 +95,7 @@ function classSummary(rows) {
 }
 export function learningTables(view) {
   const report = [
-    ['學生', '狀態', '評分', 'AI 建議', '總評語', '標記筆數', '評量時間', '目標', '年段', '權重', '評互動'],
+    ['學生', '狀態', '評分', 'AI 建議', '總評語', '標記筆數', '評量時間', '目標', '年段', '權重', '評互動', '繳交狀態'],
   ];
   const evidence = [['學生', '類別', '作品摘要', '標記', '建議分數', ...labels, '依據', '時間']];
   const past = [['學生', '時間', '分數', '教師確認']];
@@ -114,6 +114,7 @@ export function learningTables(view) {
       s?.grade || '',
       s?.weights.join('/') || '',
       s ? (s.interaction ? '是' : '否') : '',
+      r.submission || (r.items.length ? '已繳交' : '尚未繳交'),
     ]);
     for (const i of r.items) {
       const d = detail(r, i);
@@ -180,14 +181,22 @@ export function setupLearning({ api, context, locate, launcher, allow, restore, 
     clearGuidance();
   }
   function close() {
-    if (!student && dirty() && !confirm('尚有未保存的評量。確定放棄並關閉？')) return;
+    if (!student && dirty() && !confirm('評量或引導設定尚未儲存。確定放棄並關閉？')) return;
     const wasStudent = student;
     reset();
     sync();
     if (!wasStudent) restore();
   }
+  let policyBaseline = '';
+  const policyText = () => JSON.stringify([field('mode').value, field('words').value]);
+  function policyDirty() {
+    return !!view && policyText() !== policyBaseline;
+  }
+  function policyState() {
+    $('#laPolicy').textContent = policyDirty() ? '儲存引導設定（未儲存）' : '儲存引導設定';
+  }
   function dirty() {
-    return view?.rows.some((r) => r.draft || r.edited);
+    return policyDirty() || !!view?.rows.some((r) => r.draft || r.edited);
   }
   function sync() {
     const id = identity(),
@@ -202,7 +211,7 @@ export function setupLearning({ api, context, locate, launcher, allow, restore, 
       !student &&
       view &&
       dlg.open &&
-      ((view.nextChange && Date.now() >= view.nextChange) || b?.version > view.version) &&
+      (view.nextChange && Date.now() >= view.nextChange) &&
       !busy
     ) {
       locked = true;
@@ -352,6 +361,7 @@ export function setupLearning({ api, context, locate, launcher, allow, restore, 
       load();
     };
     $('#laPolicy').onclick = savePolicy;
+    field('mode').onchange = field('words').oninput = policyState;
     $('#laExport').onclick = download;
     $('#laBatch').onclick = () => preview(view.rows);
     $('.la-config').oninput = () => clearPreview();
@@ -384,7 +394,7 @@ export function setupLearning({ api, context, locate, launcher, allow, restore, 
   const selectedTypes = () => ['post', 'note', 'comment'].filter((k) => field(k).checked);
   function load() {
     const types = selectedTypes();
-    if (!types.length || (dirty() && !confirm('重新讀取會捨棄未儲存的評量，確定繼續？'))) {
+    if (!types.length || (dirty() && !confirm('重新讀取會捨棄未儲存的評量或引導設定，確定繼續？'))) {
       for (const k of ['post', 'note', 'comment']) field(k).checked = (view?.scope.types || []).includes(k);
       if (!types.length) message('請至少選擇一類作品。');
       return;
@@ -408,6 +418,8 @@ export function setupLearning({ api, context, locate, launcher, allow, restore, 
         expiry = setTimeout(sync, Math.max(0, Math.min(2147483647, view.nextChange - Date.now() + 50)));
       field('mode').value = view.policy.mode;
       field('words').value = view.policy.words.join('、');
+      policyBaseline = policyText();
+      policyState();
       $('.la-range').textContent = scope.post
         ? '指定貼文'
         : scope.section
@@ -437,6 +449,19 @@ export function setupLearning({ api, context, locate, launcher, allow, restore, 
       if (!live(id)) return;
       view.version = r.version;
       view.policy = policy;
+      policyBaseline = policyText();
+      policyState();
+      const fresh = await call({ action: 'read', scope: view.scope });
+      if (!live(id)) return;
+      if (fresh.version === r.version) {
+        for (const row of view.rows) {
+          const latest = fresh.rows[row.index];
+          if (latest?.tag === row.tag && latest.name === row.name) {
+            row.revision = latest.revision;
+            row.items = latest.items;
+          }
+        }
+      }
       message('引導設定已儲存。重新讀取可依新詞彙檢視現有作品。');
       draw();
     });
@@ -472,7 +497,7 @@ export function setupLearning({ api, context, locate, launcher, allow, restore, 
       btn.append(
         node('b', row.name),
         node('strong', a?.score ? a.score + ' 分' : '—'),
-        node('span', status(row) + ' · ' + row.items.length + ' 件' + (count ? ' · 標記 ' + count : '')),
+        node('span', (row.items.length && row.submission ? row.submission + ' · ' : '') + status(row) + ' · ' + row.items.length + ' 件' + (count ? ' · 標記 ' + count : '')),
       );
       const more = node(
         'small',
@@ -591,6 +616,7 @@ export function setupLearning({ api, context, locate, launcher, allow, restore, 
         const r = await call({ ...target(row), action: 'save', ...entry });
         if (!live(id)) return;
         view.version = r.version;
+        row.revision = r.revision;
         const time = new Date().toISOString();
         row.history.push({ time, score: points, confirmed });
         row.history = row.history.slice(-12);
@@ -620,6 +646,7 @@ export function setupLearning({ api, context, locate, launcher, allow, restore, 
             const r = await call({ ...target(row), action: 'withdraw' });
             if (!live(id)) return;
             view.version = r.version;
+            row.revision = r.revision;
             row.record.confirmed = row.record.shared = false;
             row.history.at(-1).confirmed = false;
             if (row.edited) row.edited.share = false;
@@ -657,7 +684,7 @@ export function setupLearning({ api, context, locate, launcher, allow, restore, 
       panel.append(piece);
     }
   }
-  const target = (row) => ({ scope: view.scope, version: view.version, index: row.index, tag: row.tag });
+  const target = (row) => ({ scope: view.scope, version: view.version, index: row.index, tag: row.tag, revision: row.revision });
   function preview(rows) {
     task(async (id) => {
       clearPreview();
@@ -828,7 +855,9 @@ export function setupLearning({ api, context, locate, launcher, allow, restore, 
       const fresh = await call({ action: 'read', scope: view.scope });
       if (!live(id)) return;
       check(
-        view.version === fresh.version && fresh.rows.every((r, i) => r.tag === view.rows[i]?.tag),
+        view.rows.length === fresh.rows.length && fresh.rows.every((r, i) =>
+          r.tag === view.rows[i]?.tag && r.submission === view.rows[i]?.submission &&
+          (r.revision ? r.revision === view.rows[i]?.revision : view.version === fresh.version)),
         '作品已變更，請重新讀取再匯出。',
       );
       const file = new Blob([workbook(learningTables(view))], {

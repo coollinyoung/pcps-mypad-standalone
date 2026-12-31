@@ -3,7 +3,7 @@ import { validMapPin } from './map-pin.js';
 import { validDisplayWindow } from './post-time.js';
 import { fail, fileMetadata } from "./core.js";
 import { normalizeBackgroundTheme, normalizeBoardLayout, normalizeBoardFont } from "./backgrounds.js";
-import { COURSE_MAX_BYTES } from "./course-package.js";
+import { COURSE_MAX_BYTES, COURSE_MANIFEST_BYTES } from "./course-package.js";
 
 export const TEACHER_COURSE_FORMAT = "mypad-teacher-course";
 // 僅列入課程資料；資料庫設定、登入對應、機器路徑、協同管理權限不進入此格式。
@@ -152,7 +152,7 @@ export function validateTeacherCourse(raw) {
     !plain(raw) ||
     raw.format !== TEACHER_COURSE_FORMAT ||
     raw.version !== 1 ||
-    new TextEncoder().encode(JSON.stringify(raw)).length > 3000000 ||
+    new TextEncoder().encode(JSON.stringify(raw)).length > COURSE_MANIFEST_BYTES ||
     !plain(raw.board) ||
     !Array.isArray(raw.files)
   )

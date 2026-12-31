@@ -27,6 +27,8 @@ import { stickySize, validStickyRect, STICKY_COLORS } from "./sticky-layout.js";
 export const COURSE_FORMAT = "mypad-course",
   COURSE_VERSION = 1,
   COURSE_MAX_BYTES = 3 * 1024 ** 3;
+// Reserve room for the envelope in the 12 MiB JSON endpoint.
+export const COURSE_MANIFEST_BYTES = 10 * 1024 ** 2;
 const bad = () =>
   fail(
     "COURSE_FORMAT",
@@ -161,14 +163,14 @@ export function validateCourse(raw) {
       !raw ||
       raw.format !== COURSE_FORMAT ||
       raw.version !== COURSE_VERSION ||
-      JSON.stringify(raw).length > 3000000
+      JSON.stringify(raw).length > COURSE_MANIFEST_BYTES
     )
       bad();
     let utf8Bytes = 0;
     for (const c of JSON.stringify(raw)) {
       const n = c.codePointAt(0);
       utf8Bytes += n < 128 ? 1 : n < 2048 ? 2 : n < 65536 ? 3 : 4;
-      if (utf8Bytes > 3000000) bad();
+      if (utf8Bytes > COURSE_MANIFEST_BYTES) bad();
     }
     const sections = field("欄位", () =>
       list(raw.sections, 50).map((s) => ({ name: text(s?.name, 80, true), ...(s?.hidden === true ? { hidden: true } : {}) })),

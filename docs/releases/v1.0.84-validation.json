@@ -1,0 +1,24 @@
+{
+  "version": "1.0.84",
+  "edition": "板橋國小版",
+  "tests": {
+    "pc-all": 465
+  },
+  "passed": 465,
+  "failed": 0,
+  "skipped": 0,
+  "iphoneWebKit": 55,
+  "requirements": [
+    "A01",
+    "A02",
+    "A03",
+    "A04",
+    "A05",
+    "A06",
+    "A07",
+    "A08"
+  ],
+  "notes": "自動測試 465 項通過，另完成 55 次 iPhone WebKit 模擬。先前並行執行時 Drive 帳號畫面曾讀到舊值，原測試單獨及全套重跑均通過。其中一組模擬在並行測試時曾逾時，該機型全組使用相同測試條件重跑通過。",
+  "limitations": "真人登入、真實 Google Drive 備份還原、外部 AI 服務、校內網路、實體手機與多人負載仍待補測。自動測試採合成資料。 下課後先備份，使用原版別的軟體更新，保留原網址、帳號與教學資料。",
+  "realWorldAcceptance": false
+}

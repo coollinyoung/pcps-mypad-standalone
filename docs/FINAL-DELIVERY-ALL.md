@@ -1,5 +1,15 @@
 # MyPad 四版本最終交付清單
 
+## MyPad 板橋國小版 v1.0.84
+
+[安裝檔](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.84/MyPad-PCPS-Setup-1.0.84-x64.exe) · [完整離線部署包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.84/MyPad-PCPS-Offline-v1.0.84.zip) · [校驗檔](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.84/MyPad-PCPS-Offline-v1.0.84.zip.sha256)
+
+便利貼和 AI 助教可保留草稿，評量區分繳交狀態、保護覆核與引導設定，貼文標題和內文一起檢查。大型課程可匯出 ZIP，複製看板可清除、沿用或平移時間。
+
+下課後先備份，使用原版別的軟體更新，保留原網址、帳號與教學資料。
+
+## 歷次交付
+
 ## 換網卡首次連線提示與 DNS 更新重試
 
 換卡按下啟動就顯示完整提示。DNS 位址更新暫時失敗時倒數 10 秒再試，含首次最多 3 次，成功即停，可按「取消等待」。首次連線即顯示「換網卡重新連線，自動嘗試3次，可以按取消。第一次連接成功後，往後可加快速度，請耐心等待...」下方另列次數或倒數。例如第 25 秒遇到暫時失敗，約第 35 秒進行第 2 次。若網卡變動、限流、遭拒或結果不明，請依診斷處理。更新確認後等待 DNS 解析通常最多 75 秒，仍查到舊位址時可延至 120 秒。

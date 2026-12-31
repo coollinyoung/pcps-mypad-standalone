@@ -76,14 +76,16 @@ export function rememberLearning(ctx, method, input) {
   lastSession = ctx.token;
   recent = [
     ...recent.slice(-6),
-    { at: Date.now(), text: compact(input.body || input.title), id: input.operationId },
+    { at: Date.now(), text: compact([input.title, input.body].filter(Boolean).join('\n')), id: input.operationId },
   ];
 }
 export function clearGuidance() {
   recent = [];
   lastSession = null;
 }
-export function guide(ctx, text, edit = false) {
+export function guide(ctx, text, edit = false, title = '') {
+  const body = text;
+  text = [title, body].filter(Boolean).join('\n');
   const cfg = ctx.board?.learningGuide;
   if (!cfg || cfg.mode === 'after' || ctx.board.role !== 'student' || !text?.trim()) return true;
   const last = lastSession === ctx.token ? recent.filter((v) => Date.now() - v.at < 60000) : [];
@@ -94,9 +96,17 @@ export function guide(ctx, text, edit = false) {
     !edit && s.length >= 4 && last.some((v) => v.text === s),
     !edit && last.filter((v) => Date.now() - v.at < 10000).length >= 4,
   );
+  const locations = [];
+  if (title) {
+    for (const [label, value] of [['標題', title], ['內文', body]]) {
+      const part = signals(value || '', cfg);
+      if (part.length) locations.push(label);
+      for (const flag of part) if (!flags.includes(flag)) flags.push(flag);
+    }
+  }
   if (!flags.length) return true;
   return window.confirm(
-    coach(flags) +
+    (locations.length ? locations.join('、') + '：' : '') + coach(flags) +
       (cfg.mode === 'review' ? '\n送出後老師可在待檢視清單查看。' : '') +
       '\n\n按「取消」回去修改，按「確定」仍要送出。',
   );

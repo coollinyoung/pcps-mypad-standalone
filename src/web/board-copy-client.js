@@ -65,12 +65,38 @@ export function setupBoardCopies({
       }
     }
   }
+  const dates = document.createElement('div');
+  dates.innerHTML = '<label>貼文顯示與活動時間<select id="copyTimeMode">' +
+    '<option value="clear">清除時間，重新安排</option><option value="keep">沿用原時間</option>' +
+    '<option value="shift">整體平移日期</option></select></label>' +
+    '<label hidden>平移天數（負數提前）<input type="number" min="-3650" max="3650" value="7" id="copyShiftDays"></label>' +
+    '<p role="status"></p>';
+  const mode = dates.querySelector('select'), days = dates.querySelector('input');
+  function showDates() {
+    const board = context().board;
+    const count = (board.posts || []).filter(p => p.displayWindow).length;
+    const activities = Object.values(board.schedules || {}).filter(s => s.startAt || s.endAt).length;
+    days.parentElement.hidden = mode.value !== 'shift';
+    dates.querySelector('p').textContent = '目前可見範圍有 ' + count + ' 篇限時貼文、' + activities +
+      ' 項排程。' + (mode.value === 'clear' ? '副本會解除時間限制，請先核對再邀請學生。' :
+      mode.value === 'keep' ? '已到期的活動仍會截止。' : '開始與截止時間一起移動。') +
+      '手動隱藏與鎖定維持不變。';
+  }
+  mode.onchange = showDates;
   function open() {
     sync();
     if (!canCopy() || busy) return;
     $('boardCopyTitleInput').value =
       pending?.title || context().board.title.slice(0, 116) + '（副本）';
     $('boardCopyTitleInput').disabled = !!pending;
+    $('boardCopyTitleInput').closest('label').after(dates);
+    if (pending && !pending.timeMode && !mode.querySelector('[value="legacy"]'))
+      mode.add(new Option('接續先前複製（僅保留貼文時間）', 'legacy'));
+    if (!pending) mode.querySelector('[value="legacy"]')?.remove();
+    mode.value = pending ? pending.timeMode || 'legacy' : 'clear';
+    days.value = String(pending?.shiftDays ?? 7);
+    mode.disabled = days.disabled = !!pending;
+    showDates();
     $('boardCopyCreate').hidden = false;
     $('boardCopyCreate').disabled = false;
     $('boardCopyCreate').textContent = pending ? '確認／重試複製' : '建立副本';
@@ -88,7 +114,14 @@ export function setupBoardCopies({
         $('boardCopyStatus').textContent = '請填寫 1～120 字的看板名稱。';
         return;
       }
-      pending = { operationId: id(), title, baseVersion: context().board.version };
+      const shiftDays = mode.value === 'shift' ? days.valueAsNumber : 0;
+      if (!Number.isInteger(shiftDays) || Math.abs(shiftDays) > 3650) {
+        $('boardCopyStatus').textContent = '請填寫正負 3650 天內的整數。';
+        days.focus();
+        return;
+      }
+      pending = { operationId: id(), title, baseVersion: context().board.version, timeMode: mode.value, shiftDays };
+      mode.disabled = days.disabled = true;
       store.set(key(), JSON.stringify(pending));
     }
     const token = context().token,
@@ -147,6 +180,7 @@ export function setupBoardCopies({
         store.remove(key());
         pending = null;
         $('boardCopyTitleInput').disabled = false;
+        mode.disabled = days.disabled = false;
       }
       $('boardCopyStatus').textContent =
         (e.message || '尚未確認保存。') + (definitive ? '' : ' 請重試同一筆複製，不會重複建立。');

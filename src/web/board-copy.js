@@ -21,6 +21,11 @@ import {
  * boardCopyInput：驗證複製看板的名稱、操作識別碼與版本條件。
  */
 export function boardCopyInput(input) {
+  const timeMode = input?.timeMode ?? 'legacy';
+  const shiftDays = timeMode === 'shift' ? input?.shiftDays : 0;
+  if (!['legacy', 'clear', 'keep', 'shift'].includes(timeMode) ||
+      !Number.isSafeInteger(shiftDays) || Math.abs(shiftDays) > 3650)
+    fail('INVALID_INPUT', '請選擇時間處理方式，並填寫正負 3650 天內的整數。');
   const title = typeof input?.title === "string" ? input.title.trim() : "";
   if (
     !input ||
@@ -35,7 +40,7 @@ export function boardCopyInput(input) {
   return {
     operationId: input.operationId,
     title,
-    baseVersion: input.baseVersion,
+    timeMode, shiftDays, baseVersion: input.baseVersion,
   };
 }
 // Only teaching content is copied. Membership and interaction receipts never cross boards.
@@ -124,11 +129,24 @@ export function cloneTeachingBoard(source, identity, raw, now) {
   // 背景與貼文附件走相同實體複製管線；不是把來源背景的 fileId 永久共用給副本。
   const bg = backgroundAsset(source);
   if (bg) next.backgroundId = bind(bg).id;
+  const postIds = new Map();
+  const moveTime = (value) => {
+    if (!value || !input.shiftDays) return value;
+    const date = new Date(Date.parse(value) + input.shiftDays * 86400000);
+    if (!(date.getUTCFullYear() >= 2000 && date.getUTCFullYear() <= 2099))
+      fail('INVALID_INPUT', '平移後的日期須在 2000～2099 年內。');
+    return date.toISOString();
+  };
+  const copyWindow = (window) => ({
+    ...(window.startAt !== undefined && { startAt: moveTime(window.startAt) }),
+    ...(window.endAt !== undefined && { endAt: moveTime(window.endAt) }),
+  });
   next.posts = source.posts
     .filter((p) => !p.deletedAt)
     .map((p, i) => {
       const id = "boardcopy-" + input.operationId + "-" + i,
         sectionId = sections.get(p.sectionId);
+      postIds.set(p.id, id);
       if (!sectionId)
         fail("COPY_CONFLICT", "來源貼文的欄位不存在，請先整理看板。");
       return {
@@ -141,7 +159,7 @@ export function cloneTeachingBoard(source, identity, raw, now) {
         copiedFromName: p.copiedFromName || p.authorName,
         title: p.title,
         ...(p.mapPin ? { mapPin: { ...p.mapPin } } : {}),
-        ...(p.displayWindow ? { displayWindow: { ...p.displayWindow } } : {}),
+        ...(p.displayWindow && input.timeMode !== 'clear' ? { displayWindow: copyWindow(p.displayWindow) } : {}),
         body: p.body,
         sectionId,
         color: p.color || "ink",
@@ -183,6 +201,24 @@ export function cloneTeachingBoard(source, identity, raw, now) {
     answers: [],
     operations: [],
   }));
+  if (['keep', 'shift'].includes(input.timeMode) && source.activitySchedules) {
+    const clouds = new Map(source.wordClouds?.map((a, i) => [a.id, next.wordClouds[i].id]));
+    const targets = new Map([['section', sections], ['polls', postIds], ['whiteboard', postIds], ['wordCloud', clouds]]);
+    const schedules = [];
+    for (const [key, window] of Object.entries(source.activitySchedules)) {
+      const split = key.indexOf(':');
+      let target = key;
+      if (split >= 0) {
+        const kind = key.slice(0, split);
+        const mapped = targets.get(kind)?.get(key.slice(split + 1));
+        if (!mapped) continue; // Do not carry student-specific tasks or orphan schedules.
+        target = kind + ':' + mapped;
+      }
+      schedules.push([target, { ...copyWindow(window), revision: 1,
+        ...(window.afterDeadline && { afterDeadline: { ...window.afterDeadline } }) }]);
+    }
+    next.activitySchedules = Object.fromEntries(schedules);
+  }
   next.lottery = {
     revision: 0,
     round: 0,

@@ -56,6 +56,15 @@ export function setupStickyBoard({
     scale = 1,
     draft = null,
     afterClose = null;
+  // Keep the original note revision and operation id. Never silently rebase or resubmit.
+  const held = new Map();
+  const sameSession = () => JSON.stringify([context().token, context().subject, context().boardId, context().board?.role]);
+  let session;
+  function checkSession() {
+    const next = sameSession();
+    if (session !== next) held.clear();
+    session = next;
+  }
   const previews = new Map(),
     message = (text) => ($('stickyStatus').textContent = text);
   const current = () => context().board?.posts.find((p) => p.id === selected);
@@ -194,7 +203,10 @@ export function setupStickyBoard({
     palette.querySelectorAll('button').forEach((b) => (b.disabled = busy || readOnly()));
     $('stickySave').disabled = busy || readOnly();
     $('stickyCancelEdit').disabled = busy;
-    $('stickyText').disabled = busy || readOnly();
+    $('stickyText').disabled = busy;
+    $('stickyText').readOnly = readOnly();
+    $('stickyCancelEdit').textContent = readOnly() ? '放棄草稿' : '取消編輯';
+    $('stickyClose').textContent = readOnly() && editedNote() ? '保留草稿並關閉' : '關閉';
     $('stickyColor').disabled = busy || readOnly();
     $('stickyClose').disabled = busy;
     $('stickyCancelDelete').disabled = busy;
@@ -216,6 +228,10 @@ export function setupStickyBoard({
       else data.notes[i] = editing;
       draftChanged();
     }
+    if (!draft && selected && editedNote() && session === sameSession()) {
+      held.set(selected, { editing, operation, body: $('stickyText').value, color: $('stickyColor').value });
+    }
+    $('stickyText').value = '';
     const callback = afterClose;
     generation++;
     selected = null;
@@ -263,8 +279,20 @@ export function setupStickyBoard({
     try {
       const value = await api('getStickyBoard', token, postId);
       if (run !== generation || token !== context().token) return;
+      if (session !== sameSession()) return;
       accept(value);
-      message(statusText());
+      const copy = held.get(postId);
+      if (copy && !editing && data?.postId === postId) {
+        ({ editing, operation } = copy);
+        held.delete(postId);
+        $('stickyText').value = copy.body;
+        $('stickyColor').value = copy.color;
+        $('stickyFormTitle').textContent = '未送出的便利貼草稿';
+        form.hidden = false;
+        paint();
+      }
+      message(editedNote() && readOnly() ? '目前唯讀。可複製文字，關閉後草稿會保留在本分頁。' :
+        copy ? '已恢復草稿，請核對後儲存。' : statusText());
       $('stickyRetry').hidden = true;
     } catch (e) {
       if (run !== generation) return;
@@ -411,6 +439,7 @@ export function setupStickyBoard({
   }
   async function commitEdit() {
     if (!editing) return true;
+    if (readOnly()) return false;
     if (busy) return false;
     const body = $('stickyText').value,
       color = $('stickyColor').value;
@@ -637,6 +666,7 @@ export function setupStickyBoard({
   async function open(post, onClose) {
     if (!context().board?.posts.some((p) => p.id === post.id && p.whiteboardEnabled)) return;
     draft = null;
+    checkSession();
     selected = post.id;
     afterClose = onClose;
     show(post.title);
@@ -668,6 +698,10 @@ export function setupStickyBoard({
   }
   function sync() {
     // 看板輪詢可能帶回調組、關閉白板或撤權。已開啟的視窗也要反映變化。
+    if (session !== sameSession() && !draft) {
+      if (selected) void close(true);
+      checkSession();
+    }
     if (!selected) return;
     if (draft) {
       paint();
@@ -811,7 +845,7 @@ export function setupStickyBoard({
     if (selected) void close(true);
   });
   return {
-    hasUnsaved: () => busy || editedNote(),
+    hasUnsaved: () => busy || held.size > 0 || editedNote(),
     open,
     openDraft,
     sync,
@@ -821,6 +855,8 @@ export function setupStickyBoard({
     reset() {
       previews.clear();
       void close(true);
+      held.clear();
+      session = undefined;
     },
   };
 }

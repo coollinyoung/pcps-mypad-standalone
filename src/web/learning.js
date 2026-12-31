@@ -65,6 +65,33 @@ function mark(value) {
   }
   return [s.length, a, b].join('.');
 }
+// Only the teacher receives these labels. Never copy excluded text to rows or model packets.
+function submissionLabels(board, scope, subs, rows, now) {
+  const roster = new Map(subs.map((sub, index) => [sub, index]));
+  const visible = new Set(board.sections.filter(s => !s.hidden && !s.archived && !s.deletedAt).map(s => s.id));
+  const labels = rows.map(() => new Set());
+  for (const p of board.posts) {
+    if ((scope.post && p.id !== scope.post) ||
+        !inScope({section:p.sectionId, sticky:p.whiteboardEnabled, poll:p.poll, sketch:p.sketch}, scope)) continue;
+    const reason = p.deletedAt ? '已移除' : p.status === 'pending' ? '待審核' :
+      p.status === 'rejected' ? '未通過審核' : p.hiddenByTeacher || !visible.has(p.sectionId) ? '已隱藏' :
+      Date.parse(p.displayWindow?.startAt) > now ? '尚未開放' :
+      Date.parse(p.displayWindow?.endAt) <= now ? '已過顯示時間' : '';
+    function add(item) {
+      const label = item.deletedAt ? '已移除' : reason;
+      if (label) labels[roster.get(item.authorSub)]?.add(label);
+    }
+    if (scope.types.includes('post')) add(p);
+    if (scope.types.includes('comment')) (p.comments || []).forEach(add);
+    if (scope.types.includes('note') && p.whiteboardEnabled) (p.stickyNotes || []).forEach(add);
+  }
+  for (const row of rows) {
+    const list = [...labels[row.index]];
+    if (row.items.length) list.unshift('已繳交');
+    row.submission = list.join('、') || '尚未繳交';
+  }
+}
+
 function snapshot(board, who, scope, mine = false) {
   const subs = [];
   const data = mine ? memberParticipation(board, who, subs) : getParticipation(board, who, Date.now(), subs);
@@ -92,6 +119,10 @@ function snapshot(board, who, scope, mine = false) {
         (source.attachments || []).map((f) => f.id || f.url || f.name),
       ]);
       const flags = signals(text, policy, k.length >= 4 && row.seen.has(k));
+      if (type === 'post' && source.title && source.body) {
+        for (const part of [source.title, source.body])
+          for (const flag of signals(part, policy)) if (!flags.includes(flag)) flags.push(flag);
+      }
       row.seen.add(k);
       const safe = mask(text);
       row.items.push({
@@ -122,6 +153,7 @@ function snapshot(board, who, scope, mine = false) {
       }
     }
   }
+  if (!mine) submissionLabels(board, scope, subs, rows, Date.parse(data.asOf));
   for (const row of rows) {
     const timed = row.items
       .filter((x) => Date.parse(x.time))
@@ -137,6 +169,8 @@ function snapshot(board, who, scope, mine = false) {
     );
     row.history = matches.map(({ time, score, confirmed, shared }) => ({ time, score, confirmed, shared }));
     const prev = matches.at(-1);
+    // A04. Recheck the selected member, work, model preview, policy and latest assessment.
+    if (!mine) row.revision = mark([board.id, subs[row.index], row.name, scope, policy, row.tag, row.items, prev]);
     row.stale = !!prev && prev.tag !== row.tag;
     if (prev && !row.stale) {
       const { sub, scope: ignored, ...record } = prev;
@@ -152,9 +186,11 @@ function safeRubric(raw, mask) {
 }
 function checkedRow(board, who, input) {
   requireTeacher(board, who);
-  if (input.version !== board.version) fail('BOARD_STATE_CONFLICT', '看板已更新，請重新載入評量後再試。');
+  if (input.revision === undefined && input.version !== board.version) fail('BOARD_STATE_CONFLICT', '看板已更新，請重新載入評量後再試。');
   const snap = snapshot(board, who, scopeOf(input.scope)),
     row = snap.view.rows[input.index];
+  if (input.revision !== undefined && (!row || row.revision !== input.revision))
+    fail('BOARD_STATE_CONFLICT', '作品、規則或覆核紀錄已變更。請先保留評語，再重新讀取核對。');
   check(Number.isInteger(input.index) && row && row.tag === input.tag, '作品或學生已變更，請重新讀取。');
   return { ...snap, row };
 }
@@ -229,7 +265,7 @@ export function learning(board, who, input = {}) {
     return safeRubric(input.settings, mask);
   }
   if (input.action === 'model') return prepareLearning(board, who, input);
-  if (input.version !== board.version) fail('BOARD_STATE_CONFLICT', '看板已變更，請重新載入。');
+  if (input.action === 'policy' && input.version !== board.version) fail('BOARD_STATE_CONFLICT', '看板已變更，請重新載入。');
   const old = board.learning || { records: [] };
   if (input.action === 'policy') {
     board.learning = { ...old, policy: policyOf(input.policy) };
@@ -292,5 +328,8 @@ export function learning(board, who, input = {}) {
     board.learning = { ...old, records };
   }
   board.version++;
-  return { saved: true, version: board.version };
+  const saved = { saved: true, version: board.version };
+  if (input.revision !== undefined && input.action !== 'policy')
+    saved.revision = snapshot(board, who, scopeOf(input.scope)).view.rows[input.index].revision;
+  return saved;
 }

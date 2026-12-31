@@ -188,8 +188,15 @@ function renderCard(p, sections, remove) {
 }
 
 export function createAiAssistant({ context, api, refresh, id }) {
-  let current = null, keys;
+  let current = null, keys, owner, resume, dirty, choice;
+  const identity = () => {
+    const { token, subject, boardId, board } = context();
+    return JSON.stringify([token, subject, boardId, board?.id, board?.role, board?.isBoardOwner]);
+  };
+  const hasUnsaved = () => owner === identity() && !!dirty?.();
   function reset() {
+    choice?.remove();
+    choice = resume = dirty = owner = null;
     keys?.detach();
     if (current) {
       current.close();
@@ -200,7 +207,12 @@ export function createAiAssistant({ context, api, refresh, id }) {
   function open() {
     const { board, token } = context();
     if (!token || board?.role !== 'teacher' || board.studentView || document.body.dataset.embed) return;
+    if (current && owner === identity()) {
+      if (!current.open) resume?.();
+      return;
+    }
     reset();
+    owner = identity();
     const dialog = el('dialog');
     current = dialog;
     dialog.id = 'aiDialog';
@@ -209,7 +221,7 @@ export function createAiAssistant({ context, api, refresh, id }) {
     document.body.append(dialog);
     const $ = (name) => dialog.querySelector('#ai' + name);
     const alive = () =>
-      current === dialog && context().token === token && context().board?.role === 'teacher';
+      current === dialog && identity() === owner && context().token === token && context().board?.role === 'teacher';
     const allSections = () => context().board.sectionVisibility || context().board.sections;
     const visible = () => allSections().filter((s) => !s.hidden);
     function updateTargets() {
@@ -533,7 +545,7 @@ export function createAiAssistant({ context, api, refresh, id }) {
       b.onclick = () => {
         $('Topic').value = b.dataset.topic;
       };
-    const credentials = mountModelKey($('ModelKey'), $('Provider'), context);
+    let credentials = mountModelKey($('ModelKey'), $('Provider'), context);
     keys = credentials;
     resetModelInput($('Model'), $('Provider').value, models);
     $('Provider').onchange = () => {
@@ -624,6 +636,7 @@ export function createAiAssistant({ context, api, refresh, id }) {
         const batch = confirmBatch();
         const result = await rpc('publish', { ...batch, draftId, requestId });
         $('Json').value = '';
+        $('Topic').value = '';
         $('Cards').replaceChildren();
         $('SectionRows').replaceChildren();
         cards = [];
@@ -670,9 +683,41 @@ export function createAiAssistant({ context, api, refresh, id }) {
           note('已撤銷，原金鑰無法再使用。');
         });
     };
-    $('Close').onclick = reset;
+    // Keep the actual preview controls (including section edits) only in this tab.
+    dirty = () => busy || tab === 'preview' || !!($('Topic').value.trim() || $('Json').value.trim());
+    function requestClose() {
+      if (!alive() || !dirty()) return reset();
+      if (choice?.open) return;
+      const prompt = choice = el('dialog');
+      prompt.setAttribute('aria-label', 'AI 助教草稿');
+      prompt.style.cssText = 'max-width:min(92vw,28rem);padding:1.3rem;border:0;border-radius:1rem;line-height:1.7';
+      const cancel = () => { prompt.remove(); choice = null; };
+      prompt.oncancel = (e) => { e.preventDefault(); cancel(); };
+      prompt.append(el('p', busy ? '正在處理，請稍候。關閉不會撤銷已送出的要求。' :
+        '尚有未發布的內容。草稿只保留在本分頁，登出、換板或重新整理會清除。'),
+        button('繼續編輯', cancel));
+      if (!busy) prompt.append(button('保留草稿', () => {
+        cancel();
+        $('Key').value = '';
+        $('Once').hidden = true;
+        credentials.detach();
+        resume = () => {
+          resume = null;
+          keys = credentials = mountModelKey($('ModelKey'), $('Provider'), context);
+          updateTargets();
+          dialog.showModal();
+          note('已恢復本分頁草稿，請核對欄位後發布。');
+        };
+        dialog.close();
+      }));
+      prompt.append(button(busy ? '關閉視窗' : '放棄內容', reset));
+      document.body.append(prompt);
+      prompt.showModal();
+    }
+    $('Close').onclick = requestClose;
+    dialog.oncancel = (e) => { e.preventDefault(); requestClose(); };
     dialog.onclose = () => {
-      if (current === dialog) reset();
+      if (current === dialog && !dialog.open && !resume) reset();
     };
     if (window.MYPAD_DEMO) {
       // 離線示範沒有串接伺服器，避免要求輸入任何服務金鑰。
@@ -690,5 +735,5 @@ export function createAiAssistant({ context, api, refresh, id }) {
     } else show('compose');
     dialog.showModal();
   }
-  return { open, reset };
+  return { open, reset, hasUnsaved };
 }

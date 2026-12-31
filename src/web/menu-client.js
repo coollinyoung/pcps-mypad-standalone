@@ -270,6 +270,7 @@ export function setupMenu({
   $('settingRetry').onclick = commit;
   return {
     sync,
+    hasUnsaved: assistant.hasUnsaved,
     reset() {
       assistant.reset();
       forgetModelKey();
