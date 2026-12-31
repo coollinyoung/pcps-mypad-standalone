@@ -361,5 +361,8 @@ export function setupParticipation({api, context, showPost, showNote, handle, te
   };
   dialog.oncancel=e=>{if (anchor) {e.preventDefault();dismiss(true);}};
   dialog.onclose=()=>{if (!dialog.open && key) close();};
-  return {sync,reset,hasUnsaved:learningUI.dirty};
+  return {sync,reset,hasUnsaved:learningUI.dirty,assess(post){
+    launcher.click();
+    if(current() && dialog.open && key===current())learningUI.open({section:'',kind:'all',post});
+  }};
 }

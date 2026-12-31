@@ -1,3 +1,4 @@
+import {rule} from './lesson-rules.js';
 import { copySketch } from './sketch-board.js';
 /**
  * 【繁體中文註解版】同一看板內複製欄位與貼文的規則
@@ -198,7 +199,7 @@ export function copyItem(b, identity, input, now) {
         ...(teacher && source.hiddenByTeacher === true ? { hiddenByTeacher: true } : {}),
         pinned: teacher && source.pinned === true,
         recommended: teacher && source.recommended === true,
-        status: teacher ? source.status : requiresModeration(b) ? 'pending' : 'published',
+        status: teacher ? source.status : (rule(b,source.sectionId).mode==='review'||requiresModeration(b)) ? 'pending' : 'published',
         createdAt: now,
         revision: 1,
         poll: source.poll

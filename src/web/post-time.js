@@ -27,6 +27,13 @@ export function postInWindow(post, now = Date.now()) {
 // 時間跨界不會修改看板版號。只傳下一次切換時間，不下發尚未公開的貼文。
 export function nextPostChangeAt(board, now = Date.now()) {
   let next = Infinity;
+  const l=board.lesson;
+  if(l){
+    for(const x of [l.rule,...(l.columns||[])]){
+      if(x?.mode==='timed' && x.at>now) next=Math.min(next,x.at);
+    }
+    if(l.timer && l.timer.paused==null && l.timer.end>now) next=Math.min(next,l.timer.end);
+  }
   const hidden = new Set(board.sections.filter((s) => s.hidden).map((s) => s.id));
   for (const post of board.posts) {
     if (!post.displayWindow || post.deletedAt || post.status !== 'published' ||

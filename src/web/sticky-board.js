@@ -1,3 +1,4 @@
+import {lessonGuard,lessonReader} from './lesson-rules.js';
 /**
  * 【繁體中文註解版】貼文內便利貼白板的規則
  * 便利貼保存文字、六色之一、座標、寬高、作者及版號。學生修改自己的便利貼，老師可管理可讀白板上的便利貼。
@@ -33,7 +34,7 @@ function postFor(b, identity, postId, preview = false) {
     !p ||
     !p.whiteboardEnabled ||
     !canReadPost(b, identity, p) ||
-    (preview && (p.status !== 'published' || !postVisibleAt(p)))
+    (preview && (!lessonReader(b,{sub:null})(p) || p.status !== 'published' || !postVisibleAt(p)))
   )
     fail('WHITEBOARD_UNAVAILABLE', '白板已關閉或貼文無法查看。');
   return p;
@@ -176,6 +177,7 @@ function changeSharing(b, identity, p, input) {
  * mutateStickyNote — 以 note revision 保護單張便利貼，保存座標及尺寸。相同 operationId 的重試不重複新增；學生無法冒用別人的 noteId 修改內容。
  */
 export function mutateStickyNote(b, identity, input, now) {
+  lessonGuard(b,identity,'whiteboard');
   // 分清三種識別值：新增用 operationId 當新貼 ID，之後用 noteId 找原貼，baseRevision 防止互相覆寫。
   // 同時新增不同張時，不以整張白板的版號作為衝突條件。
   if (

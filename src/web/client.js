@@ -1,3 +1,4 @@
+import {setupLesson} from './lesson-client.js';
 import {guide, rememberLearning} from './learning-rules.js';
 import { installLeaveGuard, postSnapshot } from "./unsaved-changes.js";
 import { vividPaper, addVividOptions, paintPaper } from './vivid-colors.js';
@@ -676,7 +677,7 @@ function resetLogin() {
   $("sectionDialog").close();
   $("sectionName").value = "";
   state.sectionOperation = null;
-  participationUI.reset();
+  participationUI.reset(); lessonUI.reset();
   lotteryUI.reset();
   saveDraft();
   boardPolling.stop();
@@ -814,7 +815,7 @@ async function toggleStudentView(entry = null) {
   shareUI.reset();
   presentationUI.reset();
   responseUI.reset();
-  participationUI.reset();
+  participationUI.reset(); lessonUI.reset();
   lotteryUI.reset();
   sectionUI.reset();
   postUI.reset();
@@ -852,7 +853,7 @@ async function toggleStudentView(entry = null) {
     if (loaded) tell("");
   } finally {
     state.switchingView = false;
-    participationUI.sync();
+    participationUI.sync(); lessonUI.sync();
     syncStudentView();
     $(testing ? 'testStudentButton' : 'studentViewButton').focus();
   }
@@ -936,6 +937,7 @@ async function readLatestBoard() {
 }
 /** 主入口的學生先選課程，即使已加入預設看板，也不強制回到預設課程。 */
 function showJoinPanel() {
+  lessonUI.reset();
   postViewerUI.reset();
   albumUI.reset();
   boardPolling.stop();
@@ -1090,7 +1092,7 @@ function renderDeletedBoard() {
     postUI.reset();
     highlightUI.reset();
     sectionUI.reset();
-    participationUI.reset();
+    participationUI.reset(); lessonUI.reset();
     lotteryUI.reset();
     document.querySelectorAll("dialog[open]").forEach((d) => {
       if (!["boardsDialog", "boardDeleteDialog"].includes(d.id)) d.close();
@@ -1140,7 +1142,7 @@ function renderDeletedBoard() {
  * render — 將目前可見看板快照重建成畫面，協調角色、卡片、欄位及功能模組。此函式不應自行改變服務端權限或把渲染當作已保存。
  */
 function render(force = false) {
-  participationUI.sync();
+  participationUI.sync(); lessonUI.sync();
   inkUI.update();
   storagePanel(state.board,api,state,refresh);
   // 重建卡片也會替換原來的 DOM。要跨刷新保留的輸入及焦點，請參考留言模組的 capture 與 restore。
@@ -2538,7 +2540,7 @@ async function init() {
       shareUI.reset();
       presentationUI.reset();
       responseUI.reset();
-      participationUI.reset();
+      participationUI.reset(); lessonUI.reset();
       lotteryUI.reset();
       sectionUI.reset();
       postUI.reset();
@@ -2787,6 +2789,12 @@ const participationUI = setupParticipation({
   }),
   showPost: (post) => postViewerUI.open(post),
   showNote: (post) => stickyUI.open(post, renderStickyTool),
+});
+const lessonUI = setupLesson({
+  api,refresh,showPost:post=>postViewerUI.open(post),edit:post=>openEditor(null,post),
+  assess:id=>participationUI.assess(id),
+  context:()=>({token:state.token,subject:state.identity?.sub,boardId,board:state.board,
+    inactive:!!embedMode||homeUI.active||viewAccess.active||studentLab.active||state.switchingView}),
 });
 const lotteryUI = setupLottery({
   api,

@@ -321,6 +321,13 @@ export function learning(board, who, input = {}) {
           : r,
       );
       records.push(entry);
+      // 只把這篇作品本人的核對結果留在教師可讀的重交紀錄。
+      const version = scope.post && board.posts.some(p => p.id === scope.post && p.authorSub === sub)
+        && board.lesson?.history?.find(h => h.id === scope.post)?.versions.at(-1);
+      if (version) version.assessment = {
+        score: entry.score, comment: entry.comment, confirmed: entry.confirmed,
+        ai: entry.answer?.score || null, time: entry.time,
+      };
       const history = records.filter((r) => r.sub === sub);
       if (history.length > 12) records = records.filter((r) => r !== history[0]);
     }

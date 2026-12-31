@@ -1,3 +1,4 @@
+import {lessonReader,lessonGuard,visibleColumn,rule,lessonView,recordRevision,expired} from './lesson-rules.js';
 import { vividPaper } from './vivid-colors.js';
 import { nextStep, sketchMarks, sketchHeight, sketchBackground } from './sketch-board.js';
 import {projectInk,cleanInk,emptyInk} from './wall-ink.js';
@@ -273,6 +274,7 @@ export function fileMetadata(input) {
  * assertCanPost：核對投稿身分、鎖定狀態與功能開關。
  */
 export function assertCanPost(b, identity, now = Date.now(), timed = true) {
+  if(timed) lessonGuard(b,identity,'posting');
   requireMember(b, identity);
   if (b.locked && !isTeacher(b, identity))
     fail("BOARD_LOCKED", "老師已暫停投稿，草稿仍保留。");
@@ -285,7 +287,11 @@ export function isSectionHidden(b, sectionId) {
 }
 
 /** 只過濾上課畫面。備份、課程移轉及原始資料保留隱藏內容。 */
-function displayedBoard(b, teacher = false, now = Date.now()) {
+function displayedBoard(b, teacher = false, now = Date.now(), who) {
+  if(!teacher && b.lesson){
+    const readable=lessonReader(b,who,now);
+    b={...b,sections:b.sections.filter(s=>visibleColumn(b,who,s.id)),posts:b.posts.filter(readable)};
+  }
   const hidden = new Set(b.sections.filter((s) => s.hidden === true).map((s) => s.id));
   if (!hidden.size && (teacher || !b.posts.some((p) => p.displayWindow || p.hiddenByTeacher === true))) return b;
   return {
@@ -298,7 +304,7 @@ function displayedBoard(b, teacher = false, now = Date.now()) {
 /** 首頁數量與進入看板後可見的內容一致。 */
 export function boardContentCounts(board, identity) {
   const teacher = isTeacher(board, identity), now = Date.now();
-  const b = displayedBoard(board, teacher, now);
+  const b = displayedBoard(board, teacher, now, identity);
   return {
     sectionCount: b.sections.length,
     postCount: b.posts.filter((p) =>
@@ -349,7 +355,7 @@ export function canReadPost(b, identity, p) {
   return (
     !p.deletedAt &&
     !isSectionHidden(b, p.sectionId) &&
-    (isTeacher(b, identity) || postVisibleAt(p)) &&
+    (isTeacher(b, identity) || postVisibleAt(p)) && lessonReader(b,identity)(p) &&
     (isTeacher(b, identity) ||
       p.status === "published" ||
       p.authorSub === identity.sub)
@@ -388,7 +394,8 @@ export function moderationRevision(b) {
 /**
  * submissionStatus：依角色與審核設定決定投稿後的狀態。
  */
-function submissionStatus(b, identity) {
+function submissionStatus(b, identity, column) {
+  if(!isTeacher(b,identity) && rule(b,column).mode==='review') return 'pending';
   return isTeacher(b, identity) || !requiresModeration(b)
     ? "published"
     : "pending";
@@ -788,7 +795,7 @@ export function submitPost(b, identity, input, now) {
     authorSub: identity.sub,
     authorName: identity.name,
     ...fields,
-    status: submissionStatus(b, identity),
+    status: submissionStatus(b, identity, fields.sectionId),
     createdAt: now,
     revision: 1,
   };
@@ -833,12 +840,13 @@ export function stickyRestriction(b, identity, post, teacher = isTeacher(b, iden
 
 /** 僅刪除可由授課教師代為操作，編輯與還原仍限原作者。 */
 function postForMutation(b, identity, input, kind) {
+  lessonGuard(b,identity,'posting');
   // 除了操作種類，還要檢查作品來源。授課教師代刪僅適用學生貼文，不能據此刪除其他教師的內容。
   checkBoard(b);
   requireMember(b, identity);
   operation(input);
   const p = b.posts.find((p) => p.id === input.postId);
-  if (!p || isSectionHidden(b, p.sectionId) || (p.hiddenByTeacher === true && !isTeacher(b, identity)))
+  if (!p || !visibleColumn(b,identity,p.sectionId) || isSectionHidden(b, p.sectionId) || (p.hiddenByTeacher === true && !isTeacher(b, identity)))
     fail("NOT_FOUND", "找不到這篇貼文。");
   if (p.authorSub !== identity.sub) {
     if (kind !== "delete") fail("FORBIDDEN", "只有原作者可以編輯或還原這篇貼文。");
@@ -931,7 +939,8 @@ export function updatePost(b, identity, input, now) {
       fail('OPERATION_CONFLICT', '這張便利貼已刪除，請建立新便利貼。');
     fields.stickyNotes = [...p.stickyNotes, ...fields.stickyNotes];
   }
-  const status = submissionStatus(b, identity);
+  const status = submissionStatus(b, identity, fields.sectionId);
+  recordRevision(b,p,fields,status,now);
   if (p.sectionId !== fields.sectionId || p.status !== status)
     touchPostOrder(b);
   Object.assign(p, fields, { status });
@@ -966,7 +975,7 @@ export function restorePost(b, identity, input, now) {
   assertCanPostInSection(b, identity, p.sectionId);
   if (!p.deletedAt) fail("POST_NOT_DELETED", "這篇貼文已經還原。");
   delete p.deletedAt;
-  p.status = submissionStatus(b, identity);
+  p.status = submissionStatus(b, identity, p.sectionId);
   touchPostOrder(b);
   markMutation(b, p, input, "restore", now);
   return { post: p, changed: true };
@@ -981,7 +990,11 @@ export function moderate(b, identity, postId, decision, revision) {
   const post = b.posts.find((p) => p.id === postId);
   if (!post || post.deletedAt) fail("NOT_FOUND", "找不到這篇作品。");
   checkRevision(post, revision);
-  if (post.status === decision) return false;
+  if(decision==='published' && b.lesson?.history?.some(h=>h.id===post.id && h.returned))
+    fail('INVALID_INPUT','請等待學生修改後重新繳交。');
+  if (post.status === decision && !(decision==='published' && rule(b,post.sectionId).mode==='review' && !post.lessonApproved)) return false;
+  if(b.lesson && decision==='published')post.lessonApproved=true;
+  else delete post.lessonApproved;
   post.status = decision;
   post.revision = postRevision(post) + 1;
   touchPostOrder(b);
@@ -1065,7 +1078,7 @@ export function movePost(b, identity, input) {
   )
     fail("INVALID_INPUT", "貼文移動設定不正確。");
   const p = b.posts.find((p) => p.id === postId);
-  if (!p || isSectionHidden(b, p.sectionId) || (p.hiddenByTeacher === true && !isTeacher(b, identity)))
+  if (!p || !visibleColumn(b,identity,p.sectionId) || isSectionHidden(b, p.sectionId) || (p.hiddenByTeacher === true && !isTeacher(b, identity)))
     fail("NOT_FOUND", "找不到這篇貼文。");
   if (!isTeacher(b, identity) && p.authorSub !== identity.sub)
     fail("FORBIDDEN", "學生只能移動自己的貼文。");
@@ -1089,6 +1102,9 @@ export function movePost(b, identity, input) {
   if (p.deletedAt) fail("POST_DELETED", "貼文已在回收區，請先還原。");
   assertCanPostInSection(b, identity, p.sectionId);
   assertCanPostInSection(b, identity, targetSectionId);
+  if (targetSectionId!==p.sectionId && !isTeacher(b,identity) && b.lesson &&
+      (b.lesson.history?.some(h=>h.id===p.id) || b.lesson.groups || rule(b,p.sectionId).mode!=='open' || rule(b,targetSectionId).mode!=='open'))
+    fail('FORBIDDEN','課堂作答請留在原欄位。');
   checkRevision(p, baseRevision);
   if (postOrderRevision(b) !== baseOrderRevision)
     fail("POST_ORDER_CONFLICT", "貼文位置已更新，請載入最新看板後重新移動。");
@@ -1478,12 +1494,13 @@ export function publicPoll(p, identity) {
  * castVote — 每個身分在一篇投票中保留一票，允許改選。投票只增加同步 version，不增加作者內容 revision，以免投票妨礙作者修改文字。
  */
 export function castVote(b, identity, input) {
+  lessonGuard(b,identity,'poll');
   // 選項版本只代表題目內容。同學投票後票數會變，但只要選項仍相同，其他人就不用重載題目才能作答。
   checkBoard(b);
   requireMember(b, identity);
   operation(input);
   const p = b.posts.find((p) => p.id === input.postId);
-  if (!p || p.deletedAt || p.status !== "published" || !postVisibleAt(p) || isSectionHidden(b, p.sectionId))
+  if (!p || p.deletedAt || p.status !== "published" || !postVisibleAt(p) || !lessonReader(b,identity)(p) || isSectionHidden(b, p.sectionId))
     fail("POLL_UNAVAILABLE", "投票尚未發布或已移除，請重新整理看板。");
   if (!p.poll) fail("POLL_UNAVAILABLE", "這篇貼文沒有投票。");
   if (p.poll.revision !== input.pollRevision)
@@ -1554,8 +1571,9 @@ function boardView(board, identity, owner) {
   // 這裡決定瀏覽器可以取得哪些資料。新增回傳欄位要同時檢查教師、學生及教師的唯讀預覽。
   // 只把按鈕藏起來無法阻止瀏覽器讀取已經回傳的資料。
   const now = Date.now();
-  const b = displayedBoard(board, owner, now);
+  const b = displayedBoard(board, owner, now, identity);
   const projection = {
+    ...lessonView(board,identity,owner),
     ...(!owner && identity.sub && board.learning?.policy ? {learningGuide:{
       mode:board.learning.policy.mode, words:board.learning.policy.words
     }}:{}),
@@ -1599,7 +1617,7 @@ function boardView(board, identity, owner) {
         }))
       : [],
     version: b.version,
-    locked: b.locked,
+    locked: b.locked || (!owner && b.lesson?.timer?.target==='posting' && expired(b.lesson.timer)),
     moderationRequired: requiresModeration(b),
     moderationRevision: moderationRevision(b),
     role: owner ? "teacher" : "student",
@@ -1681,11 +1699,12 @@ function boardView(board, identity, owner) {
  * responsePost：尋找允許互動的貼文，先檢查可見性與狀態。
  */
 function responsePost(b, identity, input) {
+  lessonGuard(b,identity,'interaction');
   checkBoard(b);
   requireMember(b, identity);
   operation(input);
   const p = b.posts.find((p) => p.id === input.postId);
-  if (!p || p.deletedAt || p.status !== "published" || !postVisibleAt(p) || isSectionHidden(b, p.sectionId))
+  if (!p || p.deletedAt || p.status !== "published" || !postVisibleAt(p) || !lessonReader(b,identity)(p) || isSectionHidden(b, p.sectionId))
     fail("RESPONSE_UNAVAILABLE", "這篇貼文尚未發布或已移除，請重新整理。");
   return p;
 }
@@ -2088,6 +2107,7 @@ function sketchAsset(b, identity, background, postId) {
 }
 
 function saveSketch(b, identity, input) {
+  lessonGuard(b,identity,'whiteboard');
   checkBoard(b);
   requireMember(b, identity);
   requireInteraction(b, 'sketchBoard');
@@ -2211,6 +2231,7 @@ export function purgePostTrash(b, identity, input) {
   }
   const ids = new Set(posts.map(p => p.id));
   b.posts = b.posts.filter(p => !ids.has(p.id));
+  if(b.lesson?.history) b.lesson.history=b.lesson.history.filter(h=>!ids.has(h.id));
   const linked = rows => new Set(rows.flatMap(p => (p.attachments || []).map(a => a.id)));
   const candidates = linked(posts), retained = linked(b.posts);
   for (const p of posts) candidates.add(p.sketch?.background?.assetId);

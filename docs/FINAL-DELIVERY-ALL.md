@@ -1,5 +1,15 @@
 # MyPad 四版本最終交付清單
 
+## MyPad 板橋國小版 v1.0.86
+
+[安裝檔](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.86/MyPad-PCPS-Setup-1.0.86-x64.exe) · [完整離線部署包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.86/MyPad-PCPS-Offline-v1.0.86.zip) · [校驗檔](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.86/MyPad-PCPS-Offline-v1.0.86.zip.sha256)
+
+教師可在「課堂教學」追蹤進度、設定作品公開時機、分組討論、切換教學階段、退回重交、同步倒數及收集離堂回饋。
+
+下課後先備份，使用原版別的軟體更新，保留原網址、帳號與教學資料。
+
+## 歷次交付
+
 ## MyPad 板橋國小版 v1.0.85
 
 [安裝檔](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.85/MyPad-PCPS-Setup-1.0.85-x64.exe) · [完整離線部署包](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.85/MyPad-PCPS-Offline-v1.0.85.zip) · [校驗檔](https://github.com/coollinyoung/pcps-mypad-standalone/releases/download/v1.0.85/MyPad-PCPS-Offline-v1.0.85.zip.sha256)

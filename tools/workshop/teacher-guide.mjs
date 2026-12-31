@@ -4,6 +4,9 @@ export function withTeacherGuide(html, guide, edition, lesson) {
   const sheet = readFileSync(new URL('../../docs/WORKSHOP-B.html',import.meta.url),'utf8');
   const practice = '<details style="max-width:794px;margin:16px auto;padding:14px;background:white"><summary style="cursor:pointer;color:#075f60;font-weight:700">教師研習實作｜上課前檢查、備份、共作與 AI 連線</summary><iframe title="教師研習實作" style="border:none;width:100%;height:72vh" srcdoc="'+sheet.replaceAll('&','&amp;').replaceAll('"','&quot;')+'"></iframe></details>';
   guide=guide.replace('</nav>',()=>'</nav>'+practice);
+  const lessonSheet = readFileSync(new URL('../../docs/WORKSHOP-C.html',import.meta.url),'utf8');
+  const lessonPractice = '<details style="max-width:794px;margin:16px auto;padding:14px;background:white"><summary style="cursor:pointer;color:#075f60;font-weight:700">教師研習實作｜日照觀察課的七個教學步驟</summary><iframe title="教師研習實作" style="border:none;width:100%;height:72vh" srcdoc="'+lessonSheet.replaceAll('&','&amp;').replaceAll('"','&quot;')+'"></iframe></details>';
+  guide=guide.replace('</nav>',()=>'</nav>'+lessonPractice);
   const helper = /<!--teacher-guide:start-->[\s\S]*?<!--teacher-guide:end-->/g;
   const clean = html.replace(helper, '');
   const wrap = part => '<!--teacher-guide:start-->' + part + '<!--teacher-guide:end-->';
@@ -25,7 +28,7 @@ export function guideLinks(html, prefix) {
   const start = '<div class="ws-links">';
   if (!html.includes(start)) throw Error('Check workshop home');
   return html.replace(/<!--guide-links-->[\s\S]*?<!--guide-end-->/g,'').replace(start,()=>start+
-    '<!--guide-links--><a href="'+prefix+'WORKSHOP-B.html">教師研習實作講義</a><a href="'+prefix+'MyPad-Teacher-Workshop.pptx">教師研習 PowerPoint</a><a href="'+prefix+'MyPad-AI-Lesson.html">AI 助教課例</a><a href="'+prefix+'MyPad-AI-API.html">Gemini 與 OpenAI 金鑰圖解</a><a href="'+prefix+'MyPad-AI-API.pdf" download>下載講義 PDF</a><!--guide-end-->');
+    '<!--guide-links--><a href="'+prefix+'WORKSHOP-C.html">課堂教學研習講義</a><a href="'+prefix+'MyPad-Teacher-Workshop.pptx">教師研習 PowerPoint</a><a href="'+prefix+'MyPad-AI-Lesson.html">AI 助教課例</a><a href="'+prefix+'MyPad-AI-API.html">Gemini 與 OpenAI 金鑰圖解</a><a href="'+prefix+'MyPad-AI-API.pdf" download>下載講義 PDF</a><!--guide-end-->');
 }
 
 

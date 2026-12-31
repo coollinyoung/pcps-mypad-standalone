@@ -416,6 +416,11 @@ export class BoardService {
       if (name === "getStudentBoard") C.requireStudentPreview(b, identity);
       else C.requireMember(b, identity);
       this.store.profile(identity);
+      if(name==='getBoard' && !C.isTeacher(b,identity)){
+        const key=row.id+':'+identity.sub;
+        if(Date.now()-(this.store.record('lesson-live',key)||0)>30000)
+          this.store.put('lesson-live',key,Date.now(),120000);
+      }
       if (C.boardUnchanged(b, input, identity.displayNames?.revision))
         return {
           notModified: true,
@@ -511,6 +516,15 @@ export class BoardService {
       const before=b.version;
       const result=C.learning(b,identity,input);
       if (before!==b.version) save();
+      return result;
+    }
+    if (name === "lessonControl") {
+      C.requireMember(b,identity);
+      const online=new Set();
+      if(input?.action==='read' && C.isTeacher(b,identity))
+        for(const m of b.members) if(this.store.record('lesson-live',row.id+':'+m.sub)) online.add(m.sub);
+      const version=b.version, result=C.lessonControl(b,identity,input,online);
+      if(version!==b.version) save();
       return result;
     }
     if (name === "getParticipation") return C.getParticipation(b, identity);

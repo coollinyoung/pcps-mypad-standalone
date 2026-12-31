@@ -1,3 +1,4 @@
+import {lessonGuard,lessonReader} from './lesson-rules.js';
 /**
  * 【繁體中文註解版】同儕互評的任務與回饋規則
  * 教師指定個人或小組及受評作品，略過自己或組員作品；回饋可見範圍限定教師、受派者與設定允許的作品作者。
@@ -70,7 +71,8 @@ export function peerReviewState(board, identity) {
   const teacher = isTeacher(board, identity),
     enabled = boardSettings(board).peerReview;
   const hiddenSections = new Set(board.sections.filter((s) => s.hidden === true).map((s) => s.id));
-  const hiddenPosts = new Set(board.posts.filter((p) => hiddenSections.has(p.sectionId) || !postVisibleAt(p)).map((p) => p.id));
+  const readable=lessonReader(board,identity);
+  const hiddenPosts = new Set(board.posts.filter((p) => !readable(p) || hiddenSections.has(p.sectionId) || !postVisibleAt(p)).map((p) => p.id));
   const project = (a, t, assigned) => {
     const post = visiblePost(board, t.postId);
     return {
@@ -110,7 +112,7 @@ export function peerReviewState(board, identity) {
             : a.tasks.filter(
                 (t) =>
                   t.feedback &&
-                  visiblePost(board, t.postId)?.authorSub === identity.sub &&
+                  !hiddenPosts.has(t.postId) && visiblePost(board, t.postId)?.authorSub === identity.sub &&
                   !mine(t, identity),
               );
         return {
@@ -283,6 +285,7 @@ export function setPeerReviewOpen(board, identity, input) {
  * submitPeerReview — 先核對學生是任務成員，再核對重送憑據、開關、時間及版號，只有有效的新送出才更新回饋。
  */
 export function submitPeerReview(board, identity, input, now) {
+  lessonGuard(board,identity,'peer');
   // 同一任務可能由組員在不同裝置作答。先核對受派身分，再用操作紀錄辨認重送，
   // 新回饋才需要比對任務版本，避免後送出的舊表單覆蓋同組已完成的內容。
   requireMember(board, identity);
@@ -305,7 +308,7 @@ export function submitPeerReview(board, identity, input, now) {
   requireInteraction(board, 'peerReview');
   if (!a.open) fail('REVIEW_CLOSED', '老師已結束互評，既有回饋仍保留。');
   requireActivityTime(board, 'peerReview', a.id, now);
-  if (!visiblePost(board, task.postId))
+  if (!visiblePost(board, task.postId) || !lessonReader(board,identity)(visiblePost(board,task.postId)))
     fail('POST_NOT_FOUND', '作品已刪除或尚未發布，目前無法互評。');
   if (task.revision !== input.baseRevision)
     fail(

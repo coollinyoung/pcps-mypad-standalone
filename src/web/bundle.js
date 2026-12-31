@@ -30,3 +30,4 @@ export * from './classroom.js';
 export * from './groups.js';
 
 export * from './peer-review.js';
+export {lessonControl} from './lesson.js';

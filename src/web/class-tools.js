@@ -2,7 +2,7 @@
 const tools = {
   classAccessButton:'班級 QR 碼', menuNewPost:'新增貼文', menuAddSection:'增加欄位',
   wallInkButton:'畫筆', wordCloudButton:'文字雲', lotteryButton:'抽籤', shareButton:'分享與匯出',
-  presentationMenuButton:'課程簡報', participationButton:'學生參與統計', peerReviewButton:'同儕互評',
+  presentationMenuButton:'課程簡報', participationButton:'學生參與統計', lessonButton:'課堂教學', peerReviewButton:'同儕互評',
   aiAssistantButton:'AI 助教', modelKeyButton:'AI 共用金鑰', sectionVisibilityButton:'欄位顯示設定',
   menuNewBoard:'新增看板',
 };
