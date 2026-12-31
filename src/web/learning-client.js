@@ -711,7 +711,7 @@ export function setupLearning({ api, context, locate, launcher, allow, restore, 
       box.append(
         node(
           'h3',
-          '送出前核對 · ' + group.length + ' 人 · ' + plans.reduce((s, p) => s + p.packets.length, 0) + ' 批',
+          '送出前核對 · ' + group.length + ' 人 · ' + plans.reduce((s, p) => s + p.packets.length, 0) + ' 批（預估同等次數的模型請求，不含重試）',
         ),
         node(
           'p',

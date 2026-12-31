@@ -238,3 +238,44 @@ test("啟動器在第一次實體網卡核對就顯示換卡原文，收到 DNS 
   assert.ok(await page.isHidden("#cancelDNS"));
   assert.equal(attempts,1);
 });
+
+test('B01 上課前檢查辨識連線遭拒、磁碟不足、過期備份，複製結果不含主機資訊',async t=>{
+  const browser = await webkit.launch();
+  t.after(()=>browser.close());
+  const page = await browser.newPage({viewport:{width:860,height:720}});
+  page.setDefaultTimeout(5500);
+  const errors = [];
+  page.on("pageerror", e=>errors.push(e.message));
+  await page.addInitScript(({ip,port})=>{
+    const url = "https://" + ip + ":" + port + "/";
+    window.signins = 0;
+    const data = window.fixture = {version:"1.2.3",owner:{email:"secret@example.org"},
+      ready:true,boards:2,migrationCandidates:[],migrationPending:[],
+      networks:[{name:"secret",url}],networkUrl:url,lanUrls:[url],school:{}};
+    window.desktop = {
+      state:async()=>structuredClone(data), updateState:async()=>({message:"",phase:"idle"}),
+      onBackupProgress(){},onUpdateProgress(){},
+      setupNtpc:async()=>{window.signins++;},
+      school:async()=>{
+        data.school = {enabled:true,reselect:true,notice:"secret@example.org https://fixture.invalid/#TOKEN",
+          diagnostic:{stage:"waiting",result:"failed",attempt:1,elapsed:75000}};
+        return {verified:false};
+      },
+      copy:async text=>{ if (window.block) throw Error(); window.copied=text; }
+    };
+  },{ip,port});
+  await page.goto(pathToFileURL("src/desktop/panel.html").href);
+
+  await page.evaluate(()=>{
+    window.desktop.classHealth=async()=>({free:512,last:Date.now()-8*86400000,host:true,adapter:true,dns:'ready',tls:'refused'});
+    window.desktop.checkUpdate=async()=>{};
+    window.desktop.updateState=async()=>({phase:'current',message:'已是最新正式版'});
+  });
+  await page.click('#classHealth');
+  await page.waitForFunction(()=>document.querySelector('#classHealth + button')?.hidden===false);
+  const text=await page.innerText('#classHealth ~ p');
+  for(const label of ['拒絕連線','空間偏低','超過 7 天','更新檢查'])assert.ok(text.includes(label),text);
+  assert.doesNotMatch(text,/secret|https:|TOKEN|@|10\.0\.0|10\.55/);
+  await page.click('#classHealth + button');
+  assert.equal(await page.innerText('#classHealth + button'),'已複製');
+});

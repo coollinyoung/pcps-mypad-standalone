@@ -1998,6 +1998,15 @@ export function saveWallInk(board,identity,input){
   const possible=new Set(['','page',...board.sections.map(s=>'s:'+s.id),...board.posts.map(p=>'p:'+p.id)]);
   for(const m of current.marks){possible.add(m.a);if(m.end)possible.add(m.end)}
   if(next.marks.some(m=>!possible.has(m.a)||!possible.has(m.end??'')))fail("INVALID_INPUT","找不到標註位置，請重新整理看板。");
+  // 圖層標籤只依已驗證的身分產生，學生投影及可攜課程不含作者資訊。
+  const layer=isOwner(board,identity)?0:1+(board.coTeachers||[]).findIndex(t=>
+    t.sub?t.sub===identity.sub:!!teacherEmail(identity)&&t.email===teacherEmail(identity));
+  const previous=new Map(current.marks.filter(m=>m.strokeId).map(m=>[m.strokeId,m]));
+  for(const m of next.marks)if(m.strokeId){
+    const old=previous.get(m.strokeId);
+    m.layer=old?.layer??layer;m.at=old?.at??Date.now();
+  }
+  next=cleanInk(next);
   next.rev++;
   board.wallInk=next;
   board.inkBaseVersion=board.inkLastVersion===board.version?board.inkBaseVersion:board.version;

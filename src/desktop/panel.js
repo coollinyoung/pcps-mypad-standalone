@@ -452,3 +452,52 @@ for (const id of ['checkUpdate', 'downloadUpdate', 'installUpdate']) $(id).oncli
 $('updateFolder').onclick = () => run($('updateFolder'), () => window.desktop.updateFolder());
 $('updateBackups').onclick = () => run($('updateBackups'), () => window.desktop.updateBackups());
 window.addEventListener("focus", () => reload().catch(() => {}));
+
+
+// 這個入口不會註冊網址、改寫 DNS 或啟動教室。
+if (document.getElementById('startup')?.after) {
+  const bar=document.createElement('div'),run=document.createElement('button'),copy=document.createElement('button');
+  const output=document.createElement('p');
+  run.type=copy.type='button';run.className=copy.className='secondary small';
+  run.id='classHealth';run.textContent='上課前檢查';copy.textContent='複製檢查結果';
+  output.style.whiteSpace='pre-line';output.setAttribute('role','status');
+  copy.hidden=output.hidden=true;bar.append(run,copy,output);$('startup').after(bar);
+  run.onclick=async()=>{
+    run.disabled=true;output.hidden=false;copy.hidden=true;
+    output.textContent='正在檢查網卡、DNS、憑證與備份…';
+    try{
+      const info=await window.desktop.classHealth();
+      if(!info||info.error)throw Error();
+      const age=Date.now()-info.last;
+      const phase=diagnosis.stage;
+      const dns={ready:'指向教室',mixed:'部分仍未同步',old:'尚未指向目前網卡',slow:'解析失敗或逾時，請核對校園 DNS',unknown:'啟動後核對'};
+      const https={ready:'憑證及連線有效',refused:'主機拒絕連線',invalid:'無法核實憑證或連線中斷',slow:'連線逾時，可能有校網限制',unknown:'尚未執行'};
+      const result=['教師主機 · '+(info.host?'已啟動':'尚未確認啟動'),
+        '網卡與 IP · '+(info.adapter?'已偵測':'請重新偵測'),
+        '專屬網址與 DNS · '+(dns[info.dns]||'未確認'),
+        'HTTPS · '+(https[info.tls]||'未確認'),
+        '教師瀏覽器 · '+(info.host&&diagnosis.result==='connected'?'已連線':'尚未確認'),
+        '學生端 · 請在另一台裝置掃班級 QR 碼確認',
+        '磁碟 · '+(Number.isFinite(info.free)?(info.free<1024?'空間偏低，':'')+'剩餘 '+info.free+' MB':'未確認'),
+        '最近本機整機 ZIP · '+(info.last?(age>604800000?'超過 7 天 · ':'')+new Date(info.last).toLocaleString('zh-TW'):'未找到'),
+        '軟體版本 · '+(state?.version||'未確認')];
+      if(phase==='refused')result.push('上次診斷 · 主機拒絕連線');
+      if(['dnsDifferent','dnsMixed','dnsEmpty','waiting','addressReconnect'].includes(phase))
+        result.push('DNS 同步與重試倒數請看上方連線狀態。');
+      let versionCheck='無法確認，請在軟體更新再次檢查';
+      output.textContent=result.join('\n')+'\n正在查詢正式版，不會下載安裝檔。';
+      try{
+        const btn=$('checkUpdate');
+        if(!btn.disabled) await btn.onclick();
+        const latest=await window.desktop.updateState();
+        if(latest.phase==='current')versionCheck='已是最新正式版';
+        else if(['ready','available'].includes(latest.phase))versionCheck='可更新至 v'+latest.version;
+      }catch{}
+      result.push('更新檢查 · '+versionCheck);
+      output.textContent=result.join('\n');copy.hidden=false;copy.textContent='複製去識別結果';
+    }catch{output.textContent='檢查未完成，請稍後重試。';}finally{run.disabled=false;}
+  };
+  copy.onclick=async()=>{
+    try{await window.desktop.copy(output.textContent);copy.textContent='已複製';}catch{copy.textContent='請選取檢查結果手動複製';}
+  };
+}

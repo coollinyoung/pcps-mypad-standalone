@@ -1,0 +1,21 @@
+{
+  "version": "1.0.85",
+  "edition": "板橋國小版",
+  "tests": {
+    "final-reg2": 470
+  },
+  "passed": 470,
+  "failed": 0,
+  "skipped": 0,
+  "iphoneWebKit": 55,
+  "requirements": [
+    "B01",
+    "B02",
+    "B04",
+    "B05",
+    "B06"
+  ],
+  "notes": "自動測試 470 項通過，另完成 55 次 iPhone WebKit 模擬。",
+  "limitations": "真人登入、真實 Google Drive 備份還原、外部 AI 服務、校內網路、實體手機與多人負載仍待補測。自動測試採合成資料。 下課後先備份，使用原版別的軟體更新，保留原網址、帳號與教學資料。",
+  "realWorldAcceptance": false
+}

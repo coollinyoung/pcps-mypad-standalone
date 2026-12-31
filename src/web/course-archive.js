@@ -174,6 +174,8 @@ export async function openCourseArchive(file, { check = () => {}, progress = () 
   } catch (e) {
     throw Error(e.message || '課程資料無法讀取。');
   }
+  const missing=manifest.files.filter(f=>!entries.has('files/'+f.key));
+  if(missing.length) throw Error('備份缺少 '+missing.length+' 個附件或背景。請重新匯出，原看板未變更。缺少「'+missing[0].name+'」');
   if (entries.size !== manifest.files.length + 1) invalid();
   const blobs = new Map();
   for (const [i, f] of manifest.files.entries()) {
@@ -187,4 +189,13 @@ export async function openCourseArchive(file, { check = () => {}, progress = () 
   }
   check();
   return { manifest, blobs };
+}
+
+export const archiveScope = '教材分享包供跨班使用。教師完整課程 ZIP 包含成員、作品與附件，不含 AI 學習評量紀錄。單板備份只保存所選看板，整機備份供原教師移轉全部看板。';
+export function restorePreview({boards=1,posts=0,comments=0,files=0}) {
+  return '還原預演 · 原資料不變，確認後另增 '+boards+' 個看板、'+posts+' 篇貼文、'+comments+' 則留言、'+files+' 個附件／背景。';
+}
+export function archivePreview(manifest) {
+  const board=manifest.board || manifest;
+  return restorePreview({posts:board.posts.length,comments:board.posts.reduce((n,p)=>n+(p.comments?.length||0),0),files:manifest.files.length});
 }

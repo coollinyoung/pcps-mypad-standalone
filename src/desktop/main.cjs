@@ -236,6 +236,12 @@ if (!app.requestSingleInstanceLock()) {
           .length,
       };
     }
+    handler('class-health',async()=>{
+      await detectAdapters();
+      const current=state(), {vaultPath}=await import('../server/board-backup.mjs');
+      return classHealth(directory,vaultPath(directory,false),current.school?.origin,
+        current.networkUrl?[new URL(current.networkUrl).hostname]:[]);
+    });
     handler("state", async rescan => {
       if (rescan === true) await detectAdapters();
       return state();
@@ -537,7 +543,7 @@ if (!app.requestSingleInstanceLock()) {
           cancelId: 0,
           title: "還原 MyPad 備份",
           message: "要以備份取代目前所有看板嗎？",
-          detail: (drive ? "Google Drive／" + drive.file.name + "\n" : "") + `備份包含 ${prepared.boards} 個看板、${prepared.posts} 篇貼文、${prepared.files} 份附件／背景。\n目前資料會另存保留，取消不會改動任何資料。\n帳號綁定會隨備份還原；登入狀態不會移植。新北帳號可直接重新登入；尚未轉換的舊帳號請由本機「舊帳號轉換」核對身分。\n請先請學生停止操作。`,
+          detail: (drive ? "Google Drive／" + drive.file.name + "\n" : "") + `整機還原預演 · ${classTotals(service.store)}\n備份包含 ${prepared.boards} 個看板、${prepared.posts} 篇貼文、${prepared.comments} 則留言、${prepared.files} 份附件／背景。\n目前資料會另存保留，取消不會改動任何資料。\n帳號綁定會隨備份還原；登入狀態不會移植。新北帳號可直接重新登入；尚未轉換的舊帳號請由本機「舊帳號轉換」核對身分。\n請先請學生停止操作。`,
         });
         if (answer.response !== 1) return null;
         drive?.check();
@@ -643,4 +649,45 @@ if (!app.requestSingleInstanceLock()) {
     }
   });
   app.on("window-all-closed", () => app.quit());
+}
+
+// 僅核對主程序持有的教室網址。只傳固定狀態，絕不接受前端提供的測試目標。
+async function classHealth(root,folder,url,ips){
+  const fs=await import('node:fs'), dns=await import('node:dns/promises'), tls=await import('node:tls');
+  const report={adapter:ips.length>0,free:null,last:0,host:!!url,dns:'unknown',tls:'unknown'};
+  try{const s=fs.statfsSync(root);report.free=Math.floor(s.bavail*s.bsize/1048576);}catch{}
+  try{
+    for(const name of fs.readdirSync(folder)){
+      if(!/\.zip$/i.test(name))continue;
+      const stat=fs.lstatSync(path.join(folder,name));
+      if(stat.isFile()&&stat.size>0)report.last=Math.max(report.last,stat.mtimeMs);
+    }
+  }catch{}
+  if(!url||!ips.length)return report;
+  let timer;
+  try{
+    const target=new URL(url);
+    if(target.protocol!=='https:')return report;
+    const answers=await Promise.race([dns.lookup(target.hostname,{family:4,all:true}),
+      new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error()),4500);})]);
+    const selected=answers.filter(a=>ips.includes(a.address));
+    report.dns=selected.length===0?'old':selected.length===answers.length?'ready':'mixed';
+    if(report.dns!=='ready')return report;
+    report.tls=await new Promise(resolve=>{
+      const sock=tls.connect({host:selected[0].address,port:Number(target.port||443),servername:target.hostname,
+        rejectUnauthorized:true});
+      const end=code=>{sock.destroy();resolve(code);};
+      sock.setTimeout(4500,()=>end('slow'));
+      sock.once('secureConnect',()=>end('ready'));
+      sock.once('error',e=>end(e.code==='ECONNREFUSED'?'refused':e.code==='ETIMEDOUT'?'slow':'invalid'));
+    });
+  }catch{report.dns='slow';}finally{clearTimeout(timer);}
+  return report;
+}
+function classTotals(store) {
+  const data=store.db.prepare('SELECT data FROM boards').all();
+  const posts=data.flatMap(row=>JSON.parse(row.data).posts||[]);
+  return '目前有 '+data.length+' 個看板、'+posts.length+' 篇貼文、'+
+    posts.reduce((n,p)=>n+(p.comments?.length||0),0)+' 則留言、'+
+    store.db.prepare('SELECT COUNT(*) AS n FROM files').get().n+' 份附件／背景。';
 }

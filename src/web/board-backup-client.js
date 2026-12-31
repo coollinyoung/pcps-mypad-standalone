@@ -1,3 +1,4 @@
+import {archiveScope,restorePreview} from './course-archive.js';
 /** 齒輪只處理單一看板。每次開啟重新取得清單，匯入一定另做確認。 */
 export function setupBoardBackup({ context, api, id, handle }) {
   const $ = key => document.getElementById(key);
@@ -68,11 +69,12 @@ export function setupBoardBackup({ context, api, id, handle }) {
       try { await fn(); }
       catch (e) {
         if (valid()) {
-          msg(e.message || '操作未完成，請重試。');
+          msg((load?'檢查或匯入失敗。':'備份失敗。')+(e.message || '操作未完成，請重試。'));
           if (e.code === 'LOGIN_REQUIRED') handle(e);
         }
       } finally { if (valid()) controls(false); }
     }
+    $('vaultHint').textContent += ' '+archiveScope;
     let files = [];
     if (!load) await task(async () => {
       msg('正在核對可備份的看板…');

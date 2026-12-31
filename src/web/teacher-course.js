@@ -97,6 +97,10 @@ export function portableTeacherBoard(source) {
   for (const key of FIELDS)
     if (source[key] !== undefined) selected[key] = source[key];
   const board = clean(selected);
+  // 不攜出當次書寫者與時間，匯入後這些圖層屬於既有課程筆跡。
+  if(Array.isArray(board.wallInk?.marks))for(const mark of board.wallInk.marks){
+    if(mark && typeof mark==='object'){delete mark.strokeId;delete mark.layer;delete mark.at;}
+  }
   // 成員只保留授課所需資料，避免攜帶登入畫面或 Google 連接資訊。
   board.members = (source.members || []).map((m) => {
     if (!plain(m)) invalid();

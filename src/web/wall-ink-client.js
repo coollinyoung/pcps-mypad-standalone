@@ -1,5 +1,5 @@
 import { setupSketch } from './sketch-client.js';
-import {emptyInk,cleanInk,figureLabels} from './wall-ink.js';
+import {emptyInk,cleanInk,figureLabels,joinInk} from './wall-ink.js';
 
 // INK-03、COL-05 共用同一個圖庫。資料只帶內建代號及兩個角，向量輪廓由本機產生。
 const stationery = {
@@ -265,7 +265,40 @@ function status(s,retry=false){
  $('saving').hidden=!s&&!retry;
 }
 function snapshot(){return {rev,next:nextNumber,co,visible,marks:records}}
+let baseline=emptyInk(),merges=0;
+let interruptedInk=false,manualConflict=null,lastRead;
+const writers=document.createElement('span');
+writers.setAttribute('aria-live','polite');
+writers.style.cssText='font-size:13px;max-width:14em;overflow-wrap:anywhere';
+$('saveState').after(writers);
+let writerExpiry;
+function showWriters(){
+ clearTimeout(writerExpiry);
+ const layers=new Set(records.filter(m=>m.at>Date.now()-20000).map(m=>m.layer));
+ writers.textContent=teacher&&layers.size?' · 近期畫記 '+[...layers].map(n=>n?'協同教師 '+n:'授課教師').join('、'):'';
+ if(writers.textContent){
+  $('saving').hidden=false;
+  writerExpiry=setTimeout(showWriters,20000);
+ }else if(!$('saveState').textContent&&$('retry').hidden)$('saving').hidden=true;
+}
+function rebase(x){
+ const result=joinInk(baseline,snapshot(),x);
+ if(!result)return false;
+ const {merged,theirs,changed}=result;
+ // 同步調整本分頁的復原快照，避免按復原時一起刪除其他教師的筆畫。
+ for(const entry of [...undo,...redo]){
+   entry.records=entry.records.concat(theirs);
+   if(theirs.some(m=>m.type==='step'))entry.nextNumber=Math.max(entry.nextNumber,x.next);
+ }
+ baseline=x;rev=x.rev;records=merged.marks;nextNumber=merged.next;dirty=changed;received=null;
+ sync();schedule();showWriters();return true;
+}
 function receive(x){
+ if(teacher&&x.rev>rev&&!dirty&&(undo.length||redo.length)&&x.marks.length>=baseline.marks.length){
+  try{if(rebase(x))return}catch{}
+ }
+ interruptedInk=false;manualConflict=null;
+ baseline=x;merges=0;
  rev=x.rev;co=x.co;visible=x.visible;records=x.marks;nextNumber=x.next;
  undo=[];redo=[];dirty=false;received=null;
  sync();schedule();
@@ -283,6 +316,8 @@ function changed(){
 async function flush(){
  clearTimeout(delay);
  if(!dirty||writing||!mayWrite())return;
+ if(manualConflict){status('這次修改無法安全合併，筆跡暫留本分頁。按重試核對。',true);return}
+ interruptedInk=false;
  const batch=serial,c=context(),sent=snapshot(),key=scope;
  writing=true;status('儲存中…');
  try{
@@ -290,25 +325,48 @@ async function flush(){
   if(key!==scope||c.token!==context().token)return;
   const remote=result.wallInk;
   if(result.conflict){
+   if(owner||remote.co){
+    if(gesture){received=remote;delay=setTimeout(flush,350);return}
+    if(rebase(remote)){
+     if(!dirty){status('筆畫已核對');merges=0;return}
+     if(++merges<=4){status('正在合併其他教師的筆畫…');delay=setTimeout(flush,120);return}
+     merges=0;status('多人同時畫記，請重試合併。',true);return;
+    }
+   }
    stop(true);
+   if((owner||remote.co)&&records.some(m=>m.strokeId&&!baseline.marks.some(n=>m.strokeId===n.strokeId))){
+    manualConflict=remote;
+    status('另一位教師已變更畫面，未確認的新筆跡暫留本分頁。按重試核對。',true);
+    return;
+   }
    receive(remote);teacher=owner||co;
    if(!teacher)edit(false);
    status('另一位教師已更新，請重新畫記。');sync();schedule();return;
   }
   if(!result.saved)throw Error('看板尚未確認保存。');
+  baseline=remote;merges=0;
+  if(serial===batch)records=remote.marks;
   rev=remote.rev;
   if(serial===batch){
    dirty=false;
    if(received&&received.rev>rev)receive(received);
-   status('已儲存');setTimeout(()=>{if(!dirty&&$('saveState').textContent==='已儲存')status('')},1700);
+   status('已儲存');showWriters();setTimeout(()=>{if(!dirty&&$('saveState').textContent==='已儲存'){status('');showWriters()}},1700);
   }else delay=setTimeout(flush,60);
  }catch(e){
   if(key!==scope)return;
   status(e?.code==='FORBIDDEN'?'權限已變更，無法儲存。':'尚未儲存，請檢查連線或復原。',true);
   if(e?.code==='FORBIDDEN')refresh();
+  else interruptedInk=!e?.code||['OFFLINE','NETWORK','NETWORK_ERROR','TIMEOUT'].includes(e.code);
  }finally{if(key===scope)writing=false}
 }
-$('retry').onclick=flush;
+$('retry').onclick=()=>{
+ if(manualConflict){
+  if(!confirm('他人已清除筆畫或更改設定，不能自動合併。確定放棄本分頁未儲存的修改，載入已保存的畫面？按取消可繼續保留。'))return;
+  const latest=received?.rev>manualConflict.rev?received:manualConflict;
+  manualConflict=null;receive(latest);status('已載入其他教師的變更');refresh();return;
+ }
+ flush();
+};
 window.addEventListener('online',flush);
 function reset(){
  wallPicker.close();
@@ -316,6 +374,7 @@ function reset(){
  document.body.style.removeProperty('--ink-page-height');
  board.classList.remove('has-ink');board.style.removeProperty('--ink-height');board.style.removeProperty('--ink-width');
  $('visible').checked=true;
+ lastRead=undefined;interruptedInk=false;manualConflict=null;
  clearTimeout(delay);stop(true);active=false;teacher=false;owner=false;scope='';writing=false;opened=false;
  receive(emptyInk());root.hidden=true;toggle.hidden=true;openPrefs(false);status('');
 }
@@ -332,6 +391,11 @@ function update(){
  teacher=b.role==='teacher'&&!b.studentView&&(owner||x.co);
  if(!teacher&&opened){stop(true);opened=false;openPrefs(false)}
  if(!teacher&&(dirty||writing)){clearTimeout(delay);dirty=false;writing=false;receive(x)}
+ // 網路恢復時不一定會觸發 online。收到該板輪詢後再以原版號嘗試一次。
+ if(interruptedInk&&dirty&&!writing&&mayWrite()&&!gesture&&x!==lastRead){
+   interruptedInk=false;clearTimeout(delay);delay=setTimeout(flush,300);
+ }
+ lastRead=x;
  if(x.rev>rev||(!teacher&&x.rev===rev)){
   if(dirty||writing||gesture)received=x;
   else receive(x)
@@ -350,6 +414,7 @@ const wallPicker=figurePicker(ui,key=>{
  message(figureLabels[key]+' · 點一下放置，或拖曳調整大小。');
 });
 function sync(){
+ showWriters();
  if(!opened)wallPicker.close();
  ui.querySelector('[data-tool=figure]').title='圖形 · '+figureLabels[selectedFigure];
  $('toggle').setAttribute('aria-pressed',opened);
@@ -489,6 +554,10 @@ function path(s){
 }
 function commit(next,number=nextNumber){
  if(next===records&&number===nextNumber)return;
+ if(next.length>records.length){
+  const bytes=crypto.getRandomValues(new Uint8Array(12));
+  next.at(-1).strokeId='ink-'+Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+ }
  try{cleanInk({...snapshot(),marks:next,next:number})}
  catch{draw();message('筆跡已達上限，請先清除部分標記。');return}
  undo.push({records,nextNumber});if(undo.length>100)undo.shift();

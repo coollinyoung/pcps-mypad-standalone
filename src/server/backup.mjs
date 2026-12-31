@@ -108,7 +108,7 @@ export function validateBackup(directory) {
     const allowed = new Set(files.map((f) => f.id + ".bin"));
     for (const name of readdirSync(path.join(directory, "files")))
       if (!allowed.has(name)) throw Error("備份有未知附件");
-    let posts = 0,
+    let comments=0,posts = 0,
       boards = 0;
     for (const row of db.prepare("SELECT data,meta FROM boards").all()) {
       const data = JSON.parse(row.data),
@@ -122,6 +122,7 @@ export function validateBackup(directory) {
         throw Error("看板資料不完整");
       boards++;
       posts += data.posts.length;
+      for(const post of data.posts) comments+=Array.isArray(post?.comments)?post.comments.length:0;
     }
     if (!boards) throw Error("備份沒有可還原的看板");
     const owner = db
@@ -132,7 +133,7 @@ export function validateBackup(directory) {
       .get("identityProfile:" + hash(ownerIdentity.sub));
     summary = {
       boards,
-      posts,
+      posts, comments,
       files: files.length,
       ownerEmail: identityProfile ? JSON.parse(identityProfile.value).email : ownerIdentity?.email || "",
     };

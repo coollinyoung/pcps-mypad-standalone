@@ -4,6 +4,7 @@ const { contextBridge, ipcRenderer } = require("electron");
 contextBridge.exposeInMainWorld(
   "desktop",
   Object.freeze({
+    classHealth: () => ipcRenderer.invoke('class-health'),
     state: (rescan) => ipcRenderer.invoke("state", rescan === true),
     updateState: () => ipcRenderer.invoke('update-state'),
     checkUpdate: () => ipcRenderer.invoke('update-check'),

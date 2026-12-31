@@ -584,6 +584,16 @@ export function setupSketch({
     renderTools();
     flush();
   };
+  window.addEventListener('online', async () => {
+    const s=session;
+    if(!s?.blocked || s.pending[0]?.sketchAction!=='append')return;
+    try { await refresh(); } catch { return; }
+    if(s!==session || !s.blocked || s.key!==getContext().key || !canWrite(s.state) ||
+       s.pending[0]?.epoch!==s.state.epoch || s.settingRevision!==board().settingRevisions.sketchBoard)return;
+    // 原操作識別提供冪等確認，不重播清除或刪除。
+    if(s.pending.some(op=>op.sketchAction!=='append'))return;
+    s.blocked=false;renderTools();flush();
+  });
   function enqueue(action, data = {}) {
     const s = session;
     if (!canWrite(s?.state) || s.publishing || s.blocked) return;

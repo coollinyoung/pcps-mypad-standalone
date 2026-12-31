@@ -1,3 +1,4 @@
+import {setupClassTools} from './class-tools.js';
 import { setupModelKeyMenu, forgetModelKey } from './model-key.js';
 import { setupBoardBackup } from './board-backup-client.js';
 /**
@@ -34,7 +35,8 @@ export function setupMenu({
   $('quickWordCloud').onclick = () => $('wordCloudButton').click();
   $('quickLottery').onclick = () => $('lotteryButton').click();
   const assistant = createAiAssistant({ context, api, refresh, id });
-  const syncModelKey = setupModelKeyMenu(context);
+  const syncModelKey = setupModelKeyMenu(context, api);
+  const classTools = setupClassTools({context,api,store,id,cloud:false});
   const names = FEATURE_NAMES;
   const list = $('featureSettingsList');
   for (const [group, label] of Object.entries(FEATURE_GROUPS)) {
@@ -108,6 +110,7 @@ export function setupMenu({
     $('menuAddSection').hidden = !teacher;
     $('aiAssistantButton').hidden = !teacher;
     syncModelKey();
+    classTools();
     if (!teacher || board.deleted || board.studentView) {
       assistant.reset();
       forgetModelKey();
@@ -272,6 +275,7 @@ export function setupMenu({
     sync,
     hasUnsaved: assistant.hasUnsaved,
     reset() {
+      classTools(true);
       assistant.reset();
       forgetModelKey();
       $('quickWordCloud').hidden = $('quickLottery').hidden = true;

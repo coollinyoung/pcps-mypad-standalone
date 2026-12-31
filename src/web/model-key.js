@@ -1,3 +1,4 @@
+import { models as testModels } from './ai-format.js';
 // One in-memory credential per live teacher/board. Never put the key in board state or a form value again.
 const external = (service) => service === 'gemini' || service === 'openai';
 function owner({ token, identity, subject, board, boardId, inactive }) {
@@ -30,7 +31,24 @@ export function createModelSession() {
     if (!external(service) || provider(ctx) !== service) return '';
     return current.key;
   }
-  return { apply, provider, read, clear };
+  function tested(ctx, service) {
+    if (provider(ctx) === service) return current?.tested;
+  }
+  async function probe(ctx, service, name, send) {
+    const key = read(ctx, service), model = name.trim() || testModels[service];
+    if (!key || !/^[a-zA-Z0-9][a-zA-Z0-9._-]{1,89}$/.test(model) ||
+        /^(sk-|AIza|AQ\.|mp1\.)/.test(model) || model === key)
+      throw Error('請檢查模型名稱與服務。');
+    const session = current;
+    if (session.busy) throw Error('測試進行中。');
+    session.busy = true;
+    try {
+      await send('aiAssistant', ctx.token, { action:'generate', provider:service, key, model,
+        topic:'連線測試，請只回傳一篇內容為「成功」的短貼文。', count:1, sectionCount:0 });
+      if (session === current) session.tested = { model, at:Date.now() };
+    } finally { session.busy = false; }
+  }
+  return { apply, provider, read, clear, probe, tested };
 }
 export const modelSession = createModelSession();
 
@@ -46,7 +64,17 @@ function available(ctx) {
   return window.isSecureContext && !window.MYPAD_DEMO && !document.body.dataset.embed && !!owner(ctx);
 }
 
-let active, editor;
+let active, editor, sendProbe;
+export function testFailure(reason) {
+  const text = String(reason?.message || '');
+  if (/401|金鑰無效|金鑰已失效/.test(text)) return '金鑰無效，請清除後重新設定。';
+  if (/403|404|權限|無權|模型名稱|停用|限制，須允許/.test(text)) return '請核對模型名稱、服務啟用狀態與存取權限。';
+  if (/速率|限流/.test(text)) return '請求過於頻繁，請稍候重試或檢查用量限制。';
+  if (/額度|計費|402/.test(text)) return '請檢查專案額度與計費設定。';
+  if (/429/.test(text)) return '服務限流，請稍後再試。';
+  if (/網路|逾時|連線失敗|timeout|fetch|network|408/i.test(text)) return '網路連線失敗或逾時。';
+  return '無法確認相容性，請核對服務與模型，稍後再試。';
+}
 export function forgetModelKey() {
   modelSession.clear();
   editor?.dismiss();
@@ -92,6 +120,13 @@ function createEditor() {
         <a class="mk-provider" target="_blank" rel="noopener noreferrer"></a>
       </div>
       <strong role="status" hidden></strong>
+      <section class="mk-check" hidden>
+        <label>測試模型<input class="mk-model" maxlength="90" autocomplete="off" spellcheck="false"></label>
+        <p>預設為本服務的生成模型。更改型號後請重測相容性，助教與評量若有指定模型，請填入相同型號。測試可能計費。</p>
+        <button type="button" class="mk-test">測試 API 連線</button>
+        <p class="mk-result" role="status"></p>
+        <small class="mk-last"></small>
+      </section>
       <p class="mk-hint">僅限本看板分頁使用。切換服務、重新整理或登出會清除。請勿輸入看板金鑰或登入密碼。</p>
       <div class="mk-actions">
         <button type="button" class="mk-cancel">取消</button>
@@ -126,6 +161,26 @@ function createEditor() {
     guide.href = links.guide;
     guide.setAttribute('aria-label', '查看 API 金鑰申請圖解（' + serviceName(service.value) + '，另開分頁）');
   }
+  const model = find('.mk-model'), probe = find('.mk-test'), result = find('.mk-result');
+  function history() {
+    const last = modelSession.tested(source.context(), service.value);
+    find('.mk-last').textContent = last ? '本次金鑰最近測試成功 · ' + last.model + ' · ' +
+      new Date(last.at).toLocaleString('zh-TW') : '本次金鑰尚無成功測試紀錄';
+  }
+  model.oninput = () => { result.textContent = '型號已變更，請重新測試。'; };
+  probe.onclick = async () => {
+    if (!valid() || probe.disabled || !confirm('將送出一筆不含學生資料的短文生成測試，可能產生 API 費用。確定繼續？')) return;
+    const before = source;
+    model.disabled = probe.disabled = true;
+    result.textContent = '正在測試連線與短文生成…';
+    let message;
+    try {
+      await modelSession.probe(source.context(), service.value, model.value, sendProbe);
+      message = '模型已回應，短文生成測試成功。';
+    } catch (e) { message = testFailure(e); }
+    finally { model.disabled = probe.disabled = false; }
+    if (source === before && valid()) { result.textContent = message; history(); }
+  };
   function open(context, tool) {
     const ctx = context();
     if (!available(ctx) || dialog.open) return;
@@ -134,6 +189,12 @@ function createEditor() {
     service.value = stored || tool?.service() || 'gemini';
     updateLink();
     find('.mk-entry').hidden = apply.hidden = !!stored;
+    find('.mk-check').hidden = !stored || !sendProbe;
+    const specified=tool?.model?.();
+    model.value = tool ? (specified || testModels[service.value]) :
+      modelSession.tested(ctx, stored)?.model || testModels[service.value];
+    result.textContent = '';
+    history();
     clear.hidden = find('strong').hidden = !stored;
     find('strong').textContent = stored ? serviceName(stored) + ' 金鑰已設定' : '';
     cancel.textContent = stored ? '完成' : '取消';
@@ -172,7 +233,8 @@ function openEditor(context, tool) {
   editor.open(context, tool);
 }
 
-export function setupModelKeyMenu(context) {
+export function setupModelKeyMenu(context, api) {
+  sendProbe = api;
   const button = document.createElement('button');
   button.type = 'button';
   button.hidden = true;
@@ -226,6 +288,7 @@ export function mountModelKey(host, select, context, invalidate = () => {}) {
   const ready = () => active === control && available(context()) && initial === owner(context());
   const control = {
     service: () => select.value,
+    model: () => host.closest('dialog')?.querySelector('#aiModel, [name="model"]')?.value.trim(),
     detach() {
       if (active !== control) return;
       active = undefined;
@@ -282,7 +345,10 @@ export function mountModelKey(host, select, context, invalidate = () => {}) {
         forgetModelKey();
         host.querySelector('button')?.focus();
       };
-      row.append(status);
+      const test=document.createElement('button');
+      test.type='button';test.className='secondary';test.textContent = '測試 API 連線';
+      test.onclick=()=>{if(ready())openEditor(context,control);};
+      row.append(status,test);
     } else {
       button.textContent = '設定共用金鑰';
       button.onclick = () => { if (ready()) openEditor(context, control); };

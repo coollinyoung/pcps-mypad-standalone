@@ -133,7 +133,7 @@ const pending = new WeakMap();
 export async function boardBackup(drive, token, boardId, input) {
   const { boards, store } = drive;
   if (input?.scope != null && input.scope !== "board") fail("INVALID_INPUT", "請使用整機備份入口。");
-  if (input?.action === "list" || input?.action === "read") {
+  if (input?.action === "list" || input?.action === "check" || input?.action === "read") {
     const who = drive.teacher(token);
     const index = store.record("board-archives", hash(who.sub)) || [];
     const folder = vaultPath(store.directory);
@@ -143,6 +143,14 @@ export async function boardBackup(drive, token, boardId, input) {
       const stat = fs.lstatSync(fileFor(item), { throwIfNoEntry: false });
       return stat?.isFile() && stat.size === item.size;
     });
+    if(input.action==="check"){
+      let free=null,at=0;
+      try{const stats=fs.statfsSync(store.directory);free=Math.floor(stats.bavail*stats.bsize/1048576);}catch{}
+      for(const item of available){
+        try{at=Math.max(at,fs.statSync(fileFor(item)).mtimeMs);}catch{}
+      }
+      return {at,free};
+    }
     if (input.action === "list") {
       let remote = [], warning = "";
       try {

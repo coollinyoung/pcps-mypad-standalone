@@ -1,3 +1,4 @@
+import {archiveScope,archivePreview} from './course-archive.js';
 /**
  * 【繁體中文註解版】課程下載與匯入進度介面
  * 整理快照、下載分塊、建立 ZIP，再以相同檔案及名稱續傳到新獨立看板。
@@ -58,13 +59,14 @@ export function setupCourseSharing({ api, context, id, store, handle }) {
     if (!allowed() || busy) return;
     revoke();
     archive = null;
+    $('courseSummary').textContent=archiveScope;
     selected = null;
     epoch++;
     $('courseFile').value = '';
     $('courseName').value = '';
     $('courseImportStart').disabled = true;
     $('courseOpen').hidden = true;
-    $('courseSummary').textContent = '';
+    $('courseSummary').textContent = archiveScope;
     $('courseImportOptions').hidden = mode !== 'import';
     $('courseExportOptions').hidden = mode !== 'export';
     $('courseTitle').textContent = mode === 'import' ? '匯入課程分享包' : '下載課程分享包';
@@ -146,6 +148,7 @@ export function setupCourseSharing({ api, context, id, store, handle }) {
     });
   $('courseFile').onchange = () => {
     archive = null;
+    $('courseSummary').textContent=archiveScope;
     selected = $('courseFile').files?.[0];
     $('courseOpen').hidden = true;
     if (!selected) {
@@ -164,6 +167,7 @@ export function setupCourseSharing({ api, context, id, store, handle }) {
         ' 篇貼文 · ' +
         m.files.length +
         ' 個附件／背景檔案';
+      $('courseSummary').textContent += '。'+archivePreview(m)+archiveScope;
       message('檔案檢查完成。匯入會建立新看板與獨立本機附件。');
     });
   };
@@ -273,6 +277,7 @@ export function setupCourseSharing({ api, context, id, store, handle }) {
     epoch++;
     busy = false;
     archive = null;
+    $('courseSummary').textContent=archiveScope;
     selected = null;
     revoke();
     dialog.close();

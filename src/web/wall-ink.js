@@ -16,6 +16,7 @@ export function cleanInk(x){
  if(!x||!Number.isSafeInteger(x.rev)||x.rev<0||!Number.isSafeInteger(x.next)||x.next<1||x.next>1000000||
     typeof x.visible!=='boolean'||typeof x.co!=='boolean'||!Array.isArray(x.marks)||x.marks.length>800)reject();
  let total=0;
+ const ids=new Set();
  const marks=x.marks.map(m=>{
   if(!m||typeof m.type!=='string'||!Object.prototype.hasOwnProperty.call(inkWidths,m.type)||
      !inkWidths[m.type].includes(m.w)||!validAnchor(m.a)||!Array.isArray(m.points)||!m.points.length||
@@ -47,6 +48,13 @@ export function cleanInk(x){
    if(!Number.isSafeInteger(m.number)||m.number<1||m.number>=1000000)reject();
    mark.number=m.number;
   }
+  if(m.strokeId!=null){
+   if(typeof m.strokeId!=='string'||!/^ink-[a-f0-9]{24}$/.test(m.strokeId)||ids.has(m.strokeId))reject();
+   ids.add(m.strokeId);mark.strokeId=m.strokeId;
+   if(Number.isSafeInteger(m.layer)&&m.layer>=0&&m.layer<=10000&&Number.isSafeInteger(m.at)){
+    mark.layer=m.layer;mark.at=m.at;
+   }
+  }
   return mark;
  });
  const result={rev:x.rev,next:x.next,co:x.co,visible:x.visible,marks};
@@ -59,13 +67,14 @@ export function projectInk(raw,view,teacher){
  if(teacher)return x;
  const anchors=new Set(['','page',...view.sections.map(s=>'s:'+s.id),...view.posts.map(p=>'p:'+p.id)]);
  return {...emptyInk(),rev:x.rev,co:false,visible:x.visible,
-  marks:x.visible?x.marks.filter(m=>anchors.has(m.a)&&anchors.has(m.end??'')):[]};
+  marks:x.visible?x.marks.filter(m=>anchors.has(m.a)&&anchors.has(m.end??'')).map(({layer,at,strokeId,...m})=>m):[]};
 }
 // 課程 ZIP 不帶來源看板 ID，使用清單索引。匯入時改接到新建貼文和欄位。
 function remap(source,anchors,strict){
  const raw=cleanInk(source),marks=[];
  for(const m of raw.marks){
   if(!anchors.has(m.a)||!anchors.has(m.end??'')){if(strict)reject();continue}
+  delete m.layer;delete m.at;delete m.strokeId;
   m.a=anchors.get(m.a);
   if(m.type==='arrow')m.end=anchors.get(m.end);
   marks.push(m);
@@ -79,4 +88,19 @@ export function packInk(board){
 export function unpackInk(ink,sections,posts){
  return remap(ink,new Map([['',''],['page','page'],...sections.map((s,i)=>['s:'+i,'s:'+(s.id??i)]),
    ...posts.map((p,i)=>['p:'+i,'p:'+(p.id??i)])]),true);
+}
+
+// 只接合可證明為新增的筆畫。遇到移除、設定或錨點變動，交由教師核對。
+export function joinInk(base,local,remote){
+ const [a,b,c]=[base,local,remote].map(cleanInk);
+ const shape=({layer,at,...m})=>JSON.stringify(m);
+ if(c.rev<=a.rev||[b,c].some(x=>x.co!==a.co||x.visible!==a.visible||
+   x.next<a.next||a.marks.some((m,i)=>!x.marks[i]||shape(m)!==shape(x.marks[i]))))return null;
+ const extra=c.marks.slice(a.marks.length);
+ const added=b.marks.slice(a.marks.length);
+ const fresh=added.filter(m=>!extra.some(n=>n.strokeId===m.strokeId&&shape(n)===shape(m)));
+ if([...added,...extra].some(m=>!m.strokeId))return null;
+ const theirs=extra.filter(n=>!added.some(m=>m.strokeId===n.strokeId));
+ const merged=cleanInk({...c,next:Math.max(b.next,c.next),marks:c.marks.concat(fresh)});
+ return {merged,theirs,changed:!!fresh.length||merged.next!==c.next};
 }
